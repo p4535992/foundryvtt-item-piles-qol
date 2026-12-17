@@ -1,0 +1,681 @@
+/**
+ * Exercise settings, hooks and client readiness.
+ * @module
+ */
+
+import { HandlebarsHelpers } from "../src/scripts/handlebars-helpers.js";
+import assert from "node:assert/strict";
+import test from "node:test";
+import { ModuleApi, moduleApi } from "../src/scripts/api.js";
+import { onInit } from "../src/scripts/hooks/init.js";
+import { onSetup } from "../src/scripts/hooks/setup.js";
+import { onReady } from "../src/scripts/hooks/ready.js";
+import { MODULE_ID, MODULE_PATH, MODULE_TITLE, translationKey } from "../src/scripts/constants.js";
+import { moduleSocket } from "../src/scripts/socket/module-socket.js";
+import { getLibWrapper, LibWrapperFallback } from "../src/scripts/lib/libwrapper-shim.js";
+import { configureLogging, reportError } from "../src/scripts/logger.js";
+
+function createApiController(openApplication) {
+  const api = new ModuleApi({ openApplication, socket: null });
+  return {
+    api,
+    markReady: () => api._markReady(),
+    fail: (error) => api._failInitialization(error),
+  };
+}
+
+test("lifecycle exposes the public API and active socket after services are ready", async (t) => {
+  const previousGame = globalThis.game;
+  const previousConfig = globalThis.CONFIG;
+  const previousFoundry = globalThis.foundry;
+  const previousHooks = globalThis.Hooks;
+  const previousDocument = globalThis.document;
+  globalThis.document = { addEventListener() {} };
+  let phase = "init";
+  const registered = [];
+  const reads = [];
+  const loadedTemplates = [];
+  const emitted = [];
+  const source = { socket: true, version: "14.0.0" };
+  const installedModule = { ...source, toObject: () => ({ ...source }), toJSON: () => ({ ...source }) };
+  const user = { id: "current-user", active: true, isGM: false, can: () => true };
+  globalThis.game = {
+    modules: new Map([[moduleApi.id, installedModule]]),
+    socket: { on: () => {} },
+    user,
+    users: new Map([[user.id, user]]),
+    settings: {
+      registerMenu(namespace, key) {
+        assert.equal(phase, "init");
+        assert.equal(namespace, MODULE_ID);
+        assert.equal(key, "resetDefaults");
+      },
+      register(namespace, key) {
+        assert.equal(phase, "init");
+        registered.push({ namespace, key });
+      },
+      get(namespace, key) {
+        if (phase === "init") throw new Error("Settings storage is unavailable during init.");
+        reads.push({ namespace, key, phase });
+        return false;
+      },
+    },
+  };
+  globalThis.CONFIG = { queries: {} };
+  globalThis.foundry = {
+    applications: {
+      api: { DialogV2: class {} },
+      handlebars: { loadTemplates: async (templates) => loadedTemplates.push(...templates) },
+    },
+  };
+  const renderHooks = new Map();
+  globalThis.Hooks = {
+    on: (name, handler) => renderHooks.set(name, handler),
+    callAll: (...args) => emitted.push(args),
+  };
+  t.after(() => {
+    globalThis.document = previousDocument;
+    moduleSocket.dispose();
+    if (previousGame === undefined) delete globalThis.game;
+    else globalThis.game = previousGame;
+    if (previousConfig === undefined) delete globalThis.CONFIG;
+    else globalThis.CONFIG = previousConfig;
+    if (previousFoundry === undefined) delete globalThis.foundry;
+    else globalThis.foundry = previousFoundry;
+    if (previousHooks === undefined) delete globalThis.Hooks;
+    else globalThis.Hooks = previousHooks;
+    configureLogging({ debug: false });
+  });
+
+  onInit();
+  assert.equal(installedModule.api, moduleApi);
+  assert.ok(installedModule.api instanceof ModuleApi);
+  assert.deepEqual(
+    registered.map((entry) => entry.key),
+    [
+      "debug",
+      "bypassConfirmForOwnedActors",
+      "askQuantityOnMove",
+      "autoMergeStacks",
+      "enableGmLessTransfers",
+      "excludedItemTypes",
+      "showNotifications",
+      "showGiveTo",
+    ],
+  );
+  assert.equal(typeof renderHooks.get("renderSettingsConfig"), "function");
+  assert.deepEqual(reads, []);
+  assert.equal(moduleApi.ready, false);
+  assert.equal(moduleApi.socket.active, false);
+  assert.equal(installedModule.socket, true);
+  assert.equal(typeof globalThis.CONFIG.queries[`${MODULE_ID}.getStatus`], "undefined");
+
+  phase = "setup";
+  onSetup();
+  assert.deepEqual(reads, [{ namespace: moduleApi.id, key: "debug", phase: "setup" }]);
+
+  phase = "ready";
+  await onReady();
+  assert.equal(await moduleApi.whenReady, moduleApi);
+  assert.equal(installedModule.socket, moduleApi.socket);
+  assert.equal(installedModule.socket.active, true);
+  assert.equal(installedModule.socket.compat, moduleApi.socket.compat);
+  assert.equal(installedModule.socket.compat.active, true);
+  assert.equal(installedModule.toObject(true).socket, true);
+  assert.deepEqual(loadedTemplates, [`${MODULE_PATH}/templates/module-settings.hbs`]);
+  assert.deepEqual(emitted, [[`${MODULE_ID}.ready`, moduleApi]]);
+  const status = await globalThis.CONFIG.queries[`${MODULE_ID}.getStatus`]({}, { user });
+  assert.deepEqual(status, {
+    id: MODULE_ID,
+    title: MODULE_TITLE,
+    version: "14.0.0",
+    ready: true,
+    status: "ready",
+    socketActive: true,
+    socketProvider: "foundry",
+  });
+  assert.deepEqual(await globalThis.CONFIG.queries[`${MODULE_ID}.compat-getStatus`]({ args: [] }, { user }), {
+    result: [status],
+  });
+});
+
+test("the public API waits for initialization and coalesces simultaneous opens", async () => {
+  let openCount = 0;
+  let completeOpen;
+  let signalStarted;
+  const started = new Promise((resolve) => {
+    signalStarted = resolve;
+  });
+  const application = { id: "settings" };
+  const controller = createApiController(() => {
+    openCount += 1;
+    signalStarted();
+    return new Promise((resolve) => {
+      completeOpen = resolve;
+    });
+  });
+
+  const first = controller.api.open();
+  const second = controller.api.openSettings();
+  await Promise.resolve();
+  assert.equal(openCount, 0);
+  assert.equal(controller.api.ready, false);
+
+  controller.markReady();
+  controller.markReady();
+  assert.equal(await controller.api.whenReady, controller.api);
+  await started;
+  assert.equal(openCount, 1);
+  completeOpen(application);
+  assert.deepEqual(await Promise.all([first, second]), [application, application]);
+  assert.equal(controller.api.status, "ready");
+});
+
+test("error reporting preserves a startup failure even if UI services are unavailable", (t) => {
+  const previousGame = globalThis.game;
+  const previousUi = globalThis.ui;
+  const previousError = console.error;
+  const previousWarn = console.warn;
+  const logged = [];
+  globalThis.game = {
+    i18n: {
+      format() {
+        throw new Error("Localization is unavailable.");
+      },
+    },
+  };
+  globalThis.ui = {
+    notifications: {
+      error() {
+        throw new Error("Notifications are unavailable.");
+      },
+    },
+  };
+  console.error = (...values) => {
+    logged.push(values);
+  };
+  console.warn = () => {};
+  t.after(() => {
+    if (previousGame === undefined) delete globalThis.game;
+    else globalThis.game = previousGame;
+    if (previousUi === undefined) delete globalThis.ui;
+    else globalThis.ui = previousUi;
+    console.error = previousError;
+    console.warn = previousWarn;
+  });
+
+  const original = new Error("Registration failed.");
+  assert.doesNotThrow(() => reportError("Initialization", original));
+  assert.equal(logged[0].at(-1), original);
+});
+
+test("an initialization failure rejects waiting callers and cannot become ready", async () => {
+  let opened = false;
+  const controller = createApiController(() => {
+    opened = true;
+  });
+  const expected = new Error("Template loading failed");
+  const waitingOpen = assert.rejects(controller.api.open(), (error) => error === expected);
+  const waitingReady = assert.rejects(controller.api.whenReady, (error) => error === expected);
+
+  controller.fail(expected);
+  controller.markReady();
+  await Promise.all([waitingOpen, waitingReady]);
+  assert.equal(controller.api.status, "failed");
+  assert.equal(controller.api.error, expected);
+  assert.equal(opened, false);
+});
+
+test("a window-opening failure can be retried without corrupting readiness", async () => {
+  let attempts = 0;
+  const application = { id: "recovered" };
+  const controller = createApiController(() => {
+    attempts += 1;
+    if (attempts === 1) throw new Error("Rendering failed");
+    return application;
+  });
+  controller.markReady();
+
+  await assert.rejects(controller.api.open(), /Rendering failed/);
+  assert.equal(await controller.api.open(), application);
+  assert.equal(attempts, 2);
+  assert.equal(controller.api.ready, true);
+});
+
+test("the public API reports the installed package version", (t) => {
+  const previous = globalThis.game;
+  const controller = createApiController(() => {});
+  globalThis.game = {
+    modules: new Map([[controller.api.id, { version: "2.3.4" }]]),
+  };
+  t.after(() => {
+    if (previous === undefined) delete globalThis.game;
+    else globalThis.game = previous;
+  });
+  assert.equal(controller.api.version, "2.3.4");
+});
+
+test("the settings application manages the real client debug setting", async (t) => {
+  const previousGame = globalThis.game;
+  const previousFoundry = globalThis.foundry;
+  let debug = false;
+  const writes = [];
+  const renders = [];
+  class ApplicationV2 {
+    async _prepareContext() {
+      return { inherited: true };
+    }
+    async render(options) {
+      renders.push(options);
+      return this;
+    }
+  }
+  globalThis.foundry = {
+    applications: { api: { ApplicationV2, HandlebarsApplicationMixin: (Base) => class extends Base {} } },
+  };
+  globalThis.game = {
+    modules: new Map([[MODULE_ID, { version: "14.0.0", bugs: "https://github.com/example/renamed-module/issues" }]]),
+    settings: {
+      get(namespace, key) {
+        assert.equal(namespace, MODULE_ID);
+        assert.equal(key, "debug");
+        return debug;
+      },
+      async set(namespace, key, value) {
+        writes.push({ namespace, key, value });
+        debug = value;
+        return value;
+      },
+    },
+  };
+  t.after(() => {
+    if (previousGame === undefined) delete globalThis.game;
+    else globalThis.game = previousGame;
+    if (previousFoundry === undefined) delete globalThis.foundry;
+    else globalThis.foundry = previousFoundry;
+  });
+
+  const { ModuleSettingsApplication } = await import("../src/scripts/applications/module-settings.js");
+  const application = new ModuleSettingsApplication();
+  const context = await application._prepareContext({});
+  assert.equal(context.inherited, true);
+  assert.equal(context.moduleTitle, MODULE_TITLE);
+  assert.equal(context.enabled, false);
+  assert.equal(context.issueTrackerUrl, "https://github.com/example/renamed-module/issues");
+  assert.equal(context.labels.reportIssue, translationKey("Settings.ReportIssue"));
+  assert.equal(context.labels.toggle, translationKey("Application.EnableDebug"));
+  assert.equal(ModuleSettingsApplication.DEFAULT_OPTIONS.id, `${MODULE_ID}-settings`);
+  assert.equal(ModuleSettingsApplication.PARTS.content.template, `${MODULE_PATH}/templates/module-settings.hbs`);
+
+  let prevented = false;
+  const button = { disabled: false };
+  await ModuleSettingsApplication.toggleDebug.call(application, { preventDefault: () => (prevented = true) }, button);
+  assert.equal(prevented, true);
+  assert.equal(button.disabled, false);
+  assert.deepEqual(writes, [{ namespace: MODULE_ID, key: "debug", value: true }]);
+  assert.deepEqual(renders, [{ force: false }]);
+  const refreshed = await application._prepareContext({});
+  for (const bugs of [undefined, "invalid", "javascript:void(0)"]) {
+    globalThis.game.modules.get(MODULE_ID).bugs = bugs;
+    assert.equal((await application._prepareContext({})).issueTrackerUrl, null);
+  }
+  assert.equal(refreshed.enabled, true);
+  assert.equal(refreshed.labels.toggle, translationKey("Application.DisableDebug"));
+});
+
+test("the fallback preserves method context, arguments, return values, and an inherited method", (t) => {
+  const prototype = {
+    multiply(value) {
+      return this.factor * value;
+    },
+  };
+  const target = Object.assign(Object.create(prototype), { factor: 3 });
+  globalThis.__moduleTemplateTest = target;
+  t.after(() => {
+    delete globalThis.__moduleTemplateTest;
+  });
+
+  LibWrapperFallback.register(
+    "test",
+    "__moduleTemplateTest.multiply",
+    function (wrapped, value) {
+      assert.equal(this, target);
+      return wrapped(value + 1) + 2;
+    },
+    "WRAPPER",
+  );
+
+  assert.equal(target.multiply(2), 11);
+  assert.equal(prototype.multiply.call({ factor: 2 }, 2), 4);
+});
+
+test("the fallback handles a quoted getter and setter without altering the other accessor", (t) => {
+  const target = {
+    value: 2,
+    get ["sample.value"]() {
+      return this.value;
+    },
+    set ["sample.value"](value) {
+      this.value = value;
+    },
+  };
+  globalThis.__moduleTemplateTest = target;
+  t.after(() => {
+    delete globalThis.__moduleTemplateTest;
+  });
+
+  LibWrapperFallback.register(
+    "test",
+    "__moduleTemplateTest['sample.value']",
+    function (wrapped) {
+      return wrapped() * 2;
+    },
+    "WRAPPER",
+  );
+  LibWrapperFallback.register(
+    "test",
+    '__moduleTemplateTest["sample.value"]#set',
+    function (wrapped, value) {
+      return wrapped(value + 1);
+    },
+    "WRAPPER",
+  );
+
+  target["sample.value"] = 4;
+  assert.equal(target.value, 5);
+  assert.equal(target["sample.value"], 10);
+  assert.throws(() => LibWrapperFallback.register("test", "__moduleTemplateTest.missing", () => {}), /missing/);
+});
+
+test("real libWrapper is preferred without creating a fallback registration", (t) => {
+  const previous = globalThis.libWrapper;
+  const real = { is_fallback: false, register() {} };
+  globalThis.libWrapper = real;
+  t.after(() => {
+    if (previous === undefined) delete globalThis.libWrapper;
+    else globalThis.libWrapper = previous;
+  });
+
+  assert.equal(getLibWrapper(), real);
+  delete globalThis.libWrapper;
+  assert.equal(getLibWrapper(), LibWrapperFallback);
+});
+
+test("template helpers use the module namespace and preserve existing registrations", (t) => {
+  const original = globalThis.Handlebars;
+  t.after(() => {
+    if (original === undefined) delete globalThis.Handlebars;
+    else globalThis.Handlebars = original;
+  });
+  const core = (text) => text;
+  const registry = { localize: core };
+  globalThis.Handlebars = { helpers: registry, registerHelper: (helpers) => Object.assign(registry, helpers) };
+  HandlebarsHelpers.register();
+  assert.deepEqual(registry, { localize: core });
+
+  class CustomHelpers extends HandlebarsHelpers {
+    static helpers = { localize: (text) => text.toUpperCase() };
+  }
+  CustomHelpers.register();
+  CustomHelpers.register();
+  const key = `${MODULE_ID}-localize`;
+  assert.equal(registry[key]("hello"), "HELLO");
+  assert.equal(registry.localize, core);
+
+  class ConflictingHelpers extends HandlebarsHelpers {
+    static helpers = { fresh: core, localize: core };
+  }
+  assert.throws(() => ConflictingHelpers.register(), /already registered/);
+  assert.equal(registry[key], CustomHelpers.helpers.localize);
+  assert.equal(Object.hasOwn(registry, `${MODULE_ID}-fresh`), false);
+});
+
+test("owned moves and recipient decisions conserve inventory, including a retry after a lost commit", async (t) => {
+  const { AsyncLocalStorage } = await import("node:async_hooks");
+  const { initiateTransfer, registerTransferSocket } = await import("../src/scripts/features/transfers.js");
+  const { registerTransferUI } = await import("../src/scripts/features/transfer-ui.js");
+  const session = new AsyncLocalStorage();
+  const sender = { id: "alice", active: true, can: () => true };
+  const receiver = { id: "bob", active: true, can: () => true };
+  const users = [sender, receiver];
+  users.get = (id) => users.find((user) => user.id === id);
+  const documents = new Map();
+  const preferences = {
+    excludedItemTypes: "",
+    bypassConfirmForOwnedActors: true,
+    askQuantityOnMove: true,
+    enableGmLessTransfers: true,
+    autoMergeStacks: true,
+    showNotifications: false,
+  };
+  const flags = new Map();
+  for (const user of users) {
+    user.getFlag = (_scope, key) => flags.get(user.id + key);
+    user.unsetFlag = async (_scope, key) => flags.delete(user.id + key);
+    user.query = (action, payload) => {
+      const caller = session.getStore();
+      if (loseCommit && action.endsWith(".TRANSFER_COMMIT")) {
+        loseCommit = false;
+        return Promise.reject(new Error("Lost commit"));
+      }
+      return session.run(user, () => globalThis.CONFIG.queries[action](payload, { user: caller }));
+    };
+  }
+  function actor(id, owner) {
+    const actor = {
+      id,
+      uuid: "Actor." + id,
+      documentName: "Actor",
+      name: id,
+      items: [],
+      owner,
+      testUserPermission(user) {
+        return this.owner === user;
+      },
+      get isOwner() {
+        return this.owner === session.getStore();
+      },
+    };
+    actor.items.get = (key) => actor.items.find((item) => item.id === key);
+    documents.set(actor.uuid, actor);
+    return actor;
+  }
+  function makeItem(actor, id, count) {
+    const item = {
+      id,
+      uuid: actor.uuid + ".Item." + id,
+      documentName: "Item",
+      parent: actor,
+      type: "loot",
+      name: "Rope",
+      system: { count },
+      getFlag(_scope, key) {
+        return flags.get(this.uuid + key);
+      },
+      async setFlag(_scope, key, value) {
+        assert.ok(actor.isOwner);
+        flags.set(this.uuid + key, value);
+      },
+      async unsetFlag(_scope, key) {
+        flags.delete(this.uuid + key);
+      },
+      toObject() {
+        return { name: this.name, system: { ...this.system } };
+      },
+    };
+    documents.set(item.uuid, item);
+    actor.items.push(item);
+    return item;
+  }
+  const source = actor("source", sender);
+  const target = actor("target", sender);
+  const item = makeItem(source, "rope", 6);
+  const other = makeItem(target, "rope2", 1);
+  let onMessage,
+    delivery,
+    accept = false,
+    loseCommit = false,
+    confirmations = 0,
+    credits = 0,
+    apiMoves = 0;
+  let amount = 2;
+  const game = {
+    get user() {
+      return session.getStore();
+    },
+    users,
+    settings: { get: (_namespace, key) => preferences[key] },
+    i18n: { format: (key) => key },
+    socket: {
+      on: (_channel, fn) => {
+        onMessage = fn;
+      },
+      emit: (_channel, msg) => {
+        delivery = session.run(receiver, () => onMessage(msg));
+      },
+    },
+    itempiles: {
+      API: {
+        ITEM_QUANTITY_ATTRIBUTE: "system.count",
+        getItemQuantity: (i) => i.system.count,
+        isValidItemPile: () => false,
+        isItemInvalid: () => false,
+        canItemStack: () => true,
+        findSimilarItem: (items) => items[0],
+        transferItems: async (a, b, entries) => {
+          assert.equal(a, source);
+          assert.equal(b, target);
+          assert.deepEqual(entries, [{ _id: item.id, quantity: amount }]);
+          apiMoves++;
+          return entries;
+        },
+      },
+    },
+  };
+  const hooks = new Map();
+  const globals = {
+    Hooks: { on: (name, handler) => hooks.set(name, handler) },
+    game,
+    CONFIG: { queries: {} },
+    ui: { notifications: { warn() {}, info() {}, error() {} } },
+    document: { addEventListener() {}, createElement: () => ({ append() {}, outerHTML: "<section></section>" }) },
+    foundry: {
+      utils: {
+        randomID: () => "abcdefghijklmnop",
+        fromUuidSync: (id) => documents.get(id),
+        escapeHTML: (s) => s,
+        hasProperty: (i) => i.system.count !== undefined,
+        setProperty: (data, _path, n) => {
+          data.system.count = n;
+        },
+      },
+      applications: {
+        api: {
+          DialogV2: {
+            prompt: async () => amount,
+            confirm: async () => {
+              confirmations++;
+              return accept;
+            },
+          },
+        },
+      },
+      documents: {
+        modifyBatch: async (ops) =>
+          ops.map((op) => {
+            if (op.documentName === "User") {
+              assert.equal(session.getStore(), receiver);
+              const data = op.updates[0];
+              const key = Object.keys(data).find((key) => key.startsWith("flags."));
+              flags.set(receiver.id + key.slice(("flags." + MODULE_ID + ".").length), data[key]);
+              credits++;
+              return [receiver];
+            }
+            assert.ok(op.parent.isOwner);
+            if (op.action === "create") return [makeItem(op.parent, "new", op.data[0].system.count)];
+            if (op.action === "delete") {
+              const removed = op.parent.items.get(op.ids[0]);
+              op.parent.items.splice(op.parent.items.indexOf(removed), 1);
+              documents.delete(removed.uuid);
+              flags.delete(removed.uuid + "pending");
+              return [removed];
+            }
+            const data = op.updates[0];
+            const updated = op.parent.items.get(data._id);
+            updated.system.count = data["system.count"];
+            if (Object.hasOwn(data, "flags." + MODULE_ID + ".-=pending")) flags.delete(updated.uuid + "pending");
+            return [updated];
+          }),
+      },
+    },
+  };
+  const previous = new Map(Object.keys(globals).map((key) => [key, globalThis[key]]));
+  Object.assign(globalThis, globals);
+  t.after(() => {
+    moduleSocket.dispose();
+    for (const [k, v] of previous) {
+      if (v === undefined) delete globalThis[k];
+      else globalThis[k] = v;
+    }
+  });
+  registerTransferSocket();
+  registerTransferUI();
+  moduleSocket.activate();
+  const move = () => session.run(sender, () => initiateTransfer(item, target));
+
+  users.activeGM = { active: true, isGM: true };
+  const drop = (actor, uuid) =>
+    session.run(sender, () => hooks.get("dropActorSheetData")(actor, {}, { type: "Item", uuid }));
+  assert.equal(drop(target, "Item.world-item"), undefined);
+  assert.equal(drop(source, item.uuid), undefined);
+  preferences.excludedItemTypes = " spell, LOOT ";
+  assert.equal(drop(target, item.uuid), undefined);
+  preferences.excludedItemTypes = "";
+  assert.equal(drop(target, item.uuid), false);
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(apiMoves, 1);
+  users.activeGM = null;
+  preferences.autoMergeStacks = false;
+  assert.equal(await move(), true);
+  assert.equal(target.items.length, 2);
+  assert.equal(item.system.count, 4);
+  assert.equal(other.system.count, 1);
+  preferences.autoMergeStacks = true;
+  target.owner = receiver;
+  preferences.enableGmLessTransfers = false;
+  assert.equal(await move(), false);
+  preferences.enableGmLessTransfers = true;
+  receiver.active = false;
+  assert.equal(await move(), false);
+  receiver.active = true;
+  const requestedAmount = amount;
+  amount = 999;
+  assert.equal(await move(), false);
+  amount = requestedAmount;
+  assert.equal(await move(), false);
+  await delivery;
+  assert.equal(flags.size, 0);
+  assert.equal(credits, 0);
+  assert.equal(item.system.count, 4);
+
+  accept = true;
+  loseCommit = true;
+  t.mock.method(console, "error", () => {});
+  assert.equal(await move(), false);
+  await delivery;
+  assert.equal(other.system.count, 3);
+  assert.equal(item.system.count, 4);
+  assert.equal(credits, 1);
+  assert.equal(await move(), true);
+  await delivery;
+  assert.equal(credits, 1);
+  assert.equal(confirmations, 2);
+  assert.equal(item.system.count, 2);
+  assert.equal(flags.size, 0);
+  assert.equal(await move(), true);
+  await delivery;
+  assert.equal(source.items.length, 0);
+  assert.equal(other.system.count, 5);
+  assert.equal(credits, 2);
+  assert.equal(flags.size, 0);
+});

@@ -1,0 +1,107 @@
+/** Item Piles inventory rules and Foundry document operations. @module */
+import { MODULE_ID } from "../constants.js";
+import { getSetting } from "../settings.js";
+
+/** Resolve a world or synthetic token document synchronously for cancellable drop hooks. */
+export function resolveDocument(uuid) {
+  if (typeof uuid !== "string" || uuid.startsWith("Compendium.")) return null;
+  return foundry.utils.fromUuidSync(uuid);
+}
+
+/** Match live, embedded character inventory, including synthetic token actors. */
+export function validItem(item) {
+  if (
+    item?.documentName !== "Item" ||
+    item.parent?.documentName !== "Actor" ||
+    item.parent.pack ||
+    item.parent.items.get(item.id) !== item
+  )
+    return false;
+  const excluded = getSetting("excludedItemTypes")
+    .split(",")
+    .map((type) => type.trim().toLowerCase());
+  return !excluded.includes(item.type.toLowerCase()) && !game.itempiles.API.isItemInvalid(item);
+}
+
+/** Leave Item Piles' own pile, vault and merchant drops to the dependency. */
+export function canTransfer(item, target) {
+  return (
+    target?.documentName === "Actor" &&
+    !target.pack &&
+    validItem(item) &&
+    item.parent.uuid !== target.uuid &&
+    !game.itempiles.API.isValidItemPile(item.parent) &&
+    !game.itempiles.API.isValidItemPile(target)
+  );
+}
+
+/** Read the configured quantity, treating items without that field as individual items. */
+export function quantity(item) {
+  const api = game.itempiles.API;
+  const path = api.ITEM_QUANTITY_ATTRIBUTE;
+  if (!path || !foundry.utils.hasProperty(item, path)) return 1;
+  return api.getItemQuantity(item);
+}
+
+/** Require a positive whole number that the source can supply. */
+export function available(item, amount) {
+  return Number.isSafeInteger(amount) && amount > 0 && amount <= quantity(item);
+}
+
+/** Select an active player owner, preferring the user assigned to the character. */
+export function recipientFor(target) {
+  const owners = game.users.filter((user) => user.active && !user.isGM && target.testUserPermission(user, "OWNER"));
+  return (
+    owners.find((user) => user.character?.uuid === target.uuid) ?? owners.sort((a, b) => a.id.localeCompare(b.id))[0]
+  );
+}
+
+/** Generate the source half of an inventory move, removing its reservation on commit. */
+export function debitOperation(item, amount) {
+  const remaining = quantity(item) - amount;
+  if (!remaining) return { action: "delete", documentName: "Item", parent: item.parent, ids: [item.id] };
+  return {
+    action: "update",
+    documentName: "Item",
+    parent: item.parent,
+    updates: [
+      {
+        _id: item.id,
+        [game.itempiles.API.ITEM_QUANTITY_ATTRIBUTE]: remaining,
+        [`flags.${MODULE_ID}.-=pending`]: null,
+      },
+    ],
+  };
+}
+
+/** Build a target mutation using the active system's comparison and quantity rules. */
+export function creditOperation(item, target, amount, merge) {
+  const api = game.itempiles.API;
+  const path = api.ITEM_QUANTITY_ATTRIBUTE;
+  const data = item.toObject();
+  delete data._id;
+  if (data.flags) delete data.flags[MODULE_ID];
+  const hasQuantity = path && foundry.utils.hasProperty(data, path);
+  if (hasQuantity) foundry.utils.setProperty(data, path, amount);
+  if (hasQuantity && merge && api.canItemStack(item, target)) {
+    const candidates = target.items.filter(
+      (other) => !other.getFlag(MODULE_ID, "pending") && api.canItemStack(other, target),
+    );
+    const match = api.findSimilarItem(candidates, data);
+    if (match)
+      return {
+        action: "update",
+        documentName: "Item",
+        parent: target,
+        updates: [{ _id: match.id, [path]: quantity(match) + amount }],
+      };
+  }
+  return { action: "create", documentName: "Item", parent: target, data: [data] };
+}
+
+/** Reject a batch canceled by a document hook before acknowledging a transfer. */
+export async function writeBatch(operations) {
+  const results = await foundry.documents.modifyBatch(operations);
+  if (results?.length !== operations.length || results.some((docs) => !docs?.length))
+    throw new Error("Inventory write canceled");
+}

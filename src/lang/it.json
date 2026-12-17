@@ -1,0 +1,84 @@
+{
+  "__MODULE_ID__": {
+    "Settings": {
+      "ReportIssue": "Segnala un problema",
+      "Debug": {
+        "Name": "Attiva il log di debug",
+        "Hint": "Mostra i messaggi diagnostici del modulo nella console del browser."
+      },
+      "Reset": {
+        "Name": "Ripristina i valori predefiniti",
+        "Label": "Ripristina le impostazioni",
+        "Confirm": "Ripristina",
+        "Cancel": "Annulla",
+        "Prompt": "Ripristinare le impostazioni visibili del modulo? Le impostazioni del mondo riguardano tutti i giocatori. Salva le altre modifiche prima di continuare."
+      },
+      "bypassConfirmForOwnedActors": {
+        "Name": "Sposta subito tra attori di tua proprietà",
+        "Hint": "Salta la conferma quando possiedi entrambi gli attori."
+      },
+      "askQuantityOnMove": {
+        "Name": "Chiedi la quantità",
+        "Hint": "Scegli quanti oggetti spostare da una pila."
+      },
+      "autoMergeStacks": {
+        "Name": "Unisci le pile compatibili",
+        "Hint": "Applica le regole di Item Piles per unire gli oggetti a destinazione."
+      },
+      "enableGmLessTransfers": {
+        "Name": "Consenti i doni senza GM",
+        "Hint": "I proprietari connessi possono completare i trasferimenti confermati anche quando il GM è assente."
+      },
+      "excludedItemTypes": {
+        "Name": "Tipi di oggetti esclusi",
+        "Hint": "Inserisci gli identificativi dei tipi di oggetto del sistema separati da virgole."
+      },
+      "showNotifications": {
+        "Name": "Mostra le notifiche dei trasferimenti",
+        "Hint": "Segnala le richieste, i completamenti e i rifiuti ai giocatori di questo mondo."
+      },
+      "showGiveTo": {
+        "Name": "Mostra «Dai a…»",
+        "Hint": "Attiva l’azione nel menu dell’inventario e la scorciatoia Maiusc + clic destro."
+      }
+    },
+    "Application": {
+      "Title": "Impostazioni del modulo",
+      "Description": "Gestisci la diagnostica del modulo su questo client.",
+      "DebugLabel": "Log di debug",
+      "Enabled": "Attivo",
+      "Disabled": "Disattivo",
+      "EnableDebug": "Attiva il log di debug",
+      "DisableDebug": "Disattiva il log di debug",
+      "Note": "Salvato su questo client."
+    },
+    "Warnings": {
+      "LibWrapperFallback": "È attivo il supporto di base per libWrapper. Attiva libWrapper per migliorare la compatibilità con gli altri moduli."
+    },
+    "Errors": {
+      "Operation": "Operazione «{operation}» non riuscita. Consulta la console del browser per i dettagli."
+    },
+    "Transfer": {
+      "Move": "Trasferisci oggetto",
+      "GiveTo": "Dai a…",
+      "Target": "Attore destinatario",
+      "Quantity": "Quante unità di {item} vuoi spostare?",
+      "Continue": "Continua",
+      "Offer": "Trasferire {quantity} × {item} da {source} a {target}?",
+      "Accept": "Accetta",
+      "Decline": "Rifiuta",
+      "Requested": "In attesa della conferma del destinatario.",
+      "Completed": "Trasferimento completato.",
+      "Declined": "Il destinatario ha rifiutato il trasferimento.",
+      "Expired": "Richiesta scaduta. Quando entrambi i giocatori sono connessi, ripeti il trasferimento verso lo stesso attore per riprenderlo.",
+      "Interrupted": "Trasferimento interrotto. Ripetilo verso lo stesso attore per riprenderlo.",
+      "Disabled": "Questo mondo richiede un GM connesso per i doni.",
+      "Offline": "Il destinatario deve essere connesso e proprietario dell’attore di destinazione.",
+      "QueryPermission": "Il destinatario deve avere il permesso di inviare richieste agli altri utenti di Foundry.",
+      "Busy": "È già in corso un trasferimento per questo oggetto.",
+      "Resume": "Questo oggetto ha un trasferimento in sospeso. Il mittente originale può riprenderlo scegliendo la stessa destinazione.",
+      "Changed": "L’oggetto, la quantità o i permessi sono cambiati. Controlla entrambi gli inventari.",
+      "NoTargets": "Nessun attore disponibile può ricevere questo oggetto."
+    }
+  }
+}

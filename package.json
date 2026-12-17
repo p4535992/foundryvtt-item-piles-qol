@@ -1,0 +1,67 @@
+{
+  "name": "item-piles-qol",
+  "version": "14.0.0",
+  "description": "A Quality of Life module based on Item Piles for seamless, system-agnostic item moving between owned character sheets and GM-less player-to-player transfers with confirmation prompts.",
+  "private": true,
+  "type": "module",
+  "main": "module.js",
+  "license": "SEE LICENSE IN LICENSE",
+  "author": "p4535992",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/p4535992/foundryvtt-item-piles-qol.git"
+  },
+  "homepage": "https://github.com/p4535992/foundryvtt-item-piles-qol#readme",
+  "bugs": {
+    "url": "https://github.com/p4535992/foundryvtt-item-piles-qol/issues"
+  },
+  "engines": {
+    "node": ">=24.14.1 <25"
+  },
+  "packageManager": "npm@11.9.0",
+  "scripts": {
+    "dev": "node build/build.js --mode development",
+    "watch": "node build/build.js --mode development --watch",
+    "hot": "vite --host 127.0.0.1",
+    "build": "node build/build.js --mode production",
+    "stage": "node build/build.js --mode stage",
+    "clean": "node build/clean.js",
+    "lint": "eslint . && npm run lint:json",
+    "lint:json": "node build/check-source.js",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "node --test",
+    "check": "npm run lint && npm run format:check && npm run types:check && npm run docs:check && npm test && npm run build && node build/check-dist.js",
+    "verify:package": "node build/verify-package.js",
+    "release:prepare": "node build/release.js",
+    "link": "node build/link.js",
+    "foundry": "node build/foundry.js",
+    "pack": "node build/packs.js pack",
+    "unpack": "node build/packs.js unpack",
+    "rename-module": "node build/rename.js",
+    "upstream:check": "node build/upstream.js",
+    "types": "tsc -p jsconfig.json",
+    "types:check": "npm run types && tsc -p jsconfig.validation.json",
+    "docs": "typedoc --options typedoc.json --treatWarningsAsErrors false",
+    "docs:check": "typedoc --options typedoc.json",
+    "format:staged": "lint-staged",
+    "prepare": "node build/install-git-hooks.js"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@foundryvtt/foundryvtt-cli": "3.0.5",
+    "@types/node": "24.12.0",
+    "eslint": "10.15.0",
+    "globals": "17.14.0",
+    "lint-staged": "17.7.0",
+    "prettier": "3.8.3",
+    "sass": "1.99.0",
+    "typedoc": "0.28.15",
+    "typescript": "5.9.3",
+    "vite": "8.0.10"
+  },
+  "lint-staged": {
+    "*": "prettier --write --ignore-unknown"
+  }
+}

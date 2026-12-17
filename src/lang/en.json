@@ -1,0 +1,84 @@
+{
+  "__MODULE_ID__": {
+    "Settings": {
+      "ReportIssue": "Report an issue",
+      "Debug": {
+        "Name": "Enable debug logging",
+        "Hint": "Write additional module messages to this browser's console. Foundry's global hook debugging is unchanged."
+      },
+      "Reset": {
+        "Name": "Restore defaults",
+        "Label": "Reset settings to default",
+        "Confirm": "Reset settings",
+        "Cancel": "Cancel",
+        "Prompt": "Restore this module’s visible settings to their defaults? World settings affect everyone. Personal settings apply to your user or browser. Save other pending edits before continuing."
+      },
+      "bypassConfirmForOwnedActors": {
+        "Name": "Move between owned actors immediately",
+        "Hint": "Skip the confirmation when you own both actors."
+      },
+      "askQuantityOnMove": {
+        "Name": "Ask for a quantity",
+        "Hint": "Choose how many items to move from a stack."
+      },
+      "autoMergeStacks": {
+        "Name": "Merge matching stacks",
+        "Hint": "Use Item Piles stacking rules at the destination."
+      },
+      "enableGmLessTransfers": {
+        "Name": "Allow gifts without a GM",
+        "Hint": "Allow online owners to complete confirmed transfers while the GM is offline."
+      },
+      "excludedItemTypes": {
+        "Name": "Additional excluded item types",
+        "Hint": "Enter system item type IDs separated by commas."
+      },
+      "showNotifications": {
+        "Name": "Show transfer notifications",
+        "Hint": "Display requests, completions and declines on this world’s clients."
+      },
+      "showGiveTo": {
+        "Name": "Show Give to…",
+        "Hint": "Enable the inventory context action and its Shift + right-click shortcut."
+      }
+    },
+    "Application": {
+      "Title": "Module settings",
+      "Description": "Manage this module's diagnostics for your current client.",
+      "DebugLabel": "Debug logging",
+      "Enabled": "Enabled",
+      "Disabled": "Disabled",
+      "EnableDebug": "Enable debug logging",
+      "DisableDebug": "Disable debug logging",
+      "Note": "Saved for this client."
+    },
+    "Warnings": {
+      "LibWrapperFallback": "This module is using its basic libWrapper fallback. Enable the libWrapper module to improve compatibility with other modules."
+    },
+    "Errors": {
+      "Operation": "{operation} failed. See the browser console for details."
+    },
+    "Transfer": {
+      "Move": "Transfer item",
+      "GiveTo": "Give to…",
+      "Target": "Recipient actor",
+      "Quantity": "How many {item} would you like to move?",
+      "Continue": "Continue",
+      "Offer": "Move {quantity} × {item} from {source} to {target}?",
+      "Accept": "Accept",
+      "Decline": "Decline",
+      "Requested": "Waiting for the recipient to confirm.",
+      "Completed": "Transfer complete.",
+      "Declined": "The recipient declined the transfer.",
+      "Expired": "The request timed out. Once both players are online, repeat the transfer to the same actor to resume.",
+      "Interrupted": "Transfer interrupted. Repeat the transfer to the same actor to resume.",
+      "Disabled": "This world requires an active GM for gifts.",
+      "Offline": "The recipient must be online and own the target actor.",
+      "QueryPermission": "The recipient needs Foundry’s permission to query other users.",
+      "Busy": "A transfer is already in progress for this item.",
+      "Resume": "This item has a pending transfer. The original sender can resume it by choosing the same destination.",
+      "Changed": "The item, quantity or permissions changed. Check both inventories.",
+      "NoTargets": "No eligible recipient actors are available."
+    }
+  }
+}

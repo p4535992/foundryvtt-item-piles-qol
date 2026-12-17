@@ -1,0 +1,54 @@
+{
+  "id": "item-piles-qol",
+  "title": "Item Piles QoL",
+  "description": "A Quality of Life module based on Item Piles for seamless, system-agnostic item moving between owned character sheets and GM-less player-to-player transfers with confirmation prompts.",
+  "version": "14.0.0",
+  "authors": [
+    {
+      "name": "p4535992",
+      "url": "https://github.com/p4535992",
+      "discord": "",
+      "twitter": "",
+      "patreon": "",
+      "github": "p4535992",
+      "ko-fi": "",
+      "reddit": "",
+      "email": ""
+    }
+  ],
+  "socket": true,
+  "languages": [
+    {
+      "lang": "en",
+      "name": "English",
+      "path": "lang/en.json"
+    },
+    {
+      "lang": "it",
+      "name": "Italiano",
+      "path": "lang/it.json"
+    }
+  ],
+  "packs": [],
+  "esmodules": ["module.js"],
+  "styles": ["styles/module.css"],
+  "compatibility": {
+    "minimum": "14",
+    "verified": "14",
+    "maximum": "14"
+  },
+  "url": "https://github.com/p4535992/foundryvtt-item-piles-qol",
+  "manifest": "https://github.com/p4535992/foundryvtt-item-piles-qol/releases/latest/download/module.json",
+  "download": "https://github.com/p4535992/foundryvtt-item-piles-qol/releases/download/14.0.0/module.zip",
+  "readme": "https://github.com/p4535992/foundryvtt-item-piles-qol/blob/main/README.md",
+  "changelog": "https://github.com/p4535992/foundryvtt-item-piles-qol/blob/main/CHANGELOG.md",
+  "bugs": "https://github.com/p4535992/foundryvtt-item-piles-qol/issues",
+  "relationships": {
+    "requires": [
+      {
+        "id": "item-piles",
+        "type": "module"
+      }
+    ]
+  }
+}
