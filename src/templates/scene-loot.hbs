@@ -1,0 +1,27 @@
+<section data-scene-loot>
+    <label>
+        {{ choiceLabel }}
+        <select name="pile" required>
+            {{#each choices}}
+            <option value="{{ inventory }}">{{ name }}</option>
+            {{/each}}
+        </select>
+    </label>
+    <p>
+        <strong>{{ listLabel }}</strong>
+    </p>
+    <ul>
+        {{#each rows}}
+        <li data-omit-destination="{{ inventory }}">{{ name }}{{#if cleanup}} · {{../cleanupLabel}}{{/if}}</li>
+        {{/each}}
+    </ul>
+    {{#if split}}
+    {{#each choices}}
+    {{#unless shareItems}}
+    <p data-pile-notice="{{ inventory }}" hidden>{{../currencyLabel}}</p>
+    {{/unless}} {{#if cleanup}}
+    <p data-pile-notice="{{ inventory }}" hidden>{{../cleanupLabel}}</p>
+    {{/if}}
+    {{/each}}
+    {{/if}}
+</section>

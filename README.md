@@ -1,31 +1,43 @@
 # Item Piles QoL
 
-Move items between character sheets in Foundry VTT 14. Drop an inventory item onto another actor’s sheet or visible token. When you own both actors, the chosen quantity moves immediately. When another player owns the destination, that player sees the item, quantity and actors and can accept or decline.
+Item Piles QoL adds two independent features to Item Piles on Foundry VTT 14. **Transfers** moves selected gear between owned actors and helps players finish interrupted gifts. **Scene Loot** lets a GM collect or distribute loot using selected tokens.
 
 ## Set up
 
 Enable **Item Piles**, the Item Piles integration for your game system and **Item Piles QoL** in the world. For a local installation, run `npm ci` and `npm run build`, then install the resulting `dist/item-piles-qol` directory under Foundry’s `Data/modules`. [Item Piles and system integrations](https://foundryvtt.com/packages/item-piles)
 
-## Transfer an item
+## Transfers
 
-- Drag an item from an actor you own. A stack opens a quantity picker. Canceling leaves both inventories intact.
-- Use **Give to…** in supported inventory context menus, or **Shift + right-click** an inventory row to choose a visible actor. Token drops also work with synthetic actors.
-- For a gift, keep both players connected until the transfer completes. The module prefers the online owner whose assigned character is the target. An accepted gift can complete without a GM. The recipient needs Foundry’s **Query Other Users** permission.
-- If a transfer is interrupted, reconnect both players and repeat the drop from the original item onto the same actor. An accepted transfer with a recorded delivery resumes with its original quantity. Leave the source stack intact until completion.
+- **Move several items.** Open an owned actor sheet’s header menu and choose **Move selection**. Pick an owned destination, check the items, adjust each quantity and confirm once. This uses Item Piles stacking rules and requires an online GM. Use the system’s own sheet for bags and their contents.
+- **Move one item.** Drag an item from an owned actor onto another sheet. QoL handles ordinary sheet drops where enabled. PF2e and SF2e handle their own drops. If another sheet supplies its own inventory moves, turn off **Handle drops between sheets** and keep the selection tool.
+- **Give an item.** Drop it onto a token to use Item Piles. The Item Piles companion for D&D 5e also provides an inventory gift action. On supported sheets without a native gift action, the item menu, item sheet header or **Shift + right-click** can open the Item Piles gift picker. Native actions follow Item Piles settings.
+- **Resume a QoL gift.** Reconnect both owners, open the original item’s sheet and choose **Resume transfer** in the header menu. The action also appears in supported item context menus. It uses the original destination and receipt, including after the GM disables Transfers. QoL gifts between sheets can complete without a GM when permitted. The recipient needs Foundry’s **Query Other Users** permission.
 
 Item Piles handles exclusions and item similarity for the active system. Drops from the world Items directory, drops within the same actor and interactions with Item Piles merchants, vaults and piles retain their usual handling.
 
+## Scene Loot
+
+The GM can enable **Scene Loot** in world settings and reload Foundry. Open the **Token Controls** toolbar on the active scene.
+
+- **Collect into one pile.** Select the source piles or containers, click the tool and choose the destination pile. Review the sources, including any that Item Piles may remove when empty. A selected destination is excluded from the sources automatically.
+- **Split among selected tokens.** Select the recipients, click the tool and choose a nonempty pile with splitting enabled. You can also select the pile beforehand to prefill the choice. Review the names and confirm. Item Piles applies the pile’s sharing rules and handles leftover quantities.
+
+Linked tokens that use the same inventory count once. Unlinked tokens keep their individual inventories. Scene Loot works with Transfers disabled and leaves ordinary Item Piles controls available.
+
 ## World settings
 
-| Setting                       | Default | Effect                                                                                     |
-| ----------------------------- | ------- | ------------------------------------------------------------------------------------------ |
-| `bypassConfirmForOwnedActors` | On      | Skip confirmation when moving between two actors you own.                                  |
-| `askQuantityOnMove`           | On      | Choose a quantity when moving a stack. Turn off to move the full stack.                    |
-| `autoMergeStacks`             | On      | Merge compatible items according to Item Piles rules. Turn off to create a separate stack. |
-| `enableGmLessTransfers`       | On      | Allow gifts while the GM is offline.                                                       |
-| `excludedItemTypes`           | Empty   | Add comma-separated system item type IDs to the Item Piles exclusions.                     |
-| `showNotifications`           | On      | Show transfer requests and outcomes.                                                       |
-| `showGiveTo`                  | On      | Enable the inventory menu action and its shortcut.                                         |
+| Setting                       | Default | Effect                                                                               |
+| ----------------------------- | ------- | ------------------------------------------------------------------------------------ |
+| `enableTransfers`             | On      | Enable QoL transfers in this world. Previously accepted offers can still be resumed. |
+| `enableSceneLoot`             | Off     | Add selection-based loot tools to the GM token toolbar after reload.                 |
+| `handleSheetDrops`            | On      | Handle ordinary inventory drops on sheets without recognized native moves.           |
+| `bypassConfirmForOwnedActors` | On      | Skip confirmation when moving between two actors you own.                            |
+| `askQuantityOnMove`           | On      | Choose a quantity when moving a stack. Turn off to move the full stack.              |
+| `autoMergeStacks`             | On      | Merge compatible items during individual QoL transfers.                              |
+| `enableGmLessTransfers`       | On      | Allow gifts while the GM is offline.                                                 |
+| `excludedItemTypes`           | Empty   | Add comma-separated system item type IDs to the Item Piles exclusions.               |
+| `showNotifications`           | On      | Show transfer requests and outcomes.                                                 |
+| `showGiveTo`                  | On      | Enable the inventory menu action and its shortcut.                                   |
 
 English and Italian translations are included. [Macro API](wiki/api/api.md) · [Runtime and recovery](wiki/runtime.md)
 

@@ -5,8 +5,7 @@
 
 import { markModuleReady, moduleApi } from "../api.js";
 import { MODULE_ID, MODULE_PATH } from "../constants.js";
-import { registerTransferUI } from "../features/transfer-ui.js";
-import { registerTransferSocket } from "../features/transfers.js";
+import { features } from "../features/index.js";
 import { registerSocketHandlers } from "../socket/handlers.js";
 import { registerModuleSocket } from "../module-registry.js";
 import { moduleSocket } from "../socket/module-socket.js";
@@ -18,15 +17,14 @@ import { moduleSocket } from "../socket/module-socket.js";
 export async function onReady() {
   await foundry.applications.handlebars.loadTemplates([`${MODULE_PATH}/templates/module-settings.hbs`]);
   registerSocketHandlers();
-  registerTransferSocket();
   moduleSocket.activate();
   try {
     registerModuleSocket(moduleSocket);
+    for (const feature of features) feature.activate?.();
   } catch (error) {
     moduleSocket.deactivate();
     throw error;
   }
-  registerTransferUI();
   markModuleReady();
   Hooks.callAll(`${MODULE_ID}.ready`, moduleApi);
 }

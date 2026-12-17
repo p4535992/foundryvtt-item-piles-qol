@@ -14,6 +14,7 @@ import { MODULE_ID, MODULE_PATH, MODULE_TITLE, translationKey } from "../src/scr
 import { moduleSocket } from "../src/scripts/socket/module-socket.js";
 import { getLibWrapper, LibWrapperFallback } from "../src/scripts/lib/libwrapper-shim.js";
 import { configureLogging, reportError } from "../src/scripts/logger.js";
+import { sceneLoot } from "../src/scripts/features/scene-loot/index.js";
 
 function createApiController(openApplication) {
   const api = new ModuleApi({ openApplication, socket: null });
@@ -23,6 +24,125 @@ function createApiController(openApplication) {
     fail: (error) => api._failInitialization(error),
   };
 }
+
+test("GM scene tools review distinct inventories, honor cancellation and recheck the scene", async (t) => {
+  const hooks = new Map(),
+    calls = [];
+  let enabled = false,
+    confirm,
+    preview;
+  const actor = (uuid, pile = false) => ({
+    uuid,
+    pile,
+    splitAllEnabled: true,
+    shareItemsEnabled: true,
+    deleteWhenEmpty: false,
+  });
+  const token = (id, actor) => ({ document: { id, name: id, actor } });
+  const chest = token("Chest", actor("Actor.chest", true));
+  const sack = token("Sack", actor("Scene.s.Token.sack.Actor.loot", true));
+  const hero = token("Hero", actor("Actor.hero"));
+  const ally = token("Ally", actor("Scene.s.Token.ally.Actor.hero"));
+  const placeables = [
+    chest,
+    sack,
+    token("Chest2", chest.document.actor),
+    hero,
+    token("Hero2", hero.document.actor),
+    ally,
+  ];
+  const scene = { tokens: new Map(placeables.map(({ document }) => [document.id, document])) };
+  const layer = { placeables, controlled: placeables };
+  const api = {
+    isItemPileLootable: (doc) => doc.actor.pile,
+    isValidItemPile: (doc) => doc.actor.pile,
+    isItemPileEmpty: () => false,
+    getActorFlagData: (actor) => actor,
+    splitItemPileContents: (...args) => {
+      calls.push(["split", ...args]);
+      return {};
+    },
+    combineItemPiles: (...args) => {
+      calls.push(["collect", ...args]);
+      return {};
+    },
+  };
+  const game = {
+    user: { isGM: false },
+    itempiles: { API: api },
+    i18n: { localize: (key) => key },
+    settings: { register() {}, get: (_scope, key) => key === "enableSceneLoot" && enabled },
+  };
+  const globals = {
+    game,
+    canvas: { ready: true, scene, tokens: layer },
+    document: { createElement: () => ({}) },
+    Hooks: { on: (key, fn) => hooks.set(key, fn) },
+    foundry: {
+      applications: {
+        handlebars: {
+          renderTemplate: async (_path, data) => {
+            preview = data;
+            return "<section></section>";
+          },
+        },
+        api: { DialogV2: { prompt: async () => confirm() } },
+      },
+    },
+    ui: { notifications: { warn() {}, info() {} } },
+  };
+  const previous = new Map(Object.keys(globals).map((key) => [key, globalThis[key]]));
+  Object.assign(globalThis, globals);
+  t.after(() => {
+    for (const [key, value] of previous) {
+      if (value === undefined) delete globalThis[key];
+      else globalThis[key] = value;
+    }
+  });
+  sceneLoot.registerSettings();
+  const controls = { tokens: { tools: {} } };
+  const buildTools = () => hooks.get("getSceneControlButtons")(controls);
+  enabled = true;
+  buildTools();
+  assert.deepEqual(controls.tokens.tools, {});
+  game.user.isGM = true;
+  enabled = false;
+  buildTools();
+  assert.deepEqual(controls.tokens.tools, {});
+  enabled = true;
+  buildTools();
+  const collect = controls.tokens.tools[MODULE_ID + "-Collect"].onChange;
+  const split = controls.tokens.tools[MODULE_ID + "-Split"].onChange;
+  confirm = () => null;
+  await collect();
+  assert.equal(calls.length, 0);
+  confirm = () => chest.document.actor.uuid;
+  await Promise.all([collect(), collect()]);
+  assert.deepEqual(calls.shift(), ["collect", chest.document, [sack.document]]);
+  assert.equal(calls.length, 0);
+  assert.deepEqual(
+    preview.rows.map((r) => r.name),
+    ["Chest", "Sack"],
+  );
+  await split();
+  assert.deepEqual(calls.shift(), ["split", chest.document, { targets: [hero.document, ally.document] }]);
+  confirm = () => {
+    chest.document.actor.splitAllEnabled = false;
+    return chest.document.actor.uuid;
+  };
+  await split();
+  assert.equal(calls.length, 0);
+  chest.document.actor.splitAllEnabled = true;
+  confirm = () => {
+    scene.tokens.delete(hero.document.id);
+    return chest.document.actor.uuid;
+  };
+  await split();
+  assert.equal(calls.length, 0);
+  layer.controlled = [];
+  await split();
+  assert.equal(calls.length, 0);
+});
 
 test("lifecycle exposes the public API and active socket after services are ready", async (t) => {
   const previousGame = globalThis.game;
@@ -94,6 +214,8 @@ test("lifecycle exposes the public API and active socket after services are read
     registered.map((entry) => entry.key),
     [
       "debug",
+      "enableTransfers",
+      "handleSheetDrops",
       "bypassConfirmForOwnedActors",
       "askQuantityOnMove",
       "autoMergeStacks",
@@ -101,6 +223,7 @@ test("lifecycle exposes the public API and active socket after services are read
       "excludedItemTypes",
       "showNotifications",
       "showGiveTo",
+      "enableSceneLoot",
     ],
   );
   assert.equal(typeof renderHooks.get("renderSettingsConfig"), "function");
@@ -432,8 +555,9 @@ test("template helpers use the module namespace and preserve existing registrati
 
 test("owned moves and recipient decisions conserve inventory, including a retry after a lost commit", async (t) => {
   const { AsyncLocalStorage } = await import("node:async_hooks");
-  const { initiateTransfer, registerTransferSocket } = await import("../src/scripts/features/transfers.js");
-  const { registerTransferUI } = await import("../src/scripts/features/transfer-ui.js");
+  const { initiateTransfer, registerTransferSocket, resumeTransfer, moveOwnedSelection } =
+    await import("../src/scripts/features/transfers/service.js");
+  const { registerTransferUI } = await import("../src/scripts/features/transfers/ui.js");
   const session = new AsyncLocalStorage();
   const sender = { id: "alice", active: true, can: () => true };
   const receiver = { id: "bob", active: true, can: () => true };
@@ -441,6 +565,9 @@ test("owned moves and recipient decisions conserve inventory, including a retry 
   users.get = (id) => users.find((user) => user.id === id);
   const documents = new Map();
   const preferences = {
+    enableTransfers: true,
+    handleSheetDrops: true,
+    enableGivingItems: true,
     excludedItemTypes: "",
     bypassConfirmForOwnedActors: true,
     askQuantityOnMove: true,
@@ -538,6 +665,7 @@ test("owned moves and recipient decisions conserve inventory, including a retry 
       API: {
         ITEM_QUANTITY_ATTRIBUTE: "system.count",
         getItemQuantity: (i) => i.system.count,
+        getActorItems: (actor) => actor.items,
         isValidItemPile: () => false,
         isItemInvalid: () => false,
         canItemStack: () => true,
@@ -626,6 +754,13 @@ test("owned moves and recipient decisions conserve inventory, including a retry 
   users.activeGM = { active: true, isGM: true };
   const drop = (actor, uuid) =>
     session.run(sender, () => hooks.get("dropActorSheetData")(actor, {}, { type: "Item", uuid }));
+  preferences.enableTransfers = false;
+  assert.equal(drop(target, item.uuid), undefined);
+  assert.equal(await move(), false);
+  preferences.enableTransfers = true;
+  game.system = { id: "pf2e" };
+  assert.equal(drop(target, item.uuid), undefined);
+  game.system = { id: "other" };
   assert.equal(drop(target, "Item.world-item"), undefined);
   assert.equal(drop(source, item.uuid), undefined);
   preferences.excludedItemTypes = " spell, LOOT ";
@@ -634,7 +769,31 @@ test("owned moves and recipient decisions conserve inventory, including a retry 
   assert.equal(drop(target, item.uuid), false);
   await new Promise((resolve) => setImmediate(resolve));
   assert.equal(apiMoves, 1);
+  const extra = makeItem(source, "torch", 3);
+  const order = [
+    { _id: item.id, quantity: 1 },
+    { _id: extra.id, quantity: 2 },
+  ];
+  const batch = (entries) => session.run(sender, () => moveOwnedSelection(source, target, entries));
+  const transferSpy = t.mock.method(game.itempiles.API, "transferItems", async (from, to, entries) => {
+    assert.equal(from, source);
+    assert.equal(to, target);
+    assert.deepEqual(entries, order);
+    return entries;
+  });
+  assert.equal(await batch([{ _id: extra.id, quantity: 4 }]), false);
+  assert.equal(await batch([order[0], order[0]]), false);
+  flags.set(extra.uuid + "pending", { sender: sender.id });
+  assert.equal(await batch(order), false);
+  flags.delete(extra.uuid + "pending");
+  extra.system.containerId = "bag";
+  assert.equal(await batch(order), false);
+  delete extra.system.containerId;
+  assert.deepEqual(await Promise.all([batch(order), batch(order)]), [true, false]);
+  assert.equal(transferSpy.mock.callCount(), 1);
+  transferSpy.mock.restore();
   users.activeGM = null;
+  assert.equal(await batch(order), false);
   preferences.autoMergeStacks = false;
   assert.equal(await move(), true);
   assert.equal(target.items.length, 2);
@@ -666,15 +825,29 @@ test("owned moves and recipient decisions conserve inventory, including a retry 
   assert.equal(other.system.count, 3);
   assert.equal(item.system.count, 4);
   assert.equal(credits, 1);
-  assert.equal(await move(), true);
+  preferences.enableTransfers = false;
+  assert.equal(
+    session.run(sender, () => hooks.get("item-piles-preGiveItem")(source, target, { item: { _id: item.id } })),
+    false,
+  );
+  const controls = [];
+  session.run(sender, () => hooks.get("getHeaderControlsApplicationV2")({ document: item }, controls));
+  assert.equal(controls.length, 1);
+  assert.match(controls[0].action, /ResumeAction$/);
+  assert.equal(await session.run(receiver, () => resumeTransfer(item)), false);
+  assert.equal(await session.run(sender, controls[0].onClick), true);
   await delivery;
+  preferences.enableTransfers = true;
   assert.equal(credits, 1);
   assert.equal(confirmations, 2);
   assert.equal(item.system.count, 2);
   assert.equal(flags.size, 0);
   assert.equal(await move(), true);
   await delivery;
-  assert.equal(source.items.length, 0);
+  assert.deepEqual(
+    source.items.map((entry) => entry.id),
+    [extra.id],
+  );
   assert.equal(other.system.count, 5);
   assert.equal(credits, 2);
   assert.equal(flags.size, 0);

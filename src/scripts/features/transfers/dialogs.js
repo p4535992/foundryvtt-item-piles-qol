@@ -1,6 +1,6 @@
 /** Localized dialogs for inventory actions. @module */
-import { translationKey } from "../constants.js";
-import { getSetting } from "../settings.js";
+import { translationKey } from "../../constants.js";
+import { getSetting } from "../../settings.js";
 
 /** Format a transfer message in the current user's language. */
 export function label(key, data = {}) {
@@ -48,19 +48,5 @@ export function confirmTransfer(item, target, amount) {
     rejectClose: false,
     yes: { label: label("Accept") },
     no: { label: label("Decline"), default: true },
-  });
-}
-
-/** Pick a destination actor from the visible choices for a sheet inventory item. */
-export function chooseTarget(targets) {
-  const select = document.createElement("select");
-  select.name = "target";
-  select.setAttribute("aria-label", label("Target"));
-  for (const actor of targets) select.append(new Option(actor.name, actor.uuid));
-  return foundry.applications.api.DialogV2.prompt({
-    window: { title: label("GiveTo") },
-    content: select.outerHTML,
-    rejectClose: false,
-    ok: { label: label("Continue"), callback: (_event, button) => button.form.elements.target.value },
   });
 }

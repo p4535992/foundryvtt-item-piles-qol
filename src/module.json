@@ -1,7 +1,7 @@
 {
   "id": "item-piles-qol",
   "title": "Item Piles QoL",
-  "description": "A Quality of Life module based on Item Piles for seamless, system-agnostic item moving between owned character sheets and GM-less player-to-player transfers with confirmation prompts.",
+  "description": "Optional multisystem tools for Item Piles. Move selected inventory, resume confirmed gifts, and collect or distribute scene loot.",
   "version": "14.0.0",
   "authors": [
     {

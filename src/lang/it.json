@@ -1,6 +1,18 @@
 {
   "__MODULE_ID__": {
     "Settings": {
+      "enableSceneLoot": {
+        "Name": "Attiva Bottino di scena",
+        "Hint": "Mostra al GM i comandi per raccogliere e dividere il bottino nella barra dei token dopo il ricaricamento."
+      },
+      "enableTransfers": {
+        "Name": "Attiva Trasferimenti",
+        "Hint": "Abilita le azioni QoL per gli inventari. I doni già accettati possono sempre essere ripresi."
+      },
+      "handleSheetDrops": {
+        "Name": "Gestisci i trascinamenti tra schede",
+        "Hint": "Sposta gli oggetti tra schede prive di un trasferimento nativo riconosciuto. Disattiva per affidare i trascinamenti alla tua scheda."
+      },
       "ReportIssue": "Segnala un problema",
       "Debug": {
         "Name": "Attiva il log di debug",
@@ -23,7 +35,7 @@
       },
       "autoMergeStacks": {
         "Name": "Unisci le pile compatibili",
-        "Hint": "Applica le regole di Item Piles per unire gli oggetti a destinazione."
+        "Hint": "Applica le regole di Item Piles negli spostamenti singoli. «Sposta selezione» usa sempre le regole di Item Piles."
       },
       "enableGmLessTransfers": {
         "Name": "Consenti i doni senza GM",
@@ -41,6 +53,22 @@
         "Name": "Mostra «Dai a…»",
         "Hint": "Attiva l’azione nel menu dell’inventario e la scorciatoia Maiusc + clic destro."
       }
+    },
+    "SceneLoot": {
+      "Collect": "Raccogli in una pila",
+      "Split": "Dividi tra i selezionati",
+      "Source": "Pila da distribuire",
+      "Destination": "Pila di destinazione",
+      "Recipients": "Personaggi che riceveranno il bottino",
+      "Sources": "Pile da raccogliere",
+      "Cleanup": "Item Piles può rimuovere il token quando la pila è vuota.",
+      "CurrencyOnly": "Questa pila distribuisce solo le valute.",
+      "SelectRecipients": "Seleziona in scena i token dei personaggi che devono ricevere il bottino.",
+      "SelectPiles": "Seleziona in scena almeno una pila o un forziere con del bottino.",
+      "NoSource": "Nella scena non ci sono pile con bottino e divisione abilitata.",
+      "NoDestination": "Nella scena serve una pila o un forziere con un inventario distinto per la destinazione.",
+      "Changed": "Operazione interrotta. Verifica le pile e i personaggi prima di riprovare.",
+      "Completed": "Operazione sul bottino completata."
     },
     "Application": {
       "Title": "Impostazioni del modulo",
@@ -70,15 +98,22 @@
       "Requested": "In attesa della conferma del destinatario.",
       "Completed": "Trasferimento completato.",
       "Declined": "Il destinatario ha rifiutato il trasferimento.",
-      "Expired": "Richiesta scaduta. Quando entrambi i giocatori sono connessi, ripeti il trasferimento verso lo stesso attore per riprenderlo.",
-      "Interrupted": "Trasferimento interrotto. Ripetilo verso lo stesso attore per riprenderlo.",
-      "Disabled": "Questo mondo richiede un GM connesso per i doni.",
+      "Expired": "Richiesta scaduta. Quando entrambi i giocatori sono online, apri la scheda dell’oggetto e scegli Riprendi trasferimento se disponibile. Altrimenti invia una nuova richiesta.",
+      "Interrupted": "Trasferimento interrotto. Quando entrambi i giocatori sono online, scegli Riprendi trasferimento dalla scheda dell’oggetto se disponibile. Altrimenti controlla gli inventari prima di riprovare.",
+      "Disabled": "Le impostazioni del mondo impediscono questo trasferimento.",
       "Offline": "Il destinatario deve essere connesso e proprietario dell’attore di destinazione.",
       "QueryPermission": "Il destinatario deve avere il permesso di inviare richieste agli altri utenti di Foundry.",
       "Busy": "È già in corso un trasferimento per questo oggetto.",
-      "Resume": "Questo oggetto ha un trasferimento in sospeso. Il mittente originale può riprenderlo scegliendo la stessa destinazione.",
+      "Resume": "Questo oggetto ha un trasferimento in sospeso. Il mittente originale può usare «Riprendi trasferimento» dalla scheda dell’oggetto.",
       "Changed": "L’oggetto, la quantità o i permessi sono cambiati. Controlla entrambi gli inventari.",
-      "NoTargets": "Nessun attore disponibile può ricevere questo oggetto."
+      "NoTargets": "Nessun attore disponibile può ricevere questo oggetto.",
+      "MoveSelection": "Sposta selezione",
+      "ResumeAction": "Riprendi trasferimento",
+      "Item": "Oggetto",
+      "Amount": "Quantità",
+      "BatchHint": "Seleziona gli oggetti e la quantità per ciascuno. Item Piles unisce le pile compatibili a destinazione.",
+      "BatchGM": "Per spostare una selezione serve un GM connesso.",
+      "NoSelectionItems": "Questo inventario non contiene oggetti sfusi disponibili per lo spostamento."
     }
   }
 }

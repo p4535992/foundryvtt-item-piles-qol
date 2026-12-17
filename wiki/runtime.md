@@ -40,7 +40,7 @@ Release packaging preserves the source version and generates release URLs. The A
 
 | Stage              | Work                                                                                                                  |
 | ------------------ | --------------------------------------------------------------------------------------------------------------------- |
-| `init`             | Register the world transfer settings and client debug preference, then attach `ModuleApi`                             |
+| `init`             | Register both features' world settings, the GM scene tools and the client debug preference, then attach `ModuleApi`   |
 | `setup`            | Read persisted settings, configure module logging, and register explicitly configured wrappers                        |
 | `item-piles-ready` | Register transfer hooks and socket handlers, preload the settings template, activate the socket and resolve readiness |
 
@@ -179,7 +179,11 @@ Use it as `{{my-module-uppercase label}}`. Regular Handlebars expressions escape
 
 ## Item transfers
 
-The UI intercepts eligible drops synchronously before opening a dialog. All entry points call the same transfer function. Item Piles supplies quantity attributes, excluded items, stackability and item similarity. Piles retain their own drop handling.
+Each feature in the registry registers its settings during Foundry's `init`. Features that depend on the Item Piles API can also register an activation callback at `item-piles-ready`. Transfers owns the sheet controls, inventory operations and recovery queries. Disabling it still allows a previously accepted offer to finish. [Feature registry](../src/scripts/features/index.js) · [Transfers](../src/scripts/features/transfers/index.js)
+
+An eligible sheet drop or an explicit macro starts a single transfer. Token drops stay with Item Piles. PF2e, SF2e and sheets exposing native actor moves keep their own drop handling. The GM can also turn off QoL sheet drops independently. The item sheet's gift shortcut uses the native Item Piles picker when available.
+
+The owned actor header action **Move selection** opens one review of loose items. On confirmation, the sender checks live ownership, available amounts, exclusions and pending reservations before passing the selection to Item Piles in one GM-backed request. World actors and owned visible scene tokens can be destinations. Linked tokens sharing an inventory appear once. Containers and their contents use the native sheet workflow.
 
 For an owned move with automatic merging and an active GM, the sender calls `game.itempiles.API.transferItems`. With no GM, or when the user requests a separate stack, Foundry 14 batches the target addition and the source decrement or deletion in a single request.
 
@@ -187,7 +191,26 @@ For a gift, the sender broadcasts an opaque `TRANSFER_REQUEST` on the module cha
 
 A decline ends a new offer without document writes. On acceptance the sender can delegate a merge to Item Piles if a GM is online. Otherwise the sender reserves the item with a pending flag. The recipient submits one batch containing the inventory credit and a receipt on their User document. A `TRANSFER_COMMIT` query lets the sender verify the receipt and debit the source. The recipient clears the receipt after acknowledgement.
 
-Unanswered requests expire after two minutes. For an interrupted accepted transfer, the original sender can repeat the drop to the same destination. The source flag retains the transaction ID and quantity across reloads. A matching receipt lets the recipient acknowledge delivery again without adding inventory twice. If the source quantity or permissions changed, the operation reports a conflict for the players to reconcile.
+Unanswered requests expire after two minutes. For an interrupted accepted transfer, the original sender can use **Resume transfer** on the item sheet. The source flag retains the transaction ID, destination and quantity across reloads. A matching receipt lets the recipient acknowledge delivery again without adding inventory twice. If the source quantity or permissions changed, the operation reports a conflict for the players to reconcile.
+
+### Which actions belong to Item Piles QoL?
+
+Check the operator's workflow with QoL disabled before adding an action. Include the active system, its Item Piles integration, the user's ownership and the world's settings. Use an existing control when it completes the task. Where a sheet lacks an entry point, open the existing dialog. Where only the operation is exposed, collect the missing input and pass it to the public API.
+
+These workflows use Item Piles 3.4.0.
+
+- **Give an item.** Dropping it onto another player's token already offers the recipient a choice to accept or decline when giving is enabled. The native flow can route between two online owners and commit changes on their respective clients. A GM-less gift alone is therefore already covered. The separate `giveItem(item)` entry point opens a recipient and quantity picker, and the D&D 5e companion already adds this action to the item menu. Use that picker on sheets missing a way to open it. Its public signature takes the item only, so invoking it after a destination was chosen would ask the user to choose again. [Native gift handling](https://github.com/fantasycalendar/FoundryVTT-ItemPiles/blob/3.4.0/src/API/private-api.js#L2118-L2251) · [Gift API](https://github.com/fantasycalendar/FoundryVTT-ItemPiles/blob/3.4.0/src/API/api.js#L2816-L2828) · [D&D 5e menu](https://github.com/fantasycalendar/FoundryVTT-ItemPilesDnD5e/blob/1.2.0/dist/versions/2.4.1.js#L193-L205)
+- **Negotiate a trade or pay in coins.** The player list opens native trading. Both parties can offer several items and currencies. Adding an item after approval resets the agreement. Pile inventories also support exact currency transfers. These workflows already have player-facing controls. [Trading guide](https://github.com/fantasycalendar/FoundryVTT-ItemPiles/blob/3.4.0/docs/trading.md) · [Pile currency handling](https://github.com/fantasycalendar/FoundryVTT-ItemPiles/blob/3.4.0/src/stores/item-pile-store.js#L732-L738)
+- **Move selected gear between owned sheets.** Check single-item drops on the actual sheet first. PF2e's Foundry 14 sheet already handles quantity, stacking and the destination container. The QoL actor header lets the user select several stacks, choose the amounts and confirm once. Item Piles accepts an array in `transferItems` and sends it through the GM. Any GM-less batch needs separate verification. Container contents need the active integration's transfer rules. [PF2e sheet](https://github.com/foundryvtt/pf2e/blob/v14-dev/src/module/actor/sheet/base.ts#L1183-L1224) · [Item Piles transfer API](https://github.com/fantasycalendar/FoundryVTT-ItemPiles/blob/3.4.0/src/API/api.js#L1574-L1638)
+- **Split loot among selected tokens.** A lootable pile can already show **Split All**. Its button uses the default recipients. The Scene Loot tool previews the selected tokens, counts linked tokens sharing one inventory once, and passes the chosen recipients as `targets` to `splitItemPileContents`. Item Piles computes and distributes each share. [Split All button](https://github.com/fantasycalendar/FoundryVTT-ItemPiles/blob/3.4.0/src/applications/item-pile-inventory-app/item-pile-inventory-shell.svelte#L133-L138) · [Default recipients](https://github.com/fantasycalendar/FoundryVTT-ItemPiles/blob/3.4.0/src/stores/item-pile-store.js#L750-L752) · [Explicit recipients](https://github.com/fantasycalendar/FoundryVTT-ItemPiles/blob/3.4.0/src/API/api.js#L1288-L1318)
+
+Ordinary canvas drops pass directly to Item Piles. Its pre-drop and pre-gift hooks protect a reserved QoL item from starting another gift. The D&D 5e companion supplies its own Give action. QoL exposes recovery independently of whether that action is enabled. [UI handlers](../src/scripts/features/transfers/ui.js) · [Native canvas routing](https://github.com/fantasycalendar/FoundryVTT-ItemPiles/blob/3.4.0/src/API/private-api.js#L1904-L1932)
+
+## Scene Loot
+
+[Scene Loot](../src/scripts/features/scene-loot/index.js) registers the two GM token tools at init so Foundry includes them when it constructs the scene toolbar. The world switch defaults to off and takes effect on reload. This feature calls the Item Piles public API directly and uses no transfer settings or QoL socket messages.
+
+The review holds token IDs and their actor UUIDs from the active scene. Confirmation resolves the same tokens again and checks their roles and pile options. Collection omits the destination from the source inventories and calls `combineItemPiles`. Splitting passes the chosen pile and explicit recipients to `splitItemPileContents`. Item Piles applies quantity, currency, sharing and empty-pile cleanup rules.
 
 ## Optional libWrapper integration
 

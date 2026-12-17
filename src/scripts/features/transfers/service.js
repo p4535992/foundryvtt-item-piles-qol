@@ -1,7 +1,7 @@
 /** Owned moves and recipient-confirmed transfers. @module */
-import { MODULE_ID } from "../constants.js";
-import { getSetting } from "../settings.js";
-import { moduleSocket } from "../socket/module-socket.js";
+import { MODULE_ID } from "../../constants.js";
+import { getSetting } from "../../settings.js";
+import { moduleSocket } from "../../socket/module-socket.js";
 import {
   available,
   canTransfer,
@@ -10,10 +10,11 @@ import {
   quantity,
   recipientFor,
   resolveDocument,
+  selectableItems,
   writeBatch,
 } from "./inventory.js";
-import { chooseQuantity, confirmTransfer, label, notify } from "./transfer-dialogs.js";
-import { reportError } from "../logger.js";
+import { chooseQuantity, confirmTransfer, label, notify } from "./dialogs.js";
+import { reportError } from "../../logger.js";
 
 const channel = `module.${MODULE_ID}`;
 const offers = new Map();
@@ -30,7 +31,11 @@ function write(operation) {
 }
 
 function allowed() {
-  return Boolean(game.users.activeGM || getSetting("enableGmLessTransfers"));
+  return (
+    getSetting("enableTransfers") &&
+    game.settings.get("item-piles", "enableGivingItems") &&
+    Boolean(game.users.activeGM || getSetting("enableGmLessTransfers"))
+  );
 }
 
 function documents(offer) {
@@ -162,7 +167,8 @@ async function receive(message) {
     if (!offer || offer.id !== id || offer.sender !== sender || offer.recipient !== game.user.id) return;
     const { item, target } = check(offer);
     const credited = sameOffer(receipt(offer), offer);
-    if (!credited && (!allowed() || !(await confirmTransfer(item, target, offer.amount)))) {
+    const reserved = sameOffer(item.getFlag(MODULE_ID, "pending"), offer);
+    if (!credited && ((!reserved && !allowed()) || !(await confirmTransfer(item, target, offer.amount)))) {
       await ask("TRANSFER_DECLINED");
       return;
     }
@@ -227,8 +233,66 @@ export function registerTransferSocket() {
 }
 
 async function moveWithItemPiles(item, target, amount) {
-  const result = await game.itempiles.API.transferItems(item.parent, target, [{ _id: item.id, quantity: amount }]);
+  return transferEntries(item.parent, target, [{ _id: item.id, quantity: amount }]);
+}
+
+async function transferEntries(source, target, entries) {
+  const result = await game.itempiles.API.transferItems(source, target, entries);
   if (!result || (Array.isArray(result) && !result.length)) throw new Error(label("Changed"));
+}
+
+/** Validate every selection before passing the complete order to Item Piles once. */
+export async function moveOwnedSelection(source, target, entries) {
+  if (!getSetting("enableTransfers") || !entries?.length) return false;
+  if (!game.users.activeGM) {
+    notify("BatchGM", true);
+    return false;
+  }
+  const items = entries.map((entry) => source.items.get(entry._id));
+  if (new Set(items).size !== items.length || items.some((item) => !item)) {
+    notify("Changed", true);
+    return false;
+  }
+  if (items.some((item) => sending.has(item.uuid))) {
+    notify("Busy", true);
+    return false;
+  }
+  for (const item of items) sending.add(item.uuid);
+  try {
+    return await write(async () => {
+      const eligible = new Set(selectableItems(source));
+      if (
+        !getSetting("enableTransfers") ||
+        !game.users.activeGM ||
+        !target?.isOwner ||
+        resolveDocument(source.uuid) !== source ||
+        resolveDocument(target.uuid) !== target ||
+        !items.every(
+          (item, index) => eligible.has(item) && canTransfer(item, target) && available(item, entries[index].quantity),
+        )
+      ) {
+        notify("Changed", true);
+        return false;
+      }
+      await transferEntries(source, target, entries);
+      notify("Completed");
+      return true;
+    });
+  } finally {
+    for (const item of items) sending.delete(item.uuid);
+  }
+}
+
+/** Continue the original offer using its stored destination and transaction id. */
+export async function resumeTransfer(item) {
+  const pending = item?.getFlag(MODULE_ID, "pending");
+  if (!pending || pending.sender !== game.user.id || !item.parent?.isOwner) return false;
+  const target = resolveDocument(pending.targetUuid);
+  if (!target || !canTransfer(item, target)) {
+    notify("Changed", true);
+    return false;
+  }
+  return initiateTransfer(item, target);
 }
 
 async function moveOwned(item, target, amount) {
@@ -242,6 +306,7 @@ async function moveOwned(item, target, amount) {
       item.getFlag(MODULE_ID, "pending")
     )
       throw new Error(label("Changed"));
+    if (!getSetting("enableTransfers")) throw new Error(label("Disabled"));
     const merge = getSetting("autoMergeStacks");
     if (game.users.activeGM && merge) await moveWithItemPiles(item, target, amount);
     else await writeBatch([creditOperation(item, target, amount, merge), debitOperation(item, amount)]);
@@ -264,7 +329,7 @@ export async function initiateTransfer(item, target) {
       notify("Resume", true);
       return false;
     }
-    if (!pending && !target.isOwner && !allowed()) {
+    if (!pending && (!getSetting("enableTransfers") || (!target.isOwner && !allowed()))) {
       notify("Disabled", true);
       return false;
     }

@@ -7,6 +7,7 @@
 
 import { getModuleVersion, MODULE_ID, MODULE_TITLE } from "./constants.js";
 import { moduleSocket } from "./socket/module-socket.js";
+import { initiateTransfer } from "./features/transfers/service.js";
 
 /**
  * Expose module readiness, configuration and the query service.
@@ -144,7 +145,6 @@ export class ModuleApi {
    */
   async transferItem(item, target) {
     await this.whenReady;
-    const { initiateTransfer } = await import("./features/transfers.js");
     return initiateTransfer(item, target);
   }
 

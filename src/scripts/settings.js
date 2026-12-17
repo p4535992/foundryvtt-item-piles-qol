@@ -7,17 +7,6 @@ import { MODULE_ID, translationKey } from "./constants.js";
 import { registerResetMenu } from "./settings-reset.js";
 import { configureLogging } from "./logger.js";
 
-/** Transfer preferences shared by all clients in a world. */
-const TRANSFER_SETTINGS = {
-  bypassConfirmForOwnedActors: true,
-  askQuantityOnMove: true,
-  autoMergeStacks: true,
-  enableGmLessTransfers: true,
-  excludedItemTypes: "",
-  showNotifications: true,
-  showGiveTo: true,
-};
-
 export const SETTING_KEYS = Object.freeze({ debug: "debug" });
 
 /**
@@ -76,16 +65,6 @@ export function registerSettings() {
      */
     onChange: (debug) => configureLogging({ debug }),
   });
-  for (const [key, value] of Object.entries(TRANSFER_SETTINGS)) {
-    game.settings.register(MODULE_ID, key, {
-      name: translationKey(`Settings.${key}.Name`),
-      hint: translationKey(`Settings.${key}.Hint`),
-      scope: "world",
-      config: true,
-      type: typeof value === "boolean" ? Boolean : String,
-      default: value,
-    });
-  }
   registerResetMenu();
   Hooks.on("renderSettingsConfig", addIssueTrackerLink);
 }

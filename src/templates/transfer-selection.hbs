@@ -1,0 +1,49 @@
+<section data-transfer-selection>
+    <p>
+        <strong>{{ source }}</strong>
+    </p>
+    <label>
+        {{ targetLabel }}
+        <select name="target" required>
+            {{#each targets}}
+            <option value="{{ uuid }}">{{ name }}</option>
+            {{/each}}
+        </select>
+    </label>
+    <p>{{ hint }}</p>
+    <div style="max-height: 45vh; overflow-y: auto">
+        <table>
+            <thead>
+                <tr>
+                    <th scope="col">{{ itemLabel }}</th>
+                    <th scope="col">{{ amountLabel }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{#each items}}
+                <tr>
+                    <td>
+                        <label>
+                            <input name="item" type="checkbox" value="{{ id }}" />
+                            {{ name }}
+                        </label>
+                    </td>
+                    <td>
+                        <input
+                            type="number"
+                            aria-label="{{../amountLabel}} · {{ name }}"
+                            value="{{ quantity }}"
+                            min="1"
+                            max="{{ quantity }}"
+                            step="1"
+                            required
+                            disabled
+                        />
+                        / {{ quantity }}
+                    </td>
+                </tr>
+                {{/each}}
+            </tbody>
+        </table>
+    </div>
+</section>

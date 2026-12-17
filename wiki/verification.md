@@ -1,5 +1,17 @@
 # Verification
 
+## Item Piles QoL feature checks
+
+On 2026-12-17 the development build ran in an isolated Foundry 14.371 world with Item Piles 3.4.0, D&D 5e 6.1.2 and its Item Piles companion 1.2.0.
+
+- A GM opened **Move selection** from the actor sheet and moved two units from each of two stacks in one confirmation. Both inventories reflected the chosen amounts.
+- With Transfers disabled, the GM collected six items from a scene pile into another pile, then distributed them to two selected characters. The preview named the two recipients and each received three items.
+- Two players owned different actors. After the GM disconnected, the recipient declined a gift of four items. The sender kept all four. A second offer was accepted, leaving all four with the recipient.
+
+The same GM inventory and scene checks passed in a second Foundry 14.371 world, with Pathfinder 2e 8.7.2, Item Piles 3.4.0 and the PF2e/SF2e companion 2.0.0. A separate drop of a two-item stack between character sheets opened the PF2e transfer dialog and moved both units through the system's own workflow.
+
+The automated runtime tests also cover interrupted gifts with an existing receipt, changed quantities between review and confirmation, duplicate clicks and multiple tokens sharing one actor.
+
 ## Version 14.1.0
 
 Version 14.1.0 adds the ModuleApi readiness and settings contract, explicit identity constants, native Foundry 14 queries, and the opt-in SocketlibProxy. Development dependencies are pinned in package.json and resolved in the committed package-lock.json; use npm ci for reproducible installations.

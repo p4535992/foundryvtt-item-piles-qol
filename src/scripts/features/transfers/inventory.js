@@ -1,6 +1,6 @@
 /** Item Piles inventory rules and Foundry document operations. @module */
-import { MODULE_ID } from "../constants.js";
-import { getSetting } from "../settings.js";
+import { MODULE_ID } from "../../constants.js";
+import { getSetting } from "../../settings.js";
 
 /** Resolve a world or synthetic token document synchronously for cancellable drop hooks. */
 export function resolveDocument(uuid) {
@@ -46,6 +46,27 @@ export function quantity(item) {
 /** Require a positive whole number that the source can supply. */
 export function available(item, amount) {
   return Number.isSafeInteger(amount) && amount > 0 && amount <= quantity(item);
+}
+
+/** Keep containers and their contents on the sheet's native transfer path. */
+export function hasContainerRelation(item) {
+  return Boolean(
+    item.container ||
+    item.system?.container ||
+    item.system?.containerId ||
+    item.system?.contents ||
+    item.contents ||
+    ["container", "backpack"].includes(item.type),
+  );
+}
+
+/** Present ordinary inventory entries that Item Piles can transfer by id. */
+export function selectableItems(source) {
+  if (!source?.isOwner || source.pack || game.itempiles.API.isValidItemPile(source)) return [];
+  return game.itempiles.API.getActorItems(source).filter(
+    (item) =>
+      validItem(item) && !hasContainerRelation(item) && !item.getFlag(MODULE_ID, "pending") && available(item, 1),
+  );
 }
 
 /** Select an active player owner, preferring the user assigned to the character. */
