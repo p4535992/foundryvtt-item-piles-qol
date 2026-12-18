@@ -3,17 +3,18 @@
  * @module
  */
 
-import { HandlebarsHelpers } from "../src/scripts/handlebars-helpers.js";
+import { HandlebarsHelpers } from "../src/scripts/handlebars-helpers.ts";
 import assert from "node:assert/strict";
 import test from "node:test";
-import { ModuleApi, moduleApi } from "../src/scripts/api.js";
-import { onInit } from "../src/scripts/hooks/init.js";
-import { onSetup } from "../src/scripts/hooks/setup.js";
-import { onReady } from "../src/scripts/hooks/ready.js";
-import { MODULE_ID, MODULE_PATH, MODULE_TITLE, translationKey } from "../src/scripts/constants.js";
-import { moduleSocket } from "../src/scripts/socket/module-socket.js";
-import { getLibWrapper, LibWrapperFallback } from "../src/scripts/lib/libwrapper-shim.js";
-import { configureLogging, reportError } from "../src/scripts/logger.js";
+import { ModuleApi, moduleApi } from "../src/scripts/api.ts";
+import { onInit } from "../src/scripts/hooks/init.ts";
+import { onSetup } from "../src/scripts/hooks/setup.ts";
+import { onReady } from "../src/scripts/hooks/ready.ts";
+import { MODULE_ID, MODULE_TITLE } from "../src/scripts/constants.ts";
+import { moduleSocket } from "../src/scripts/socket/module-socket.ts";
+import { getLibWrapper, LibWrapperFallback } from "../src/scripts/lib/libwrapper-shim.ts";
+import { configureLogging, reportError } from "../src/scripts/logger.ts";
+import { reviews } from "../src/scripts/applications/reviews.ts";
 import { sceneLoot } from "../src/scripts/features/scene-loot/index.js";
 
 function createApiController(openApplication) {
@@ -28,9 +29,14 @@ function createApiController(openApplication) {
 test("GM scene tools review distinct inventories, honor cancellation and recheck the scene", async (t) => {
   const hooks = new Map(),
     calls = [];
+  t.mock.getter(ModuleApi.prototype, "whenReady", () => Promise.resolve(moduleApi));
   let enabled = false,
     confirm,
     preview;
+  t.mock.method(reviews, "sceneLoot", async (view) => {
+    preview = view;
+    return confirm();
+  });
   const actor = (uuid, pile = false) => ({
     uuid,
     pile,
@@ -76,19 +82,7 @@ test("GM scene tools review distinct inventories, honor cancellation and recheck
   const globals = {
     game,
     canvas: { ready: true, scene, tokens: layer },
-    document: { createElement: () => ({}) },
     Hooks: { on: (key, fn) => hooks.set(key, fn) },
-    foundry: {
-      applications: {
-        handlebars: {
-          renderTemplate: async (_path, data) => {
-            preview = data;
-            return "<section></section>";
-          },
-        },
-        api: { DialogV2: { prompt: async () => confirm() } },
-      },
-    },
     ui: { notifications: { warn() {}, info() {} } },
   };
   const previous = new Map(Object.keys(globals).map((key) => [key, globalThis[key]]));
@@ -154,13 +148,19 @@ test("lifecycle exposes the public API and active socket after services are read
   let phase = "init";
   const registered = [];
   const reads = [];
-  const loadedTemplates = [];
   const emitted = [];
   const source = { socket: true, version: "14.0.0" };
   const installedModule = { ...source, toObject: () => ({ ...source }), toJSON: () => ({ ...source }) };
   const user = { id: "current-user", active: true, isGM: false, can: () => true };
   globalThis.game = {
-    modules: new Map([[moduleApi.id, installedModule]]),
+    modules: new Map([
+      [moduleApi.id, installedModule],
+      ["item-piles", { active: true }],
+    ]),
+    itempiles: {
+      API: { isValidItemPile() {}, transferItems() {} },
+      hooks: { ITEM: { PRE_GIVE: "host.give", PRE_DROP_DETERMINED: "host.drop" } },
+    },
     socket: { on: () => {} },
     user,
     users: new Map([[user.id, user]]),
@@ -185,7 +185,6 @@ test("lifecycle exposes the public API and active socket after services are read
   globalThis.foundry = {
     applications: {
       api: { DialogV2: class {} },
-      handlebars: { loadTemplates: async (templates) => loadedTemplates.push(...templates) },
     },
   };
   const renderHooks = new Map();
@@ -245,7 +244,10 @@ test("lifecycle exposes the public API and active socket after services are read
   assert.equal(installedModule.socket.compat, moduleApi.socket.compat);
   assert.equal(installedModule.socket.compat.active, true);
   assert.equal(installedModule.toObject(true).socket, true);
-  assert.deepEqual(loadedTemplates, [`${MODULE_PATH}/templates/module-settings.hbs`]);
+  assert.equal(typeof renderHooks.get("host.give"), "function");
+  assert.equal(typeof renderHooks.get("host.drop"), "function");
+  assert.equal(typeof installedModule.api.transferItem, "function");
+  await onReady();
   assert.deepEqual(emitted, [[`${MODULE_ID}.ready`, moduleApi]]);
   const status = await globalThis.CONFIG.queries[`${MODULE_ID}.getStatus`]({}, { user });
   assert.deepEqual(status, {
@@ -376,74 +378,6 @@ test("the public API reports the installed package version", (t) => {
     else globalThis.game = previous;
   });
   assert.equal(controller.api.version, "2.3.4");
-});
-
-test("the settings application manages the real client debug setting", async (t) => {
-  const previousGame = globalThis.game;
-  const previousFoundry = globalThis.foundry;
-  let debug = false;
-  const writes = [];
-  const renders = [];
-  class ApplicationV2 {
-    async _prepareContext() {
-      return { inherited: true };
-    }
-    async render(options) {
-      renders.push(options);
-      return this;
-    }
-  }
-  globalThis.foundry = {
-    applications: { api: { ApplicationV2, HandlebarsApplicationMixin: (Base) => class extends Base {} } },
-  };
-  globalThis.game = {
-    modules: new Map([[MODULE_ID, { version: "14.0.0", bugs: "https://github.com/example/renamed-module/issues" }]]),
-    settings: {
-      get(namespace, key) {
-        assert.equal(namespace, MODULE_ID);
-        assert.equal(key, "debug");
-        return debug;
-      },
-      async set(namespace, key, value) {
-        writes.push({ namespace, key, value });
-        debug = value;
-        return value;
-      },
-    },
-  };
-  t.after(() => {
-    if (previousGame === undefined) delete globalThis.game;
-    else globalThis.game = previousGame;
-    if (previousFoundry === undefined) delete globalThis.foundry;
-    else globalThis.foundry = previousFoundry;
-  });
-
-  const { ModuleSettingsApplication } = await import("../src/scripts/applications/module-settings.js");
-  const application = new ModuleSettingsApplication();
-  const context = await application._prepareContext({});
-  assert.equal(context.inherited, true);
-  assert.equal(context.moduleTitle, MODULE_TITLE);
-  assert.equal(context.enabled, false);
-  assert.equal(context.issueTrackerUrl, "https://github.com/example/renamed-module/issues");
-  assert.equal(context.labels.reportIssue, translationKey("Settings.ReportIssue"));
-  assert.equal(context.labels.toggle, translationKey("Application.EnableDebug"));
-  assert.equal(ModuleSettingsApplication.DEFAULT_OPTIONS.id, `${MODULE_ID}-settings`);
-  assert.equal(ModuleSettingsApplication.PARTS.content.template, `${MODULE_PATH}/templates/module-settings.hbs`);
-
-  let prevented = false;
-  const button = { disabled: false };
-  await ModuleSettingsApplication.toggleDebug.call(application, { preventDefault: () => (prevented = true) }, button);
-  assert.equal(prevented, true);
-  assert.equal(button.disabled, false);
-  assert.deepEqual(writes, [{ namespace: MODULE_ID, key: "debug", value: true }]);
-  assert.deepEqual(renders, [{ force: false }]);
-  const refreshed = await application._prepareContext({});
-  for (const bugs of [undefined, "invalid", "javascript:void(0)"]) {
-    globalThis.game.modules.get(MODULE_ID).bugs = bugs;
-    assert.equal((await application._prepareContext({})).issueTrackerUrl, null);
-  }
-  assert.equal(refreshed.enabled, true);
-  assert.equal(refreshed.labels.toggle, translationKey("Application.DisableDebug"));
 });
 
 test("the fallback preserves method context, arguments, return values, and an inherited method", (t) => {

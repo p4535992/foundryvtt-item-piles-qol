@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { isDeepStrictEqual } from "node:util";
 import test from "node:test";
-import { MODULE_ID } from "../src/scripts/constants.js";
-import { registerResetMenu } from "../src/scripts/settings-reset.js";
+import { MODULE_ID } from "../src/scripts/constants.ts";
+import { registerResetMenu } from "../src/scripts/settings-reset.ts";
 
 test("the reset menu restores only this module's visible preferences after confirmation", async (t) => {
   const settings = new Map();

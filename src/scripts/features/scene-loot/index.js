@@ -1,8 +1,9 @@
 /** GM scene tools for collecting existing piles and sharing loot with selected actors. @module */
-import { MODULE_ID, translationKey } from "../../constants.js";
-import { renderDialogContent } from "../../applications/dialog-content.js";
-import { getSetting } from "../../settings.js";
-import { reportError } from "../../logger.js";
+import { MODULE_ID, translationKey } from "../../constants.ts";
+import { reviews } from "../../applications/reviews.ts";
+import { moduleApi } from "../../api.ts";
+import { getSetting } from "../../settings.ts";
+import { reportError } from "../../logger.ts";
 
 let reviewing = false;
 const text = (key) => game.i18n.localize(translationKey(`SceneLoot.${key}`));
@@ -45,19 +46,6 @@ function prepare(mode, layer) {
     .map(pileOptions);
   const choices = piles.filter((pile) => rows.some((row) => row.inventory !== pile.inventory));
   return { rows, choices, preferred: choices.find((pile) => !selectedKeys.has(pile.inventory)) };
-}
-
-function syncPreview(_event, dialog) {
-  const preview = dialog.element.querySelector("[data-scene-loot]");
-  const select = preview.querySelector("select");
-  const update = () => {
-    for (const row of preview.querySelectorAll("[data-omit-destination]"))
-      row.hidden = row.dataset.omitDestination === select.value;
-    for (const notice of preview.querySelectorAll("[data-pile-notice]"))
-      notice.hidden = notice.dataset.pileNotice !== select.value;
-  };
-  select.addEventListener("change", update);
-  update();
 }
 
 function liveDocument(scene, entry) {
@@ -105,24 +93,12 @@ async function review(mode) {
   reviewing = true;
   try {
     const split = mode === "Split";
-    const content = await renderDialogContent("scene-loot", {
+    const id = await reviews.sceneLoot({
       split,
       rows: rows.map(({ name, inventory, cleanup }) => ({ name, inventory, cleanup })),
       choices: (preferred ? [preferred, ...choices.filter((pile) => pile !== preferred)] : choices).map(
         ({ name, inventory, cleanup, shareItems }) => ({ name, inventory, cleanup, shareItems }),
       ),
-      choiceLabel: text(split ? "Source" : "Destination"),
-      listLabel: text(split ? "Recipients" : "Sources"),
-      cleanupLabel: text("Cleanup"),
-      currencyLabel: text("CurrencyOnly"),
-    });
-    const id = await foundry.applications.api.DialogV2.prompt({
-      window: { title: text(mode) },
-      content,
-      modal: true,
-      rejectClose: false,
-      render: syncPreview,
-      ok: { label: text(mode), callback: (_event, button) => button.form.elements.pile.value },
     });
     if (!id) return;
     const choice = choices.find((pile) => pile.inventory === id);
@@ -154,7 +130,7 @@ function addTools(controls) {
       icon,
       order: Object.keys(tools).length,
       button: true,
-      onChange: () => review(mode).catch((error) => reportError(text(mode), error)),
+      onChange: () => moduleApi.whenReady.then(() => review(mode)).catch((error) => reportError(text(mode), error)),
     };
   }
 }

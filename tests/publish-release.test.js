@@ -1,16 +1,11 @@
-/**
- * Exercise release publication against an in-memory service.
- * @module
- */
-
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
-import { PROJECT_ROOT } from "../build/config.js";
-import { packageExistingDirectory } from "../build/release.js";
-import { normalizeReleaseRequest, publicationMarker, publishRelease } from "../build/publish-release.js";
+import { PROJECT_ROOT } from "../build/config.ts";
+import { packageExistingDirectory } from "../build/release.ts";
+import { normalizeReleaseRequest, publicationMarker, publishRelease } from "../build/publish-release.ts";
 
 const REPOSITORY = "example-owner/publication-fixture";
 const COMMIT = "0123456789abcdef0123456789abcdef01234567";
@@ -39,7 +34,7 @@ function artifactFixture(t, version = VERSION) {
     "module.json": JSON.stringify(manifest),
     "module.js": "export const fixture = true;\n",
     "styles/module.css": ".publication-fixture { display: block; }\n",
-    "lang/en.json": "{}\n",
+    "lang/en.json": JSON.stringify({ [manifest.id]: {} }) + "\n",
     "README.md": "# Publication Fixture\n",
     "CHANGELOG.md": `# Changelog\n\n## [${version}] - 2026-11-19\n\n### Added\n\n- Add the publication fixture.\n`,
     LICENSE: "MIT License\n",

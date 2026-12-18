@@ -1,5 +1,5 @@
 /** Actor inventory transfers and their world preferences. @module */
-import { MODULE_ID, translationKey } from "../../constants.js";
+import { MODULE_ID, translationKey } from "../../constants.ts";
 import { registerTransferUI } from "./ui.js";
 import { registerTransferSocket } from "./service.js";
 
@@ -29,9 +29,9 @@ export const transfers = {
     }
   },
   /** Install contextual actions and the handlers for new and interrupted transfers. */
-  activate() {
+  activate(host) {
     // Recovery must remain reachable for offers accepted before the feature was turned off.
     registerTransferSocket();
-    registerTransferUI();
+    registerTransferUI(host.hooks?.ITEM);
   },
 };

@@ -1,6 +1,6 @@
 # Module API
 
-Macros and other modules can access the API at `game.modules.get(MODULE_ID).api` after Foundry's `init` hook. In a running world, try this in the browser console. Use the ID from your module manifest if you have renamed the module.
+Macros and other modules can access the API at `game.modules.get(MODULE_ID).api` after Foundry's `init` hook. In a running world, try this in the browser console. Wait for `api.whenReady` before using the Item Piles integration.
 
 ```js
 const api = game.modules.get("item-piles-qol").api;
@@ -14,7 +14,7 @@ await api.openSettings();
 From a checkout, run `npm ci` and `npm run types`. A JavaScript macro source at the checkout root can use the generated public interface through a JSDoc import.
 
 ```js
-/** @param {typeof import("./.generated/types/src/scripts/api.js").moduleApi} api */
+/** @param {typeof import("./.generated/types/scripts/api.js").moduleApi} api */
 export async function inspectModule(api) {
     return (await api.whenReady).getStatus();
 }
@@ -28,7 +28,7 @@ export async function inspectModule(api) {
 - `getStatus()` returns a snapshot with `id`, `title`, `version`, `ready`, `status`, `socketActive`, and `socketProvider`. The provider is `"foundry"` while the service is active and `null` otherwise.
 - `openSettings()` and its alias `open()` wait for readiness and return a promise for the rendered settings application.
 
-An integration that starts before the module can register a listener for the module-specific ready hook. Foundry passes the initialized API to the callback.
+QoL publishes `item-piles-qol.ready` after Item Piles fires `item-piles-ready` and the transfer handlers are installed. A listener receives the initialized API.
 
 ```js
 Hooks.once("item-piles-qol.ready", (api) => {
@@ -61,7 +61,3 @@ console.log(gmStatus);
 - The payload defaults to `{}` and accepts a JSON object or array. Set `options.timeout` in milliseconds to limit how long the caller waits. Remote calls require Foundry's `QUERY_USER` permission and the action's authorization.
 
 See the [runtime guide](../runtime.md) for action registration and authorization, and the [socketlib migration guide](../socketlib-migration.md) for the optional `api.socket.compat` interface.
-
-## Documenting a derived module
-
-Keep this page as the public API reference for your module. When you expose a method or remote action, document its name, arguments, result, readiness and permission requirements, and a working example.

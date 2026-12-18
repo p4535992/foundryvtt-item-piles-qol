@@ -9,7 +9,7 @@ indent_size = 4
 insert_final_newline = true
 trim_trailing_whitespace = true
 
-[*.{js,mjs,cjs,json,yml,yaml}]
+[*.{js,mjs,cjs,ts,json,yml,yaml}]
 indent_size = 2
 
 # Two trailing spaces can express a Markdown line break.

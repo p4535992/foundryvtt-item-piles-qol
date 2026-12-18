@@ -6,7 +6,7 @@ The single manual **Create Release** workflow creates the selected version tag a
 
 Use the Node.js version recorded in .nvmrc and install the locked dependencies with `npm ci`.
 
-Keep src/module.json, package.json, and literal MODULE_VERSION in src/scripts/constants.js synchronized for regular development builds. For a release, choose an explicit unprefixed semantic version in the workflow or CLI; this value need not match the source metadata. Curate the relevant changes from Unreleased into a dated section matching the chosen release version:
+Keep src/module.json, package.json, and literal MODULE_VERSION in src/scripts/constants.ts synchronized for regular development builds. For a release, choose an explicit unprefixed semantic version in the workflow or CLI; this value need not match the source metadata. Curate the relevant changes from Unreleased into a dated section matching the chosen release version:
 
 ```markdown
 ## [14.0.0] - YYYY-MM-DD
@@ -16,19 +16,19 @@ Keep src/module.json, package.json, and literal MODULE_VERSION in src/scripts/co
 - Describe a meaningful change included in this release.
 ```
 
-Replace YYYY-MM-DD with the intended release date. Keep the Unreleased heading for future work. The initial 14.0.0 entry is dated 2026-11-19; subsequent releases need their own curated version section. Preparing a version without its own valid, nonempty section fails clearly.
+Replace YYYY-MM-DD with the intended release date. Keep the Unreleased heading for future work. Give each subsequent release its own version section. Preparing a version without its own valid, nonempty section fails clearly.
 
-Use only the relevant categories: Added, Changed, Deprecated, Removed, Fixed, and Security. Omit empty categories. Each included category needs an actual list item; TODO, TBD, and empty placeholders are rejected. A prerelease such as 14.0.1-rc.1 needs its own `[14.0.1-rc.1]` entry; it does not borrow the final version's entry. The source identity files keep their own synchronized versions.
+Use only the relevant categories: Added, Changed, Deprecated, Removed, Fixed, and Security. Omit empty categories. Each included category needs an actual list item; TODO, TBD, and empty placeholders are rejected. A prerelease such as 14.0.0-rc.1 needs its own `[14.0.0-rc.1]` entry; it does not borrow the final version's entry. The source identity files keep their own synchronized versions.
 
 Then run:
 
 ```sh
 npm run check
-npm run release:prepare -- --tag 14.0.0 --repository your-account/example-module
-npm run verify:package -- --artifacts artifacts --tag 14.0.0 --repository your-account/example-module
+npm run release:prepare -- --tag 14.0.0 --repository p4535992/foundryvtt-item-piles-qol
+npm run verify:package -- --artifacts artifacts --tag 14.0.0 --repository p4535992/foundryvtt-item-piles-qol
 ```
 
-Replace the example repository and tags after creating your own module. The local release:prepare command requires `--tag`; it never guesses a version from source files. The chosen `14.0.0` tag produces generated `module.json.version` `14.0.0` and a download URL containing the exact tag. A leading `v` is rejected rather than normalized. Manual runs take a `version` input.
+Use a new tag for each published version. The local release:prepare command requires `--tag`; it never guesses a version from source files. The chosen `14.0.0` tag produces generated `module.json.version` `14.0.0` and a download URL containing the exact tag. A leading `v` is rejected rather than normalized. Manual runs take a `version` input.
 
 The release command creates a fresh temporary directory beneath .release-stage/, builds there, and packages that result. It does not package an existing development dist/ directory. If the manifest declares compendiums, it compiles them from packs-src/ into that same isolated output; a declared pack without source data fails the release.
 
@@ -50,28 +50,28 @@ The packaging step preserves the source manifest and stamps the requested versio
 
 For the example tag 14.0.0:
 
-| Field or link          | Value                                                                    |
-| ---------------------- | ------------------------------------------------------------------------ |
-| Attached manifest      | https://github.com/OWNER/REPOSITORY/releases/download/14.0.0/module.json |
-| `download`             | https://github.com/OWNER/REPOSITORY/releases/download/14.0.0/module.zip  |
-| `manifest` update feed | https://github.com/OWNER/REPOSITORY/releases/latest/download/module.json |
-| Latest stable release  | https://github.com/OWNER/REPOSITORY/releases/latest                      |
+| Field or link          | Value                                                                                      |
+| ---------------------- | ------------------------------------------------------------------------------------------ |
+| Attached manifest      | https://github.com/p4535992/foundryvtt-item-piles-qol/releases/download/14.0.0/module.json |
+| `download`             | https://github.com/p4535992/foundryvtt-item-piles-qol/releases/download/14.0.0/module.zip  |
+| `manifest` update feed | https://github.com/p4535992/foundryvtt-item-piles-qol/releases/latest/download/module.json |
+| Latest stable release  | https://github.com/p4535992/foundryvtt-item-piles-qol/releases/latest                      |
 
 The attached stable manifest installs the ZIP belonging to its exact release. Its update feed lets Foundry discover the latest stable version later.
 
-A prerelease such as 14.0.1-rc.1 uses its own attached manifest URL as the `manifest` field: https://github.com/OWNER/REPOSITORY/releases/download/14.0.1-rc.1/module.json. Both its manifest and ZIP remain pinned to that prerelease. Install the attached manifest of another prerelease explicitly to test it; there is no automatically moving prerelease feed. Publishing a prerelease leaves the latest stable release unchanged.
+A prerelease such as 14.0.0-rc.1 uses its own attached manifest URL as the `manifest` field: https://github.com/p4535992/foundryvtt-item-piles-qol/releases/download/14.0.0-rc.1/module.json. Both its manifest and ZIP remain pinned to that prerelease. Install the attached manifest of another prerelease explicitly to test it; there is no automatically moving prerelease feed. Publishing a prerelease leaves the latest stable release unchanged.
 
 ## Create a stable release
 
-1. Commit the intended module changes and a nonempty, dated CHANGELOG.md section for the chosen stable version, such as `[14.1.1]`.
-2. Open **Actions → Create Release → Run workflow**, select the source branch, choose `stable`, and enter `14.1.1` in the required `version` field (without a `v`).
+1. Commit the intended module changes and a nonempty, dated CHANGELOG.md section for the chosen stable version, such as `[14.0.0]`.
+2. Open **Actions → Create Release → Run workflow**, select the source branch, choose `stable`, and enter `14.0.0` in the required `version` field (without a `v`).
 3. Run the workflow. It validates the requested version and selected commit, runs the project checks, builds in isolated staging, verifies the archive, creates the exact tag, uploads both release assets, and publishes the completed release last.
 
 The stable channel rejects prerelease suffixes and rejects publishing a version older than or equal to the latest stable release.
 
 ## Create a prerelease
 
-Open the same **Actions → Create Release → Run workflow** screen, choose `prerelease`, and enter a full version with a suffix such as `14.1.1-rc.1` or `14.1.1-beta.2`. Commit a matching dated CHANGELOG.md entry first. The workflow rejects versions without a prerelease suffix or with a leading `v`.
+Open the same **Actions → Create Release → Run workflow** screen, choose `prerelease`, and enter a full version with a suffix such as `14.0.0-rc.1` or `14.0.0-beta.2`. Commit a matching dated CHANGELOG.md entry first. The workflow rejects versions without a prerelease suffix or with a leading `v`.
 
 The prerelease is tagged and published with GitHub's prerelease flag, and its manifest remains pinned to its own tag. It does not replace the latest stable release. Share the attached module.json URL with testers.
 

@@ -1,6 +1,6 @@
 /** Localized dialogs for inventory actions. @module */
-import { translationKey } from "../../constants.js";
-import { getSetting } from "../../settings.js";
+import { translationKey } from "../../constants.ts";
+import { getSetting } from "../../settings.ts";
 
 /** Format a transfer message in the current user's language. */
 export function label(key, data = {}) {

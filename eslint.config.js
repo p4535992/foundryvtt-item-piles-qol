@@ -1,25 +1,13 @@
-/**
- * Configure JavaScript linting for Foundry, Node and development scripts.
- * @module
- */
-
 import js from "@eslint/js";
+import svelte from "eslint-plugin-svelte";
 import globals from "globals";
+import tseslint from "typescript-eslint";
 
 const foundryGlobals = Object.fromEntries(
-  [
-    "Hooks",
-    "game",
-    "ui",
-    "foundry",
-    "CONFIG",
-    "CONST",
-    "canvas",
-    "Handlebars",
-    "BUILD_MODE",
-    "Actor",
-    "fromUuidSync",
-  ].map((name) => [name, "readonly"]),
+  ["Hooks", "game", "ui", "foundry", "CONFIG", "CONST", "canvas", "Handlebars", "BUILD_MODE"].map((name) => [
+    name,
+    "readonly",
+  ]),
 );
 
 export default [
@@ -33,10 +21,21 @@ export default [
       ".vite-cache/**",
       "coverage/**",
       ".test-tmp/**",
-      "src/scripts/lib/libwrapper-shim.js",
     ],
   },
   js.configs.recommended,
+  ...tseslint.configs.recommended.map((config) => ({
+    ...config,
+    files: ["src/**/*.ts", "build/**/*.ts", "vite.config.ts"],
+  })),
+  ...svelte.configs.recommended,
+  {
+    files: ["src/**/*.svelte", "src/**/*.svelte.ts"],
+    languageOptions: {
+      globals: { ...globals.browser, ...foundryGlobals },
+      parserOptions: { parser: tseslint.parser },
+    },
+  },
   {
     files: ["**/*.{js,mjs,cjs}"],
     languageOptions: { ecmaVersion: "latest", sourceType: "module" },
@@ -63,7 +62,7 @@ export default [
     languageOptions: { globals: { ...globals.browser, ...foundryGlobals } },
   },
   {
-    files: ["build/**/*.{js,mjs,cjs}", "tests/**/*.{js,mjs,cjs}", "*.config.{js,mjs,cjs}"],
+    files: ["build/**/*.ts", "tests/**/*.{js,mjs,cjs}", "*.config.{js,mjs,cjs,ts}"],
     languageOptions: { globals: globals.node },
   },
   {

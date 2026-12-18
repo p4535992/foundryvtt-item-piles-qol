@@ -1,5 +1,5 @@
 {
-  "__MODULE_ID__": {
+  "item-piles-qol": {
     "Settings": {
       "enableSceneLoot": {
         "Name": "Attiva Bottino di scena",
@@ -71,7 +71,7 @@
       "Completed": "Operazione sul bottino completata."
     },
     "Application": {
-      "Title": "Impostazioni del modulo",
+      "Title": "Impostazioni di Item Piles QoL",
       "Description": "Gestisci la diagnostica del modulo su questo client.",
       "DebugLabel": "Log di debug",
       "Enabled": "Attivo",
@@ -113,7 +113,10 @@
       "Amount": "Quantità",
       "BatchHint": "Seleziona gli oggetti e la quantità per ciascuno. Item Piles unisce le pile compatibili a destinazione.",
       "BatchGM": "Per spostare una selezione serve un GM connesso.",
-      "NoSelectionItems": "Questo inventario non contiene oggetti sfusi disponibili per lo spostamento."
+      "NoSelectionItems": "Questo inventario non contiene oggetti sfusi disponibili per lo spostamento.",
+      "Search": "Filtra oggetti",
+      "Selected": "Pile selezionate",
+      "NoMatches": "Nessun oggetto corrisponde al filtro."
     }
   }
 }

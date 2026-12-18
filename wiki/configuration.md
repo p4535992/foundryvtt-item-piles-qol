@@ -1,67 +1,63 @@
 # Project configuration
 
-This template preserves the useful conventions from Pin Cushion while adapting
-them to JavaScript, Vite, and ESLint 10. The official D&D 5e repository supplies a
-second reference for modern Foundry development. Its project-specific formatting
-rules and additional lint plugins are not dependencies of this starter.
+Vite compiles Svelte 5 components, TypeScript and the JavaScript feature services into one Foundry module.
 
 ## Module identity
 
-Only three authored files need manual identity changes:
+Keep the ID `item-piles-qol` stable so existing worlds can still find their settings, reservations and receipts. Check these values when updating the package.
 
 | File                       | Required identity values                                                                                        |
 | -------------------------- | --------------------------------------------------------------------------------------------------------------- |
 | `src/module.json`          | `id`, `title`, and `version`, plus module authors and project URLs                                              |
 | `package.json`             | `name` matching the module id and `version` matching the manifest, plus package authors and repository metadata |
-| `src/scripts/constants.js` | Explicit exported string literals `MODULE_ID`, `MODULE_TITLE`, and `MODULE_VERSION` matching the manifest       |
+| `src/scripts/constants.ts` | Explicit exported string literals `MODULE_ID`, `MODULE_TITLE`, and `MODULE_VERSION` matching the manifest       |
+| `src/lang/*.json`          | One root key equal to the exact `id` from `src/module.json` in every language                                   |
 
 Keep versions as strict unprefixed SemVer, such as `14.0.0` or `14.0.1-rc.1`. Runtime code imports the constants; build and source checks validate their equality with the JSON metadata. Derived paths, query names, and localization keys must not introduce another hard-coded module identity.
 
-`npm run rename-module` updates those three files and the generated lockfile root metadata. It supports `--id`, `--title`, `--version`, `--description`, `--repository`, and `--dry-run`. It does not rewrite unrelated source or historical documentation. When editing by hand, regenerate `package-lock.json` after changing package metadata.
+For example, if the manifest sets `"id": "item-piles-qol"`, each language file has this structure.
 
-Source translation JSON uses `__MODULE_ID__` as its root key. `build/identity.js` transforms that root structurally for builds, watch synchronization, and hot responses. Translation text remains authored text. Sass receives `$module-id` from Vite; the source selector `.#{$module-id}` scopes generic `.module-settings` styles. Neither mechanism requires renaming templates or application classes.
+```json
+{
+    "item-piles-qol": {
+        "Application": {
+            "Title": "Module settings"
+        }
+    }
+}
+```
+
+Keep each language’s existing keys and translated text when updating the root. Build, watch and hot mode validate the root and preserve the original file bytes. Sass receives the module ID from Vite as `$module-id`.
+
+After editing package metadata, run `npm install --package-lock-only` to refresh `package-lock.json`. Check the result with `npm run check`.
 
 The package entry is `main: "module.js"`, and package license metadata is `"SEE LICENSE IN LICENSE"`. Foundry loads the entry listed in `esmodules`. The distribution includes the [project license](../LICENSE) and the [license notices in the README](../README.md#license).
 
 The source manifest retains its boolean `"socket": true`. The runtime convenience alias at `game.modules.get(MODULE_ID).socket` must not become a manifest value. The native query service is canonically available at `game.modules.get(MODULE_ID).api.socket`; see [runtime](runtime.md) for the guarded alias and serialization checks.
 
-## Configuration file map
+## Component configuration
 
-| Original Pin Cushion file                                                                             | Active file here   | Adaptation                                                                                                                        |
-| ----------------------------------------------------------------------------------------------------- | ------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
-| [`.editorconfig`](https://github.com/p4535992/foundryvtt-pin-cushion/blob/master/.editorconfig)       | `.editorconfig`    | UTF-8, LF, spaces, final newline, and whitespace cleanup; indentation matches Prettier, with Markdown line-break spaces preserved |
-| [`.eslintignore`](https://github.com/p4535992/foundryvtt-pin-cushion/blob/master/.eslintignore)       | `eslint.config.js` | Global ignores cover generated files and the attributed shim; module source remains linted                                        |
-| [`.eslintrc.json`](https://github.com/p4535992/foundryvtt-pin-cushion/blob/master/.eslintrc.json)     | `eslint.config.js` | Recommended JavaScript checks and selected semantic rules, with separate Foundry/browser and Node environments                    |
-| [`.gitattributes`](https://github.com/p4535992/foundryvtt-pin-cushion/blob/master/.gitattributes)     | `.gitattributes`   | LF normalization and binary asset declarations; no exclusion of the README from source archives                                   |
-| [`.gitignore`](https://github.com/p4535992/foundryvtt-pin-cushion/blob/master/.gitignore)             | `.gitignore`       | Actual dependency/output/cache paths, local settings, and secrets; `package-lock.json` stays tracked                              |
-| [`.prettierignore`](https://github.com/p4535992/foundryvtt-pin-cushion/blob/master/.prettierignore)   | `.prettierignore`  | Generated output, lockfile, local settings, and the attributed shim; maintained documentation remains formatable                  |
-| [`.prettierrc.json`](https://github.com/p4535992/foundryvtt-pin-cushion/blob/master/.prettierrc.json) | `.prettierrc.json` | Pin Cushion formatting conventions, extended to `.mjs`, `.cjs`, and `.yaml`                                                       |
-
-There are deliberately no inactive `.eslintrc.json` or `.eslintignore` files in
-the project root. Their behavior is represented in the active flat configuration.
-Change lint rules and ignore patterns in `eslint.config.js`; change formatting in
-`.prettierrc.json`.
+- `vite.config.ts` loads the Svelte plugin and prefixes component style hashes with the manifest ID. Use `<script lang="ts">` for type annotations.
+- `tsconfig.json` includes the Svelte and TypeScript source files. `svelte-check` treats component warnings as failures. The Node tools use `tsconfig.build.json`.
+- `eslint.config.js` combines the recommended Svelte rules with the TypeScript parser and Foundry globals.
+- `.prettierrc.json` loads `prettier-plugin-svelte`. The pre-commit hook uses this configuration for staged components.
 
 ## Formatting conventions
 
-| File type                  | Indentation | Formatter behavior                                                                     |
-| -------------------------- | ----------- | -------------------------------------------------------------------------------------- |
-| General default            | 4 spaces    | Preferred print width 120; LF line endings                                             |
-| JavaScript, `.mjs`, `.cjs` | 2 spaces    | Prettier's JavaScript formatter                                                        |
-| JSON                       | 2 spaces    | Prettier's JSON formatter                                                              |
-| YAML, `.yml` and `.yaml`   | 2 spaces    | Prettier's YAML formatter                                                              |
-| SCSS and CSS               | 4 spaces    | `scss` parser, with no required formatting pragma                                      |
-| HTML                       | 4 spaces    | `html` parser with whitespace sensitivity set to `ignore`                              |
-| Handlebars `.hbs`          | 4 spaces    | Pin Cushion's `angular` parser convention, with whitespace sensitivity set to `ignore` |
+| File type                              | Indentation | Formatter behavior                                                                |
+| -------------------------------------- | ----------- | --------------------------------------------------------------------------------- |
+| General default                        | 4 spaces    | Preferred print width 120; LF line endings                                        |
+| TypeScript, JavaScript, `.mjs`, `.cjs` | 2 spaces    | Prettier with language-specific parsers                                           |
+| JSON                                   | 2 spaces    | Prettier's JSON formatter                                                         |
+| YAML, `.yml` and `.yaml`               | 2 spaces    | Prettier's YAML formatter                                                         |
+| SCSS and CSS                           | 4 spaces    | `scss` parser, with no required formatting pragma                                 |
+| HTML                                   | 4 spaces    | `html` parser with whitespace sensitivity set to `ignore`                         |
+| Svelte `.svelte`                       | 4 spaces    | Svelte plugin for component markup, TypeScript and CSS                            |
+| Handlebars `.hbs`                      | 4 spaces    | Optional `angular` parser convention, with whitespace sensitivity set to `ignore` |
 
-The Handlebars formatter choice does not add Angular to the module or change its
-runtime template engine. Foundry still renders the templates with Handlebars.
-Review the formatter's diff when introducing new Handlebars constructs; changing
-the formatter parser is a separate decision from changing the UI framework.
+Svelte handles the settings window and both review dialogs. The Handlebars override applies to optional `.hbs` files in derived modules.
 
-`.editorconfig` matches these indentation rules rather than asking editors to use
-two spaces everywhere while Prettier uses four for templates and styles. Markdown
-trailing spaces are preserved because they can represent an intentional line break.
+`.editorconfig` mirrors the formatting rules. Markdown preserves trailing spaces for intentional line breaks.
 
 Run the separate checks when development dependencies are installed:
 
@@ -76,11 +72,11 @@ semicolon, and line-length rules.
 
 ## ESLint environment boundaries
 
-| Scope                                           | Available globals                                                  |
-| ----------------------------------------------- | ------------------------------------------------------------------ |
-| `src/**/*.js` and `src/**/*.mjs`                | Browser globals plus the small readonly Foundry list               |
-| `build/`, `tests/`, and root `*.config.*` files | Node globals                                                       |
-| `.cjs` files                                    | CommonJS source type; Node globals are scoped to tooling locations |
+| Scope                                           | Available globals                                                      |
+| ----------------------------------------------- | ---------------------------------------------------------------------- |
+| `src/**/*.ts`                                   | Browser and Foundry declarations in tsconfig.json and src/foundry.d.ts |
+| `build/`, `tests/`, and root `*.config.*` files | Node globals                                                           |
+| `.cjs` files                                    | CommonJS source type; Node globals are scoped to tooling locations     |
 
 The readonly Foundry list is `Hooks`, `game`, `ui`, `foundry`, `CONFIG`, `CONST`,
 `canvas`, and `Handlebars`. `BUILD_MODE` is a readonly compile-time value supplied
@@ -92,10 +88,7 @@ source. Flat configuration merges globals, so a later browser block would not
 remove `process`, `Buffer`, or `require`. The separate scopes help catch accidental
 Node-only code before it reaches Foundry's browser.
 
-The old Pin Cushion ignore file excluded `src/scripts/`; this starter deliberately
-lints that directory. Only the narrowly identified third-party shim is excluded
-from the regular lint/format pass. Its behavior is covered by the isolated runtime
-tests, and changes still need review when synchronizing upstream code.
+ESLint checks `src/scripts/`, including the attributed shim. Isolated runtime tests cover the shim’s behavior.
 
 ## Selected semantic rules
 
@@ -115,17 +108,9 @@ downgraded to warnings by repeating the older configuration's full rule list.
 | `no-void` with statement use allowed        | Permit deliberate detached operations such as `void promise.catch(...)`                                  |
 | `no-console: off`                           | Allow the module logger and command-line utilities to report useful information                          |
 
-This JavaScript starter does not load TypeScript rules, Babel, JSDoc plugins,
-stylistic plugins, or a Prettier ESLint plugin. JSDoc remains available for useful
-API documentation without requiring comments on every private helper. Modern
-JavaScript syntax uses the standard ESLint parser with `ecmaVersion: "latest"`.
+The runtime uses the recommended typescript-eslint rules and strict TypeScript checks with the Foundry v14 declarations.
 
-The official D&D 5e repository's
-[`eslint.config.mjs`](https://github.com/foundryvtt/dnd5e/blob/6.1.x/eslint.config.mjs)
-supports the use of flat configuration and useful semantic rules such as
-`no-duplicate-imports`, `no-var`, `no-implied-eval`, and `no-throw-literal`.
-Its project-specific comma, arrow, spacing, JSDoc, and stylistic-plugin conventions
-are intentionally separate from this template's Pin Cushion formatting preferences.
+JavaScript syntax uses the standard ESLint parser with `ecmaVersion: "latest"`.
 
 ## Git and generated files
 
@@ -143,12 +128,4 @@ ignored.
 text files. Release contents are controlled by the packaging machinery in
 `build/`, alongside the developer commands. The project does not use
 `export-ignore` to remove its README or other
-required package files. The
-[official D&D 5e `.editorconfig`](https://github.com/foundryvtt/dnd5e/blob/6.1.x/.editorconfig)
-also uses UTF-8, LF, spaces, final newlines, and whitespace cleanup; its
-[`.gitignore`](https://github.com/foundryvtt/dnd5e/blob/6.1.x/.gitignore)
-distinguishes maintained source from generated styles and compendium output.
-
-Keep these decisions independent: Git decides what is maintained, the formatter
-decides what it rewrites, ESLint checks executable JavaScript, and package
-verification decides what is distributed to Foundry.
+required package files. Use `npm run check` to validate the production output.

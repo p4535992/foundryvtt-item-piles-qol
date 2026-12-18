@@ -1,7 +1,7 @@
 /** Owned moves and recipient-confirmed transfers. @module */
-import { MODULE_ID } from "../../constants.js";
-import { getSetting } from "../../settings.js";
-import { moduleSocket } from "../../socket/module-socket.js";
+import { MODULE_ID } from "../../constants.ts";
+import { getSetting } from "../../settings.ts";
+import { moduleSocket } from "../../socket/module-socket.ts";
 import {
   available,
   canTransfer,
@@ -14,7 +14,7 @@ import {
   writeBatch,
 } from "./inventory.js";
 import { chooseQuantity, confirmTransfer, label, notify } from "./dialogs.js";
-import { reportError } from "../../logger.js";
+import { reportError } from "../../logger.ts";
 
 const channel = `module.${MODULE_ID}`;
 const offers = new Map();

@@ -1,0 +1,404 @@
+import assert from "node:assert/strict";
+import fs from "node:fs/promises";
+import path from "node:path";
+import { setImmediate } from "node:timers/promises";
+import { pathToFileURL } from "node:url";
+import test from "node:test";
+import { JSDOM } from "jsdom";
+import { runBuild } from "../build/build.ts";
+import { PROJECT_ROOT } from "../build/config.ts";
+import { MODULE_ID, MODULE_PATH } from "../src/scripts/constants.ts";
+
+test("the production bundle runs its Svelte interfaces in simulated Foundry windows", async (t) => {
+  const parent = path.join(PROJECT_ROOT, ".test-tmp");
+  await fs.mkdir(parent, { recursive: true });
+  const outRoot = await fs.mkdtemp(path.join(parent, "svelte-"));
+  t.after(() => fs.rm(outRoot, { recursive: true, force: true }));
+  await runBuild({ outRoot });
+  const output = path.join(outRoot, MODULE_ID);
+  const translations = JSON.parse(await fs.readFile(path.join(output, "lang/en.json"), "utf8"));
+  const italian = JSON.parse(await fs.readFile(path.join(output, "lang/it.json"), "utf8"));
+  assert.deepEqual(Object.keys(translations), [MODULE_ID]);
+  assert.deepEqual(Object.keys(italian), [MODULE_ID]);
+  const keys = (value) =>
+    typeof value === "string"
+      ? [...value.matchAll(/\{(\w+)\}/g)].map((match) => match[1]).sort()
+      : Object.fromEntries(Object.entries(value).map(([name, child]) => [name, keys(child)]));
+  assert.deepEqual(keys(italian), keys(translations));
+
+  const dom = new JSDOM("<!doctype html><body></body>", { url: "http://localhost/game" });
+  t.after(() => dom.window.close());
+  const { document } = dom.window;
+  function install(name, value) {
+    const previous = Object.getOwnPropertyDescriptor(globalThis, name);
+    Object.defineProperty(globalThis, name, { configurable: true, value });
+    t.after(() => {
+      if (previous) Object.defineProperty(globalThis, name, previous);
+      else delete globalThis[name];
+    });
+  }
+  for (const name of [
+    "window",
+    "document",
+    "Element",
+    "HTMLElement",
+    "MutationObserver",
+    "HTMLSelectElement",
+    "HTMLInputElement",
+    "HTMLFormElement",
+    "Node",
+    "Text",
+    "Comment",
+    "Event",
+    "navigator",
+    "customElements",
+  ]) {
+    install(name, dom.window[name]);
+  }
+
+  class ApplicationV2 {
+    async render(options) {
+      if (!this.content) this.content = document.body.appendChild(document.createElement("section"));
+      this._replaceHTML(await this._renderHTML({}, options), this.content, options);
+      return this;
+    }
+    _tearDown() {
+      this.content.remove();
+      this.content = null;
+    }
+  }
+
+  const handlers = new Map();
+  install("Hooks", {
+    once: (hook, fn) => handlers.set(hook, fn),
+    on: (hook, fn) => {
+      assert.equal(handlers.has(hook), false, hook);
+      handlers.set(hook, fn);
+      return fn;
+    },
+    off: (hook, fn) => {
+      assert.equal(handlers.get(hook), fn);
+      handlers.delete(hook);
+    },
+    callAll: (hook, ...args) => handlers.get(hook)?.(...args),
+  });
+  install("foundry", { applications: { api: { ApplicationV2, DialogV2: class {} } } });
+  install("CONFIG", { queries: {} });
+  const notices = [];
+  install("ui", {
+    notifications: {
+      info: (message) => notices.push(message),
+      warn: (message) => notices.push(message),
+      error: (message) => notices.push(message),
+    },
+  });
+  const record = {
+    version: "14.0.0",
+    bugs: "https://example.org/issues",
+    socket: true,
+    toObject: () => ({ socket: true }),
+    toJSON: () => ({ socket: true }),
+  };
+  let debug = false;
+  let changed;
+  const writes = [];
+  install("game", {
+    modules: new Map([
+      [MODULE_ID, record],
+      ["item-piles", { active: true }],
+    ]),
+    socket: { on() {} },
+    itempiles: {
+      API: {
+        isValidItemPile() {
+          return false;
+        },
+        transferItems() {},
+      },
+    },
+    user: { isGM: true },
+    users: { activeGM: {} },
+    i18n: {
+      localize: (key) => key.split(".").reduce((object, part) => object[part], translations),
+      format(key) {
+        return this.localize(key);
+      },
+    },
+    settings: {
+      registerMenu() {},
+      register(_id, key, options) {
+        if (key === "debug") changed = options.onChange;
+      },
+      get: (_id, key) => {
+        if (key === "debug") return debug;
+        if (key === "excludedItemTypes") return "";
+        return true;
+      },
+      async set(id, key, value) {
+        writes.push([id, key, value]);
+        await setImmediate();
+        debug = value;
+        changed(debug);
+      },
+    },
+  });
+  await import(pathToFileURL(path.join(output, "module.js")).href);
+  for (const hook of ["init", "setup"]) await handlers.get(hook)();
+  assert.equal(record.api.ready, false);
+  assert.equal(handlers.has("ready"), false);
+  assert.equal(handlers.has("getSceneControlButtons"), true);
+  assert.equal(handlers.has("dropActorSheetData"), false);
+  await handlers.get("item-piles-ready")();
+  assert.equal(handlers.has("dropActorSheetData"), true);
+  assert.equal(record.api.ready, true);
+  await t.test("owned selection validates amounts, preserves filtered rows and submits a single transfer", async () => {
+    await testTransfers(handlers, dom.window);
+    assert.deepEqual(notices.splice(0), [translations[MODULE_ID].Transfer.Completed]);
+  });
+  await t.test("the GM can review live sources, switch piles and cancel a split", async () => {
+    await testLoot(handlers, dom.window, install);
+    assert.deepEqual(notices.splice(0), [translations[MODULE_ID].SceneLoot.Completed]);
+  });
+  const event = `${MODULE_ID}.debugChanged`;
+  assert.equal(handlers.has(event), false);
+  const panel = document.createElement("form");
+  panel.innerHTML = `<div class="form-group"><input name="${MODULE_ID}.debug"></div>`;
+  for (let i = 0; i < 2; i++) handlers.get("renderSettingsConfig")({}, panel);
+  assert.equal(panel.querySelectorAll("button").length, 1);
+  panel.querySelector("button").click();
+  const app = await record.api.openSettings();
+  const button = app.content.querySelector("button");
+  assert.equal(app.constructor.DEFAULT_OPTIONS.id, `${MODULE_ID}-settings`);
+  assert.equal(app.content.querySelector("img").getAttribute("src"), `${MODULE_PATH}/assets/module-icon.svg`);
+  assert.equal(app.content.querySelector("a").href, record.bugs);
+  assert.equal(button.getAttribute("aria-pressed"), "false");
+  assert.match(button.textContent, /Enable debug logging/);
+  assert.equal(handlers.has(event), true);
+  button.click();
+  button.click();
+  await Promise.resolve();
+  assert.equal(button.disabled, true);
+  await setImmediate();
+  assert.deepEqual(writes, [[MODULE_ID, "debug", true]]);
+  assert.equal(button.disabled, false);
+  assert.equal(button.getAttribute("aria-pressed"), "true");
+  assert.match(button.textContent, /Disable debug logging/);
+  debug = false;
+  changed(debug);
+  await Promise.resolve();
+  assert.equal(button.getAttribute("aria-pressed"), "false");
+
+  const errors = t.mock.method(console, "error", () => {});
+  const failedWrite = t.mock.method(globalThis.game.settings, "set", async () => {
+    throw new Error("Write failed");
+  });
+  button.click();
+  await setImmediate();
+  assert.equal(errors.mock.callCount(), 1);
+  assert.deepEqual(notices.splice(0), [translations[MODULE_ID].Errors.Operation]);
+  assert.match(errors.mock.calls[0].arguments[1], /Updating debug logging/);
+  assert.equal(button.getAttribute("aria-pressed"), "false");
+  assert.equal(button.disabled, false);
+  failedWrite.mock.restore();
+  errors.mock.restore();
+
+  for (const bugs of [undefined, "invalid", "javascript:void(0)"]) {
+    record.bugs = bugs;
+    assert.equal(await record.api.open(), app);
+    assert.equal(app.content.querySelector("button"), button);
+    assert.equal(app.content.querySelector("a"), null);
+  }
+  const oldContent = app.content;
+  app.content = document.body.appendChild(document.createElement("section"));
+  await record.api.open();
+  assert.equal(oldContent.childElementCount, 0);
+  assert.equal(app.content.querySelectorAll("button").length, 1);
+  app._tearDown({});
+  assert.equal(handlers.has(event), false);
+  debug = true;
+  await record.api.open();
+  assert.equal(app.content.querySelector("button").getAttribute("aria-pressed"), "true");
+  app._tearDown({});
+  assert.equal(handlers.has(event), false);
+  assert.deepEqual(notices, []);
+});
+
+// Exercise the built components through the same header and toolbar actions Foundry calls.
+function simulateDialog(window, interact) {
+  let opened = 0;
+  let failure;
+  let lastContent;
+  globalThis.foundry.applications.api.DialogV2.prompt = async (options) => {
+    opened++;
+    const form = window.document.createElement("form");
+    const submit = window.document.createElement("button");
+    submit.dataset.action = "ok";
+    form.append(options.content, submit);
+    window.document.body.append(form);
+    lastContent = options.content;
+    try {
+      assert.equal(options.modal, true);
+      assert.equal(options.rejectClose, false);
+      options.render({}, { element: form });
+      const confirmed = await interact(form, submit);
+      if (!confirmed) return null;
+      assert.equal(submit.disabled, false);
+      return options.ok.callback({}, submit);
+    } catch (error) {
+      failure = error;
+      throw error;
+    } finally {
+      form.remove();
+    }
+  };
+  return () => {
+    if (failure) throw failure;
+    assert.equal(opened, 1);
+    assert.equal(lastContent.childElementCount, 0, "Svelte unmounted the dialog content");
+  };
+}
+
+async function change(input, value) {
+  input.value = value;
+  const event = input.tagName === "SELECT" ? "change" : "input";
+  input.dispatchEvent(new globalThis.Event(event, { bubbles: true }));
+  await setImmediate();
+}
+
+async function testTransfers(handlers, window) {
+  const { game, foundry } = globalThis;
+  const actor = (name) => ({ documentName: "Actor", uuid: "Actor." + name, name, isOwner: true, items: new Map() });
+  const source = actor("Source");
+  const target = actor("Amber");
+  const alternate = actor("Coral");
+  game.actors = [source, target, alternate];
+  for (const [id, name] of [
+    ["a", "Rope <b>safe</b>"],
+    ["b", "Torch"],
+  ]) {
+    source.items.set(id, {
+      id,
+      uuid: source.uuid + ".Item." + id,
+      name,
+      documentName: "Item",
+      parent: source,
+      type: "equipment",
+      count: 5,
+      getFlag() {},
+    });
+  }
+  foundry.utils = { fromUuidSync: (id) => game.actors.find((doc) => doc.uuid === id), hasProperty: () => true };
+  const moved = [];
+  Object.assign(game.itempiles.API, {
+    isItemInvalid: () => false,
+    ITEM_QUANTITY_ATTRIBUTE: "count",
+    getItemQuantity: (item) => item.count,
+    getActorItems: (owner) => [...owner.items.values()],
+    transferItems: (...args) => {
+      moved.push(args);
+      return args[2];
+    },
+  });
+  const controls = [];
+  handlers.get("getHeaderControlsApplicationV2")({ document: source }, controls);
+  const move = controls.find(({ action }) => action === MODULE_ID + "-MoveSelection").onClick;
+  const verify = simulateDialog(window, async (form, submit) => {
+    assert.equal(submit.disabled, true);
+    assert.equal(form.querySelector("b"), null);
+    assert.ok(form.textContent.includes("Rope <b>safe</b>"));
+    const amount = form.querySelector('input[type="number"]');
+    assert.equal(amount.disabled, true);
+    form.querySelector('[name="item"]').click();
+    await setImmediate();
+    assert.equal(amount.disabled, false);
+    await change(amount, "7");
+    assert.equal(submit.disabled, true);
+    await change(amount, "1.5");
+    assert.equal(submit.disabled, true);
+    await change(amount, "2");
+    assert.equal(submit.disabled, false);
+    await change(form.querySelector('input[type="search"]'), "TOR");
+    assert.equal(form.querySelectorAll("tbody tr").length, 1);
+    form.querySelector('[name="item"]').click();
+    await change(form.querySelector("select"), alternate.uuid);
+    assert.match(form.querySelector("output").textContent, /2 \/ 2/);
+    return true;
+  });
+  await Promise.all([move(), move()]);
+  verify();
+  assert.deepEqual(moved, [
+    [
+      source,
+      alternate,
+      [
+        { _id: "a", quantity: 2 },
+        { _id: "b", quantity: 5 },
+      ],
+    ],
+  ]);
+  const cancelled = simulateDialog(window, async (form) => {
+    form.querySelector('[name="item"]').click();
+    await setImmediate();
+    return false;
+  });
+  await move();
+  cancelled();
+  assert.equal(moved.length, 1);
+}
+
+async function testLoot(handlers, window, install) {
+  const { game } = globalThis;
+  const token = (id, pile) => ({ document: { id, name: id, actor: { uuid: "Actor." + id, pile } } });
+  const chest = token("Chest", true);
+  const bag = token("Bag", true);
+  const hero = token("Hero", false);
+  const tokens = [chest, bag, hero];
+  const moved = [];
+  install("canvas", {
+    ready: true,
+    tokens: { placeables: tokens, controlled: tokens },
+    scene: { tokens: new Map(tokens.map(({ document }) => [document.id, document])) },
+  });
+  Object.assign(game.itempiles.API, {
+    isItemPileLootable: (doc) => doc.actor.pile,
+    isValidItemPile: (doc) => doc.actor.pile,
+    isItemPileEmpty: () => false,
+    getActorFlagData: (actor) => ({
+      splitAllEnabled: true,
+      deleteWhenEmpty: actor === bag.document.actor,
+      shareItemsEnabled: actor !== bag.document.actor,
+    }),
+    combineItemPiles: (...args) => {
+      moved.push(args);
+      return true;
+    },
+    splitItemPileContents: (...args) => {
+      moved.push(args);
+      return true;
+    },
+  });
+  const controls = { tokens: { tools: {} } };
+  handlers.get("getSceneControlButtons")(controls);
+  const collect = controls.tokens.tools[MODULE_ID + "-Collect"].onChange;
+  const split = controls.tokens.tools[MODULE_ID + "-Split"].onChange;
+  const verifyCollect = simulateDialog(window, async (form) => {
+    assert.match(form.querySelector("li").textContent, /Bag.*may remove/);
+    await change(form.querySelector("select"), bag.document.actor.uuid);
+    assert.equal(form.querySelector("li").textContent, "Chest");
+    return true;
+  });
+  await collect();
+  verifyCollect();
+  assert.deepEqual(moved, [[bag.document, [chest.document]]]);
+  const verifySplit = simulateDialog(window, async (form) => {
+    assert.equal(form.querySelector("li").textContent, "Hero");
+    assert.equal(form.querySelectorAll("p").length, 0);
+    await change(form.querySelector("select"), bag.document.actor.uuid);
+    assert.match(form.textContent, /currencies only/);
+    assert.match(form.textContent, /may remove/);
+    return false;
+  });
+  await split();
+  verifySplit();
+  assert.equal(moved.length, 1);
+}

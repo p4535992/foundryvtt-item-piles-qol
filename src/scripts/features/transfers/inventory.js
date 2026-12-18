@@ -1,6 +1,6 @@
 /** Item Piles inventory rules and Foundry document operations. @module */
-import { MODULE_ID } from "../../constants.js";
-import { getSetting } from "../../settings.js";
+import { MODULE_ID } from "../../constants.ts";
+import { getSetting } from "../../settings.ts";
 
 /** Resolve a world or synthetic token document synchronously for cancellable drop hooks. */
 export function resolveDocument(uuid) {
@@ -81,6 +81,8 @@ export function recipientFor(target) {
 export function debitOperation(item, amount) {
   const remaining = quantity(item) - amount;
   if (!remaining) return { action: "delete", documentName: "Item", parent: item.parent, ids: [item.id] };
+  /** @type {string} */
+  const quantityPath = game.itempiles.API.ITEM_QUANTITY_ATTRIBUTE;
   return {
     action: "update",
     documentName: "Item",
@@ -88,7 +90,7 @@ export function debitOperation(item, amount) {
     updates: [
       {
         _id: item.id,
-        [game.itempiles.API.ITEM_QUANTITY_ATTRIBUTE]: remaining,
+        [quantityPath]: remaining,
         [`flags.${MODULE_ID}.-=pending`]: null,
       },
     ],

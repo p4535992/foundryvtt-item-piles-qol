@@ -1,21 +1,12 @@
-/**
- * Exercise validation and renaming of module identity.
- * @module
- */
-
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import path from "node:path";
 import test from "node:test";
-import { runBuild } from "../build/build.js";
-import { PROJECT_ROOT } from "../build/config.js";
-import { renderLanguageSource, validateProjectIdentity } from "../build/identity.js";
+import { runBuild } from "../build/build.ts";
+import { PROJECT_ROOT } from "../build/config.ts";
+import { parseLanguageFile } from "../build/verify-package.ts";
+import { validateProjectIdentity } from "../build/identity.ts";
 
-/**
- * Create the isolated state shared by this suite.
- * @param {import("node:test").TestContext} t
- * @param {{constants?: Record<string, unknown>, packageJson?: Record<string, unknown>}} [options]
- */
 async function fixture(t, { constants = {}, packageJson = {} } = {}) {
   const parent = path.join(PROJECT_ROOT, ".test-tmp");
   await fs.mkdir(parent, { recursive: true });
@@ -45,7 +36,7 @@ async function fixture(t, { constants = {}, packageJson = {} } = {}) {
     ...constants,
   };
   await fs.writeFile(
-    path.join(root, "src", "scripts", "constants.js"),
+    path.join(root, "src", "scripts", "constants.ts"),
     Object.entries(values)
       .map(([key, value]) => `export const ${key} = ${JSON.stringify(value)};`)
       .join("\n") + "\n",
@@ -69,7 +60,7 @@ test("identity validation identifies each conflicting project field", async (t) 
     { constants: { MODULE_PATH: "modules/another-module" }, message: /MODULE_PATH must derive/ },
     { packageJson: { name: "another-module" }, message: /package.json name must match/ },
     { packageJson: { version: "2.0.0" }, message: /package.json version must match/ },
-    { packageJson: { main: "src/module.js" }, message: /main must be module.js/ },
+    { packageJson: { main: "src/module.ts" }, message: /main must be module.js/ },
     { packageJson: { license: "MIT" }, message: /license must be SEE LICENSE IN LICENSE/ },
   ];
   for (const entry of cases) {
@@ -80,31 +71,29 @@ test("identity validation identifies each conflicting project field", async (t) 
   }
 });
 
-test("translation rendering changes only the root namespace and isolates copied modules", () => {
-  const source = Buffer.from(
-    JSON.stringify({ __MODULE_ID__: { Title: "Settings", Literal: "__MODULE_ID__ old-module" } }),
-  );
-  const original = Buffer.from(source);
-  const first = JSON.parse(renderLanguageSource(source, { moduleId: "first-module" }));
-  const second = JSON.parse(renderLanguageSource(source, { moduleId: "second-module" }));
-  assert.deepEqual(Object.keys(first), ["first-module"]);
-  assert.deepEqual(Object.keys(second), ["second-module"]);
-  assert.deepEqual(first["first-module"], second["second-module"]);
-  assert.equal(first["first-module"].Literal, "__MODULE_ID__ old-module");
-  assert.deepEqual(source, original);
+test("translations use the manifest ID as their only root and preserve literal text", () => {
+  const value = { "my-module": { Title: "Settings", Literal: "old-module", Nested: { "my-module": "Text" } } };
+  assert.deepEqual(parseLanguageFile(JSON.stringify(value), "my-module", "lang/en.json"), value);
 });
 
-test("translation rendering rejects project-specific or ambiguous source namespaces", () => {
-  for (const value of [{ "old-module": {} }, { __MODULE_ID__: {}, other: {} }, { __MODULE_ID__: [] }, []]) {
+test("translations reject missing, stale, additional and non-object roots", () => {
+  for (const value of [
+    null,
+    {},
+    [],
+    { "old-module": {} },
+    { "my-module": {}, other: {} },
+    { "my-module": [] },
+    { "my-module": "text" },
+  ]) {
     assert.throws(
-      () =>
-        renderLanguageSource(Buffer.from(JSON.stringify(value)), { moduleId: "new-module", filename: "lang/en.json" }),
-      /lang\/en.json/u,
+      () => parseLanguageFile(JSON.stringify(value), "my-module", "lang/en.json"),
+      /lang\/en.json.*my-module/u,
     );
   }
 });
 
-test("the actual runtime builds for a new identity after changing only the three customization files", async (t) => {
+test("a customized module builds with its own translation roots and leaves the sources intact", async (t) => {
   const parent = path.join(PROJECT_ROOT, ".test-tmp");
   await fs.mkdir(parent, { recursive: true });
   const projectRoot = await fs.mkdtemp(path.join(parent, "actual-runtime-copy-"));
@@ -112,11 +101,6 @@ test("the actual runtime builds for a new identity after changing only the three
   const sourceRoot = path.join(PROJECT_ROOT, "src");
   const copiedSource = path.join(projectRoot, "src");
 
-  /**
-   * Read fixture files recursively for comparison.
-   * @param {string} directory
-   * @param {string} [prefix]
-   */
   async function readTree(directory, prefix = "") {
     const files = new Map();
     for (const entry of await fs.readdir(directory, { withFileTypes: true })) {
@@ -145,26 +129,36 @@ test("the actual runtime builds for a new identity after changing only the three
   await fs.writeFile(path.join(projectRoot, "package.json"), JSON.stringify({ ...packageJson, name: newId }));
   const identityValues = { MODULE_ID: newId, MODULE_TITLE: newTitle };
   const constants = originals
-    .get("scripts/constants.js")
+    .get("scripts/constants.ts")
     .toString("utf8")
     .replace(
       /^export\s+const\s+(MODULE_ID|MODULE_TITLE)\s*=\s*("(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*')\s*;/gmu,
       (_declaration, name) => `export const ${name} = ${JSON.stringify(identityValues[name])};`,
     );
-  await fs.writeFile(path.join(copiedSource, "scripts/constants.js"), constants);
+  await fs.writeFile(path.join(copiedSource, "scripts/constants.ts"), constants);
+
+  for (const { path: filename } of manifest.languages) {
+    const source = JSON.parse(originals.get(filename).toString("utf8"));
+    assert.deepEqual(Object.keys(source), [originalManifest.id]);
+    const updated = Buffer.from(JSON.stringify({ [newId]: source[originalManifest.id] }));
+    await fs.writeFile(path.join(copiedSource, filename), updated);
+    originals.set(filename, updated);
+  }
 
   await runBuild({ projectRoot });
   const output = path.join(projectRoot, "dist", newId);
-  assert.ok((await fs.stat(path.join(output, "templates/module-settings.hbs"))).isFile());
+  assert.equal(
+    [...(await readTree(output)).keys()].some((file) => file.endsWith(".svelte")),
+    false,
+  );
   assert.equal(
     JSON.parse(await fs.readFile(path.join(output, "module.json"), "utf8")).version,
     originalManifest.version,
   );
   for (const language of manifest.languages) {
-    const translated = JSON.parse(await fs.readFile(path.join(output, language.path), "utf8"));
-    const source = JSON.parse(originals.get(language.path).toString("utf8"));
-    assert.deepEqual(Object.keys(translated), [newId]);
-    assert.deepEqual(translated[newId], source.__MODULE_ID__);
+    const built = await fs.readFile(path.join(output, language.path));
+    assert.deepEqual(built, originals.get(language.path));
+    assert.deepEqual(Object.keys(JSON.parse(built.toString("utf8"))), [newId]);
   }
   const stylesheet = await fs.readFile(path.join(output, "styles/module.css"), "utf8");
   assert.ok(stylesheet.includes(`.${newId}`));
@@ -175,10 +169,12 @@ test("the actual runtime builds for a new identity after changing only the three
     .join("\n");
   assert.ok(javascript.includes(newId));
   assert.ok(javascript.includes(newTitle));
-  assert.ok(javascript.includes("templates/module-settings.hbs"));
+  assert.ok(javascript.includes("Application.EnableDebug"));
+  assert.ok(stylesheet.includes(`.svelte-${newId}-`));
+  assert.ok(javascript.includes(`svelte-${newId}-`));
   assert.equal(javascript.includes(originalManifest.id), false);
   for (const [filename, bytes] of originals) {
-    if (["module.json", "scripts/constants.js"].includes(filename)) continue;
+    if (["module.json", "scripts/constants.ts"].includes(filename)) continue;
     assert.deepEqual(await fs.readFile(path.join(copiedSource, filename)), bytes, filename);
   }
 });

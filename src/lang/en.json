@@ -1,5 +1,5 @@
 {
-  "__MODULE_ID__": {
+  "item-piles-qol": {
     "Settings": {
       "enableSceneLoot": {
         "Name": "Enable Scene Loot",
@@ -71,7 +71,7 @@
       "Completed": "Loot operation complete."
     },
     "Application": {
-      "Title": "Module settings",
+      "Title": "Item Piles QoL settings",
       "Description": "Manage this module's diagnostics for your current client.",
       "DebugLabel": "Debug logging",
       "Enabled": "Enabled",
@@ -113,7 +113,10 @@
       "Amount": "Quantity",
       "BatchHint": "Select the items and amount for each. Item Piles merges compatible stacks at the destination.",
       "BatchGM": "An active GM is required to move a selection.",
-      "NoSelectionItems": "This inventory has no loose items available to move."
+      "NoSelectionItems": "This inventory has no loose items available to move.",
+      "Search": "Filter items",
+      "Selected": "Selected stacks",
+      "NoMatches": "No items match this filter."
     }
   }
 }

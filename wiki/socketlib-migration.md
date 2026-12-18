@@ -1,6 +1,6 @@
 # Socketlib-style instance methods
 
-`SocketlibProxy` is an opt-in adapter over this template's native Foundry 14 `ModuleSocket`. It supports the documented socketlib instance methods for registration, result-returning calls, and broadcasts. Its implementation is original; it imports no socketlib code and requires no socketlib module.
+`SocketlibProxy` is an opt-in adapter over the module’s native Foundry 14 `ModuleSocket`. It supports the documented socketlib instance methods for registration, result-returning calls, and broadcasts. Its implementation is original; it imports no socketlib code and requires no socketlib module.
 
 The native API remains the default. Use its payload/options methods when you need explicit per-call timeouts or a `Map<User, PromiseSettledResult>` from a multi-user query. Use `.compat` when migrating code that already calls a registered socket instance with variadic arguments.
 
@@ -31,11 +31,11 @@ Hooks.once("socketlib.ready", () => {
 });
 ```
 
-In this template, add the compatibility registration to `src/scripts/socket/handlers.js`. The existing `registerSocketHandlers` function is called on every client during init. Keep the starter's status registrations and add your handler and an explicit policy:
+In Item Piles QoL, add the compatibility registration to `src/scripts/socket/handlers.ts`. The existing `registerSocketHandlers` function is called on every client at `item-piles-ready`. Keep the starter's status registrations and add your handler and an explicit policy:
 
 ```js
-import { moduleApi } from "../api.js";
-import { moduleSocket } from "./module-socket.js";
+import { moduleApi } from "../api.ts";
+import { moduleSocket } from "./module-socket.ts";
 
 function getStatus() {
     return moduleApi.getStatus();
@@ -110,8 +110,8 @@ An inactive proxy, unknown handler reference, lost registration ownership, or a 
 The cached `.compat` proxy reports those failures with `logger.error`. For a feature that needs its own reporter, construct a separate proxy and register its handlers on every client during init. For example, from a file in `src/scripts/`:
 
 ```js
-import { SocketlibProxy } from "./socket/socketlib-proxy.js";
-import { moduleSocket } from "./socket/module-socket.js";
+import { SocketlibProxy } from "./socket/socketlib-proxy.ts";
+import { moduleSocket } from "./socket/module-socket.ts";
 
 const featureSocket = new SocketlibProxy(moduleSocket, {
     onError(error, { method, action, userId }) {
@@ -128,7 +128,7 @@ The extension `unregister(name)` removes only a registration still owned by that
 
 ## Runtime validation
 
-The [verification record](verification.md#foundry-runtime-validation) describes the two-client checks performed on Foundry 14.371. Before relying on it in a derived module:
+The [verification record](verification.md#foundry-runtime-validation) covers automated testing. Use two clients to verify behavior in a running world.
 
 1. Use a supported Foundry 14 build with GM and player clients. Confirm readiness and that both public `.compat` paths return the same active proxy.
 2. Exercise the built-in `getStatus` and a feature handler by name and callback reference. Confirm results, void results, and canonical caller identity on self and remote targets.

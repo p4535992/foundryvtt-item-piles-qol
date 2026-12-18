@@ -24,7 +24,7 @@
       }
     },
     {
-      "files": ["*.js", "*.mjs", "*.cjs"],
+      "files": ["*.js", "*.mjs", "*.cjs", "*.ts"],
       "options": {
         "tabWidth": 2
       }
@@ -45,5 +45,6 @@
         "htmlWhitespaceSensitivity": "ignore"
       }
     }
-  ]
+  ],
+  "plugins": ["prettier-plugin-svelte"]
 }

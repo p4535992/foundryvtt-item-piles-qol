@@ -1,5 +1,12 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+
+- Rebuilt settings, inventory selection, and scene loot previews with Svelte 5. The inventory filter keeps checked stacks and quantities when you change the search.
+- Kept the Item Piles readiness hook, transfer API, world preferences, and pending gift receipts.
+
 ## [14.0.0] - 2026-12-17
 
 ### Added

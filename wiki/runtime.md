@@ -1,74 +1,82 @@
 # Runtime architecture
 
-The runtime is JavaScript ES modules targeting Foundry VTT 14. Foundry loads the generated `module.js` declared by the manifest. Vite bundles the runtime, compiles Sass, and prepares static resources. The settings application and native query service are ordinary module features; neither needs socketlib or an installed libWrapper module.
+Foundry VTT 14 loads `module.js` from the built package. The Svelte template provides the TypeScript entry point, settings window, query service, and build tools. The existing JavaScript inventory and scene services retain the QoL document operations and recovery protocol.
 
 ## Source layout
 
-| Path                                          | Responsibility                                                                                |
-| --------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| `src/module.json`                             | Package identity, compatibility, resource paths, and source version                           |
-| `src/module.js`                               | Stylesheet import and one call to register lifecycle hooks                                    |
-| `src/scripts/constants.js`                    | Literal `MODULE_ID`, `MODULE_TITLE`, and `MODULE_VERSION`; derived paths and translation keys |
-| `src/scripts/hooks/`                          | Foundry `init`, `setup`, and `ready` handlers                                                 |
-| `src/scripts/api.js`                          | `ModuleApi`, readiness, status, and settings-window access                                    |
-| `src/scripts/module-registry.js`              | API attachment and guarded runtime socket alias                                               |
-| `src/scripts/socket/module-socket.js`         | `ModuleSocket`, backed by native Foundry queries                                              |
-| `src/scripts/socket/handlers.js`              | Named remote actions and their authorization policies                                         |
-| `src/scripts/socket/socketlib-proxy.js`       | Opt-in socketlib-style instance methods over the native service                               |
-| `src/scripts/settings.js`                     | Registration and access for the real client debug setting                                     |
-| `src/scripts/handlebars-helpers.js`           | Module-scoped template helper registration during init                                        |
-| `src/scripts/logger.js`                       | Module diagnostics and user-facing error reporting                                            |
-| `src/scripts/applications/module-settings.js` | `ModuleSettingsApplication`                                                                   |
-| `src/scripts/wrappers.js`                     | Optional libWrapper registrations; empty by default                                           |
-| `src/scripts/lib/libwrapper-shim.js`          | Attributed, limited libWrapper fallback                                                       |
-| `src/lang/`                                   | Translation JSON authored under the `__MODULE_ID__` root                                      |
-| `src/templates/module-settings.hbs`           | Settings application template                                                                 |
-| `src/styles/module.scss`                      | Styles scoped using injected `$module-id`                                                     |
-| `src/assets/`                                 | Static assets, including the reusable module icon                                             |
-
-Keep feature logic in the component that owns it. Add focused service or feature directories as the module grows. The starter needs no service container or additional event bus.
+| Path                                                         | Responsibility                                                                                |
+| ------------------------------------------------------------ | --------------------------------------------------------------------------------------------- |
+| `src/module.json`                                            | Package identity, compatibility, resource paths, and source version                           |
+| `src/module.ts`                                              | Stylesheet import and one call to register lifecycle hooks                                    |
+| `src/scripts/constants.ts`                                   | Literal `MODULE_ID`, `MODULE_TITLE`, and `MODULE_VERSION`; derived paths and translation keys |
+| `src/scripts/hooks/`                                         | Foundry `init`, `setup`, and Item Piles `item-piles-ready` handlers                           |
+| `src/scripts/api.ts`                                         | `ModuleApi`, readiness, status, and settings-window access                                    |
+| `src/scripts/module-registry.ts`                             | API attachment and guarded runtime socket alias                                               |
+| `src/scripts/socket/module-socket.ts`                        | `ModuleSocket`, backed by native Foundry queries                                              |
+| `src/scripts/socket/handlers.ts`                             | Named remote actions and their authorization policies                                         |
+| `src/scripts/socket/socketlib-proxy.ts`                      | Opt-in socketlib-style instance methods over the native service                               |
+| `src/scripts/settings.ts`                                    | Registration and access for the real client debug setting                                     |
+| `src/scripts/handlebars-helpers.ts`                          | Module-scoped template helper registration during init                                        |
+| `src/scripts/logger.ts`                                      | Module diagnostics and user-facing error reporting                                            |
+| `src/scripts/applications/module-settings.ts`                | `ModuleSettingsApplication`                                                                   |
+| `src/scripts/wrappers.ts`                                    | Optional libWrapper registrations; empty by default                                           |
+| `src/scripts/lib/libwrapper-shim.ts`                         | Attributed, limited libWrapper fallback                                                       |
+| `src/lang/`                                                  | Translation JSON with the manifest ID as the only root key                                    |
+| `src/scripts/applications/svelte-application.ts`             | Native ApplicationV2 host for Svelte components                                               |
+| `src/scripts/applications/components/module-settings.svelte` | Localized settings component                                                                  |
+| `src/scripts/stores/debug.ts`                                | Reactive client preference and listener cleanup                                               |
+| `src/scripts/integrations/index.ts`                          | Required Item Piles host checks and ready event                                               |
+| `src/styles/module.scss`                                     | Styles scoped using injected `$module-id`                                                     |
+| `src/assets/`                                                | Static assets, including the reusable module icon                                             |
+| `src/scripts/features/index.ts`                              | Registers Transfers and Scene Loot                                                            |
+| `src/scripts/features/transfers/`                            | Ownership checks, sheet actions, quantities, and gift recovery                                |
+| `src/scripts/features/scene-loot/`                           | GM toolbar actions and live checks when collecting or splitting loot                          |
+| `src/scripts/applications/reviews.ts`                        | Svelte reviews in Foundry dialogs                                                             |
 
 ## Identity and generated resources
 
-Only `src/module.json`, `package.json`, and `src/scripts/constants.js` need manual identity edits. Keep the three versions identical, the package name equal to the module id and `MODULE_ID`, and the manifest title equal to `MODULE_TITLE`. Constants are explicit exported string literals; paths, query names, and localization keys derive from them.
+Only `src/module.json`, `package.json`, and `src/scripts/constants.ts` need manual identity edits. Keep the three versions identical, the package name equal to the module id and `MODULE_ID`, and the manifest title equal to `MODULE_TITLE`. Constants are explicit exported string literals; paths, query names, and localization keys derive from them.
 
-The source language root is `__MODULE_ID__`. Build, watch, and hot mode transform that root structurally into the current module id. Sass receives `$module-id` from Vite, so `.#{$module-id}` scopes the generic `.module-settings` styles. Application class names and template filenames remain generic. See [configuration](configuration.md) for the identity contract.
+Each translation file uses the current module ID as its only root key. Build, watch and hot mode validate the ID and pass the file through unchanged. Sass receives `$module-id` from Vite, so `.#{$module-id}` scopes the generic `.module-settings` styles. Application class names and template filenames remain generic. See [configuration](configuration.md) for the identity contract.
 
 Release packaging preserves the source version and generates release URLs. The API reports the installed package version, with `MODULE_VERSION` as a development fallback.
 
 ## Initialization and readiness
 
-| Stage              | Work                                                                                                                  |
-| ------------------ | --------------------------------------------------------------------------------------------------------------------- |
-| `init`             | Register both features' world settings, the GM scene tools and the client debug preference, then attach `ModuleApi`   |
-| `setup`            | Read persisted settings, configure module logging, and register explicitly configured wrappers                        |
-| `item-piles-ready` | Register transfer hooks and socket handlers, preload the settings template, activate the socket and resolve readiness |
+| Stage              | Work                                                                                                                |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------- |
+| `init`             | Publish the API, verify the host is active, register preferences and add GM scene controls.                         |
+| `setup`            | Read client settings, configure logging and register configured wrappers.                                           |
+| `item-piles-ready` | Check the host API, register query actions, enable the socket and sheet handlers, then emit `item-piles-qol.ready`. |
+
+Scene controls register early so Foundry includes them when building the toolbar. Their actions wait for `api.whenReady`. The two inventory reservation hooks use the names exposed by `game.itempiles.hooks.ITEM` with the customary event names as fallbacks. QoL works with existing piles and requires no new pile type.
 
 Foundry does not await promises returned by hook callbacks. The API therefore owns a `whenReady` promise. Add new asynchronous startup work to this sequence before marking the module ready.
 
-The API is available after `init` at the public path:
+After `init`, a macro can open the settings window with the public API.
 
 ```js
-const api = game.modules.get(MODULE_ID).api;
+const api = game.modules.get("item-piles-qol").api;
 await api.whenReady;
 await api.openSettings();
 ```
 
 Import `MODULE_ID` from the constants module when writing module source. In a browser console, substitute the literal id from your manifest. Integrations initialized before this module should look up the API from their `ready` hook or observe `MODULE_ID + ".ready"`.
 
-| API member       | Contract                                                                      |
-| ---------------- | ----------------------------------------------------------------------------- |
-| `id`             | Module id                                                                     |
-| `title`          | Module title                                                                  |
-| `version`        | Installed package version, with the literal source constant as fallback       |
-| `ready`          | Whether initialization completed successfully                                 |
-| `status`         | `initializing`, `ready`, or `failed`                                          |
-| `error`          | Preserved initialization error, or `null`                                     |
-| `whenReady`      | Promise resolving to the API or rejecting with the initialization failure     |
-| `open()`         | Wait for readiness and render the settings application                        |
-| `openSettings()` | Alias for `open()`                                                            |
-| `getStatus()`    | Read-only status snapshot                                                     |
-| `socket`         | Canonical `ModuleSocket` service; present from init, inactive until readiness |
+| API member                   | Contract                                                                            |
+| ---------------------------- | ----------------------------------------------------------------------------------- |
+| `id`                         | Module id                                                                           |
+| `title`                      | Module title                                                                        |
+| `version`                    | Installed package version, with the literal source constant as fallback             |
+| `ready`                      | Whether initialization completed successfully                                       |
+| `status`                     | `initializing`, `ready`, or `failed`                                                |
+| `error`                      | Preserved initialization error, or `null`                                           |
+| `whenReady`                  | Promise resolving to the API or rejecting with the initialization failure           |
+| `open()`                     | Wait for readiness and render the settings application                              |
+| `transferItem(item, target)` | Offer a live embedded item to a destination actor. See the [API guide](api/api.md). |
+| `openSettings()`             | Alias for `open()`                                                                  |
+| `getStatus()`                | Read-only status snapshot                                                           |
+| `socket`                     | Canonical `ModuleSocket` service; present from init, inactive until readiness       |
 
 `getStatus()` returns `{ id, title, version, ready, status, socketActive, socketProvider }`. The provider is `"foundry"` while the service is active and `null` otherwise.
 
@@ -99,7 +107,7 @@ This guard is a deliberate compatibility check, not evidence of completed Foundr
 
 `ModuleSocket` is an original adapter over [CONFIG.queries](https://foundryvtt.com/api/v14/variables/CONFIG.queries.html), [User.query](https://foundryvtt.com/api/v14/classes/foundry.documents.User.html#query), and [User.queryMany](https://foundryvtt.com/api/v14/classes/foundry.documents.User.html#queryMany). It uses core request handling and timeouts.
 
-Register each action on every client when Item Piles is ready:
+Register each action on every client at `item-piles-ready`.
 
 ```js
 moduleSocket.register(
@@ -145,7 +153,7 @@ Socketlib remains useful for projects with different compatibility or API requir
 
 ## Opt-in SocketlibProxy
 
-`ModuleSocket.compat` lazily creates and caches a `SocketlibProxy` backed by that service. Register compatibility handlers on every client inside `registerSocketHandlers` when Item Piles is ready, then wait for `api.whenReady` before executing them. The starter registers its read-only `getStatus` operation on both interfaces at that stage, so both share the same readiness and lifetime.
+`ModuleSocket.compat` lazily creates and caches a `SocketlibProxy` backed by that service. Register compatibility handlers on every client inside `registerSocketHandlers` during init, then wait for `api.whenReady` before executing them. The starter registers its read-only `getStatus` operation on both interfaces during init, so both share the same readiness and lifetime.
 
 After readiness, **`game.modules.get(MODULE_ID).socket.compat`** and **`game.modules.get(MODULE_ID).api.socket.compat`** refer to the same proxy. Its `active` and `provider` getters reflect the native service. It introduces no independent transport or socketlib readiness event.
 
@@ -157,29 +165,15 @@ The [socketlib migration guide](socketlib-migration.md) lists the supported inst
 
 ## Settings application, localization, and styles
 
-`ModuleSettingsApplication` uses Foundry's [ApplicationV2](https://foundryvtt.com/api/v14/classes/foundry.applications.api.ApplicationV2.html) with `HandlebarsApplicationMixin`. It renders `templates/module-settings.hbs`, shows the module identity and current debug state, and changes the real debug setting through `game.settings`.
+`ModuleSettingsApplication` renders its Svelte component inside the content element of Foundry’s `ApplicationV2`. Select **Module settings** from the module's settings panel or call `api.openSettings()`. Both routes use the same window. The [Svelte guide](svelte.md) describes the view store, reactive updates and cleanup.
 
-Debug uses client scope and defaults to false. A player changing it changes that client's diagnostics, not shared world behavior or global hook debugging. Setting definitions are registered during init; saved values are read from setup onward.
+Debug logging defaults to false and applies only to the current client. The module registers the setting during init and reads saved values from setup onward. The component builds translated labels with `game.i18n.localize` and `translationKey`.
 
-The application builds localization keys and resource paths from the constants module. It uses Foundry's built-in `localize` helper. Its generic `ModuleSettingsApplication` class, template filename, and `.module-settings` styles remain reusable after an identity change.
-
-### Writing templates and helpers for Foundry 14
-
-Author application parts as HTML in `.hbs` files under `src/templates/`. Give each part a single outer HTML element and list its template path in `static PARTS` on a class extending `HandlebarsApplicationMixin(ApplicationV2)`. Prepare values in `_prepareContext` and use `_preparePartContext` for part-specific data. For an HTML string outside an application, call `foundry.applications.handlebars.renderTemplate(path, data)`. See [Foundry's application guide](https://foundryvtt.com/api/v14/modules/foundry.applications.html) and [core Handlebars helpers](https://foundryvtt.com/api/v14/modules/foundry.applications.handlebars.html).
-
-For a reusable display transformation, add a function to `HandlebarsHelpers.helpers` in `src/scripts/handlebars-helpers.js`. The init hook registers each function as `<module-id>-<name>`. The starter registry is empty. For example, a module named `my-module` can add this entry to the class:
-
-```js
-static helpers = {
-  uppercase: (text) => typeof text === "string" ? text.toUpperCase() : "",
-};
-```
-
-Use it as `{{my-module-uppercase label}}`. Regular Handlebars expressions escape returned text. If you rename the module, update its helper names in your templates.
+The [Svelte guide](svelte.md) describes the two modal reviews and their cleanup. Single-item quantities and gift consent still use native dialogs.
 
 ## Item transfers
 
-Each feature in the registry registers its settings during Foundry's `init`. Features that depend on the Item Piles API can also register an activation callback at `item-piles-ready`. Transfers owns the sheet controls, inventory operations and recovery queries. Disabling it still allows a previously accepted offer to finish. [Feature registry](../src/scripts/features/index.js) · [Transfers](../src/scripts/features/transfers/index.js)
+Each feature in the registry registers its settings during Foundry's `init`. Features that depend on the Item Piles API can also register an activation callback at `item-piles-ready`. Transfers owns the sheet controls, inventory operations and recovery queries. Disabling it still allows a previously accepted offer to finish. [Feature registry](../src/scripts/features/index.ts) · [Transfers](../src/scripts/features/transfers/index.js)
 
 An eligible sheet drop or an explicit macro starts a single transfer. Token drops stay with Item Piles. PF2e, SF2e and sheets exposing native actor moves keep their own drop handling. The GM can also turn off QoL sheet drops independently. The item sheet's gift shortcut uses the native Item Piles picker when available.
 
@@ -214,7 +208,7 @@ The review holds token IDs and their actor UUIDs from the active scene. Confirma
 
 ## Optional libWrapper integration
 
-The starter registers no wrappers by default. Add an intentional definition in `src/scripts/wrappers.js` only when a feature needs it, and prefer public hooks or extension points when they fit.
+QoL registers no wrappers by default. Add an intentional definition in `src/scripts/wrappers.ts` only when a feature needs it, and prefer public hooks or extension points when they fit.
 
 The adapter selects `globalThis.libWrapper` when available. Its attributed fallback supports basic methods and getters/setters through explicit property paths, preserving the wrapped context and result. It does not promise complete libWrapper priorities, conflict handling, or unregistration. Features needing the full library should declare that dependency.
 
@@ -222,7 +216,7 @@ A successful fallback registration logs a warning once and schedules a localized
 
 ## Development reloads
 
-CSS can update through Vite hot replacement. Runtime JavaScript, templates, translations, manifest, and asset changes use full-page reloads so registration and readiness restart coherently. There is no custom runtime HMR protocol or automatic rerender of other modules.
+Svelte components and CSS can update through Vite hot replacement. Runtime TypeScript, templates, translations, manifest, and asset changes use full-page reloads so registration and readiness restart coherently. There is no custom runtime HMR protocol or automatic rerender of other modules.
 
 ## Runtime smoke test
 
@@ -235,7 +229,7 @@ Use a licensed Foundry installation and a disposable world. Record the exact Fou
 5. Call `Promise.all([api.open(), api.openSettings()])` and confirm a single application instance and no duplicate listeners.
 6. Exercise `getStatus` against one user, the active GM, everyone, and others. Inspect each multi-user outcome. Check behavior with QUERY_USER allowed and denied, no active GM, a disconnected target, and a timeout.
 7. For any new mutating action, verify that unauthorized callers are rejected before changes occur, including a payload containing a false caller id. Test its actual feature-specific ownership policy.
-8. Rename a test copy through the three identity files, rebuild, and verify translated keys, style scoping, template paths, API identity, and query names. Test translation/style changes in watch and hot mode.
+8. Change the ID in a test copy’s manifest, package, constants and translation roots, rebuild, and verify translated keys, style scoping, Svelte CSS hashes, API identity, and query names. Test translation/style changes in watch and hot mode.
 9. If a feature adds a wrapper, test real libWrapper and each supported fallback scenario explicitly.
 10. If using `.compat`, check the same proxy through both public paths, result-returning `getStatus` calls, current-GM selection, and broadcasts with a GM and player. Confirm that awaiting a broadcast does not await any recipient, that failed recipients reach the error reporter, and that canonical caller authorization also applies to self-targets. Follow the migration guide's [runtime checklist](socketlib-migration.md#runtime-validation).
 

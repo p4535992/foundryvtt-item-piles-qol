@@ -59,7 +59,7 @@ jobs:
           node --input-type=module <<'NODE'
           import fs from "node:fs";
           import { execFileSync } from "node:child_process";
-          import { normalizeReleaseRequest } from "./build/publish-release.js";
+          import { normalizeReleaseRequest } from "./build/publish-release.ts";
           const version = process.env.RELEASE_VERSION;
           const channel = process.env.RELEASE_CHANNEL || (version.split("+")[0].includes("-") ? "prerelease" : "stable");
           const head = execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim();
@@ -86,7 +86,7 @@ jobs:
         run: |
           node --input-type=module <<'NODE'
           import fs from "node:fs";
-          import { extractChangelogEntry } from "./build/verify-package.js";
+          import { extractChangelogEntry } from "./build/verify-package.ts";
           const tag = process.env.RELEASE_TAG;
           const summary = process.env.GITHUB_STEP_SUMMARY;
           try {
@@ -117,6 +117,17 @@ jobs:
             process.exitCode = 1;
           }
           NODE
+
+      - name: Use the npm version pinned in package.json
+        shell: bash
+        run: |
+          spec=$(node -p 'require("./package.json").packageManager')
+          [[ "$spec" =~ ^npm@[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          if [[ "npm@$(npm --version)" != "$spec" ]]; then
+            npm install --global --ignore-scripts --no-audit --no-fund "$spec"
+          fi
+          test "npm@$(npm --version)" = "$spec"
+          echo "Node $(node --version), $spec"
 
       - name: Install the locked dependencies
         run: npm ci
@@ -190,4 +201,4 @@ jobs:
         run: |
           args=(--version "$RELEASE_VERSION" --channel "$RELEASE_CHANNEL" --commit "$SOURCE_COMMIT")
           if [[ "$GITHUB_EVENT_NAME" == push ]]; then args+=(--draft-only); fi
-          node build/publish-release.js "${args[@]}"
+          node build/publish-release.ts "${args[@]}"

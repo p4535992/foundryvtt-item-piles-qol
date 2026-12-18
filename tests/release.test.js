@@ -1,13 +1,8 @@
-/**
- * Verify archives, release notes and pinned manifest URLs.
- * @module
- */
-
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
-import { PROJECT_ROOT } from "../build/config.js";
+import { PROJECT_ROOT } from "../build/config.ts";
 import {
   INSTALL_SECTION_END,
   INSTALL_SECTION_START,
@@ -17,8 +12,8 @@ import {
   renderChangelogSection,
   renderInstallationSection,
   updateReleaseBody,
-} from "../build/release.js";
-import { decodeZip, encodeZip } from "../build/zip.js";
+} from "../build/release.ts";
+import { decodeZip, encodeZip } from "../build/zip.ts";
 import {
   collectModuleFiles,
   extractChangelogEntry,
@@ -28,8 +23,8 @@ import {
   validateRepository,
   verifyModuleFiles,
   verifyPackage,
-} from "../build/verify-package.js";
-import { compareUpstream, readUpstreamBaseline } from "../build/upstream.js";
+} from "../build/verify-package.ts";
+import { compareUpstream, readUpstreamBaseline } from "../build/upstream.ts";
 
 const REPOSITORY = "example-owner/example-module";
 const TAG = "1.2.3";
@@ -55,7 +50,7 @@ function fixture(t, version = TAG) {
     "module.json": JSON.stringify(manifest, null, 2) + "\n",
     "module.js": "export const example = true;\n",
     "styles/module.css": ".example-module { display: block; }\n",
-    "lang/en.json": JSON.stringify({ EXAMPLE: { Title: "Example" } }) + "\n",
+    "lang/en.json": JSON.stringify({ [manifest.id]: { Title: "Example" } }) + "\n",
     "templates/example.hbs": "<p>{{title}}</p>\n",
     "assets/example.svg": '<svg xmlns="http://www.w3.org/2000/svg"/>\n',
     "README.md": "# Example Module\n",
@@ -236,6 +231,12 @@ test("packaging stamps the manual version only in release artifacts", async (t) 
   }
 });
 
+test("the release excludes uncompiled Svelte source", (t) => {
+  const input = fixture(t);
+  fs.writeFileSync(path.join(input.moduleDirectory, "templates/example.svelte"), "<p>Example</p>");
+  assert.throws(() => packageExistingDirectory(input), /unexpected file.*example.svelte/u);
+});
+
 test("missing manifest assets fail and remove stale release artifacts", (t) => {
   const input = fixture(t);
   packageExistingDirectory(input);
@@ -273,12 +274,12 @@ test("development files and source maps cannot leak into release archives", (t) 
   const files = collectModuleFiles(input.moduleDirectory);
   for (const name of [
     "src/feature.js",
-    "node_modules/dependency/index.js",
+    "node_modules/dependency/index.ts",
     "module.js.map",
     "styles/module.scss",
     ".env",
-    "build/release.js",
-    "build/packs.js",
+    "build/release.ts",
+    "build/packs.ts",
   ]) {
     const changed = new Map(files);
     changed.set(name, Buffer.from("unexpected"));
@@ -299,6 +300,8 @@ test("compiled packs are required when declared", (t) => {
 test("invalid language JSON and traversal paths fail validation", (t) => {
   const input = fixture(t);
   const files = collectModuleFiles(input.moduleDirectory);
+  files.set("lang/en.json", Buffer.from('{"wrong-module":{}}'));
+  assert.throws(() => verifyModuleFiles(files), /lang\/en.json.*example-module/u);
   files.set("lang/en.json", Buffer.from("{ invalid"));
   assert.throws(() => verifyModuleFiles(files), /Invalid language JSON/u);
   input.manifest.esmodules = ["../module.js"];
@@ -415,7 +418,7 @@ test("manual upstream comparison requests only the explicit source-file allowlis
   assert.ok(results.every((item) => item.status === "unchanged"));
   assert.ok(
     calls.every((item) =>
-      item.url.startsWith("https://api.github.com/repos/p4535992/foundryvtt-module-template/contents/"),
+      item.url.startsWith("https://api.github.com/repos/p4535992/foundryvtt-module-template-svelte/contents/"),
     ),
   );
   assert.ok(calls.every((item) => item.options.redirect === "error"));

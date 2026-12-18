@@ -4,11 +4,11 @@ Item Piles QoL adds two independent features to Item Piles on Foundry VTT 14. **
 
 ## Set up
 
-Enable **Item Piles**, the Item Piles integration for your game system and **Item Piles QoL** in the world. For a local installation, run `npm ci` and `npm run build`, then install the resulting `dist/item-piles-qol` directory under Foundry’s `Data/modules`. [Item Piles and system integrations](https://foundryvtt.com/packages/item-piles)
+Enable **Item Piles**, the Item Piles integration for your game system and **Item Piles QoL** in the world. For a local installation, see the [development guide](wiki/development.md#local-setup). [Item Piles and system integrations](https://foundryvtt.com/packages/item-piles)
 
 ## Transfers
 
-- **Move several items.** Open an owned actor sheet’s header menu and choose **Move selection**. Pick an owned destination, check the items, adjust each quantity and confirm once. This uses Item Piles stacking rules and requires an online GM. Use the system’s own sheet for bags and their contents.
+- **Move several items.** Open an owned actor sheet’s header menu and choose **Move selection**. Pick an owned destination, check the items, adjust each quantity and confirm once. Filter by name to find items in a long inventory. Checked items stay selected while you filter. This uses Item Piles stacking rules and requires an online GM. Use the system’s own sheet for bags and their contents.
 - **Move one item.** Drag an item from an owned actor onto another sheet. QoL handles ordinary sheet drops where enabled. PF2e and SF2e handle their own drops. If another sheet supplies its own inventory moves, turn off **Handle drops between sheets** and keep the selection tool.
 - **Give an item.** Drop it onto a token to use Item Piles. The Item Piles companion for D&D 5e also provides an inventory gift action. On supported sheets without a native gift action, the item menu, item sheet header or **Shift + right-click** can open the Item Piles gift picker. Native actions follow Item Piles settings.
 - **Resume a QoL gift.** Reconnect both owners, open the original item’s sheet and choose **Resume transfer** in the header menu. The action also appears in supported item context menus. It uses the original destination and receipt, including after the GM disables Transfers. QoL gifts between sheets can complete without a GM when permitted. The recipient needs Foundry’s **Query Other Users** permission.
@@ -39,7 +39,7 @@ Linked tokens that use the same inventory count once. Unlinked tokens keep their
 | `showNotifications`           | On      | Show transfer requests and outcomes.                                                 |
 | `showGiveTo`                  | On      | Enable the inventory menu action and its shortcut.                                   |
 
-English and Italian translations are included. [Macro API](wiki/api/api.md) · [Runtime and recovery](wiki/runtime.md)
+Open **Configure Settings → Item Piles QoL → Item Piles QoL settings** to toggle debug logging for your client. The module includes its Svelte interface and both English and Italian translations. [Macro API](wiki/api/api.md) · [Runtime and recovery](wiki/runtime.md)
 
 ## Credits
 

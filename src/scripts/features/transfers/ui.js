@@ -1,7 +1,7 @@
 /** Sheet actions and coexistence with native inventory workflows. @module */
-import { MODULE_ID } from "../../constants.js";
-import { getSetting } from "../../settings.js";
-import { reportError } from "../../logger.js";
+import { MODULE_ID } from "../../constants.ts";
+import { getSetting } from "../../settings.ts";
+import { reportError } from "../../logger.ts";
 import { canTransfer, hasContainerRelation, resolveDocument, validItem } from "./inventory.js";
 import { label, notify } from "./dialogs.js";
 import { initiateTransfer, resumeTransfer } from "./service.js";
@@ -178,7 +178,7 @@ function protectReservation(source, _target, data) {
 }
 
 /** Install the actions only after Item Piles initializes its hooks. */
-export function registerTransferUI() {
+export function registerTransferUI(hooks = {}) {
   Hooks.on("getItemContextOptions", (sheet, entries) => {
     if (sheet.actor?.isOwner) inventoryMenu(entries, (row) => rowItem(sheet, row));
   });
@@ -193,6 +193,6 @@ export function registerTransferUI() {
     const element = sheet?.element;
     if (!bound.has(element?.[0] ?? element)) return drop(actor, sheet, data);
   });
-  Hooks.on("item-piles-preDropItemDetermined", protectReservation);
-  Hooks.on("item-piles-preGiveItem", protectReservation);
+  Hooks.on(hooks.PRE_DROP_DETERMINED ?? "item-piles-preDropItemDetermined", protectReservation);
+  Hooks.on(hooks.PRE_GIVE ?? "item-piles-preGiveItem", protectReservation);
 }

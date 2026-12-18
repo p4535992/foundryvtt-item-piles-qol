@@ -1,7 +1,7 @@
 {
-  "entryPoints": ["src", "build", "vite.config.js", "eslint.config.js"],
+  "entryPoints": ["src", "build", "vite.config.ts"],
   "entryPointStrategy": "expand",
-  "tsconfig": "jsconfig.typedoc.json",
+  "tsconfig": "tsconfig.typedoc.json",
   "out": ".generated/reference",
   "name": "Module developer reference",
   "readme": "wiki/api/api.md",
@@ -11,5 +11,6 @@
   "validation": {
     "notDocumented": true
   },
-  "requiredToBeDocumented": ["Class", "Function", "Method", "Accessor"]
+  "requiredToBeDocumented": ["Class", "Function", "Method", "Accessor"],
+  "excludeExternals": true
 }

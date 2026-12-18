@@ -1,6 +1,6 @@
 # Tracking template updates
 
-Modules created from this template can check the [JavaScript template](https://github.com/p4535992/foundryvtt-module-template) for changes on `main`.
+Modules created from this template can check the [Svelte template](https://github.com/p4535992/foundryvtt-module-template-svelte) for changes on `main`.
 
 ```sh
 npm run upstream:check
