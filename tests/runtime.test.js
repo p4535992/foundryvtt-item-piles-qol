@@ -88,7 +88,16 @@ test("GM scene tools review distinct inventories, honor cancellation and recheck
     preview;
   t.mock.method(reviews, "sceneLoot", async (view) => {
     preview = view;
-    return confirm();
+    const pile = confirm();
+    return typeof pile === "string"
+      ? {
+          pile,
+          rows: view.rows
+            .filter((row) => row.inventory !== pile && (!view.split || row.selected))
+            .map((row) => row.inventory),
+          publish: false,
+        }
+      : pile;
   });
   const actor = (uuid, pile = false) => ({
     uuid,

@@ -6,12 +6,12 @@ Item Piles QoL is an independent **quality-of-life add-on** for Foundry VTT 14 b
 
 Each feature has a step-by-step guide with screenshots for each role.
 
-| Feature            | GM guide                                                                           | Player guide                                                                       |
-| ------------------ | ---------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| **Transfers**      | [Configure trading and move gear between actors](wiki/features/transfers.md)       | [Move gear, request a trade or visit a service](wiki/features/transfers-player.md) |
-| **Scene Loot**     | [Collect loot into one pile or split it among tokens](wiki/features/scene-loot.md) | [Check your character’s share](wiki/features/scene-loot-player.md)                 |
-| **Banker QoL**     | [Set up a bank and manage customer vaults](wiki/features/bankers.md)               | [Open, name and revisit your vault](wiki/features/bankers-player.md)               |
-| **Auctioneer QoL** | [Configure an auction house and inspect its log](wiki/features/auctioneer.md)      | [List an item, bid and collect winnings](wiki/features/auctioneer-player.md)       |
+| Feature            | GM guide                                                                            | Player guide                                                                          |
+| ------------------ | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| **Transfers**      | [Configure trading and move gear between actors](wiki/features/transfers.md)        | [Move gear, request a trade or visit a service](wiki/features/transfers-player.md)    |
+| **Scene Loot**     | [Collect loot, invite characters and distribute items](wiki/features/scene-loot.md) | [Share preferences and see who received the loot](wiki/features/scene-loot-player.md) |
+| **Banker QoL**     | [Set up a bank and manage customer vaults](wiki/features/bankers.md)                | [Open, name and revisit your vault](wiki/features/bankers-player.md)                  |
+| **Auctioneer QoL** | [Configure an auction house and inspect its log](wiki/features/auctioneer.md)       | [List an item, bid and collect winnings](wiki/features/auctioneer-player.md)          |
 
 ## Set up
 
@@ -35,7 +35,8 @@ Item Piles handles exclusions and item similarity for the active system. Drops f
 The GM can enable **Scene Loot** in world settings and reload Foundry. Open the **Token Controls** toolbar on the active scene.
 
 - **Collect into one pile.** Select the source piles or containers, click the tool and choose the destination pile. Review the sources, including any that Item Piles may remove when empty. A selected destination is excluded from the sources automatically.
-- **Split among selected tokens.** Select the recipients, click the tool and choose a nonempty pile with splitting enabled. You can also select the pile beforehand to prefill the choice. Review the names and confirm. Item Piles applies the pile’s sharing rules and handles leftover quantities.
+- **Distribute scene loot.** Choose a nonempty pile that allows splitting. Click character portraits to include or exclude recipients. Selecting tokens on the canvas prefills the cards. **Split evenly now** uses the original Item Piles sharing rules.
+- **Ask for public preferences.** Publish the pile and invited characters in chat. Players can name the items they want, change their choices or pass. Everyone can view the responses. The GM who published the pile chooses the recipient and quantity for each delivery. A stack of five can go to two characters as two and three, or the GM can leave part of it in the pile. Closing the distribution leaves unassigned loot in place.
 
 Linked tokens that use the same inventory count once. Unlinked tokens keep their individual inventories. Scene Loot works with Transfers disabled and leaves ordinary Item Piles controls available.
 

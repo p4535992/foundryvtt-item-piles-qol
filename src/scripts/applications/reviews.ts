@@ -26,6 +26,8 @@ export interface Selection {
 export interface Inventory {
   inventory: string;
   name: string;
+  img?: string;
+  selected?: boolean;
   cleanup?: boolean;
 }
 
@@ -33,6 +35,14 @@ export interface LootView {
   split: boolean;
   rows: Inventory[];
   choices: (Inventory & { shareItems: boolean })[];
+  /** Read the selected pile's transferable contents for the GM preview. */
+  contents: (uuid: string) => TransferItem[];
+}
+
+export interface LootSelection {
+  pile: string;
+  rows: string[];
+  publish: boolean;
 }
 
 export interface ReviewProps<View, Result> {
@@ -101,6 +111,11 @@ export const reviews = {
   /** Ask the GM for the source or destination pile. */
   async sceneLoot(view: LootView) {
     const { default: SceneLoot } = await import("./components/scene-loot.svelte");
-    return prompt<LootView, string>(SceneLoot, view, view.split ? "SceneLoot.Split" : "SceneLoot.Collect");
+    return prompt<LootView, LootSelection>(
+      SceneLoot,
+      view,
+      view.split ? "SceneLoot.Split" : "SceneLoot.Collect",
+      Math.min(780, window.innerWidth - 24),
+    );
   },
 };

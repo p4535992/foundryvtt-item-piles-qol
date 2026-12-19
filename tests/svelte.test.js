@@ -290,7 +290,7 @@ test("the production bundle runs its Svelte interfaces in simulated Foundry wind
   });
   await t.test("the GM can review live sources, switch piles and cancel a split", async () => {
     await testLoot(dom.window, install);
-    assert.deepEqual(notices.splice(0), [translations[MODULE_ID].SceneLoot.Completed]);
+    assert.deepEqual(notices.splice(0), Array(2).fill(translations[MODULE_ID].SceneLoot.Completed));
   });
   const event = `${MODULE_ID}.debugChanged`;
   assert.equal(handlers.has(event), false);
@@ -517,7 +517,8 @@ async function testLoot(window, install) {
   const chest = token("Chest", true);
   const bag = token("Bag", true);
   const hero = token("Hero", false);
-  const tokens = [chest, bag, hero];
+  const ally = token("Ally", false);
+  const tokens = [chest, bag, hero, ally];
   const moved = [];
   install("canvas", {
     ready: true,
@@ -526,6 +527,8 @@ async function testLoot(window, install) {
   });
   Object.assign(game.itempiles.API, {
     isItemPileLootable: (doc) => doc.actor.pile,
+    getActorItems: () => [],
+    getActorCurrencies: () => [],
     isValidItemPile: (doc) => doc.actor.pile,
     isItemPileEmpty: () => false,
     getActorFlagData: (actor) => ({
@@ -547,18 +550,21 @@ async function testLoot(window, install) {
   const collect = controls.tokens.tools[MODULE_ID + "-Collect"].onChange;
   const split = controls.tokens.tools[MODULE_ID + "-Split"].onChange;
   const verifyCollect = simulateDialog(window, async (form) => {
-    assert.match(form.querySelector("li").textContent, /Bag.*may remove/);
-    await change(form.querySelector("select"), bag.document.actor.uuid);
-    assert.equal(form.querySelector("li").textContent, "Chest");
+    assert.match(form.textContent, /may remove/);
+    assert.equal(form.querySelector("[data-source]").textContent.trim(), "Bag");
+    form.querySelector('[data-pile="Actor.Bag"]').click();
+    await setImmediate();
+    assert.equal(form.querySelector("[data-source]").textContent.trim(), "Chest");
     return true;
   });
   await collect();
   verifyCollect();
   assert.deepEqual(moved, [[bag.document, [chest.document]]]);
   const verifySplit = simulateDialog(window, async (form) => {
-    assert.equal(form.querySelector("li").textContent, "Hero");
+    assert.equal(form.querySelectorAll('[data-recipient][aria-pressed="true"]').length, 2);
     assert.equal(form.querySelectorAll("p").length, 0);
-    await change(form.querySelector("select"), bag.document.actor.uuid);
+    form.querySelector('[data-pile="Actor.Bag"]').click();
+    await setImmediate();
     assert.match(form.textContent, /currencies only/);
     assert.match(form.textContent, /may remove/);
     return false;
@@ -566,4 +572,13 @@ async function testLoot(window, install) {
   await split();
   verifySplit();
   assert.equal(moved.length, 1);
+  const subset = simulateDialog(window, async (form) => {
+    form.querySelector('[data-recipient="Actor.Ally"]').click();
+    form.querySelector('input[value="equal"]').click();
+    await setImmediate();
+    return true;
+  });
+  await split();
+  subset();
+  assert.deepEqual(moved[1], [chest.document, { targets: [hero.document] }]);
 }

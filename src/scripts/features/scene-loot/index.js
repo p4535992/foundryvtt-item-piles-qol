@@ -4,6 +4,8 @@ import { reviews } from "../../applications/reviews.ts";
 import { moduleApi } from "../../api.ts";
 import { getSetting } from "../../settings.ts";
 import { reportError } from "../../logger.ts";
+import { lootContents } from "./contents.js";
+import { publishLoot, registerLootChat } from "./distribution.js";
 
 let reviewing = false;
 const text = (key) => game.i18n.localize(translationKey(`SceneLoot.${key}`));
@@ -13,7 +15,13 @@ function inventories(tokens) {
   for (const token of tokens) {
     const doc = token.document;
     if (doc?.actor && !unique.has(doc.actor.uuid))
-      unique.set(doc.actor.uuid, { id: doc.id, inventory: doc.actor.uuid, name: doc.name, doc });
+      unique.set(doc.actor.uuid, {
+        id: doc.id,
+        inventory: doc.actor.uuid,
+        name: doc.name,
+        img: doc.texture?.src ?? doc.actor.img,
+        doc,
+      });
   }
   return Array.from(unique.values());
 }
@@ -37,7 +45,16 @@ function prepare(mode, layer) {
     .filter((entry) => api.isItemPileLootable(entry.doc))
     .map(pileOptions);
   if (mode === "Split") {
-    const rows = selected.filter((entry) => !api.isValidItemPile(entry.doc));
+    const characters = inventories([...layer.controlled, ...layer.placeables]).filter(
+      (entry) =>
+        !api.isValidItemPile(entry.doc) && (selectedKeys.has(entry.inventory) || entry.doc.actor.hasPlayerOwner),
+    );
+    const preselected = characters.some((entry) => selectedKeys.has(entry.inventory));
+    const rows = characters.map((entry) => ({
+      ...entry,
+      img: entry.doc.actor.img || entry.img,
+      selected: !preselected || selectedKeys.has(entry.inventory),
+    }));
     const choices = piles.filter((pile) => pile.split && !api.isItemPileEmpty(pile.doc));
     return { rows, choices, preferred: choices.find((pile) => selectedKeys.has(pile.inventory)) };
   }
@@ -53,7 +70,7 @@ function liveDocument(scene, entry) {
   return doc?.actor?.uuid === entry.inventory ? doc : null;
 }
 
-function applyReview(mode, scene, choice, rows) {
+function applyReview(mode, scene, choice, rows, publish) {
   const api = game.itempiles.API;
   if (!game.user.isGM || !getSetting("enableSceneLoot") || !canvas.ready || canvas.scene !== scene) return false;
   const pile = liveDocument(scene, choice);
@@ -70,7 +87,7 @@ function applyReview(mode, scene, choice, rows) {
       docs.some((doc) => api.isValidItemPile(doc))
     )
       return false;
-    return api.splitItemPileContents(pile, { targets: docs });
+    return publish ? publishLoot(scene, pile, docs) : api.splitItemPileContents(pile, { targets: docs });
   }
   if (
     docs.some(
@@ -93,24 +110,28 @@ async function review(mode) {
   reviewing = true;
   try {
     const split = mode === "Split";
-    const id = await reviews.sceneLoot({
+    const selection = await reviews.sceneLoot({
       split,
-      rows: rows.map(({ name, inventory, cleanup }) => ({ name, inventory, cleanup })),
+      rows: rows.map(({ name, img, inventory, cleanup, selected }) => ({ name, img, inventory, cleanup, selected })),
       choices: (preferred ? [preferred, ...choices.filter((pile) => pile !== preferred)] : choices).map(
-        ({ name, inventory, cleanup, shareItems }) => ({ name, inventory, cleanup, shareItems }),
+        ({ name, img, inventory, cleanup, shareItems }) => ({ name, img, inventory, cleanup, shareItems }),
       ),
+      contents: (uuid) => {
+        const entry = choices.find((pile) => pile.inventory === uuid);
+        const actor = entry && liveDocument(scene, entry)?.actor;
+        if (!actor) return [];
+        return lootContents(actor, !split || entry.shareItems);
+      },
     });
-    if (!id) return;
-    const choice = choices.find((pile) => pile.inventory === id);
-    if (!choice) return;
-    const result = await applyReview(
-      mode,
-      scene,
-      choice,
-      rows.filter((row) => row.inventory !== choice.inventory),
-    );
+    if (!selection) return;
+    const choice = choices.find((pile) => pile.inventory === selection.pile);
+    if (!choice || !Array.isArray(selection.rows)) return;
+    const targets = rows.filter((row) => row.inventory !== choice.inventory && selection.rows.includes(row.inventory));
+    if (!targets.length || targets.length !== selection.rows.length) return;
+    const result = await applyReview(mode, scene, choice, targets, split && selection.publish);
+    if (result === "existing") return;
     if (!result) return ui.notifications.warn(text("Changed"));
-    ui.notifications.info(text("Completed"));
+    ui.notifications.info(text(split && selection.publish ? "Published" : "Completed"));
   } finally {
     reviewing = false;
   }
@@ -148,5 +169,6 @@ export const sceneLoot = {
       requiresReload: true,
     });
     Hooks.on("getSceneControlButtons", addTools);
+    registerLootChat();
   },
 };
