@@ -6,7 +6,7 @@
   import { get, writable } from "svelte/store";
   import DropZone from "../components/DropZone.svelte";
   import { localize } from "#runtime/util/i18n";
-  import CONSTANTS from "../../constants.js";
+  import { getVaultLink } from "../../constants.js";
   import ProgressBar from "../components/ProgressBar.svelte";
 
 
@@ -74,7 +74,7 @@
 
     return bankVaults.reduce((acc, vault) => {
 
-      const userId = vault?.flags?.[CONSTANTS.MODULE_NAME]?.vaultUserId;
+      const userId = getVaultLink(vault)?.vaultUserId;
       const user = game.users.get(userId);
 
       if(!user) return acc;
@@ -247,7 +247,7 @@
   onMount(() => {
     const refresh = () => vaults.set(getVaultData());
     const refreshActor = actor => {
-      if (actor?.flags?.[CONSTANTS.MODULE_NAME]?.bankerActorId === bankerActor.id ||
+      if (getVaultLink(actor)?.bankerActorId === bankerActor.id ||
           bankVaults.some(vault => vault.id === actor.id)) refresh();
     };
     const hooks = [

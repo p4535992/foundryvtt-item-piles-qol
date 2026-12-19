@@ -1,13 +1,14 @@
-const module_name = "item_piles_bankers";
-const module_path = `modules/${module_name}/`;
-const flag = `flags.${module_name}`
+import { MODULE_ID } from "../../constants.ts";
+
+// Older QoL releases and official Bankers stored the same link. Only read that legacy scope.
+export function getVaultLink(actor) {
+  return actor?.flags?.[MODULE_ID]?.bankVault ?? actor?.flags?.item_piles_bankers;
+}
 
 const CONSTANTS = {
 
   BANKER: "banker-qol",
-  MODULE_NAME: module_name,
-  PATH: module_path,
-  FLAG: flag,
+  VAULT_LINK_FLAG: `flags.${MODULE_ID}.bankVault`,
 
   DEFAULT_FOLDER_NAME: "Bank Vaults/@banker.name/@user.name",
 

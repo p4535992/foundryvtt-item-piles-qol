@@ -2,7 +2,7 @@
 
 Select your assigned character and interact with the banker. Keep a GM connected when opening a new vault. The [GM guide](bankers.md) covers account limits and pricing.
 
-If the GM switches this bank to the official Bankers module, visit the same bank with your character. Your existing vault and its contents follow the bank through the switch.
+Your vault is a standard Item Piles vault. Its inventory and access permissions stay on the vault actor when the GM changes the bank type. A vault created by QoL is listed in the QoL teller. QoL also recognizes accounts created with earlier versions and official Bankers.
 
 ### 1. Visit the teller
 

@@ -1,5 +1,4 @@
 import { translationKey } from "../../constants.ts";
-import { auctionTransition } from "../auctioneer/transition.js";
 
 const providers = { banker: "item_piles_bankers", auctioneer: "item_piles_auctioneer" };
 const typePath = "flags.item-piles.data.type";
@@ -30,9 +29,6 @@ function candidates(source) {
 
 function planConversion(choice, source, target) {
   const { actor, tokens } = choice;
-  const houses = [actor, ...tokens.filter((token) => !token.actorLink).map((token) => token.actor)].filter(Boolean);
-  const ledger = (doc) =>
-    source.startsWith("auctioneer") ? auctionTransition(doc?.flags, houses, target.endsWith("-qol")) : {};
   const updates = [];
   function plan(doc, patch) {
     if (!Object.keys(patch).length) return;
@@ -43,20 +39,14 @@ function planConversion(choice, source, target) {
       updates: [{ _id: doc.id, ...patch }],
     });
   }
-  if (source.startsWith("auctioneer")) {
-    for (const user of game.users) plan(user, ledger(user));
-  }
   for (const token of tokens) {
     const patch = {};
     if (pileType(token) === source) patch[typePath] = target;
-    if (!token.actorLink) {
-      for (const [path, value] of Object.entries(ledger(token.delta))) patch["delta." + path] = value;
-      if (pileType(token.delta) === source || !actor) patch["delta." + typePath] = target;
-    }
+    if (!token.actorLink && (pileType(token.delta) === source || !actor)) patch["delta." + typePath] = target;
     plan(token, patch);
   }
   if (actor) {
-    const patch = { ...ledger(actor), [typePath]: target };
+    const patch = { [typePath]: target };
     if (pileType(actor.prototypeToken) === source) patch["prototypeToken." + typePath] = target;
     plan(actor, patch);
   }
@@ -88,14 +78,15 @@ export async function transitionService(kind, toQoL) {
       modal: true,
       rejectClose: false,
       content:
-        `<p>${escape(message("Scope"))}</p><label>${escape(message("Service"))}<select required name="service">${options}</select></label>` +
+        `<p>${escape(message("Scope"))}</p><p>${escape(message(kind === "banker" ? "Vaults" : "Auctions"))}</p>` +
+        `<label>${escape(message("Service"))}<select required name="service">${options}</select></label>` +
         (inactive ? `<p>${escape(message("Inactive", { module: providers[kind] }))}</p>` : ""),
       ok: { label: message("Convert"), callback: (_event, button) => button.form.elements.service.value },
     });
     if (!id) return false;
     const choice = candidates(source).get(id);
     if (!choice) throw new Error(message("Changed"));
-    // Foundry commits the type, token overrides and user/actor ledger updates in the same request.
+    // Keep the world actor, prototype and placed tokens consistent in one Foundry batch.
     const operations = planConversion(choice, source, target);
     const results = await foundry.documents.modifyBatch(operations);
     if (results?.length !== operations.length || results.some((documents) => documents?.length !== 1)) {

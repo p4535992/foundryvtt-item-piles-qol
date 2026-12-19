@@ -32,7 +32,13 @@ On 2026-12-19, separate GM and player clients ran the [eight feature walkthrough
 - **Banker QoL.** Original and QoL banks opened separate teller and management windows. The player created Harbor Strongbox under her own account. Its bank and user links resolved to Harbor Bank and the player. A GM confiscation transferred two Customs Seal items to the bank inventory and produced a vault log entry with a quantity of `-2`. The GM also sent Harbor Signet to just the selected vault. The player opened it from the teller and saw the ring. The GM’s right-click menu offered one Confiscate action, which moved the ring to the bank and added its own log entry.
 - **Auctioneer QoL.** Listings posted at the standalone Old Town Exchange and QoL Harbor Exchange appeared only in their respective houses. On the player client a bid increase from 65 to 70 gp debited 5 gp. Buying out Healing Draught debited 50 gp. Winnings showed 25 gp starting price, 50 gp buyout and 50 gp winning price. Collecting delivered the item to Rowan. The GM log showed the 60 gp opening price and both bids. The player’s QoL bids and buyouts left the standalone records empty.
 
-## Manual service transitions
+## Isolated service data
+
+On Foundry 14.371 with D&D 5e, the GM created a vault through the QoL teller. It had standard Item Piles vault access and its new account link existed only in `flags.item-piles-qol.bankVault`. QoL management listed the account. The same GM used all four compendium macros to switch Harbor Bank and Harbor Exchange to the official types and back. The private flags of all world users and actors matched their original values after each direction. Both existing vaults and all eight QoL auction records were available again after the return.
+
+## Earlier service transition checks
+
+The following checks describe the earlier macro revision, which moved transaction records between providers.
 
 The GM ran all four macros from the packaged compendium on Foundry 14.371 with D&D 5e 6.1.2. Harbor Bank kept its actor ID, both vaults, their owner links, inventory quantities and logs. Harbor Exchange kept all eight auction records across the house actor and world users. The comparison covered complete records in both directions. Old Town Exchange kept its own listing. With QoL off after conversion, the official management window showed Harbor Strongbox and the official auction log showed Harbor Longsword.
 

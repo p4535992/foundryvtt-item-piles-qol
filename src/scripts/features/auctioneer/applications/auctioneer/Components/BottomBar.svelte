@@ -1,6 +1,7 @@
 <script>
 
 	import * as lib from "~/lib.js";
+	import BANKERS, { getVaultLink } from "../../../../bankers/constants.js";
 	import { getContext, onDestroy } from "svelte";
 	import Select from 'svelte-select';
 	import { writable } from "svelte/store";
@@ -22,7 +23,7 @@
 			return actor.isOwner
 				|| (
 					$flagStore.allowBankerVaults
-					&& actor.flags?.item_piles_bankers?.vaultUserId === game.userId
+					&& getVaultLink(actor)?.vaultUserId === game.userId
 				);
 		}).map(actor => {
 				const actorFlagData = game.itempiles.API.getActorFlagData(actor);
@@ -69,7 +70,9 @@
 		Hooks.on("updateActor", (actor, changes) => {
 			if (foundry.utils.hasProperty(changes, "ownership")
 				|| foundry.utils.hasProperty(changes, "name")
-				|| foundry.utils.hasProperty(changes, "flags.item-piles.data")) {
+				|| foundry.utils.hasProperty(changes, "flags.item-piles.data")
+				|| foundry.utils.hasProperty(changes, BANKERS.VAULT_LINK_FLAG)
+				|| foundry.utils.hasProperty(changes, "flags.item_piles_bankers")) {
 				refreshActors();
 			}
 		})

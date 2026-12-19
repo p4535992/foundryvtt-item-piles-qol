@@ -16,8 +16,8 @@ Open the house as GM and choose **Logs**. Find the item by name, then expand its
 
 ### 3. Switch between Auctioneer and Auctioneer QoL
 
-Close the house on participating clients and finish any current trade. In **Compendium Packs → Item Piles QoL — Service Transitions**, run **Auctioneer QoL to Auctioneer**, choose the house and click **Convert**. Open it with the official Auctioneer module. **Auctioneer to Auctioneer QoL** reverses the operation. Both directions preserve the house UUID and move its user and archived records, including pending bids, buyouts, claim status and history. Other houses keep their records.
+Close the house on participating clients and finish any current trade. In **Compendium Packs → Item Piles QoL — Service Transitions**, run **Auctioneer QoL to Auctioneer**, choose the house and click **Convert**. Open it with official Auctioneer. **Auctioneer to Auctioneer QoL** changes it back. The actor, its inventory and its Item Piles configuration, including house fees and time limits, carry over in both directions.
 
-![The GM selects Harbor Exchange to convert the house and its records to the official Auctioneer.](screenshots/auctioneer-gm-transition.png)
+![The GM selects Harbor Exchange to switch its type to the official Auctioneer.](screenshots/auctioneer-gm-transition.png)
 
-Disabling QoL leaves an unconverted house marked `auctioneer-qol`. Enable QoL again to reopen it. If you already changed the type by hand and earlier listings are missing, set the house back to its previous type with that provider enabled, then run the macro for the intended direction. It merges the house’s records and reports a conflict if two versions of the same record differ.
+Each module owns the listings, bids, buyouts and claims created in its interface. A switch of type leaves ongoing trades with their original module. To finish a pending claim, switch the house back and open it with that module active. If you used an older macro that moved records, use the module to which those records were moved.

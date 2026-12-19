@@ -2,7 +2,9 @@
   "item-piles-qol": {
     "Transition": {
       "Title": "Convert {source} to {target}",
-      "Scope": "Choose one service. Its world actor and matching tokens across scenes keep their inventories. Close its windows and finish any trades before converting.",
+      "Scope": "The actor and its matching tokens keep their inventory, permissions and Item Piles settings.",
+      "Vaults": "Vaults keep their contents and access permissions. Each teller uses its own account links. QoL also recognizes legacy Bankers links.",
+      "Auctions": "Each module keeps its own listings, bids and claims. Finish outstanding trades first, or switch back to resume them.",
       "Service": "Service",
       "Convert": "Convert",
       "None": "No service has the type {source}.",

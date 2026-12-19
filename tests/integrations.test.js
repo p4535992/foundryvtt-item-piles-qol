@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { requireItemPiles } from "../src/scripts/integrations/index.ts";
-import { vaultItemRightClicked } from "../src/scripts/features/bankers/lib.js";
+import { createNewVault, getVaults, vaultItemRightClicked } from "../src/scripts/features/bankers/lib.js";
 import BankerSocket from "../src/scripts/features/bankers/sockets.js";
 import {
   formatAuctionPrice,
@@ -92,6 +92,50 @@ test("QoL confiscation logs committed quantities without reclassifying other wit
   const upstreamMenu = [upstream];
   vaultItemRightClicked(item, upstreamMenu, vault);
   assert.deepEqual(upstreamMenu, [upstream]);
+});
+
+test("new QoL vaults use a private bank link and old vaults remain discoverable", async (t) => {
+  const bank = { id: "bank", uuid: "Actor.bank", getFlag: () => ({ maxVaults: 4, vaultCostFormula: "0" }) };
+  const user = { id: "owner", uuid: "User.owner", viewedScene: "scene" };
+  const link = { bankerActorId: bank.id, vaultUserId: user.id };
+  const legacy = { flags: { item_piles_bankers: Object.freeze({ ...link }) } };
+  const linked = { flags: { [MODULE_ID]: { bankVault: { ...link } } } };
+  const other = { flags: { ...legacy.flags, [MODULE_ID]: { bankVault: { ...link, vaultUserId: "other" } } } };
+  let created;
+  globalThis.game = {
+    user,
+    actors: [legacy, linked, other],
+    itempiles: {
+      API: {
+        createItemPile(options) {
+          created = options;
+          return { actorUuid: "Actor.new" };
+        },
+      },
+    },
+  };
+  globalThis.foundry = { utils: { duplicate: structuredClone } };
+  globalThis.Roll = class {
+    static replaceFormulaData() {
+      return "0";
+    }
+    evaluateSync() {
+      return { total: 0 };
+    }
+  };
+  t.mock.method(BankerSocket.FUNCTIONS, "GET_VAULT_FOLDER", async () => "folder");
+  t.after(() => {
+    for (const key of ["game", "foundry", "Roll"]) delete globalThis[key];
+  });
+  assert.deepEqual(getVaults({ bankerActor: bank, userId: user.id }), [legacy, linked]);
+  assert.deepEqual(await createNewVault(bank, "New vault"), { uuid: "Actor.new" });
+  assert.deepEqual(created.actorOverrides, {
+    folder: "folder",
+    img: "icons/svg/item-bag.svg",
+    [`flags.${MODULE_ID}.bankVault`]: link,
+  });
+  assert.equal(created.itemPileFlags.type, "vault");
+  assert.equal(created.itemPileFlags.vaultAccess[0].uuid, user.uuid);
 });
 
 test("bank folder queries match Actor folders by parent and serialize overlapping creations", async (t) => {

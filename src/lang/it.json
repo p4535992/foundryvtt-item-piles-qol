@@ -2,7 +2,9 @@
   "item-piles-qol": {
     "Transition": {
       "Title": "Converti {source} in {target}",
-      "Scope": "Scegli un servizio. L’attore e i suoi token dello stesso tipo mantengono gli inventari in tutte le scene. Chiudi le sue finestre e completa gli scambi in corso prima di convertirlo.",
+      "Scope": "L’attore e i token dello stesso tipo conservano inventario, permessi e impostazioni di Item Piles.",
+      "Vaults": "Ogni caveau conserva contenuti e permessi di accesso. Ogni banca usa i propri collegamenti ai conti. QoL riconosce anche i collegamenti preesistenti di Bankers.",
+      "Auctions": "Ogni modulo conserva le proprie inserzioni, offerte e riscossioni. Completa gli scambi in sospeso oppure torna al tipo precedente per riprenderli.",
       "Service": "Servizio",
       "Convert": "Converti",
       "None": "Nessun servizio ha il tipo {source}.",

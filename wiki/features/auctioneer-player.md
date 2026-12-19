@@ -1,6 +1,6 @@
 # Auctioneer QoL for the player
 
-If your GM converts the house to the official Auctioneer, return to that same house for your listings, bids and winnings. The GM conversion preserves which rewards you have already claimed.
+Finish collecting winnings or refunds before the GM switches the house. Each auction module keeps its own listings, bids and claims. If you still have an outstanding collection, the GM can switch the same house back to the original type.
 
 Open the auction house and use the selector at the bottom to choose the character who owns the item or pays the price. Here the player acts as Rowan Vale at **Harbor Exchange**. The [GM guide](auctioneer.md) covers house rules and the activity log.
 

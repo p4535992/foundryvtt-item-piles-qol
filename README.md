@@ -59,7 +59,7 @@ Item Piles is the only module that QoL requires directly. Banks and auction hous
 
 If its provider is off, the actor, its inventory and its records remain in the world. Enable the provider again to reopen the service. To switch providers, enable QoL and open **Compendium Packs → Item Piles QoL — Service Transitions** as GM. Choose the macro for the service and direction, select the actor and click **Convert**. To keep using the official interface after disabling QoL, run the conversion first and enable the corresponding official module.
 
-The bank keeps its existing vaults, owners and logs. The auction macro moves the selected house’s listings, bids, buyouts and claim history between the two modules’ records. Use the macro for an existing auction house with activity. Changing only the type in Item Piles settings skips that transfer. [Bank conversion](wiki/features/bankers.md#6-switch-between-bankers-and-banker-qol) · [Auction house conversion](wiki/features/auctioneer.md#3-switch-between-auctioneer-and-auctioneer-qol)
+The same actor keeps its inventory, currency, permissions and Item Piles configuration in both directions. QoL stores new vault links under `flags.item-piles-qol.bankVault` and reads the older Bankers links for compatibility. Auction listings, bids, buyouts and claims belong to the module that recorded them. Switch back to that module to resume an outstanding trade. [Bank conversion](wiki/features/bankers.md#6-switch-between-bankers-and-banker-qol) · [Auction house conversion](wiki/features/auctioneer.md#3-switch-between-auctioneer-and-auctioneer-qol)
 
 ## World settings
 

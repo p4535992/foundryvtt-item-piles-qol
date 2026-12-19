@@ -1,5 +1,5 @@
 import BankerSocket from "./sockets.js";
-import CONSTANTS from "./constants.js";
+import CONSTANTS, { getVaultLink } from "./constants.js";
 export function evaluateFormula(formula, data, warn = true) {
 	const rollFormula = Roll.replaceFormulaData(formula, data, { warn });
 	const roll = new Roll(rollFormula);
@@ -9,10 +9,10 @@ export function evaluateFormula(formula, data, warn = true) {
 export function getVaults({ userId = false, bankerActor = false } = {}) {
 	let bankVaults = false;
 	if (userId) {
-		bankVaults = (bankVaults || game.actors).filter(actor => actor?.flags?.[CONSTANTS.MODULE_NAME]?.vaultUserId === userId);
+		bankVaults = (bankVaults || game.actors).filter(actor => getVaultLink(actor)?.vaultUserId === userId);
 	}
 	if (bankerActor) {
-		bankVaults = (bankVaults || game.actors).filter(actor => actor?.flags?.[CONSTANTS.MODULE_NAME]?.bankerActorId === bankerActor.id)
+		bankVaults = (bankVaults || game.actors).filter(actor => getVaultLink(actor)?.bankerActorId === bankerActor.id)
 	}
 	return bankVaults;
 }
@@ -99,7 +99,7 @@ export async function createNewVault(bankerActor, vaultName) {
 		actorOverrides: {
 			folder: folderId,
 			img: flags?.defaultImage || "icons/svg/item-bag.svg",
-			[CONSTANTS.FLAG]: {
+			[CONSTANTS.VAULT_LINK_FLAG]: {
 				vaultUserId: game.user.id,
 				bankerActorId: bankerActor.id,
 			}
@@ -120,13 +120,12 @@ export async function createNewVault(bankerActor, vaultName) {
 export function vaultItemRightClicked(item, contextMenu, vault) {
 	if (!game.user.isGM) return;
 
-	const bankerActorId = vault?.flags?.[CONSTANTS.MODULE_NAME]?.bankerActorId;
+	const { bankerActorId, vaultUserId: userId } = getVaultLink(vault) ?? {};
 	if (!bankerActorId) return;
 
 	const bankerActor = game.actors.get(bankerActorId);
 	if (bankerActor?.getFlag("item-piles", "data")?.type !== CONSTANTS.BANKER) return;
 
-	const userId = vault?.flags?.[CONSTANTS.MODULE_NAME]?.vaultUserId;
 	if (!userId) return;
 
 	const user = game.users.get(userId);
@@ -147,7 +146,7 @@ export function vaultItemRightClicked(item, contextMenu, vault) {
             ui.notifications.warn(`"${item.name}" was confiscated from ${user.name}'s "${vault.name}" vault and put in ${bankerActor.name}'s inventory`, { permanent: true });
         }
     };
-    // Standalone Bankers also recognizes our vault ownership flags.
+    // Both modules recognize legacy vaults and may have contributed this action.
     const index = contextMenu.findIndex(entry => entry.label === action.label && entry.icon === action.icon);
     if (index >= 0) contextMenu[index] = action;
     else contextMenu.push(action);

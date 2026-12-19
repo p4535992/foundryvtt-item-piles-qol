@@ -1,5 +1,5 @@
 import { MODULE_ID } from "../../constants.ts";
-import CONSTANTS from "./constants.js";
+import CONSTANTS, { getVaultLink } from "./constants.js";
 import { getVaultFolderPath } from "./lib.js";
 
 export default class BankerSocket {
@@ -13,8 +13,8 @@ export default class BankerSocket {
   static BINDINGS = {
     [this.HANDLERS.RENAME_VAULT]: async ({ vaultActorUuid, newName }, { user }) => {
       const vaultActor = await fromUuid(vaultActorUuid);
-      const ownerId = vaultActor?.flags?.[CONSTANTS.MODULE_NAME]?.vaultUserId;
-      const bank = game.actors.get(vaultActor?.flags?.[CONSTANTS.MODULE_NAME]?.bankerActorId);
+      const { bankerActorId, vaultUserId: ownerId } = getVaultLink(vaultActor) ?? {};
+      const bank = game.actors.get(bankerActorId);
       if (
         !user ||
         !ownerId ||

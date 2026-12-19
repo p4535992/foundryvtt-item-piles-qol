@@ -34,8 +34,10 @@ Open **Logs**. The deposit and confiscation of **Harbor Signet** appear as separ
 
 ### 6. Switch between Bankers and Banker QoL
 
-As GM, open **Compendium Packs → Item Piles QoL — Service Transitions**. Run **Banker QoL to Banker**, choose the bank and click **Convert**. Open it with the official Bankers module. **Banker to Banker QoL** reverses the change on the same actor. Its vaults retain their contents, owner links, permissions and logs.
+As GM, open **Compendium Packs → Item Piles QoL — Service Transitions**. Run **Banker QoL to Banker**, choose the bank and click **Convert**. **Banker to Banker QoL** reverses the change. The actor keeps its inventory and bank configuration. Each vault keeps its Item Piles permissions, contents and logs.
 
 ![The GM selects Harbor Bank in the macro that converts a QoL bank to an official banker.](screenshots/banker-gm-transition.png)
 
-Disabling QoL leaves an unconverted bank marked `banker-qol`. To switch it with QoL already off, enable official Bankers, open the bank’s ordinary Item Piles window and choose **Configure → Other Settings → Item Pile Type → Banker → Config Update**. The official bank opens the same vaults. To return to the QoL teller, enable QoL and run **Banker to Banker QoL**.
+New QoL vaults store their bank and customer links in `flags.item-piles-qol.bankVault`. QoL also reads earlier links in `flags.item_piles_bankers`. The official teller lists accounts with official links. A QoL-only vault remains accessible as a standard Item Piles vault.
+
+Disabling QoL leaves an unconverted bank marked `banker-qol`. To switch it with QoL already off, enable official Bankers, open the bank’s ordinary Item Piles window and choose **Configure → Other Settings → Item Pile Type → Banker → Config Update**. Enable QoL again to run the reverse macro.
