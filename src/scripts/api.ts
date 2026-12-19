@@ -6,6 +6,7 @@
 import type { ModuleSettingsApplication } from "./applications/module-settings.ts";
 import { getModuleVersion, MODULE_ID, MODULE_TITLE } from "./constants.ts";
 import { initiateTransfer } from "./features/transfers/service.js";
+import { transitionService } from "./features/pile-windows/transition.js";
 import { moduleSocket } from "./socket/module-socket.ts";
 
 /** Expose module readiness, configuration and the query service. */
@@ -105,6 +106,12 @@ export class ModuleApi {
   async transferItem(item: Item, target: Actor): Promise<boolean> {
     await this.whenReady;
     return initiateTransfer(item, target);
+  }
+
+  /** Open the GM actor picker for one manual bank or auction house conversion. */
+  async convertService(kind: "banker" | "auctioneer", toQoL: boolean): Promise<boolean> {
+    await this.whenReady;
+    return transitionService(kind, toQoL);
   }
 
   /**

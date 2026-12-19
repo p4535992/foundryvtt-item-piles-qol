@@ -45,7 +45,21 @@ Linked tokens that use the same inventory count once. Unlinked tokens keep their
 In the actor's Item Piles configuration, select **Banker QoL** to offer player vaults or **Auctioneer QoL** to open an auction house. The teller, bank management and auction house use Foundry ApplicationV2 and DialogV2. The standalone Bankers and Auctioneer modules are optional and can register their original types in the same world.
 
 - **Banker QoL** uses standard Item Piles vaults. Configure the cost, size, maximum vault count and folder path on the banker. The default path is `Bank Vaults/@banker.name/@user.name`. A GM without an assigned character opens bank management. Players open the teller or their existing vault.
-- **Auctioneer QoL** lets characters list items, bid, buy out and claim winnings. The auctioneer can allow players to use their linked bank vaults. Auction records belong to the QoL auction house. Changing the type of an existing standalone auctioneer does not migrate its outstanding bids.
+- **Auctioneer QoL** lets characters list items, bid, buy out and claim winnings. The auctioneer can allow players to use their linked bank vaults.
+
+### Switching between QoL and the official modules
+
+Item Piles is the only module that QoL requires directly. Banks and auction houses keep their saved type when you enable or disable a module.
+
+| Saved type                       | Module that opens its service window                            |
+| -------------------------------- | --------------------------------------------------------------- |
+| `banker-qol` or `auctioneer-qol` | Item Piles QoL, even if neither official companion is installed |
+| `banker`                         | Item Piles Bankers                                              |
+| `auctioneer`                     | Item Piles Auctioneer                                           |
+
+If its provider is off, the actor, its inventory and its records remain in the world. Enable the provider again to reopen the service. To switch providers, enable QoL and open **Compendium Packs → Item Piles QoL — Service Transitions** as GM. Choose the macro for the service and direction, select the actor and click **Convert**. To keep using the official interface after disabling QoL, run the conversion first and enable the corresponding official module.
+
+The bank keeps its existing vaults, owners and logs. The auction macro moves the selected house’s listings, bids, buyouts and claim history between the two modules’ records. Use the macro for an existing auction house with activity. Changing only the type in Item Piles settings skips that transfer. [Bank conversion](wiki/features/bankers.md#6-switch-between-bankers-and-banker-qol) · [Auction house conversion](wiki/features/auctioneer.md#3-switch-between-auctioneer-and-auctioneer-qol)
 
 ## World settings
 

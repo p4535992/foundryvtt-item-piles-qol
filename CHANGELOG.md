@@ -4,6 +4,8 @@
 
 ### Added
 
+- Four GM compendium macros switch a bank or auction house between its QoL and official types. Existing vaults keep their bank links, and auction conversions carry the selected house’s listings, bids, buyouts and claim history.
+
 - Scene Loot shows source and destination cards and lets the GM choose participants before sharing. A public chat distribution collects optional player preferences and records GM awards. The immediate Item Piles split is also available.
 
 - Request Trade QoL in the player list, with two-way inventory transfers between owned actors, native player trade requests and a searchable directory of scene tokens.

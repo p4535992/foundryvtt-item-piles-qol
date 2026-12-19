@@ -1,0 +1,13 @@
+{
+  "_id": "QoLServiceMacro1",
+  "_key": "!macros!QoLServiceMacro1",
+  "name": "Banker to Banker QoL",
+  "type": "script",
+  "img": "icons/commodities/currency/coins-assorted-mix-copper-silver-gold.webp",
+  "scope": "global",
+  "command": "const api = game.modules.get(\"item-piles-qol\")?.api;\nif (!api?.convertService) return ui.notifications.warn(\"Enable Item Piles QoL to run this conversion.\");\nreturn await api.convertService(\"banker\", true);",
+  "author": null,
+  "ownership": {
+    "default": 0
+  }
+}

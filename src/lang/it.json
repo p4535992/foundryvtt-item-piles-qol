@@ -1,5 +1,16 @@
 {
   "item-piles-qol": {
+    "Transition": {
+      "Title": "Converti {source} in {target}",
+      "Scope": "Scegli un servizio. L’attore e i suoi token dello stesso tipo mantengono gli inventari in tutte le scene. Chiudi le sue finestre e completa gli scambi in corso prima di convertirlo.",
+      "Service": "Servizio",
+      "Convert": "Converti",
+      "None": "Nessun servizio ha il tipo {source}.",
+      "Inactive": "Il modulo di destinazione {module} è inattivo o assente. Attivalo per aprire l’interfaccia ufficiale dopo la conversione.",
+      "Changed": "I documenti sono cambiati. Riapri la macro per continuare.",
+      "Done": "{name} ora usa {target}.",
+      "Failed": "Conversione interrotta. {error}"
+    },
     "Settings": {
       "sceneInteractionRange": {
         "Name": "Portata dei token in Richiedi scambio QoL",

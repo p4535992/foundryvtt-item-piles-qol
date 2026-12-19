@@ -47,6 +47,10 @@ const target = game.actors.getName("Party Mule");
 if (item && target) await api.transferItem(item, target);
 ```
 
+## Convert a bank or auction house
+
+The GM compendium macros call `await api.convertService("banker", true)` or `await api.convertService("auctioneer", true)` to open the actor picker for conversion to QoL. Pass `false` for conversion to the official type. The promise resolves to `true` after the selected conversion completes.
+
 ## Remote calls
 
 After `await api.whenReady`, use `api.socket` for named calls to other clients. The active service is also available at `game.modules.get(MODULE_ID).socket`. The built-in `getStatus` action returns the receiving client's status snapshot.

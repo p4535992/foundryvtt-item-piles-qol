@@ -1,0 +1,13 @@
+{
+  "_id": "QoLServiceMacro3",
+  "_key": "!macros!QoLServiceMacro3",
+  "name": "Auctioneer to Auctioneer QoL",
+  "type": "script",
+  "img": "icons/commodities/treasure/brooch-crown-gold.webp",
+  "scope": "global",
+  "command": "const api = game.modules.get(\"item-piles-qol\")?.api;\nif (!api?.convertService) return ui.notifications.warn(\"Enable Item Piles QoL to run this conversion.\");\nreturn await api.convertService(\"auctioneer\", true);",
+  "author": null,
+  "ownership": {
+    "default": 0
+  }
+}

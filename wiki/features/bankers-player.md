@@ -2,6 +2,8 @@
 
 Select your assigned character and interact with the banker. Keep a GM connected when opening a new vault. The [GM guide](bankers.md) covers account limits and pricing.
 
+If the GM switches this bank to the official Bankers module, visit the same bank with your character. Your existing vault and its contents follow the bank through the switch.
+
 ### 1. Visit the teller
 
 Read the offer for your first vault. Harbor Bank greets Mira Ashford and offers a free vault, so the button reads **Open first vault**. A bank that charges for the vault offers **Purchase first vault**.

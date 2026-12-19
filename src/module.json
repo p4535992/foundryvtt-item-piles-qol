@@ -29,7 +29,15 @@
       "path": "lang/it.json"
     }
   ],
-  "packs": [],
+  "packs": [
+    {
+      "name": "service-transitions",
+      "label": "Item Piles QoL — Service Transitions",
+      "path": "packs/service-transitions",
+      "type": "Macro",
+      "ownership": { "PLAYER": "NONE", "ASSISTANT": "OWNER" }
+    }
+  ],
   "esmodules": ["module.js"],
   "styles": ["styles/module.css"],
   "compatibility": {

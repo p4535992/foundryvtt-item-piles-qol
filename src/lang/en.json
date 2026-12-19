@@ -1,5 +1,16 @@
 {
   "item-piles-qol": {
+    "Transition": {
+      "Title": "Convert {source} to {target}",
+      "Scope": "Choose one service. Its world actor and matching tokens across scenes keep their inventories. Close its windows and finish any trades before converting.",
+      "Service": "Service",
+      "Convert": "Convert",
+      "None": "No service has the type {source}.",
+      "Inactive": "The destination module {module} is inactive or missing. Enable it to open the official interface after conversion.",
+      "Changed": "The documents changed. Reopen the macro to continue.",
+      "Done": "{name} now uses {target}.",
+      "Failed": "Conversion stopped. {error}"
+    },
     "Settings": {
       "sceneInteractionRange": {
         "Name": "Scene token reach in Request Trade QoL",

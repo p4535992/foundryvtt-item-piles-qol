@@ -32,4 +32,10 @@ Open **Logs**. The deposit and confiscation of **Harbor Signet** appear as separ
 
 ![Harbor Strongbox lists the ring’s deposit and confiscation and the earlier confiscation of two Customs Seal items.](screenshots/banker-gm-log.png)
 
-With standalone Bankers active, choose `banker` for its banks and `banker-qol` for QoL banks. Customer vaults use the Item Piles `vault` type. The bank actor and owner links stay in `flags.item_piles_bankers`.
+### 6. Switch between Bankers and Banker QoL
+
+As GM, open **Compendium Packs → Item Piles QoL — Service Transitions**. Run **Banker QoL to Banker**, choose the bank and click **Convert**. Open it with the official Bankers module. **Banker to Banker QoL** reverses the change on the same actor. Its vaults retain their contents, owner links, permissions and logs.
+
+![The GM selects Harbor Bank in the macro that converts a QoL bank to an official banker.](screenshots/banker-gm-transition.png)
+
+Disabling QoL leaves an unconverted bank marked `banker-qol`. To switch it with QoL already off, enable official Bankers, open the bank’s ordinary Item Piles window and choose **Configure → Other Settings → Item Pile Type → Banker → Config Update**. The official bank opens the same vaults. To return to the QoL teller, enable QoL and run **Banker to Banker QoL**.
