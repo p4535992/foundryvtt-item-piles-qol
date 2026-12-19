@@ -8,11 +8,13 @@ Expand the player list in the lower left and click **Request Trade QoL**. The GM
 
 ![The lower-left player list with Request Trade and Request Trade QoL.](screenshots/transfers-player-buttons.png)
 
-### 2. Choose your two characters
+### 2. Choose the active character and destination
 
-Under **Owned inventories**, choose **Mira Ashford** as the **Left inventory**, then click **Rowan Vale** to open his inventory on the right. You need Owner permission on both sheets. Use the search field to find a character, user or place by name.
+Under **Owned inventories**, click a portrait to choose your source. Your assigned character starts active, with a green border. Select a player or place in another panel for the orange destination. Here Mira is the source and the user Rowan is the destination. Selecting a bank next would move the orange border to that bank and keep Mira active.
 
-![The player’s directory shows Rowan as the other owned inventory and separates online users from places on the scene.](screenshots/transfers-player-directory.png)
+To move supplies between two characters you own, leave Mira active, clear any destination with the **×** in **Actions**, and click **Move items**. Choose **Rowan Vale** as the **Right inventory** in the transfer window.
+
+![Actions shows Mira Ashford and the user Rowan. Mira has a green border in Owned inventories, and Rowan has an orange border in Trade with another user.](screenshots/transfers-player-directory.png)
 
 ### 3. Send supplies from the left
 
@@ -40,15 +42,27 @@ You can also open an owned character’s header menu and choose **Move selection
 
 ### 7. Trade with another player
 
-In **Request Trade QoL**, click an online user under **Trade with another user**. Item Piles opens its standard trade request with that recipient selected. **Request a standard trade** opens the same workflow with the usual choice of recipient.
+Select the player under **Trade with another user**, then click **Request trade** in **Actions**. The invitation names the recipient and proposes your active character when Item Piles offers a character picker. Select **Make this trade private** if desired, then send the request. Finish or cancel that trade before starting another activity from the directory. The original **Request Trade** button in the player list opens the standard picker.
 
-![The native Item Piles trade request opened from the Gamemaster’s directory entry.](screenshots/transfers-player-native.png)
+![Mira’s trade request shows Rowan as the recipient and Mira Ashford as her character.](screenshots/transfers-player-native.png)
 
-### 8. Visit a place on the scene
+### 8. Respond to an invitation
 
-Under **On this scene**, click a token image. For example, clicking **Harbor Bank** opens its teller. Merchants, banks, auction houses, loot and containers, and vaults have separate panels when present. The click uses the token’s normal interaction, including its distance and lock rules.
+The recipient can choose their own character and accept or decline. If the incoming window is behind another sheet, open **Request Trade QoL** and click **Review invitation from Mira** in **Actions**. Accepting opens the Item Piles exchange on both clients.
+
+![Rowan’s invitation identifies Mira and offers the native accept and decline actions.](screenshots/transfers-player-invitation.png)
+
+### 9. Visit a place on the scene
+
+Use the search field in **Banks** to find **Harbor Bank**. Select it and click **Open bank** in **Actions**, or double-click its image to open the teller. Other panels keep their own results. A grey entry is visible but out of reach of your chosen character. Move closer or select another active character. With token vision enabled, places that character cannot see are omitted.
 
 ![The Harbor Bank teller opened by clicking the bank image in the player’s scene directory.](screenshots/transfers-player-bank.png)
+
+### 10. Visit a service from another scene
+
+Entries marked **All scenes** are made available by the GM. Here **Harbor Bank** is selected on a scene with no service tokens. Click **Open bank** in **Actions** to visit it. Selecting the merchant or the auction house changes the action.
+
+![The player has selected Harbor Bank from three published services. The Actions panel offers Open bank.](screenshots/transfers-player-global.png)
 
 ### Giving to a different owner
 

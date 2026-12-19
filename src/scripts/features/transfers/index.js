@@ -3,10 +3,24 @@ import { MODULE_ID, translationKey } from "../../constants.ts";
 import { registerTransferUI } from "./ui.js";
 import { registerTransferSocket } from "./service.js";
 import { refreshTradeButton, updateTradeButton } from "./trade-button.js";
+import { availabilityMenu } from "./directory-availability.js";
 
 export const transfers = {
   /** Register the feature switch and the existing world's transfer preferences at init. */
   registerSettings() {
+    game.settings.register(MODULE_ID, "sceneInteractionRange", {
+      name: translationKey("Settings.sceneInteractionRange.Name"),
+      hint: translationKey("Settings.sceneInteractionRange.Hint"),
+      scope: "world",
+      config: true,
+      type: String,
+      choices: {
+        "item-piles": "Item Piles",
+        "arms-reach": "Item Piles + Arms Reach",
+        off: translationKey("Settings.sceneInteractionRange.Off"),
+      },
+      default: "item-piles",
+    });
     const defaults = {
       enableTransfers: true,
       hideStandardTradeButton: false,
@@ -30,6 +44,8 @@ export const transfers = {
         ...(["enableTransfers", "hideStandardTradeButton"].includes(key) ? { onChange: refreshTradeButton } : {}),
       });
     }
+    // Foundry builds the Actors directory menu before ready. Its entries evaluate visibility when opened.
+    Hooks.on("getActorContextOptions", availabilityMenu);
   },
   /** Install contextual actions and the handlers for new and interrupted transfers. */
   activate(host) {

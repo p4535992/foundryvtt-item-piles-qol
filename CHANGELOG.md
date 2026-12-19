@@ -9,6 +9,11 @@
 
 ### Changed
 
+- Select a single destination in Request Trade QoL and use the contextual Actions panel, or double-click a destination to perform the same action. The directory checks for an unfinished activity before starting another.
+- The Actions panel appears first for both roles. Click a portrait in Owned inventories (player) or Act as (GM) to select the green source. The orange border follows one destination across the other panels. Each grid has its own search field.
+- The trade directory now previews token reach and sight for the selected character, supports optional Arms Reach checks, and lets the GM publish individual merchants, banks and auction houses across scenes.
+- Player invitations now use the recipient’s portrait and the selected character. The standard trade picker remains on the original Item Piles button.
+
 - Rebuilt settings, inventory selection, and scene loot previews with Svelte 5. The inventory filter keeps checked stacks and quantities when you change the search.
 - Kept the Item Piles readiness hook, transfer API, world preferences, and pending gift receipts.
 

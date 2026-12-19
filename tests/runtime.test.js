@@ -16,6 +16,7 @@ import { getLibWrapper, LibWrapperFallback } from "../src/scripts/lib/libwrapper
 import { configureLogging, reportError } from "../src/scripts/logger.ts";
 import { reviews } from "../src/scripts/applications/reviews.ts";
 import { sceneLoot } from "../src/scripts/features/scene-loot/index.js";
+import { sceneAccess } from "../src/scripts/features/transfers/scene-access.js";
 
 function createApiController(openApplication) {
   const api = new ModuleApi({ openApplication, socket: null });
@@ -25,6 +26,58 @@ function createApiController(openApplication) {
     fail: (error) => api._failInitialization(error),
   };
 }
+
+test("scene entries use the chosen actor's footprint and never limit the GM", (t) => {
+  const scene = {};
+  const source = {
+    actor: { uuid: "Actor.hero", isOwner: true },
+    document: { parent: scene },
+    x: 0,
+    y: 0,
+    w: 200,
+    h: 100,
+  };
+  const target = { actor: {}, document: { parent: scene }, x: 200, y: 0, w: 100, h: 100, visible: true };
+  let mode = "item-piles";
+  const user = { isGM: false };
+  const preview = t.mock.fn(() => false);
+  const globals = {
+    game: {
+      user,
+      settings: { get: () => mode },
+      itempiles: { API: { isValidItemPile: () => true, getActorFlagData: () => ({ distance: 1 }) } },
+      modules: new Map([["arms-reach", { active: true, api: { canReachToken: preview } }]]),
+    },
+    canvas: {
+      ready: true,
+      scene,
+      tokens: { placeables: [source, target] },
+      grid: { size: 100 },
+      visibility: { tokenVision: false },
+    },
+  };
+  for (const [name, value] of Object.entries(globals)) {
+    const old = Object.getOwnPropertyDescriptor(globalThis, name);
+    Object.defineProperty(globalThis, name, { value, configurable: true, writable: true });
+    t.after(() => (old ? Object.defineProperty(globalThis, name, old) : delete globalThis[name]));
+  }
+  const access = (uuid = source.actor.uuid) => sceneAccess(uuid)(target);
+  assert.equal(access().reachable, true);
+  assert.equal(access("Actor.other").reachable, false);
+  target.x += 100;
+  assert.equal(access().reachable, false);
+  mode = "off";
+  assert.equal(access().reachable, true);
+  target.x -= 100;
+  mode = "arms-reach";
+  assert.equal(access().reachable, false);
+  assert.equal(preview.mock.callCount(), 1);
+  target.document.hidden = true;
+  assert.equal(access(), null);
+  user.isGM = true;
+  assert.equal(access().reachable, true);
+  assert.equal(preview.mock.callCount(), 1);
+});
 
 test("GM scene tools review distinct inventories, honor cancellation and recheck the scene", async (t) => {
   const hooks = new Map(),
@@ -231,6 +284,7 @@ test("lifecycle exposes the public API and active socket after services are read
     registered.map((entry) => entry.key),
     [
       "debug",
+      "sceneInteractionRange",
       "enableTransfers",
       "hideStandardTradeButton",
       "handleSheetDrops",

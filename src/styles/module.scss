@@ -7,6 +7,30 @@
     font: inherit;
 }
 
+.#{$module-id}-invite {
+    .qol-participant {
+        display: flex;
+        align-items: center;
+        gap: 0.8rem;
+        padding: 0.65rem;
+        border-bottom: 1px solid var(--color-border-light-2, #8886);
+        text-align: start;
+    }
+
+    .qol-participant img {
+        width: 3rem;
+        height: 3rem;
+        border: 0;
+        object-fit: cover;
+    }
+
+    .qol-participant + p:has(.item-piles-header-icon),
+    .qol-participant + p:has(.item-piles-header-icon) + p,
+    [hidden] {
+        display: none;
+    }
+}
+
 .#{$module-id} {
     .module-settings {
         display: grid;

@@ -2,47 +2,67 @@
     import { onMount } from "svelte";
     import type { Readable } from "svelte/store";
     import { translationKey } from "../../constants.ts";
-    type Tile = { id: string; name: string; img?: string };
-    type Kind = "actor" | "user" | "pile";
+    type Tile = { id: string; name: string; img?: string; detail?: string; blocked?: boolean };
+    type Destination = { kind: "user" | "pile"; id: string };
     let {
         view,
     }: {
         view: Readable<{
+            isGM: boolean;
             actors: { uuid: string; name: string; img?: string }[];
             preferred?: string;
-            scene: string;
             trading: boolean;
             users: Tile[];
-            groups: { key: string; tiles: Tile[] }[];
+            outgoing?: string;
+            invitations: { id: number; name: string }[];
+            review: (id: number) => void;
+            groups: (source: string) => { key: string; tiles: Tile[] }[];
+            canSelect: () => boolean;
             refresh: () => void;
-            choose: (kind: Kind, id: string, source: string, event: MouseEvent) => Promise<unknown>;
+            choose: (source: string, event: MouseEvent, destination?: Destination) => Promise<unknown>;
         }>;
     } = $props();
     const text = (key: string) => game.i18n.localize(translationKey("Transfer." + key));
-    let source = $state(""),
-        filter = $state(""),
-        busy = $state(false);
-    const selected = $derived(
-        $view.actors.find((a) => a.uuid === source)?.uuid ??
-            $view.actors.find((a) => a.uuid === $view.preferred)?.uuid ??
-            $view.actors[0]?.uuid ??
-            "",
+    let source = $state("");
+    let target = $state<{ panel: string; id: string }>();
+    const filters = $state<Record<string, string>>({});
+    const actors = $derived($view.actors.map((a) => ({ id: a.uuid, name: a.name, img: a.img })));
+    const sourcePanel = $derived($view.isGM ? "ActAs" : "OwnedActors");
+    const active = $derived(
+        actors.find((a) => a.id === source) ?? actors.find((a) => a.id === $view.preferred) ?? actors[0],
     );
-    const owned = $derived(
-        $view.actors.filter((a) => a.uuid !== selected).map((a) => ({ id: a.uuid, name: a.name, img: a.img })),
-    );
-    const query = $derived(filter.trim().toLocaleLowerCase());
-    function matches(tiles: Tile[]) {
-        return tiles.filter((t) => t.name.toLocaleLowerCase().includes(query));
+    function matches(tiles: Tile[], panel: string) {
+        const query = filters[panel]?.trim().toLocaleLowerCase();
+        return query ? tiles.filter((t) => t.name.toLocaleLowerCase().includes(query)) : tiles;
     }
-    async function choose(kind: Kind, id: string, event: MouseEvent) {
-        if (busy) return;
-        busy = true;
-        try {
-            await $view.choose(kind, id, selected, event);
-        } finally {
-            busy = false;
-        }
+    const groups = $derived($view.groups(active?.id ?? "").filter((g) => g.tiles.length));
+    const format = (key: string, values: Record<string, string>) =>
+        game.i18n.format(translationKey("Transfer." + key), values);
+    const actions: Record<string, string> = {
+        OnlineUsers: "RequestTrade",
+        Merchants: "VisitMerchant",
+        Banks: "OpenBank",
+        Auctions: "OpenAuction",
+        Loot: "OpenInventory",
+        Vaults: "OpenVault",
+    };
+    const destination = $derived.by(() => {
+        if (!target) return;
+        const list = target.panel === "OnlineUsers" ? $view.users : groups.find((g) => g.key === target?.panel)?.tiles;
+        return list?.find((tile) => tile.id === target?.id);
+    });
+    $effect(() => {
+        if (target && !destination) target = undefined;
+    });
+    function setSource(id: string) {
+        if ($view.canSelect()) source = id;
+    }
+    function select(panel: string, tile: Tile) {
+        if (!tile.blocked && $view.canSelect()) target = { panel, id: tile.id };
+    }
+    function perform(panel: string, tile: Tile, event: MouseEvent) {
+        if (tile.blocked) return;
+        return $view.choose(active?.id ?? "", event, { kind: panel === "OnlineUsers" ? "user" : "pile", id: tile.id });
     }
     onMount(() => {
         let frame = 0;
@@ -59,6 +79,7 @@
             "visibilityRefresh",
             "createToken",
             "updateToken",
+            "controlToken",
             "deleteToken",
             "createActor",
             "updateActor",
@@ -68,86 +89,170 @@
             "updateSetting",
         ];
         const subscriptions = hooks.map((hook) => [hook, Hooks.on(hook, refresh)] as const);
+        const tradeHooks = ["renderApplication", "closeApplication"].map(
+            (hook) =>
+                [
+                    hook,
+                    Hooks.on(hook, (app) => {
+                        if (app.tradeId) refresh();
+                    }),
+                ] as const,
+        );
         const visibility = Hooks.on("refreshToken", (_token, flags) => {
-            if (flags.refreshVisibility) refresh();
+            if (flags.refreshVisibility || flags.refreshPosition) refresh();
         });
         return () => {
             cancelAnimationFrame(frame);
-            for (const [hook, id] of subscriptions) Hooks.off(hook, id);
+            for (const [hook, id] of [...subscriptions, ...tradeHooks]) Hooks.off(hook, id);
             Hooks.off("refreshToken", visibility);
         };
     });
 </script>
 
-{#snippet tiles(list: Tile[], kind: Kind, empty: string)}
+{#snippet search(panel: string)}
+    <input
+        type="search"
+        aria-label={format("FilterPanel", { panel: text(panel) })}
+        placeholder={text("DirectorySearch")}
+        value={filters[panel] ?? ""}
+        oninput={(e) => (filters[panel] = e.currentTarget.value)}
+    />
+{/snippet}
+
+{#snippet portrait(tile: Tile)}
+    {#if tile.img && /\.(webm|mp4|m4v|ogg)(\?|$)/i.test(tile.img)}
+        <video src={tile.img} muted playsinline preload="auto" aria-hidden="true"></video>
+    {:else}
+        <img src={tile.img || "icons/svg/mystery-man.svg"} alt="" loading="lazy" />
+    {/if}
+{/snippet}
+
+{#snippet sourceTile(tile: Tile)}
+    <button
+        type="button"
+        class="tile"
+        data-kind="source"
+        data-id={tile.id}
+        aria-pressed={active?.id === tile.id}
+        onclick={() => setSource(tile.id)}
+        ondblclick={(event) => {
+            if (!target && actors.length > 1) return $view.choose(tile.id, event);
+        }}
+    >
+        {@render portrait(tile)}
+        <span
+            >{tile.name}{#if active?.id === tile.id}<small>{text("ActiveCharacter")}</small>{/if}</span
+        >
+    </button>
+{/snippet}
+
+{#snippet targetTile(panel: string, tile: Tile)}
+    <button
+        type="button"
+        class="tile"
+        class:unreachable={tile.blocked}
+        data-kind={panel === "OnlineUsers" ? "user" : "pile"}
+        data-id={tile.id}
+        aria-pressed={target?.panel === panel && target?.id === tile.id}
+        disabled={tile.blocked}
+        title={tile.blocked ? text("OutOfReach") : undefined}
+        onclick={(e) => {
+            if (e.detail < 2) select(panel, tile);
+        }}
+        ondblclick={(e) => perform(panel, tile, e)}
+    >
+        {@render portrait(tile)}
+        <span
+            >{tile.name}{#if tile.detail}<small>{tile.detail}</small>{/if}</span
+        >
+    </button>
+{/snippet}
+
+{#snippet tiles(panel: string, list: Tile[], empty: string)}
+    {@render search(panel)}
     <div class="grid">
-        {#each matches(list) as tile (tile.id)}
-            <button
-                type="button"
-                class="tile"
-                data-kind={kind}
-                data-id={tile.id}
-                disabled={busy}
-                onclick={(e) => choose(kind, tile.id, e)}
-            >
-                {#if tile.img && /\.(webm|mp4|m4v|ogg)(\?|$)/i.test(tile.img)}
-                    <video src={tile.img} muted playsinline preload="auto" aria-hidden="true"></video>
-                {:else}
-                    <img src={tile.img || "icons/svg/mystery-man.svg"} alt="" loading="lazy" />
-                {/if}
-                <span>{tile.name}</span>
-            </button>
-        {:else}<p>{text(query ? "NoResults" : empty)}</p>{/each}
+        {#each matches(list, panel) as tile (tile.id)}
+            {#if panel === sourcePanel}
+                {@render sourceTile(tile)}
+            {:else}
+                {@render targetTile(panel, tile)}
+            {/if}
+        {:else}<p>{text(list.length ? "NoResults" : empty)}</p>{/each}
     </div>
 {/snippet}
 <div class="directory">
-    <input
-        type="search"
-        aria-label={text("DirectorySearch")}
-        placeholder={text("DirectorySearch")}
-        bind:value={filter}
-    />
-    <div class="sections">
-        <section>
-            <h3>{text("OwnedActors")}</h3>
-            {#if $view.actors.length}
-                <label
-                    >{text("SourceActor")}
-                    <select name="source" value={selected} onchange={(e) => (source = e.currentTarget.value)}>
-                        {#each $view.actors as a (a.uuid)}<option value={a.uuid}>{a.name}</option>{/each}
-                    </select>
-                </label>
-            {/if}
-            {@render tiles(owned, "actor", "NoTargets")}
-        </section>
-        <section>
-            <h3>{text("OnlineUsers")}</h3>
-            {#if $view.trading}
-                {@render tiles($view.users, "user", "NoUsers")}
-                <button class="standard" type="button" disabled={busy} onclick={(e) => choose("user", "", e)}
-                    ><i class="fa-solid fa-handshake"></i>{text("StandardTrade")}</button
+    <section data-panel="Actions" class="actions">
+        <h3>{text("Actions")}</h3>
+        <div class="action-row" aria-live="polite">
+            {#if target && destination}
+                <strong>{active ? `${active.name} → ${destination.name}` : destination.name}</strong>
+                <div class="action-buttons">
+                    <button
+                        type="button"
+                        data-action="perform"
+                        disabled={destination.blocked}
+                        onclick={(event) => target && destination && perform(target.panel, destination, event)}
+                    >
+                        {text(actions[target.panel])}
+                    </button>
+                    <button
+                        type="button"
+                        data-action="clear"
+                        title={text("ClearDestination")}
+                        aria-label={text("ClearDestination")}
+                        onclick={() => {
+                            if ($view.canSelect()) target = undefined;
+                        }}><i class="fa-solid fa-xmark" aria-hidden="true"></i></button
+                    >
+                </div>
+            {:else if active && actors.length > 1}
+                <strong>{active.name}</strong>
+                <button
+                    type="button"
+                    data-action="perform"
+                    onclick={(event) => active && $view.choose(active.id, event)}>{text("MoveItems")}</button
                 >
-            {:else}<p>{text("TradingOff")}</p>{/if}
-        </section>
-    </div>
-    {#if $view.scene}<h3>{text("ScenePlaces")} · {$view.scene}</h3>{/if}
-    <div class="sections">
-        {#each $view.groups as group (group.key)}
-            {#if group.tiles.length}
-                <section>
-                    <h4>{text(group.key)}</h4>
-                    {@render tiles(group.tiles, "pile", "NoResults")}
-                </section>
+            {:else}
+                <span>{text("ChooseDestination")}</span>
             {/if}
+        </div>
+        {#if $view.outgoing}<p role="status">{format("RequestOpen", { user: $view.outgoing })}</p>{/if}
+        {#each $view.invitations as invite (invite.id)}
+            <button class="invitation" type="button" onclick={() => $view.review(invite.id)}
+                >{format("ReviewInvite", { user: invite.name })}</button
+            >
         {/each}
+    </section>
+    <div class="destinations">
+        <div class="sections">
+            <section data-panel={sourcePanel}>
+                <h3>{text(sourcePanel)}</h3>
+                {@render tiles(sourcePanel, actors, "NoCharacters")}
+            </section>
+            <section data-panel="OnlineUsers">
+                <h3>{text("OnlineUsers")}</h3>
+                {#if $view.trading}
+                    {@render tiles("OnlineUsers", $view.users, "NoUsers")}
+                {:else}<p>{text("TradingOff")}</p>{/if}
+            </section>
+        </div>
+        {#if groups.length}
+            <div class="sections">
+                {#each groups as group (group.key)}
+                    <section data-panel={group.key}>
+                        <h4>{text(group.key)}</h4>
+                        {@render tiles(group.key, group.tiles, "NoResults")}
+                    </section>
+                {/each}
+            </div>
+        {/if}
     </div>
-    {#if !$view.groups.some((g) => g.tiles.length)}<p>{text("NoPlaces")}</p>{/if}
 </div>
 
 <style>
     .directory {
-        display: grid;
-        align-content: start;
+        display: flex;
+        flex-direction: column;
         gap: 0.65rem;
         overflow: auto;
         max-height: min(70vh, 48rem);
@@ -161,6 +266,30 @@
         border-radius: 4px;
         align-content: start;
         min-width: 0;
+    }
+    .destinations {
+        display: grid;
+        gap: 0.65rem;
+        overflow: auto;
+        min-height: 5rem;
+    }
+    .actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        column-gap: 1rem;
+    }
+    .action-row {
+        display: flex;
+        flex: 1 1 14rem;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+        overflow-wrap: anywhere;
+    }
+    .action-row button {
+        width: auto;
+        flex-shrink: 0;
     }
     .sections {
         display: grid;
@@ -176,18 +305,19 @@
     h4 {
         font-size: 1.1rem;
     }
-    label {
-        display: flex;
-        align-items: center;
-        gap: 0.6rem;
-    }
-    label select {
-        flex: 1;
+    input[type="search"] {
+        height: 1.65rem;
+        width: 100%;
+        font-size: 0.9em;
     }
     .grid {
         display: grid;
         grid-template-columns: repeat(auto-fill, minmax(min(100%, 8.6rem), 1fr));
         gap: 0.35rem;
+        align-content: start;
+        max-height: clamp(6rem, 19vh, 12rem);
+        overflow-y: auto;
+        padding: 2px;
     }
     .grid p {
         grid-column: 1/-1;
@@ -202,6 +332,19 @@
         gap: 0.45rem;
         white-space: normal;
         text-align: start;
+        width: 100%;
+    }
+    .tile[aria-pressed="true"] {
+        --selection-border: #db8326;
+        border-color: var(--selection-border);
+        box-shadow: inset 0 0 0 1px var(--selection-border);
+    }
+    .tile[data-kind="source"][aria-pressed="true"] {
+        --selection-border: #398451;
+    }
+    .action-buttons {
+        display: flex;
+        gap: 0.3rem;
     }
     .tile img,
     .tile video {
@@ -217,7 +360,17 @@
         overflow-wrap: anywhere;
         line-height: 1.15;
     }
-    .standard {
-        justify-self: start;
+    .tile.unreachable {
+        filter: grayscale(1);
+        opacity: 0.58;
+    }
+    .tile small {
+        display: block;
+        margin-top: 0.2rem;
+        font-size: 0.85em;
+    }
+    .invitation {
+        white-space: normal;
+        height: auto;
     }
 </style>
