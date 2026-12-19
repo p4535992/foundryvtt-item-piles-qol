@@ -4,6 +4,8 @@ Item Piles QoL adds four independent features to Item Piles on Foundry VTT 14. *
 
 ## Set up
 
+Follow the [step-by-step guides for GMs and players](wiki/README.md#feature-guides) for screenshots of all four features.
+
 Enable **Item Piles**, the Item Piles integration for your game system and **Item Piles QoL** in the world. For a local installation, see the [development guide](wiki/development.md#local-setup). [Item Piles and system integrations](https://foundryvtt.com/packages/item-piles)
 
 ## Transfers

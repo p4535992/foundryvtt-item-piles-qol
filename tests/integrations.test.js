@@ -3,8 +3,22 @@ import test from "node:test";
 import { requireItemPiles } from "../src/scripts/integrations/index.ts";
 import { vaultItemRightClicked } from "../src/scripts/features/bankers/lib.js";
 import BankerSocket from "../src/scripts/features/bankers/sockets.js";
-import { getUserAuctions, getUserBids, getUserBuyouts } from "../src/scripts/features/auctioneer/lib.js";
+import {
+  formatAuctionPrice,
+  getUserAuctions,
+  getUserBids,
+  getUserBuyouts,
+} from "../src/scripts/features/auctioneer/lib.js";
 import { MODULE_ID } from "../src/scripts/constants.ts";
+
+test("auction logs show the price of each denomination independently of the wallet balance", () => {
+  const currencies = [
+    { abbreviation: "{#}gp", cost: 65, quantity: 0 },
+    { abbreviation: "{#}sp", cost: 3, quantity: 100 },
+    { abbreviation: "{#}cp", cost: 0, quantity: 8 },
+  ];
+  assert.equal(formatAuctionPrice(currencies), "65 gp 3 sp");
+});
 
 test("Item Piles must be active and provide the inventory API before QoL activates", (t) => {
   const prior = globalThis.game;

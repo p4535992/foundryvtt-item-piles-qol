@@ -2,11 +2,22 @@
 
 All project guides live in this wiki/ directory alongside the src/ and build/ directories in the repository.
 
+## Feature guides
+
+| Feature        | Game master                                                        | Player                                                                |
+| -------------- | ------------------------------------------------------------------ | --------------------------------------------------------------------- |
+| Transfers      | [Move stacks between actors](features/transfers.md)                | [Send supplies and check the recipient](features/transfers-player.md) |
+| Scene Loot     | [Collect piles and split loot](features/scene-loot.md)             | [Check your share](features/scene-loot-player.md)                     |
+| Banker QoL     | [Configure a bank and manage customer vaults](features/bankers.md) | [Open, name and revisit a vault](features/bankers-player.md)          |
+| Auctioneer QoL | [Configure a house and inspect its log](features/auctioneer.md)    | [List, bid, buy out and collect](features/auctioneer-player.md)       |
+
+## Developer guides
+
 | Guide                             | What it covers                                                                             |
 | --------------------------------- | ------------------------------------------------------------------------------------------ |
 | [Configuration](configuration.md) | Module metadata, local Foundry configuration, build settings, and project conventions      |
 | [Development](development.md)     | Source and output layout, development builds, linking, the local launcher, and compendiums |
-| [Module API](api.md)              | Public methods, readiness, remote calls, and examples for macros and integrations          |
+| [Module API](api/api.md)          | Public methods, readiness, remote calls, and examples for macros and integrations          |
 | [Svelte windows](svelte.md)       | Settings, inventory selection, loot previews, and cleanup                                  |
 | [Runtime](runtime.md)             | Lifecycle, settings, public API, optional wrappers, and Foundry smoke tests                |
 | [Releasing](releasing.md)         | Changelog preparation, exact-tag artifacts, release descriptions, and installation         |

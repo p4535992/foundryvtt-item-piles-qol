@@ -31,6 +31,9 @@ export function promptVaultName(title, original) {
   return foundry.applications.api.DialogV2.prompt({
     window: { title }, content, modal: true, rejectClose: false,
     ok: { callback: () => input.reportValidity() ? input.value.trim() : null },
-    render: () => input.focus(),
+    render: (_event, dialog) => {
+      dialog.element.querySelector(".dialog-content").replaceChildren(content);
+      input.focus();
+    },
   });
 }

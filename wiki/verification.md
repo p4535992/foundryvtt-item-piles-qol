@@ -12,6 +12,15 @@ Run `npm run check` from a checkout. The production bundle test uses jsdom and s
 4. Verify native sheet handling on PF2e and test accepted, declined and interrupted gifts between two player clients with and without a connected GM. Check that recovery does not credit a stack twice.
 5. Switch between English and Italian and repeat a review. Check labels, keyboard navigation and closing without confirmation.
 
+## GM and player walkthroughs in Foundry 14.371
+
+On 2026-12-19, separate GM and player clients ran the [eight feature walkthroughs](README.md#feature-guides) in the dedicated D&D 5e 6.1.2 world `qol-feature-guides`. Item Piles 3.4.0, its D&D 5e companion 1.2.0 and QoL 14.0.0 were active together with standalone Bankers 1.2.0 and the laboratory’s standalone Auctioneer build 100.0.0.
+
+- **Transfers.** A player who owned both actors sent one rope and two rations to Rowan Vale. His inventory changed from one rope and two rations to two ropes and four rations. The GM subsequently sent the two remaining ropes in a single stack.
+- **Scene Loot.** The GM changed the collection destination from Expedition Chest to Travel Satchel. Dockside Cache emptied into the satchel and Expedition Chest received no Silver Cup. The GM split the satchel between Mira and Rowan. Each received one Trade Goods, and Mira’s open inventory updated on the player client.
+- **Banker QoL.** Original and QoL banks opened separate teller and management windows. The player created Harbor Strongbox under her own account. Its bank and user links resolved to Harbor Bank and the player. A GM confiscation transferred two Customs Seal items to the bank inventory and produced a vault log entry with a quantity of `-2`. The GM also sent Harbor Signet to just the selected vault. The player opened it from the teller and saw the ring. The GM’s right-click menu offered one Confiscate action, which moved the ring to the bank and added its own log entry.
+- **Auctioneer QoL.** Listings posted at the standalone Old Town Exchange and QoL Harbor Exchange appeared only in their respective houses. On the player client a bid increase from 65 to 70 gp debited 5 gp. Buying out Healing Draught debited 50 gp. Winnings showed 25 gp starting price, 50 gp buyout and 50 gp winning price. Collecting delivered the item to Rowan. The GM log showed the 60 gp opening price and both bids. The player’s QoL bids and buyouts left the standalone records empty.
+
 ## Earlier checks before the Svelte migration
 
 On 2026-12-17 the development build ran in an isolated Foundry 14.371 world with Item Piles 3.4.0, D&D 5e 6.1.2 and its Item Piles companion 1.2.0.

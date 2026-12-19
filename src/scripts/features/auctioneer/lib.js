@@ -259,6 +259,12 @@ export function getCurrencies(actor) {
 
 }
 
+/** Item Piles returns the price in cost and the wallet balance in quantity. */
+export function formatAuctionPrice(currencies) {
+	const amounts = currencies.map(({ abbreviation, cost }) => ({ abbreviation, quantity: cost }));
+	return turnCurrenciesIntoString(amounts, true);
+}
+
 export function turnCurrenciesIntoString(currencies, abbreviate = false) {
 	return currencies.filter(currency => currency.quantity)
 		.reduce((acc, currency) => {

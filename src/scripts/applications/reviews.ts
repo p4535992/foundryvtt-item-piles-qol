@@ -54,6 +54,8 @@ async function prompt<View, Result>(
       modal: true,
       rejectClose: false,
       render(_event, dialog) {
+        // DialogV2 serializes content to HTML. Attach the mounted component with its live listeners.
+        dialog.element.querySelector(".dialog-content")!.replaceChildren(content);
         submit = dialog.element.querySelector<HTMLButtonElement>('button[data-action="ok"],button[type="submit"]');
         if (submit) submit.disabled = selection === null;
       },

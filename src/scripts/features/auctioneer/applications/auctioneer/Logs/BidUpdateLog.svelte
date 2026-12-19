@@ -1,14 +1,14 @@
 <script>
 
 	import RarityIcon from "./RarityIcon.svelte";
-	import { turnCurrenciesIntoString } from "~/lib.js";
+	import { formatAuctionPrice } from "~/lib.js";
 
 	export let entry;
 
 	const data = entry.data;
 
-	const price = turnCurrenciesIntoString(data.priceData.currencies, true);
-	const oldPrice = turnCurrenciesIntoString(data.previousBid.priceData.currencies, true);
+	const price = formatAuctionPrice(data.priceData.currencies);
+	const oldPrice = formatAuctionPrice(data.previousBid.priceData.currencies);
 	const priceDifference = game.itempiles.API.calculateCurrencies(data.price, data.previousBid.price);
 
 	const quantity = data.auction.quantity > 1 ? "x " + data.auction.quantity : "";

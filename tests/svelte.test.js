@@ -209,8 +209,18 @@ test("the production bundle runs its Svelte interfaces in simulated Foundry wind
       const button = app.content.querySelector("button");
       assert.match(button.textContent, /Open first vault/);
       let prompted = false;
-      foundry.applications.api.DialogV2.prompt = async ({ content, rejectClose }) => {
-        assert.equal(content.querySelector("input").value, "Player's Vault");
+      foundry.applications.api.DialogV2.prompt = async ({ content, rejectClose, render, ok }) => {
+        const form = foundryDialogForm(dom.window, content);
+        render({}, { element: form });
+        const input = form.querySelector("input");
+        assert.equal(input.value, "Player's Vault");
+        input.value = "";
+        input.dispatchEvent(new dom.window.Event("input"));
+        assert.equal(input.validity.valid, false);
+        input.value = "Harbor Strongbox";
+        input.dispatchEvent(new dom.window.Event("input"));
+        assert.equal(ok.callback(), "Harbor Strongbox");
+        form.remove();
         assert.equal(rejectClose, false);
         prompted = true;
         return null;
@@ -340,6 +350,17 @@ test("the production bundle runs its Svelte interfaces in simulated Foundry wind
   assert.deepEqual(notices, []);
 });
 
+// Foundry 14 builds a new form from the supplied div's HTML before calling the render callback.
+function foundryDialogForm(window, content) {
+  const form = window.document.createElement("form");
+  const body = window.document.createElement("div");
+  body.className = "dialog-content";
+  body.innerHTML = content.innerHTML;
+  form.append(body);
+  window.document.body.append(form);
+  return form;
+}
+
 // Exercise the built components through the same header and toolbar actions Foundry calls.
 function simulateDialog(window, interact) {
   let opened = 0;
@@ -347,11 +368,10 @@ function simulateDialog(window, interact) {
   let lastContent;
   globalThis.foundry.applications.api.DialogV2.prompt = async (options) => {
     opened++;
-    const form = window.document.createElement("form");
+    const form = foundryDialogForm(window, options.content);
     const submit = window.document.createElement("button");
     submit.dataset.action = "ok";
-    form.append(options.content, submit);
-    window.document.body.append(form);
+    form.append(submit);
     lastContent = options.content;
     try {
       assert.equal(options.modal, true);

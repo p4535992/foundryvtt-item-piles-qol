@@ -1,7 +1,7 @@
 <script>
 
 	import RarityIcon from "./RarityIcon.svelte";
-	import { turnCurrenciesIntoString } from "~/lib.js";
+	import { formatAuctionPrice } from "~/lib.js";
 
 	export let entry;
 
@@ -9,7 +9,7 @@
 
 	const quantity = data.quantity > 1 ? " x " + data.quantity : "";
 
-	const price = turnCurrenciesIntoString(data.won.priceData.currencies, true);
+	const price = formatAuctionPrice(data.won.priceData.currencies);
 
 </script>
 
