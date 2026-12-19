@@ -1,13 +1,24 @@
 import { flushSync, mount, unmount, type Component } from "svelte";
 import { translationKey } from "../constants.ts";
 
+export interface TransferItem {
+  id: string;
+  name: string;
+  img?: string;
+  quantity: number;
+}
+
 export interface TransferView {
   source: string;
-  items: { id: string; name: string; quantity: number }[];
+  items: TransferItem[];
+  preferredTarget: string;
+  /** Read transferable stacks when the owner selects the right-hand inventory. */
+  targetItems: (uuid: string) => TransferItem[];
   targets: { uuid: string; name: string }[];
 }
 
 export interface Selection {
+  reverse: boolean;
   target: string;
   entries: { _id: string; quantity: number }[];
 }
@@ -35,6 +46,7 @@ async function prompt<View, Result>(
   component: Component<ReviewProps<View, Result>>,
   view: View,
   key: string,
+  width = 520,
 ): Promise<Result | null> {
   const title = game.i18n.localize(translationKey(key));
   const content = document.createElement("div");
@@ -49,7 +61,7 @@ async function prompt<View, Result>(
     flushSync();
     const result = await foundry.applications.api.DialogV2.prompt({
       window: { title },
-      position: { width: 520, height: "auto" },
+      position: { width, height: "auto" },
       content,
       modal: true,
       rejectClose: false,
@@ -79,7 +91,12 @@ export const reviews = {
   /** Ask the owner for a destination and the amounts to move. */
   async transfer(view: TransferView) {
     const { default: TransferSelection } = await import("./components/transfer-selection.svelte");
-    return prompt<TransferView, Selection>(TransferSelection, view, "Transfer.MoveSelection");
+    return prompt<TransferView, Selection>(
+      TransferSelection,
+      view,
+      "Transfer.MoveSelection",
+      Math.min(880, window.innerWidth - 24),
+    );
   },
   /** Ask the GM for the source or destination pile. */
   async sceneLoot(view: LootView) {

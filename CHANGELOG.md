@@ -4,6 +4,7 @@
 
 ### Added
 
+- Request Trade QoL in the player list, with two-way inventory transfers between owned actors, native player trade requests and a searchable directory of scene tokens.
 - Independent Banker QoL and Auctioneer QoL pile types with player vaults and auction houses using Foundry ApplicationV2 and DialogV2.
 
 ### Changed

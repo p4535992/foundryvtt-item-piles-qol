@@ -1,6 +1,10 @@
 {
   "item-piles-qol": {
     "Settings": {
+      "hideStandardTradeButton": {
+        "Name": "Nascondi il pulsante standard Richiedi scambio",
+        "Hint": "Nasconde il pulsante di Item Piles nell’elenco giocatori quando Trasferimenti è attivo. Lo scambio standard resta accessibile da Richiedi scambio QoL."
+      },
       "enableSceneLoot": {
         "Name": "Attiva Bottino di scena",
         "Hint": "Mostra al GM i comandi per raccogliere e dividere il bottino nella barra dei token dopo il ricaricamento."
@@ -87,6 +91,28 @@
       "Operation": "Operazione «{operation}» non riuscita. Consulta la console del browser per i dettagli."
     },
     "Transfer": {
+      "RequestTradeQoL": "Richiedi scambio QoL",
+      "TwoWayHint": "Seleziona le pile da un lato e conferma per trasferirle all’altro. Deselezionale per cambiare direzione.",
+      "SendRight": "Invia →",
+      "TakeLeft": "← Preleva",
+      "OwnedActors": "Inventari di tua proprietà",
+      "SourceActor": "Inventario a sinistra",
+      "OnlineUsers": "Scambia con un altro utente",
+      "StandardTrade": "Richiedi uno scambio standard",
+      "TradingOff": "Gli scambi tra utenti sono disattivati in Item Piles.",
+      "NoUsers": "Non ci sono altri utenti collegati.",
+      "ScenePlaces": "Nella scena",
+      "Merchants": "Mercanti",
+      "Banks": "Banche",
+      "Auctions": "Case d’aste",
+      "Loot": "Bottino e contenitori",
+      "Vaults": "Caveau",
+      "NoPlaces": "Nella scena non ci sono token visibili per il commercio o il bottino.",
+      "NoResults": "Nessun risultato.",
+      "DirectorySearch": "Cerca un personaggio, un giocatore o un luogo",
+      "Unavailable": "Questa voce non è più disponibile.",
+      "PileModifier": "Usa il modificatore configurato in Item Piles per interagire con questo token.",
+      "OtherInventory": "Inventario a destra",
       "Move": "Trasferisci oggetto",
       "GiveTo": "Dai a…",
       "Target": "Attore destinatario",

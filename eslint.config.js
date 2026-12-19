@@ -45,6 +45,8 @@ export default [
   ...svelte.configs.recommended,
   {
     files: ["src/**/*.svelte", "src/**/*.svelte.ts"],
+    plugins: { "@typescript-eslint": tseslint.plugin },
+    rules: { "no-unused-vars": "off", "@typescript-eslint/no-unused-vars": "error" },
     languageOptions: {
       globals: { ...globals.browser, ...foundryGlobals },
       parserOptions: { parser: tseslint.parser },

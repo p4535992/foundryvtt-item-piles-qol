@@ -278,9 +278,10 @@ test("the production bundle runs its Svelte interfaces in simulated Foundry wind
     browse._tearDown({});
     assert.equal(handlers.has("updateUser"), false);
   });
-  await t.test("owned selection validates amounts, preserves filtered rows and submits a single transfer", async () => {
+  await t.test("owned selection validates amounts and submits each direction once", async () => {
     await testTransfers(handlers, dom.window);
-    assert.deepEqual(notices.splice(0), [translations[MODULE_ID].Transfer.Completed]);
+    const completed = translations[MODULE_ID].Transfer.Completed;
+    assert.deepEqual(notices.splice(0), [completed, completed]);
   });
   await t.test("the GM can review live sources, switch piles and cancel a split", async () => {
     await testLoot(handlers, dom.window, install);
@@ -481,6 +482,28 @@ async function testTransfers(handlers, window) {
   await move();
   cancelled();
   assert.equal(moved.length, 1);
+  const parcel = { ...source.items.get("b"), uuid: alternate.uuid + ".Item.b", parent: alternate };
+  alternate.items.set(parcel.id, parcel);
+  source.items.clear();
+  const reverse = simulateDialog(window, async (form, submit) => {
+    await change(form.querySelector("select"), alternate.uuid);
+    const right = form.querySelectorAll(".panels > section")[1];
+    right.querySelector('[name="item"]').click();
+    await setImmediate();
+    await change(right.querySelector('[type="number"]'), "2");
+    assert.equal(submit.disabled, false);
+    await change(form.querySelector("select"), target.uuid);
+    assert.equal(submit.disabled, true);
+    await change(form.querySelector("select"), alternate.uuid);
+    const fresh = form.querySelectorAll(".panels > section")[1];
+    fresh.querySelector('[name="item"]').click();
+    await setImmediate();
+    await change(fresh.querySelector('[type="number"]'), "2");
+    return true;
+  });
+  await move();
+  reverse();
+  assert.deepEqual(moved[1], [alternate, source, [{ _id: parcel.id, quantity: 2 }]]);
 }
 
 async function testLoot(handlers, window, install) {

@@ -2,12 +2,14 @@
 import { MODULE_ID, translationKey } from "../../constants.ts";
 import { registerTransferUI } from "./ui.js";
 import { registerTransferSocket } from "./service.js";
+import { refreshTradeButton, updateTradeButton } from "./trade-button.js";
 
 export const transfers = {
   /** Register the feature switch and the existing world's transfer preferences at init. */
   registerSettings() {
     const defaults = {
       enableTransfers: true,
+      hideStandardTradeButton: false,
       handleSheetDrops: true,
       bypassConfirmForOwnedActors: true,
       askQuantityOnMove: true,
@@ -25,6 +27,7 @@ export const transfers = {
         config: true,
         type: typeof value === "boolean" ? Boolean : String,
         default: value,
+        ...(["enableTransfers", "hideStandardTradeButton"].includes(key) ? { onChange: refreshTradeButton } : {}),
       });
     }
   },
@@ -33,5 +36,7 @@ export const transfers = {
     // Recovery must remain reachable for offers accepted before the feature was turned off.
     registerTransferSocket();
     registerTransferUI(host.hooks?.ITEM);
+    Hooks.on("renderPlayers", updateTradeButton);
+    refreshTradeButton();
   },
 };

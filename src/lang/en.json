@@ -1,6 +1,10 @@
 {
   "item-piles-qol": {
     "Settings": {
+      "hideStandardTradeButton": {
+        "Name": "Hide the standard Request Trade button",
+        "Hint": "Hide Item Piles’ button in the player list while Transfers is enabled. Standard trade requests remain available inside Request Trade QoL."
+      },
       "enableSceneLoot": {
         "Name": "Enable Scene Loot",
         "Hint": "Show GM tools to collect and split loot on the token toolbar after reload."
@@ -87,6 +91,28 @@
       "Operation": "{operation} failed. See the browser console for details."
     },
     "Transfer": {
+      "RequestTradeQoL": "Request Trade QoL",
+      "TwoWayHint": "Select stacks on one side and confirm to move them to the other. Clear your selection to change direction.",
+      "SendRight": "Send →",
+      "TakeLeft": "← Retrieve",
+      "OwnedActors": "Owned inventories",
+      "SourceActor": "Left inventory",
+      "OnlineUsers": "Trade with another user",
+      "StandardTrade": "Request a standard trade",
+      "TradingOff": "Player trading is disabled in Item Piles.",
+      "NoUsers": "No other users are online.",
+      "ScenePlaces": "On this scene",
+      "Merchants": "Merchants",
+      "Banks": "Banks",
+      "Auctions": "Auction houses",
+      "Loot": "Loot and containers",
+      "Vaults": "Vaults",
+      "NoPlaces": "No visible trading or loot tokens on this scene.",
+      "NoResults": "No matches.",
+      "DirectorySearch": "Find a character, player or place",
+      "Unavailable": "This entry is no longer available.",
+      "PileModifier": "Use your configured Item Piles inventory modifier to interact with this token.",
+      "OtherInventory": "Right inventory",
       "Move": "Transfer item",
       "GiveTo": "Give to…",
       "Target": "Recipient actor",

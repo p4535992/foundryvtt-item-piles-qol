@@ -232,6 +232,7 @@ test("lifecycle exposes the public API and active socket after services are read
     [
       "debug",
       "enableTransfers",
+      "hideStandardTradeButton",
       "handleSheetDrops",
       "bypassConfirmForOwnedActors",
       "askQuantityOnMove",

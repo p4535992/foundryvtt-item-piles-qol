@@ -10,7 +10,8 @@ Enable **Item Piles**, the Item Piles integration for your game system and **Ite
 
 ## Transfers
 
-- **Move several items.** Open an owned actor sheet’s header menu and choose **Move selection**. Pick an owned destination, check the items, adjust each quantity and confirm once. Filter by name to find items in a long inventory. Checked items stay selected while you filter. This uses Item Piles stacking rules and requires an online GM. Use the system’s own sheet for bags and their contents.
+- **Request Trade QoL.** Open the button beneath **Request Trade** in the player list. Choose another user to start a standard Item Piles trade, or choose two owned actors to move equipment directly. The scene directory groups visible merchants, banks, auction houses, loot and vaults. Click a token’s picture to use its normal scene interaction.
+- **Move several items.** The left and right panels show both inventories. Select stacks and quantities on the side they should leave, then confirm. The destination can be empty. A GM can work across actors, and a player needs Owner access to both. This uses Item Piles stacking rules and requires an online GM. The same review is available from **Move selection** in an owned actor sheet’s header. Use the system’s own sheet for bags and their contents.
 - **Move one item.** Drag an item from an owned actor onto another sheet. QoL handles ordinary sheet drops where enabled. PF2e and SF2e handle their own drops. If another sheet supplies its own inventory moves, turn off **Handle drops between sheets** and keep the selection tool.
 - **Give an item.** Drop it onto a token to use Item Piles. The Item Piles companion for D&D 5e also provides an inventory gift action. On supported sheets without a native gift action, the item menu, item sheet header or **Shift + right-click** can open the Item Piles gift picker. Native actions follow Item Piles settings.
 - **Resume a QoL gift.** Reconnect both owners, open the original item’s sheet and choose **Resume transfer** in the header menu. The action also appears in supported item context menus. It uses the original destination and receipt, including after the GM disables Transfers. QoL gifts between sheets can complete without a GM when permitted. The recipient needs Foundry’s **Query Other Users** permission.
@@ -35,18 +36,19 @@ In the actor's Item Piles configuration, select **Banker QoL** to offer player v
 
 ## World settings
 
-| Setting                       | Default | Effect                                                                               |
-| ----------------------------- | ------- | ------------------------------------------------------------------------------------ |
-| `enableTransfers`             | On      | Enable QoL transfers in this world. Previously accepted offers can still be resumed. |
-| `enableSceneLoot`             | Off     | Add selection-based loot tools to the GM token toolbar after reload.                 |
-| `handleSheetDrops`            | On      | Handle ordinary inventory drops on sheets without recognized native moves.           |
-| `bypassConfirmForOwnedActors` | On      | Skip confirmation when moving between two actors you own.                            |
-| `askQuantityOnMove`           | On      | Choose a quantity when moving a stack. Turn off to move the full stack.              |
-| `autoMergeStacks`             | On      | Merge compatible items during individual QoL transfers.                              |
-| `enableGmLessTransfers`       | On      | Allow gifts while the GM is offline.                                                 |
-| `excludedItemTypes`           | Empty   | Add comma-separated system item type IDs to the Item Piles exclusions.               |
-| `showNotifications`           | On      | Show transfer requests and outcomes.                                                 |
-| `showGiveTo`                  | On      | Enable the inventory menu action and its shortcut.                                   |
+| Setting                       | Default | Effect                                                                                                         |
+| ----------------------------- | ------- | -------------------------------------------------------------------------------------------------------------- |
+| `enableTransfers`             | On      | Enable QoL transfers in this world. Previously accepted offers can still be resumed.                           |
+| `hideStandardTradeButton`     | Off     | Hide the native player-list button while Transfers is on. Native trades remain available in the QoL directory. |
+| `enableSceneLoot`             | Off     | Add selection-based loot tools to the GM token toolbar after reload.                                           |
+| `handleSheetDrops`            | On      | Handle ordinary inventory drops on sheets without recognized native moves.                                     |
+| `bypassConfirmForOwnedActors` | On      | Skip confirmation when moving between two actors you own.                                                      |
+| `askQuantityOnMove`           | On      | Choose a quantity when moving a stack. Turn off to move the full stack.                                        |
+| `autoMergeStacks`             | On      | Merge compatible items during individual QoL transfers.                                                        |
+| `enableGmLessTransfers`       | On      | Allow gifts while the GM is offline.                                                                           |
+| `excludedItemTypes`           | Empty   | Add comma-separated system item type IDs to the Item Piles exclusions.                                         |
+| `showNotifications`           | On      | Show transfer requests and outcomes.                                                                           |
+| `showGiveTo`                  | On      | Enable the inventory menu action and its shortcut.                                                             |
 
 Open **Configure Settings → Item Piles QoL → Item Piles QoL settings** to toggle debug logging for your client. The module includes its Svelte interface and both English and Italian translations. [Macro API](wiki/api/api.md) · [Runtime and recovery](wiki/runtime.md)
 
