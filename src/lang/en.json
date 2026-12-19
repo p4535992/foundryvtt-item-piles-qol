@@ -7,8 +7,8 @@
         "Off": "Disable the directory distance check"
       },
       "hideStandardTradeButton": {
-        "Name": "Hide the standard Request Trade button",
-        "Hint": "Hide Item Piles’ standard trade button in the player list while Transfers is enabled."
+        "Name": "Use QoL trade controls",
+        "Hint": "Hide the standard Request Trade button in the player list and replace the Item Piles actions in the Actors context menu. Turn off to restore the originals."
       },
       "enableSceneLoot": {
         "Name": "Enable Scene Loot",
@@ -122,8 +122,16 @@
       "ReviewInvite": "Review invitation from {user}",
       "RequestOpen": "Trade request with {user} in progress.",
       "OutOfReach": "Out of reach of the selected character",
-      "PublishPlace": "QoL: Make available on all scenes",
-      "UnpublishPlace": "QoL: Limit to scene tokens",
+      "PublishPlace": "Item Piles QoL: Make available on all scenes",
+      "UnpublishPlace": "Item Piles QoL: Limit to scene tokens",
+      "SceneTokensOnly": "Scene tokens only",
+      "PileBadge": "{type} — {scope}",
+      "PileTypes": {
+        "banker": "Banker",
+        "banker-qol": "Banker QoL",
+        "auctioneer": "Auctioneer",
+        "auctioneer-qol": "Auctioneer QoL"
+      },
       "AllScenes": "All scenes",
       "NoSourceActor": "Choose a character you own to visit this place.",
       "TradingOff": "Player trading is disabled in Item Piles.",

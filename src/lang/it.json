@@ -7,8 +7,8 @@
         "Off": "Disattiva il controllo della distanza nella griglia"
       },
       "hideStandardTradeButton": {
-        "Name": "Nascondi il pulsante standard Richiedi scambio",
-        "Hint": "Nasconde il pulsante di scambio standard di Item Piles nell’elenco giocatori quando Trasferimenti è attivo."
+        "Name": "Usa i comandi di scambio QoL",
+        "Hint": "Nasconde il pulsante Richiedi scambio standard nell’elenco giocatori e sostituisce le voci di Item Piles nel menu contestuale degli Attori. Disattiva per ripristinare i comandi originali."
       },
       "enableSceneLoot": {
         "Name": "Attiva Bottino di scena",
@@ -122,8 +122,16 @@
       "ReviewInvite": "Apri l’invito di {user}",
       "RequestOpen": "Richiesta di scambio con {user} in corso.",
       "OutOfReach": "Fuori portata del personaggio scelto",
-      "PublishPlace": "QoL: Rendi disponibile in tutte le scene",
-      "UnpublishPlace": "QoL: Limita ai token della scena",
+      "PublishPlace": "Item Piles QoL: Rendi disponibile in tutte le scene",
+      "UnpublishPlace": "Item Piles QoL: Limita ai token della scena",
+      "SceneTokensOnly": "Solo token di scena",
+      "PileBadge": "{type} — {scope}",
+      "PileTypes": {
+        "banker": "Banchiere",
+        "banker-qol": "Banchiere QoL",
+        "auctioneer": "Banditore",
+        "auctioneer-qol": "Banditore QoL"
+      },
       "AllScenes": "Tutte le scene",
       "NoSourceActor": "Scegli un personaggio di tua proprietà per accedere a questo luogo.",
       "TradingOff": "Gli scambi tra utenti sono disattivati in Item Piles.",

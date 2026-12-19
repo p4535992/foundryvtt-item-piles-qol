@@ -4,11 +4,11 @@ The GM can move supplies between ordinary actor inventories, including character
 
 ### 1. Configure the player list
 
-Open **Configure Settings → Item Piles QoL** and enable **Transfers**. Leave **Hide the standard Request Trade button** unchecked to show both buttons. **Scene token reach in Request Trade QoL** defaults to Item Piles. Choose **Item Piles + Arms Reach** for its additional range and elevation rules, or **Disable the directory distance check**. These options apply to player access to scene tokens. The GM can use all entries.
+Open **Configure Settings → Item Piles QoL** and enable **Transfers**. **Use QoL trade controls** is on by default. Players see **Request Trade QoL** in the lower left. Right-clicking an actor offers **Item Piles QoL: Request Trade** where trading is available. For a converted actor, the GM can also choose **Item Piles QoL: Show To Players** and pick the recipients. Turn off **Use QoL trade controls** to restore the original Item Piles menu actions and show both player-list buttons.
 
-![QoL world settings with the option to hide the standard trade button.](screenshots/transfers-gm-settings.png)
+![The world setting Use QoL trade controls is enabled.](screenshots/transfers-gm-settings.png)
 
-**Item Piles** measures the gap between the edges of the character and service tokens in grid spaces. **Item Piles + Arms Reach** checks the same range and then applies Arms Reach to that pair of tokens. Install the Arms Reach build with `api.canReachToken` for a silent preview. Without Arms Reach, the directory uses Item Piles. Older Arms Reach builds can still check the click. Turning off the preview leaves the native token’s own opening rules in effect.
+**Scene token reach in Request Trade QoL** defaults to **Item Piles**, which measures the gap between the character and service tokens in grid spaces. Choose **Item Piles + Arms Reach** to apply its range and elevation rules as well. Install the Arms Reach build with `api.canReachToken` for a silent preview. Without Arms Reach, the directory uses Item Piles. Older Arms Reach builds can still check the click. **Disable the directory distance check** turns off the player preview. Native token opening rules still apply. The GM can use all scene entries.
 
 ### 2. Choose an inventory or scene token
 
@@ -38,8 +38,10 @@ Open Rowan’s **Inventory** tab. He had one rope after the player walkthrough. 
 
 ### 6. Make a service available from any scene
 
-In the **Actors** directory, right-click a world merchant, banker or auctioneer and choose **QoL: Make available on all scenes**. Players can now visit that actor without a nearby or visible token. The directory shows its world name and portrait with **All scenes**, once for the actor and its linked tokens. Right-click again and choose **QoL: Limit to scene tokens** to restore the default. This also works for the standalone banker and auctioneer types.
+In the GM’s **Actors** sidebar, look to the right of a converted actor’s name. Coins identify a pile, a box a container, a storefront a merchant, a safe a vault, bank columns a banker and a gavel an auctioneer. The standalone and QoL bank and auction types share their respective symbols. Other extension types use cubes. Hover over the symbol to read the type and scope.
 
-![The GM’s Actors directory menu offers to make Harbor Forge available on all scenes.](screenshots/transfers-gm-global.png)
+**Blue** means the actor is available through scene tokens. **Amber** means the service is available from every scene. Right-click a world merchant, banker or auctioneer and choose **Item Piles QoL: Make available on all scenes**. Players can now visit that actor without a nearby or visible token. The trade directory lists the world actor once with **All scenes**. Choose **Item Piles QoL: Limit to scene tokens** to restore the blue icon and scene access rules.
+
+![The GM’s Actors sidebar shows pile types and availability beside their names, with the QoL menu open on Harbor Forge.](screenshots/transfers-gm-global.png)
 
 For ordinary drops between sheets, the GM can also change the quantity, stacking and owner-confirmation preferences. [World settings](../../README.md#world-settings)

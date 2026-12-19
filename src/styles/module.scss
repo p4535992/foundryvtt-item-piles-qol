@@ -7,6 +7,16 @@
     font: inherit;
 }
 
+.directory-item.actor > .#{$module-id}-pile-badge {
+    flex: none;
+    margin-inline: 0.35rem 0.65rem;
+    color: #85bddd;
+
+    &[data-scope="global"] {
+        color: #ffbf60;
+    }
+}
+
 .#{$module-id}-invite {
     .qol-participant {
         display: flex;

@@ -2,8 +2,9 @@
     import { onMount } from "svelte";
     import type { Readable } from "svelte/store";
     import { translationKey } from "../../constants.ts";
-    type Tile = { id: string; name: string; img?: string; detail?: string; blocked?: boolean };
+    type Tile = { id: string; actorId?: string; name: string; img?: string; detail?: string; blocked?: boolean };
     type Destination = { kind: "user" | "pile"; id: string };
+    type FocusActor = { id: string; uuid: string; userId?: string };
     let {
         view,
     }: {
@@ -11,6 +12,7 @@
             isGM: boolean;
             actors: { uuid: string; name: string; img?: string }[];
             preferred?: string;
+            focusActor?: FocusActor | null;
             trading: boolean;
             users: Tile[];
             outgoing?: string;
@@ -36,6 +38,26 @@
         return query ? tiles.filter((t) => t.name.toLocaleLowerCase().includes(query)) : tiles;
     }
     const groups = $derived($view.groups(active?.id ?? "").filter((g) => g.tiles.length));
+    let lastFocus: FocusActor | null | undefined;
+    $effect(() => {
+        const focus = $view.focusActor;
+        if (focus === lastFocus) return;
+        lastFocus = focus;
+        if (!focus) return;
+        const user = $view.users.find((candidate) => candidate.id === focus.userId);
+        const group = groups.find((g) => g.tiles.some((tile) => tile.actorId === focus.id && !tile.blocked));
+        const place = group?.tiles.find((tile) => tile.actorId === focus.id && !tile.blocked);
+        if (user) target = { panel: "OnlineUsers", id: user.id };
+        else if (group && place) target = { panel: group.key, id: place.id };
+        else {
+            target = undefined;
+            if (actors.some((a) => a.id === focus.uuid)) {
+                source = focus.uuid;
+                filters[sourcePanel] = "";
+            }
+        }
+        if (target) filters[target.panel] = "";
+    });
     const format = (key: string, values: Record<string, string>) =>
         game.i18n.format(translationKey("Transfer." + key), values);
     const actions: Record<string, string> = {

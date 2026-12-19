@@ -3,7 +3,7 @@ import { MODULE_ID, translationKey } from "../../constants.ts";
 import { registerTransferUI } from "./ui.js";
 import { registerTransferSocket } from "./service.js";
 import { refreshTradeButton, updateTradeButton } from "./trade-button.js";
-import { availabilityMenu } from "./directory-availability.js";
+import { actorDirectoryMenu, refreshActorBadge, renderPileBadges } from "./actor-directory.js";
 
 export const transfers = {
   /** Register the feature switch and the existing world's transfer preferences at init. */
@@ -23,7 +23,7 @@ export const transfers = {
     });
     const defaults = {
       enableTransfers: true,
-      hideStandardTradeButton: false,
+      hideStandardTradeButton: true,
       handleSheetDrops: true,
       bypassConfirmForOwnedActors: true,
       askQuantityOnMove: true,
@@ -45,7 +45,8 @@ export const transfers = {
       });
     }
     // Foundry builds the Actors directory menu before ready. Its entries evaluate visibility when opened.
-    Hooks.on("getActorContextOptions", availabilityMenu);
+    Hooks.on("getActorContextOptions", actorDirectoryMenu);
+    Hooks.on("renderActorDirectory", renderPileBadges);
   },
   /** Install contextual actions and the handlers for new and interrupted transfers. */
   activate(host) {
@@ -53,6 +54,8 @@ export const transfers = {
     registerTransferSocket();
     registerTransferUI(host.hooks?.ITEM);
     Hooks.on("renderPlayers", updateTradeButton);
+    Hooks.on("updateActor", refreshActorBadge);
     refreshTradeButton();
+    if (globalThis.ui?.actors?.rendered) renderPileBadges(ui.actors, ui.actors.element);
   },
 };

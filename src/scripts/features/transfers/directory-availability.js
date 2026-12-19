@@ -18,9 +18,8 @@ export function published(actor) {
 }
 
 /** Actor directory actions work even before the GM places a token on a scene. */
-export function availabilityMenu(app, options) {
-  if (!game.user.isGM || app.collection !== game.actors) return;
-  const actorFor = (row) => app.collection.get(row.closest("[data-entry-id]").dataset.entryId);
+export function availabilityMenu(options, actorFor) {
+  if (!game.user.isGM) return;
   for (const [enable, key] of [
     [true, "PublishPlace"],
     [false, "UnpublishPlace"],

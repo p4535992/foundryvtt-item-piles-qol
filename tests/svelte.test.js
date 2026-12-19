@@ -77,23 +77,26 @@ test("the production bundle runs its Svelte interfaces in simulated Foundry wind
   }
 
   const handlers = new Map();
+  function subscribe(hook, fn) {
+    if (!handlers.has(hook)) handlers.set(hook, new Set());
+    handlers.get(hook).add(fn);
+    return fn;
+  }
   const pileRenderers = [];
   const pileTypes = new Map();
   install("Item", class Item {});
   install("Actor", class Actor {});
   install("Hooks", {
-    once: (hook, fn) => handlers.set(hook, fn),
+    once: subscribe,
     on: (hook, fn) => {
       if (hook === "pile.render") return pileRenderers.push(fn);
-      assert.equal(handlers.has(hook), false, hook);
-      handlers.set(hook, fn);
-      return fn;
+      return subscribe(hook, fn);
     },
     off: (hook, fn) => {
-      assert.equal(handlers.get(hook), fn);
-      handlers.delete(hook);
+      assert.ok(handlers.get(hook)?.delete(fn), hook);
+      if (!handlers.get(hook).size) handlers.delete(hook);
     },
-    callAll: (hook, ...args) => handlers.get(hook)?.(...args),
+    callAll: (hook, ...args) => Promise.all(Array.from(handlers.get(hook) ?? [], (fn) => fn(...args))),
   });
   install("foundry", { applications: { api: { ApplicationV2, DialogV2: class {} } } });
   install("CONFIG", { queries: {} });
@@ -159,12 +162,12 @@ test("the production bundle runs its Svelte interfaces in simulated Foundry wind
     },
   });
   await import(pathToFileURL(path.join(output, "module.js")).href);
-  for (const hook of ["init", "setup"]) await handlers.get(hook)();
+  for (const hook of ["init", "setup"]) await globalThis.Hooks.callAll(hook);
   assert.equal(record.api.ready, false);
   assert.equal(handlers.has("ready"), false);
   assert.equal(handlers.has("getSceneControlButtons"), true);
   assert.equal(handlers.has("dropActorSheetData"), false);
-  await handlers.get("item-piles-ready")();
+  await globalThis.Hooks.callAll("item-piles-ready");
   assert.equal(handlers.has("dropActorSheetData"), true);
   assert.equal(record.api.ready, true);
   assert.deepEqual([...pileTypes.values()], ["Banker QoL", "Auctioneer QoL"]);
@@ -256,8 +259,10 @@ test("the production bundle runs its Svelte interfaces in simulated Foundry wind
     const management = await openedWindow("bank-management-qol-Actor-Bank");
     assert.match(management.content.textContent, /opened a total of 0 vaults/);
     assert.equal(handlers.has("createActor"), true);
+    assert.equal(handlers.get("updateActor").size, 2);
     management._tearDown({});
     assert.equal(handlers.has("createActor"), false);
+    assert.equal(handlers.get("updateActor").size, 1);
     const house = actor("auctioneer-qol", "House");
     game.user.isGM = false;
     game.user.getFlag = () => undefined;
@@ -279,19 +284,19 @@ test("the production bundle runs its Svelte interfaces in simulated Foundry wind
     assert.equal(handlers.has("updateUser"), false);
   });
   await t.test("owned selection validates amounts and submits each direction once", async () => {
-    await testTransfers(handlers, dom.window);
+    await testTransfers(dom.window);
     const completed = translations[MODULE_ID].Transfer.Completed;
     assert.deepEqual(notices.splice(0), [completed, completed]);
   });
   await t.test("the GM can review live sources, switch piles and cancel a split", async () => {
-    await testLoot(handlers, dom.window, install);
+    await testLoot(dom.window, install);
     assert.deepEqual(notices.splice(0), [translations[MODULE_ID].SceneLoot.Completed]);
   });
   const event = `${MODULE_ID}.debugChanged`;
   assert.equal(handlers.has(event), false);
   const panel = document.createElement("form");
   panel.innerHTML = `<div class="form-group"><input name="${MODULE_ID}.debug"></div>`;
-  for (let i = 0; i < 2; i++) handlers.get("renderSettingsConfig")({}, panel);
+  for (let i = 0; i < 2; i++) await globalThis.Hooks.callAll("renderSettingsConfig", {}, panel);
   assert.equal(panel.querySelectorAll("button").length, 1);
   panel.querySelector("button").click();
   const app = await record.api.openSettings();
@@ -403,7 +408,7 @@ async function change(input, value) {
   await setImmediate();
 }
 
-async function testTransfers(handlers, window) {
+async function testTransfers(window) {
   const { game, foundry } = globalThis;
   const actor = (name) => ({ documentName: "Actor", uuid: "Actor." + name, name, isOwner: true, items: new Map() });
   const source = actor("Source");
@@ -438,7 +443,7 @@ async function testTransfers(handlers, window) {
     },
   });
   const controls = [];
-  handlers.get("getHeaderControlsApplicationV2")({ document: source }, controls);
+  await globalThis.Hooks.callAll("getHeaderControlsApplicationV2", { document: source }, controls);
   const move = controls.find(({ action }) => action === MODULE_ID + "-MoveSelection").onClick;
   const verify = simulateDialog(window, async (form, submit) => {
     assert.equal(submit.disabled, true);
@@ -506,7 +511,7 @@ async function testTransfers(handlers, window) {
   assert.deepEqual(moved[1], [alternate, source, [{ _id: parcel.id, quantity: 2 }]]);
 }
 
-async function testLoot(handlers, window, install) {
+async function testLoot(window, install) {
   const { game } = globalThis;
   const token = (id, pile) => ({ document: { id, name: id, actor: { uuid: "Actor." + id, pile } } });
   const chest = token("Chest", true);
@@ -538,7 +543,7 @@ async function testLoot(handlers, window, install) {
     },
   });
   const controls = { tokens: { tools: {} } };
-  handlers.get("getSceneControlButtons")(controls);
+  await globalThis.Hooks.callAll("getSceneControlButtons", controls);
   const collect = controls.tokens.tools[MODULE_ID + "-Collect"].onChange;
   const split = controls.tokens.tools[MODULE_ID + "-Split"].onChange;
   const verifyCollect = simulateDialog(window, async (form) => {

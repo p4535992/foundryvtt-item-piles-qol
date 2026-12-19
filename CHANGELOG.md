@@ -9,6 +9,8 @@
 
 ### Changed
 
+- QoL trade controls are now the world default. One setting restores the original Item Piles player-list button and Actors context actions. In the GM’s Actors directory, converted actors show their pile type and whether they are limited to scene tokens or published on all scenes.
+
 - Select a single destination in Request Trade QoL and use the contextual Actions panel, or double-click a destination to perform the same action. The directory checks for an unfinished activity before starting another.
 - The Actions panel appears first for both roles. Click a portrait in Owned inventories (player) or Act as (GM) to select the green source. The orange border follows one destination across the other panels. Each grid has its own search field.
 - The trade directory now previews token reach and sight for the selected character, supports optional Arms Reach checks, and lets the GM publish individual merchants, banks and auction houses across scenes.

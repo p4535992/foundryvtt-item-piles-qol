@@ -48,7 +48,13 @@ function sceneGroups(source) {
     if (!published(actor)) continue;
     const type = game.itempiles.API.getActorFlagData(actor).type;
     const section = sections.find(({ key }) => groups[key].includes(type));
-    section.tiles.push({ id: actor.uuid, name: actor.name, img: actor.img, detail: label("AllScenes") });
+    section.tiles.push({
+      id: actor.uuid,
+      actorId: actor.id,
+      name: actor.name,
+      img: actor.img,
+      detail: label("AllScenes"),
+    });
     publishedIds.add(actor.uuid);
   }
   for (const token of globalThis.canvas?.ready ? canvas.tokens.placeables : []) {
@@ -64,6 +70,7 @@ function sceneGroups(source) {
       game.user.isGM || token.isOwner || [modes.HOVER, modes.ALWAYS].includes(token.document.displayName);
     section.tiles.push({
       id: token.document.uuid,
+      actorId: token.document.actorId,
       name: showName ? token.name : game.i18n.localize("ITEM-PILES.Types." + type),
       img: src || token.actor.img,
       blocked: !state.reachable,
@@ -107,6 +114,7 @@ class TradeDirectoryApplication extends SvelteApplication {
   requesting = null;
   starting = false;
   visitedSheet = null;
+  focusActor = null;
 
   canSelect(reviewId) {
     const windows = [...Object.values(ui.windows), ...foundry.applications.instances.values()];
@@ -179,6 +187,7 @@ class TradeDirectoryApplication extends SvelteApplication {
     const trading = game.settings.get("item-piles", "enableTrading");
     return {
       isGM: game.user.isGM,
+      focusActor: this.focusActor,
       actors: ownedActors(),
       preferred: game.user.character?.uuid,
       groups: sceneGroups,
@@ -253,8 +262,16 @@ class TradeDirectoryApplication extends SvelteApplication {
   }
 }
 
-export function openTradeDirectory() {
+export function openTradeDirectory(actor) {
   if (!getSetting("enableTransfers")) return;
   directory ??= new TradeDirectoryApplication();
+  if (actor && !directory.canSelect()) return;
+  directory.focusActor = actor
+    ? {
+        id: actor.id,
+        uuid: actor.uuid,
+        userId: game.users.find((user) => user.active && user !== game.user && user.character === actor)?.id,
+      }
+    : null;
   return directory.render({ force: true });
 }

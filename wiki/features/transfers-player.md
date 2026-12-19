@@ -4,9 +4,9 @@ Open **Request Trade QoL** to move supplies between two characters you own, requ
 
 ### 1. Open Request Trade QoL
 
-Expand the player list in the lower left and click **Request Trade QoL**. The GM can hide the standard **Request Trade** button above it.
+Expand the player list in the lower left and click **Request Trade QoL**. This is the default entry point. If your GM restores the standard controls, a second button opens the original Item Piles picker.
 
-![The lower-left player list with Request Trade and Request Trade QoL.](screenshots/transfers-player-buttons.png)
+![The default player list with the Request Trade QoL button.](screenshots/transfers-player-buttons.png)
 
 ### 2. Choose the active character and destination
 
@@ -42,7 +42,7 @@ You can also open an owned character’s header menu and choose **Move selection
 
 ### 7. Trade with another player
 
-Select the player under **Trade with another user**, then click **Request trade** in **Actions**. The invitation names the recipient and proposes your active character when Item Piles offers a character picker. Select **Make this trade private** if desired, then send the request. Finish or cancel that trade before starting another activity from the directory. The original **Request Trade** button in the player list opens the standard picker.
+Select the player under **Trade with another user**, then click **Request trade** in **Actions**. You can also right-click their character in the Actors sidebar and choose **Item Piles QoL: Request Trade** to select the connected player. The invitation names the recipient and proposes your active character when Item Piles offers a character picker. Select **Make this trade private** if desired, then send the request. Finish or cancel that trade before starting another activity from the directory.
 
 ![Mira’s trade request shows Rowan as the recipient and Mira Ashford as her character.](screenshots/transfers-player-native.png)
 
