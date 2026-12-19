@@ -1,6 +1,6 @@
 # Item Piles QoL
 
-Item Piles QoL adds two independent features to Item Piles on Foundry VTT 14. **Transfers** moves selected gear between owned actors and helps players finish interrupted gifts. **Scene Loot** lets a GM collect or distribute loot using selected tokens.
+Item Piles QoL adds four independent features to Item Piles on Foundry VTT 14. **Transfers** moves selected gear between owned actors and helps players finish interrupted gifts. **Scene Loot** lets a GM collect or distribute loot using selected tokens.
 
 ## Set up
 
@@ -23,6 +23,13 @@ The GM can enable **Scene Loot** in world settings and reload Foundry. Open the 
 - **Split among selected tokens.** Select the recipients, click the tool and choose a nonempty pile with splitting enabled. You can also select the pile beforehand to prefill the choice. Review the names and confirm. Item Piles applies the pile’s sharing rules and handles leftover quantities.
 
 Linked tokens that use the same inventory count once. Unlinked tokens keep their individual inventories. Scene Loot works with Transfers disabled and leaves ordinary Item Piles controls available.
+
+## Bankers and Auctioneer
+
+In the actor's Item Piles configuration, select **Banker QoL** to offer player vaults or **Auctioneer QoL** to open an auction house. The teller, bank management and auction house use Foundry ApplicationV2 and DialogV2. Both work with Item Piles alone. The standalone modules can also register their original types in the same world.
+
+- **Banker QoL** uses standard Item Piles vaults. Configure the cost, size, maximum vault count and folder path on the banker. The default path is `Bank Vaults/@banker.name/@user.name`. A GM without an assigned character opens bank management. Players open the teller or their existing vault.
+- **Auctioneer QoL** lets characters list items, bid, buy out and claim winnings. The auctioneer can allow players to use their linked bank vaults. Auction records belong to the QoL auction house. Changing the type of an existing standalone auctioneer does not migrate its outstanding bids.
 
 ## World settings
 

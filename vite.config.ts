@@ -4,6 +4,7 @@ import path from "node:path";
 import { defineConfig } from "vite";
 import { PROJECT_ROOT, getModuleDirectory, readFoundryConfig, readManifest } from "./build/config.ts";
 import { createResourcesPlugin } from "./build/build.ts";
+import { legacyWindows } from "./build/legacy-ui/plugin.ts";
 
 /**
  * Build the Vite configuration for serving or bundling the Foundry module.
@@ -31,6 +32,7 @@ export function createModuleConfig({
     base: command === "serve" ? moduleBase : "./",
     define: { BUILD_MODE: JSON.stringify(mode) },
     plugins: [
+      legacyWindows(projectRoot),
       svelte({
         configFile: false,
         compilerOptions: {

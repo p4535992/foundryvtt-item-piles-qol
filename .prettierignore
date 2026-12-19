@@ -14,6 +14,16 @@ foundryconfig.json
 .vscode/
 .idea/
 
+# Preserve the formatting of upstream feature sources for future patches.
+src/scripts/features/bankers/applications/
+src/scripts/features/bankers/styles/
+src/scripts/features/auctioneer/applications/
+src/scripts/features/auctioneer/styles/
+src/scripts/features/auctioneer/constants.js
+src/scripts/features/auctioneer/lib.js
+src/scripts/features/bankers/constants.js
+src/scripts/features/bankers/lib.js
+
 # Keep the shared issue templates in their source format.
 .github/ISSUE_TEMPLATE/bug_report.md
 .github/ISSUE_TEMPLATE/feature_request.md

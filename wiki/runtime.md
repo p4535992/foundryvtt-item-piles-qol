@@ -28,7 +28,7 @@ Foundry VTT 14 loads `module.js` from the built package. The Svelte template pro
 | `src/scripts/integrations/index.ts`                          | Required Item Piles host checks and ready event                                               |
 | `src/styles/module.scss`                                     | Styles scoped using injected `$module-id`                                                     |
 | `src/assets/`                                                | Static assets, including the reusable module icon                                             |
-| `src/scripts/features/index.ts`                              | Registers Transfers and Scene Loot                                                            |
+| `src/scripts/features/index.js`                              | Registers Transfers, Scene Loot, Bankers and Auctioneer                                       |
 | `src/scripts/features/transfers/`                            | Ownership checks, sheet actions, quantities, and gift recovery                                |
 | `src/scripts/features/scene-loot/`                           | GM toolbar actions and live checks when collecting or splitting loot                          |
 | `src/scripts/applications/reviews.ts`                        | Svelte reviews in Foundry dialogs                                                             |
@@ -173,7 +173,7 @@ The [Svelte guide](svelte.md) describes the two modal reviews and their cleanup.
 
 ## Item transfers
 
-Each feature in the registry registers its settings during Foundry's `init`. Features that depend on the Item Piles API can also register an activation callback at `item-piles-ready`. Transfers owns the sheet controls, inventory operations and recovery queries. Disabling it still allows a previously accepted offer to finish. [Feature registry](../src/scripts/features/index.ts) · [Transfers](../src/scripts/features/transfers/index.js)
+Each feature in the registry registers its settings during Foundry's `init`. Features that depend on the Item Piles API can also register an activation callback at `item-piles-ready`. Transfers owns the sheet controls, inventory operations and recovery queries. Disabling it still allows a previously accepted offer to finish. [Feature registry](../src/scripts/features/index.js) · [Transfers](../src/scripts/features/transfers/index.js)
 
 An eligible sheet drop or an explicit macro starts a single transfer. Token drops stay with Item Piles. PF2e, SF2e and sheets exposing native actor moves keep their own drop handling. The GM can also turn off QoL sheet drops independently. The item sheet's gift shortcut uses the native Item Piles picker when available.
 
@@ -234,3 +234,11 @@ Use a licensed Foundry installation and a disposable world. Record the exact Fou
 10. If using `.compat`, check the same proxy through both public paths, result-returning `getStatus` calls, current-GM selection, and broadcasts with a GM and player. Confirm that awaiting a broadcast does not await any recipient, that failed recipients reach the error reporter, and that canonical caller authorization also applies to self-targets. Follow the migration guide's [runtime checklist](socketlib-migration.md#runtime-validation).
 
 Controlled Node tests do not establish real Foundry socket delivery, caller context, rendering, browser timeouts, multiplayer behavior, or runtime alias compatibility. Complete those checks on the installed package.
+
+## Banker and auctioneer pile types
+
+The feature entries register `banker-qol` and `auctioneer-qol` with the public Item Piles API. They intercept the pre-render hook only for their own type. An actor's pile settings stay in `flags.item-piles.data`. A purchased vault keeps the standard `vault` type and the upstream `flags.item_piles_bankers.bankerActorId` and `vaultUserId` links. QoL replaces the standalone confiscation menu entry only for a QoL bank. A successful confiscation records the transferred item quantities with the action `confiscated` in the standard vault log.
+
+Bid, buyout, auction and selected-actor flags use the original keys under the QoL module ID. Both auctioneer implementations replace whole lists on a User document. Separate namespaces let their writes coexist. The QoL GM processes completed transactions only for QoL auction houses. Original actors keep their type and records.
+
+The source baselines are Bankers `ec7afd2` (the follow-up branch retaining Application V1 and TJSDialog) and Auctioneer `7e0d1de`. The two JavaScript/Svelte feature directories can be compared independently with their upstream projects. The teller, bank management and auction house use Foundry ApplicationV2. Vault naming and auction confirmations use DialogV2. The build workspace under `build/legacy-ui` compiles their Svelte 4 components on the same toolchain as Item Piles. [Bankers review](https://github.com/fantasycalendar/FoundryVTT-ItemPiles-Bankers/pull/6) and [Auctioneer review](https://github.com/fantasycalendar/FoundryVTT-ItemPiles-Auctioneer/pull/8)

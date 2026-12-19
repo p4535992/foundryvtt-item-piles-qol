@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- Independent Banker QoL and Auctioneer QoL pile types with player vaults and auction houses using Foundry ApplicationV2 and DialogV2.
+
 ### Changed
 
 - Rebuilt settings, inventory selection, and scene loot previews with Svelte 5. The inventory filter keeps checked stacks and quantities when you change the search.

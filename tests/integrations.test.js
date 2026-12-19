@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { requireItemPiles } from "../src/scripts/integrations/index.ts";
+import { vaultItemRightClicked } from "../src/scripts/features/bankers/lib.js";
+import BankerSocket from "../src/scripts/features/bankers/sockets.js";
+import { getUserAuctions, getUserBids, getUserBuyouts } from "../src/scripts/features/auctioneer/lib.js";
+import { MODULE_ID } from "../src/scripts/constants.ts";
 
 test("Item Piles must be active and provide the inventory API before QoL activates", (t) => {
   const prior = globalThis.game;
@@ -17,4 +21,127 @@ test("Item Piles must be active and provide the inventory API before QoL activat
   assert.throws(requireItemPiles, /inventory API/);
   globalThis.game.itempiles.API.transferItems = () => {};
   assert.equal(requireItemPiles(), globalThis.game.itempiles);
+});
+
+test("QoL confiscation logs committed quantities without reclassifying other withdrawals", async (t) => {
+  const history = [{ action: "withdrew", name: "Coin", qty: -1, date: Date.now() }];
+  const banker = { name: "Bank", getFlag: () => ({ type: "banker-qol" }), sheet: { render() {} } };
+  const owner = { id: "player", name: "Player" };
+  const vault = {
+    name: "Vault",
+    flags: { item_piles_bankers: { bankerActorId: "bank", vaultUserId: owner.id } },
+    getFlag: () => history,
+    setFlag(scope, key, value) {
+      assert.equal(scope, "item-piles");
+      assert.equal(key, "log");
+      this.log = value;
+    },
+  };
+  const item = { name: "Coin" };
+  let delta = false;
+  const game = {
+    user: { id: "gm", isGM: true },
+    users: new Map([[owner.id, owner]]),
+    actors: new Map([["bank", banker]]),
+    itempiles: {
+      API: {
+        transferItems(from, to, items, options) {
+          assert.equal(from, vault);
+          assert.equal(to, banker);
+          assert.deepEqual(items, [item]);
+          assert.deepEqual(options, { skipVaultLogging: true });
+          return delta;
+        },
+      },
+    },
+  };
+  globalThis.game = game;
+  globalThis.ui = { notifications: { warn() {} } };
+  t.after(() => {
+    delete globalThis.game;
+    delete globalThis.ui;
+  });
+  const menu = [{ label: "Confiscate", icon: "fas fa-handcuffs" }];
+  vaultItemRightClicked(item, menu, vault);
+  assert.equal(menu.length, 1);
+  await menu[0].onPress();
+  assert.equal(vault.log, undefined);
+  delta = [{ item, quantity: 3 }];
+  await menu[0].onPress();
+  assert.equal(vault.log[0].action, "confiscated");
+  assert.equal(vault.log[0].qty, -3);
+  assert.equal(vault.log[0].user, "gm");
+  assert.deepEqual(vault.log.slice(1), history);
+  assert.equal(history[0].action, "withdrew");
+  banker.getFlag = () => ({ type: "banker" });
+  const upstream = { ...menu[0] };
+  const upstreamMenu = [upstream];
+  vaultItemRightClicked(item, upstreamMenu, vault);
+  assert.deepEqual(upstreamMenu, [upstream]);
+});
+
+test("bank folder queries match Actor folders by parent and serialize overlapping creations", async (t) => {
+  const user = {
+    id: "player",
+    name: "Rin",
+    toObject() {
+      return { name: this.name };
+    },
+  };
+  const gm = { id: "gm", isGM: true };
+  const folders = [{ id: "unrelated", name: "Rin", type: "Actor", folder: null }];
+  const bank = {
+    documentName: "Actor",
+    name: "Branch",
+    getRollData: () => ({}),
+    getFlag: () => ({ type: "banker-qol" }),
+  };
+  globalThis.game = { user: gm, users: Object.assign(new Map([[user.id, user]]), { activeGM: gm }), folders };
+  globalThis.CONFIG = { queries: {} };
+  globalThis.fromUuid = async () => bank;
+  globalThis.Roll = {
+    replaceFormulaData: (part, data) =>
+      part.replace("@banker.name", data.banker.name).replace("@user.name", data.user.name),
+  };
+  globalThis.Folder = {
+    async create(data) {
+      await Promise.resolve();
+      const folder = { ...data, id: String(folders.length) };
+      folders.push(folder);
+      return folder;
+    },
+  };
+  t.after(() => {
+    for (const key of ["game", "CONFIG", "fromUuid", "Roll", "Folder"]) delete globalThis[key];
+  });
+  BankerSocket.initialize();
+  const query = globalThis.CONFIG.queries[`${MODULE_ID}.bankers.getVaultFolder`];
+  const request = () => query({ bankerActorUuid: "Actor.bank" }, { user: user.id });
+  assert.deepEqual(await Promise.all([request(), request()]), ["3", "3"]);
+  assert.deepEqual(
+    folders.slice(1).map(({ name, folder }) => [name, folder]),
+    [
+      ["Bank Vaults", undefined],
+      ["Branch", "1"],
+      ["Rin", "2"],
+    ],
+  );
+  bank.getFlag = () => ({ type: "banker" });
+  await assert.rejects(request, /this banker/);
+});
+
+test("QoL reads its own auction lists on a user who also uses standalone Auctioneer", (t) => {
+  globalThis.foundry = { utils: { deepClone: structuredClone } };
+  t.after(() => {
+    delete globalThis.foundry;
+  });
+  const user = {
+    getFlag(scope, key) {
+      assert.equal(scope, MODULE_ID);
+      return [key];
+    },
+  };
+  assert.deepEqual(getUserAuctions(user), ["auctions"]);
+  assert.deepEqual(getUserBids(user), ["bids"]);
+  assert.deepEqual(getUserBuyouts(user), ["buyouts"]);
 });

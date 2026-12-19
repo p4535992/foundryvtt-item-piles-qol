@@ -4,10 +4,24 @@ import globals from "globals";
 import tseslint from "typescript-eslint";
 
 const foundryGlobals = Object.fromEntries(
-  ["Hooks", "game", "ui", "foundry", "CONFIG", "CONST", "canvas", "Handlebars", "BUILD_MODE"].map((name) => [
-    name,
-    "readonly",
-  ]),
+  [
+    "Hooks",
+    "game",
+    "ui",
+    "foundry",
+    "CONFIG",
+    "CONST",
+    "canvas",
+    "Handlebars",
+    "BUILD_MODE",
+    "Item",
+    "Actor",
+    "Folder",
+    "Roll",
+    "User",
+    "fromUuid",
+    "fromUuidSync",
+  ].map((name) => [name, "readonly"]),
 );
 
 export default [

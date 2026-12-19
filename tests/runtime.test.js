@@ -149,6 +149,16 @@ test("lifecycle exposes the public API and active socket after services are read
   const registered = [];
   const reads = [];
   const emitted = [];
+  const pileTypes = new Map([
+    ["banker", {}],
+    ["auctioneer", {}],
+  ]);
+  globalThis.Item = class Item {};
+  globalThis.Actor = class Actor {};
+  t.after(() => {
+    delete globalThis.Item;
+    delete globalThis.Actor;
+  });
   const source = { socket: true, version: "14.0.0" };
   const installedModule = { ...source, toObject: () => ({ ...source }), toJSON: () => ({ ...source }) };
   const user = { id: "current-user", active: true, isGM: false, can: () => true };
@@ -158,8 +168,16 @@ test("lifecycle exposes the public API and active socket after services are read
       ["item-piles", { active: true }],
     ]),
     itempiles: {
-      API: { isValidItemPile() {}, transferItems() {} },
-      hooks: { ITEM: { PRE_GIVE: "host.give", PRE_DROP_DETERMINED: "host.drop" } },
+      API: {
+        isValidItemPile() {},
+        transferItems() {},
+        registerItemPileType: (type, label, flags) => pileTypes.set(type, { label, flags }),
+      },
+      hooks: {
+        ITEM: { PRE_GIVE: "host.give", PRE_DROP_DETERMINED: "host.drop" },
+        PRE_RENDER_INTERFACE: "host.render",
+        PILE: { PRE_RIGHT_CLICK_ITEM: "host.vaultMenu" },
+      },
     },
     socket: { on: () => {} },
     user,
@@ -238,6 +256,11 @@ test("lifecycle exposes the public API and active socket after services are read
 
   phase = "ready";
   await onReady();
+  assert.deepEqual([...pileTypes.keys()], ["banker", "auctioneer", "banker-qol", "auctioneer-qol"]);
+  assert.equal(pileTypes.get("banker-qol").flags.folderName.value, "Bank Vaults/@banker.name/@user.name");
+  assert.equal(pileTypes.get("auctioneer-qol").flags.entryItem.type, globalThis.Item);
+  assert.deepEqual(pileTypes.get("banker"), {});
+  assert.deepEqual(pileTypes.get("auctioneer"), {});
   assert.equal(await moduleApi.whenReady, moduleApi);
   assert.equal(installedModule.socket, moduleApi.socket);
   assert.equal(installedModule.socket.active, true);

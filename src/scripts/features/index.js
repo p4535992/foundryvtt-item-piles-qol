@@ -1,0 +1,8 @@
+/** Features shipped in this build. Each owns its settings and entry points. @module */
+import { transfers } from "./transfers/index.js";
+import { sceneLoot } from "./scene-loot/index.js";
+import { bankers } from "./bankers/module.js";
+import { auctioneer } from "./auctioneer/module.js";
+
+/** @type {ReadonlyArray<{registerSettings?(): void, activate?(host: import("../integrations/index.ts").ItemPilesHost): void | Promise<void>}>} */
+export const features = [transfers, sceneLoot, bankers, auctioneer];

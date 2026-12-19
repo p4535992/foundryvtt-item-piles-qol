@@ -56,22 +56,35 @@ test("the production bundle runs its Svelte interfaces in simulated Foundry wind
     install(name, dom.window[name]);
   }
 
+  const liveWindows = new Map();
   class ApplicationV2 {
+    constructor(options = {}) {
+      this.id = options.id;
+      this.options = options;
+    }
+    bringToFront() {}
     async render(options) {
       if (!this.content) this.content = document.body.appendChild(document.createElement("section"));
       this._replaceHTML(await this._renderHTML({}, options), this.content, options);
+      if (this.id) liveWindows.set(this.id, this);
       return this;
     }
     _tearDown() {
       this.content.remove();
+      liveWindows.delete(this.id);
       this.content = null;
     }
   }
 
   const handlers = new Map();
+  const pileRenderers = [];
+  const pileTypes = new Map();
+  install("Item", class Item {});
+  install("Actor", class Actor {});
   install("Hooks", {
     once: (hook, fn) => handlers.set(hook, fn),
     on: (hook, fn) => {
+      if (hook === "pile.render") return pileRenderers.push(fn);
       assert.equal(handlers.has(hook), false, hook);
       handlers.set(hook, fn);
       return fn;
@@ -109,7 +122,9 @@ test("the production bundle runs its Svelte interfaces in simulated Foundry wind
     ]),
     socket: { on() {} },
     itempiles: {
+      hooks: { PRE_RENDER_INTERFACE: "pile.render", PILE: { PRE_RIGHT_CLICK_ITEM: "pile.vaultMenu" } },
       API: {
+        registerItemPileType: (type, label) => pileTypes.set(type, label),
         isValidItemPile() {
           return false;
         },
@@ -117,7 +132,8 @@ test("the production bundle runs its Svelte interfaces in simulated Foundry wind
       },
     },
     user: { isGM: true },
-    users: { activeGM: {} },
+    users: Object.assign([], { activeGM: {} }),
+    actors: [],
     i18n: {
       localize: (key) => key.split(".").reduce((object, part) => object[part], translations),
       format(key) {
@@ -151,6 +167,107 @@ test("the production bundle runs its Svelte interfaces in simulated Foundry wind
   await handlers.get("item-piles-ready")();
   assert.equal(handlers.has("dropActorSheetData"), true);
   assert.equal(record.api.ready, true);
+  assert.deepEqual([...pileTypes.values()], ["Banker QoL", "Auctioneer QoL"]);
+  for (const type of ["banker", "auctioneer", "vault"]) {
+    assert.ok(pileRenderers.every((handler) => handler({ getFlag: () => ({ type }) }) === undefined));
+  }
+  const { game, foundry, Actor } = globalThis;
+  async function openedWindow(key) {
+    const deadline = Date.now() + 3000;
+    while (!liveWindows.has(key) && !notices.length && Date.now() < deadline) await setImmediate();
+    assert.deepEqual(notices, []);
+    const app = liveWindows.get(key);
+    assert.ok(app instanceof ApplicationV2, key);
+    return app;
+  }
+  await t.test(
+    "the teller opens in ApplicationV2 and cancels a vault purchase in DialogV2",
+    { timeout: 5000 },
+    async () => {
+      game.user.character = { name: "Hero" };
+      game.user.id = "player";
+      game.user.name = "Player";
+      install(
+        "Roll",
+        class {
+          static replaceFormulaData() {
+            return "0";
+          }
+          evaluateSync() {
+            return { total: 0 };
+          }
+        },
+      );
+      const banker = {
+        id: "bank",
+        uuid: "Actor.bank",
+        name: "Bank",
+        getFlag: () => ({ type: "banker-qol", vaultCostFormula: "0" }),
+      };
+      assert.equal(pileRenderers[0](banker), false);
+      const app = await openedWindow("bank-teller-qol-Actor-bank");
+      const button = app.content.querySelector("button");
+      assert.match(button.textContent, /Open first vault/);
+      let prompted = false;
+      foundry.applications.api.DialogV2.prompt = async ({ content, rejectClose }) => {
+        assert.equal(content.querySelector("input").value, "Player's Vault");
+        assert.equal(rejectClose, false);
+        prompted = true;
+        return null;
+      };
+      button.click();
+      await setImmediate();
+      assert.equal(prompted, true);
+      assert.equal(button.disabled, false);
+      app._tearDown({});
+    },
+  );
+  await t.test("management and auction windows mount their own bodies and release hooks on close", async () => {
+    foundry.abstract = { Document: Actor };
+    foundry.utils = { deepClone: structuredClone, mergeObject: Object.assign, debounce: (fn) => fn };
+    Object.assign(game.itempiles.API, {
+      CURRENCIES: [],
+      SECONDARY_CURRENCIES: [],
+      ITEM_FILTERS: [],
+      getItemCategories: () => [],
+      getActorFlagData: (actor) => actor.getFlag("item-piles", "data"),
+    });
+    const actor = (type, id) =>
+      Object.assign(new Actor(), {
+        id,
+        uuid: "Actor." + id,
+        name: id,
+        apps: {},
+        getFlag: (scope) => (scope === "item-piles" ? { type, auctioneerClosed: true } : undefined),
+      });
+    game.user.character = null;
+    const bank = actor("banker-qol", "Bank");
+    assert.equal(pileRenderers[0](bank), false);
+    const management = await openedWindow("bank-management-qol-Actor-Bank");
+    assert.match(management.content.textContent, /opened a total of 0 vaults/);
+    assert.equal(handlers.has("createActor"), true);
+    management._tearDown({});
+    assert.equal(handlers.has("createActor"), false);
+    const house = actor("auctioneer-qol", "House");
+    game.user.isGM = false;
+    game.user.getFlag = () => undefined;
+    assert.equal(pileRenderers[1](house), false);
+    const auction = await openedWindow("auctioneer-qol-Actor-House");
+    assert.match(auction.content.textContent, /auctioneer is closed/);
+    assert.equal(handlers.has("updateUser"), true);
+    auction._tearDown({});
+    assert.equal(handlers.has("updateUser"), false);
+    game.user.isGM = true;
+    assert.equal(pileRenderers[1](house), false);
+    const browse = await openedWindow("auctioneer-qol-Actor-House");
+    assert.ok(browse.content.querySelector('input[placeholder="Search..."]'));
+    const bids = [...browse.content.querySelectorAll(".tab")].find((tab) => tab.textContent.trim() === "Bids");
+    bids.click();
+    await setImmediate();
+    assert.ok(browse.content.querySelector(".bids"));
+    browse._tearDown({});
+    assert.equal(handlers.has("updateUser"), false);
+  });
   await t.test("owned selection validates amounts, preserves filtered rows and submits a single transfer", async () => {
     await testTransfers(handlers, dom.window);
     assert.deepEqual(notices.splice(0), [translations[MODULE_ID].Transfer.Completed]);

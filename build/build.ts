@@ -1,4 +1,5 @@
 import type { Plugin } from "vite";
+export type { Plugin } from "vite";
 import fs from "node:fs/promises";
 import { watch } from "node:fs";
 import path from "node:path";

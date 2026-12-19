@@ -1,7 +1,7 @@
 {
   "id": "item-piles-qol",
   "title": "Item Piles QoL",
-  "description": "Optional multisystem tools for Item Piles. Move selected inventory, resume confirmed gifts, and collect or distribute scene loot.",
+  "description": "Optional multisystem tools for Item Piles. Move selected inventory, resume confirmed gifts, collect or distribute scene loot, and run banks and auction houses.",
   "version": "14.0.0",
   "authors": [
     {
@@ -47,7 +47,8 @@
     "requires": [
       {
         "id": "item-piles",
-        "type": "module"
+        "type": "module",
+        "compatibility": { "minimum": "3.4.0" }
       }
     ]
   }
