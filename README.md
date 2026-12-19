@@ -1,12 +1,23 @@
 # Item Piles QoL
 
-Item Piles QoL adds four independent features to Item Piles on Foundry VTT 14. **Transfers** moves selected gear between owned actors and helps players finish interrupted gifts. **Scene Loot** lets a GM collect or distribute loot using selected tokens.
+Item Piles QoL is an independent **quality-of-life add-on** for Foundry VTT 14 built on Haxxer’s [Item Piles](https://github.com/fantasycalendar/FoundryVTT-ItemPiles). It uses the core module’s inventory and trading tools to help GMs and players move gear and share loot. The banking and auction features adapt two of Haxxer’s companion projects, [Item Piles Bankers](https://github.com/fantasycalendar/FoundryVTT-ItemPiles-Bankers) and [Item Piles Auctioneer](https://github.com/fantasycalendar/FoundryVTT-ItemPiles-Auctioneer).
+
+## Features
+
+Each feature has a step-by-step guide with screenshots for each role.
+
+| Feature            | GM guide                                                                           | Player guide                                                                       |
+| ------------------ | ---------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| **Transfers**      | [Configure trading and move gear between actors](wiki/features/transfers.md)       | [Move gear, request a trade or visit a service](wiki/features/transfers-player.md) |
+| **Scene Loot**     | [Collect loot into one pile or split it among tokens](wiki/features/scene-loot.md) | [Check your character’s share](wiki/features/scene-loot-player.md)                 |
+| **Banker QoL**     | [Set up a bank and manage customer vaults](wiki/features/bankers.md)               | [Open, name and revisit your vault](wiki/features/bankers-player.md)               |
+| **Auctioneer QoL** | [Configure an auction house and inspect its log](wiki/features/auctioneer.md)      | [List an item, bid and collect winnings](wiki/features/auctioneer-player.md)       |
 
 ## Set up
 
-Follow the [step-by-step guides for GMs and players](wiki/README.md#feature-guides) for screenshots of all four features.
-
 Enable **Item Piles**, the Item Piles integration for your game system and **Item Piles QoL** in the world. For a local installation, see the [development guide](wiki/development.md#local-setup). [Item Piles and system integrations](https://foundryvtt.com/packages/item-piles)
+
+The GM and player walkthroughs were tested in Foundry VTT **14.371** with the **D&D 5e** game system (`dnd5e` **6.1.2**), Item Piles **3.4.0** and the **1.2.0** release of [Item Piles for D&D 5e](https://github.com/fantasycalendar/FoundryVTT-ItemPilesDnD5e). [Foundry test results](wiki/verification.md#gm-and-player-walkthroughs-in-foundry-14371)
 
 ## Transfers
 
@@ -30,7 +41,7 @@ Linked tokens that use the same inventory count once. Unlinked tokens keep their
 
 ## Bankers and Auctioneer
 
-In the actor's Item Piles configuration, select **Banker QoL** to offer player vaults or **Auctioneer QoL** to open an auction house. The teller, bank management and auction house use Foundry ApplicationV2 and DialogV2. Both work with Item Piles alone. The standalone modules can also register their original types in the same world.
+In the actor's Item Piles configuration, select **Banker QoL** to offer player vaults or **Auctioneer QoL** to open an auction house. The teller, bank management and auction house use Foundry ApplicationV2 and DialogV2. The standalone Bankers and Auctioneer modules are optional and can register their original types in the same world.
 
 - **Banker QoL** uses standard Item Piles vaults. Configure the cost, size, maximum vault count and folder path on the banker. The default path is `Bank Vaults/@banker.name/@user.name`. A GM without an assigned character opens bank management. Players open the teller or their existing vault.
 - **Auctioneer QoL** lets characters list items, bid, buy out and claim winnings. The auctioneer can allow players to use their linked bank vaults. Auction records belong to the QoL auction house. Changing the type of an existing standalone auctioneer does not migrate its outstanding bids.
