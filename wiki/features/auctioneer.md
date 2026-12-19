@@ -16,8 +16,8 @@ Open the house as GM and choose **Logs**. Find the item by name, then expand its
 
 ### 3. Switch between Auctioneer and Auctioneer QoL
 
-Close the house on participating clients and finish any current trade. In **Compendium Packs → Item Piles QoL — Service Transitions**, run **Auctioneer QoL to Auctioneer**, choose the house and click **Convert**. Open it with official Auctioneer. **Auctioneer to Auctioneer QoL** changes it back. The actor, its inventory and its Item Piles configuration, including house fees and time limits, carry over in both directions.
+Close the house on participating clients and finish any current trade. In **Compendium Packs → Item Piles QoL — Service Transitions**, run **Auctioneer QoL to Auctioneer**, paste its world actor UUID (`Actor.ID`), check the displayed house name and click **Convert**. Open it with official Auctioneer. **Auctioneer to Auctioneer QoL** changes it back. The actor, its inventory and its Item Piles configuration, including house fees and time limits, carry over in both directions.
 
-![The GM selects Harbor Exchange to switch its type to the official Auctioneer.](screenshots/auctioneer-gm-transition.png)
+![The GM enters the world UUID of Harbor Exchange to switch its type to the official Auctioneer.](screenshots/auctioneer-gm-transition.png)
 
 Each module owns the listings, bids, buyouts and claims created in its interface. A switch of type leaves ongoing trades with their original module. To finish a pending claim, switch the house back and open it with that module active. If you used an older macro that moved records, use the module to which those records were moved.

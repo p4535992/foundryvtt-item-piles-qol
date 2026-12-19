@@ -1,17 +1,37 @@
 {
   "item-piles-qol": {
     "Transition": {
+      "Native": "Only the QoL interface selection changes. Item Piles continues to manage this actor with its native type.",
       "Title": "Convert {source} to {target}",
       "Scope": "The actor and its matching tokens keep their inventory, permissions and Item Piles settings.",
       "Vaults": "Vaults keep their contents and access permissions. Each teller uses its own account links. QoL also recognizes legacy Bankers links.",
       "Auctions": "Each module keeps its own listings, bids and claims. Finish outstanding trades first, or switch back to resume them.",
-      "Service": "Service",
+      "ActorUuid": "World actor UUID",
+      "WorldActor": "Paste a world actor UUID in the form Actor.ID.",
+      "MissingActor": "There is no world actor with the UUID {uuid}.",
+      "WrongType": "{name} must be an enabled {source} before this conversion.",
       "Convert": "Convert",
-      "None": "No service has the type {source}.",
       "Inactive": "The destination module {module} is inactive or missing. Enable it to open the official interface after conversion.",
       "Changed": "The documents changed. Reopen the macro to continue.",
       "Done": "{name} now uses {target}.",
       "Failed": "Conversion stopped. {error}"
+    },
+    "NativeService": {
+      "merchant": "Merchant QoL",
+      "container": "Container QoL",
+      "Compact": "Compact list",
+      "Prices": "Edit prices",
+      "PriceTitle": "{name} — Trade prices",
+      "buyPriceModifier": "Customers buy at (% of base price)",
+      "sellPriceModifier": "Customers sell at (% of base price)",
+      "InvalidPrice": "Enter a percentage of zero or more.",
+      "Access": "Change access",
+      "AccessTitle": "{name} — Container access",
+      "ContainerState": "Container state",
+      "open": "Open",
+      "closed": "Closed, unlocked",
+      "locked": "Closed and locked",
+      "Save": "Apply"
     },
     "Settings": {
       "sceneInteractionRange": {

@@ -1,17 +1,37 @@
 {
   "item-piles-qol": {
     "Transition": {
+      "Native": "Cambia solo la scelta dell’interfaccia QoL. Item Piles continua a gestire l’attore con il suo tipo nativo.",
       "Title": "Converti {source} in {target}",
       "Scope": "L’attore e i token dello stesso tipo conservano inventario, permessi e impostazioni di Item Piles.",
       "Vaults": "Ogni caveau conserva contenuti e permessi di accesso. Ogni banca usa i propri collegamenti ai conti. QoL riconosce anche i collegamenti preesistenti di Bankers.",
       "Auctions": "Ogni modulo conserva le proprie inserzioni, offerte e riscossioni. Completa gli scambi in sospeso oppure torna al tipo precedente per riprenderli.",
-      "Service": "Servizio",
+      "ActorUuid": "UUID dell’attore del mondo",
+      "WorldActor": "Incolla l’UUID di un attore del mondo nel formato Actor.ID.",
+      "MissingActor": "Nessun attore del mondo corrisponde all’UUID {uuid}.",
+      "WrongType": "Per questa conversione {name} deve essere un {source} attivo.",
       "Convert": "Converti",
-      "None": "Nessun servizio ha il tipo {source}.",
       "Inactive": "Il modulo di destinazione {module} è inattivo o assente. Attivalo per aprire l’interfaccia ufficiale dopo la conversione.",
       "Changed": "I documenti sono cambiati. Riapri la macro per continuare.",
       "Done": "{name} ora usa {target}.",
       "Failed": "Conversione interrotta. {error}"
+    },
+    "NativeService": {
+      "merchant": "Mercante QoL",
+      "container": "Contenitore QoL",
+      "Compact": "Elenco compatto",
+      "Prices": "Modifica prezzi",
+      "PriceTitle": "{name} — Prezzi di scambio",
+      "buyPriceModifier": "Prezzo per chi compra (% del prezzo base)",
+      "sellPriceModifier": "Prezzo per chi vende (% del prezzo base)",
+      "InvalidPrice": "Inserisci una percentuale maggiore o uguale a zero.",
+      "Access": "Modifica accesso",
+      "AccessTitle": "{name} — Accesso al contenitore",
+      "ContainerState": "Stato del contenitore",
+      "open": "Aperto",
+      "closed": "Chiuso, ma apribile",
+      "locked": "Chiuso a chiave",
+      "Save": "Applica"
     },
     "Settings": {
       "sceneInteractionRange": {

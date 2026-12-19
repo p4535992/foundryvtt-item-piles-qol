@@ -34,9 +34,9 @@ Open **Logs**. The deposit and confiscation of **Harbor Signet** appear as separ
 
 ### 6. Switch between Bankers and Banker QoL
 
-As GM, open **Compendium Packs → Item Piles QoL — Service Transitions**. Run **Banker QoL to Banker**, choose the bank and click **Convert**. **Banker to Banker QoL** reverses the change. The actor keeps its inventory and bank configuration. Each vault keeps its Item Piles permissions, contents and logs.
+As GM, open **Compendium Packs → Item Piles QoL — Service Transitions**. Run **Banker QoL to Banker**, paste its world actor UUID (`Actor.ID`), check the displayed bank name and click **Convert**. **Banker to Banker QoL** reverses the change. The actor keeps its inventory and bank configuration. Each vault keeps its Item Piles permissions, contents and logs.
 
-![The GM selects Harbor Bank in the macro that converts a QoL bank to an official banker.](screenshots/banker-gm-transition.png)
+![The GM enters the world UUID of Harbor Bank in the macro that converts a QoL bank to an official banker.](screenshots/banker-gm-transition.png)
 
 New QoL vaults store their bank and customer links in `flags.item-piles-qol.bankVault`. QoL also reads earlier links in `flags.item_piles_bankers`. The official teller lists accounts with official links. A QoL-only vault remains accessible as a standard Item Piles vault.
 

@@ -1,3 +1,32 @@
+.#{$module-id}-service-controls {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.4rem 1rem;
+    padding: 0.4rem 0.75rem;
+    border-bottom: 1px solid var(--item-piles-divider-strong, currentColor);
+    button {
+        width: auto;
+        flex: 0 0 auto;
+    }
+    strong {
+        margin-inline-end: auto;
+    }
+    button[aria-pressed="true"] {
+        outline: 2px solid currentColor;
+        outline-offset: -2px;
+    }
+}
+
+.#{$module-id}-compact-stock .item-piles-item-row .item-piles-img-container {
+    min-width: 18px;
+    max-width: 18px;
+    min-height: 18px;
+    max-height: 18px;
+    margin-block: 0;
+}
+
 // Keep Item Piles in charge of creating and handling its own trade button.
 #players .#{$module-id}-hide-native-trade .item-piles-player-list-trade-button {
     display: none;

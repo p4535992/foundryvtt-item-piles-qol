@@ -47,9 +47,11 @@ const target = game.actors.getName("Party Mule");
 if (item && target) await api.transferItem(item, target);
 ```
 
-## Convert a bank or auction house
+## Switch a service interface
 
-The GM compendium macros call `await api.convertService("banker", true)` or `await api.convertService("auctioneer", true)` to open the actor picker for conversion to QoL. Pass `false` for conversion to the official type. The promise resolves to `true` after the selected conversion completes.
+Call `await api.convertService(kind, toQoL)` as GM to open a world actor UUID prompt. Supported values for `kind` are `"banker"`, `"auctioneer"`, `"merchant"` and `"container"`. Pass `true` for QoL and `false` for the original interface. The name appears when the UUID identifies an enabled world actor of the expected source type. Cancellation or an invalid conversion returns `false`. A successful conversion returns `true`.
+
+Merchants and containers retain their native type under `flags.item-piles.data.type`. Their macro sets `flags.item-piles-qol.serviceInterface` to `merchant-qol` or `container-qol`. The reverse macro removes that flag. Matching unlinked tokens use the interface selected on the world actor. Banks and auction houses switch their registered pile type. Each provider keeps its own records.
 
 ## Remote calls
 

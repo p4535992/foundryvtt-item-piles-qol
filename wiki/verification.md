@@ -14,6 +14,16 @@ Run `npm run check` from a checkout. The production bundle test uses jsdom and s
 
 ## GM and player walkthroughs in Foundry 14.371
 
+### Merchant and container compatibility
+
+On Foundry 14.371, D&D 5e 6.1.2 and Item Piles 3.4.0, the GM ran all eight packaged macros with the official Bankers and Auctioneer modules active. Each prompt recognized its world actor by UUID and blocked token, item, compendium, unknown actor and wrong service inputs.
+
+Merchant and container round trips preserved the actor UUID, inventory documents, currency, ownership, Item Piles flags and prototype token. On an inactive scene, matching linked and unlinked tokens opened the QoL interface. An unlinked token with a different native type opened its original window. With QoL disabled, the same world actors opened the native merchant and container. Re-enabling QoL restored the chosen interfaces, and the reverse macro removed them.
+
+In a separate player session, a 4 gp lantern cost 5 gp after the GM set customer purchases to 125%. Selling it back at 50% returned 2 gp. The player took two seals from a stack of four. Item Piles split the two remaining seals between two characters. Double-clicking a locked scene token triggered the native rattle and left the inventory closed. After the GM unlocked it, the same double-click opened the inventory. Only the GM saw the price and lock editors.
+
+### Other feature walkthroughs
+
 On 2026-12-19, separate GM and player clients ran the [eight feature walkthroughs](README.md#feature-guides) in the dedicated D&D 5e 6.1.2 world `qol-feature-guides`. Item Piles 3.4.0, its D&D 5e companion 1.2.0 and QoL 14.0.0 were active together with standalone Bankers 1.2.0 and the laboratory’s standalone Auctioneer build 100.0.0.
 
 - **Owned inventories.** A player sent one rope and two rations from Mira Ashford to Rowan Vale using the left panel, then returned one rope using the right panel. Rowan finished with one rope and four rations. The GM then sent two more ropes, bringing his stack to three. An actor owned only by the GM appeared only in the GM’s directory.

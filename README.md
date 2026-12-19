@@ -12,6 +12,8 @@ Each feature has a step-by-step guide with screenshots for each role.
 | **Scene Loot**     | [Collect loot, invite characters and distribute items](wiki/features/scene-loot.md) | [Share preferences and see who received the loot](wiki/features/scene-loot-player.md) |
 | **Banker QoL**     | [Set up a bank and manage customer vaults](wiki/features/bankers.md)                | [Open, name and revisit your vault](wiki/features/bankers-player.md)                  |
 | **Auctioneer QoL** | [Configure an auction house and inspect its log](wiki/features/auctioneer.md)       | [List an item, bid and collect winnings](wiki/features/auctioneer-player.md)          |
+| Merchant QoL       | [Set customer prices](wiki/features/merchant.md)                                    | [Browse stock and buy an item](wiki/features/merchant-player.md)                      |
+| Container QoL      | [Manage the lid and lock](wiki/features/container.md)                               | [Take part of a stack](wiki/features/container-player.md)                             |
 
 ## Set up
 
@@ -40,6 +42,12 @@ The GM can enable **Scene Loot** in world settings and reload Foundry. Open the 
 
 Linked tokens that use the same inventory count once. Unlinked tokens keep their individual inventories. Scene Loot works with Transfers disabled and leaves ordinary Item Piles controls available.
 
+## Merchants and containers
+
+The GM can opt individual world actors into **Merchant QoL** or **Container QoL** using the **Service Transitions** compendium. Both add a compact list to the native Item Piles window. Merchants get a shortcut for customer purchase and sale prices. Containers get a shortcut to open, close or lock them.
+
+The actor keeps its native Item Piles type. QoL stores the interface choice in its own flag, so turning QoL off immediately opens the usual merchant or container. Stock, prices, locks and loot sharing continue to work through Item Piles. To remove the choice permanently, run the reverse macro while QoL is active.
+
 ## Bankers and Auctioneer
 
 In the actor's Item Piles configuration, select **Banker QoL** to offer player vaults or **Auctioneer QoL** to open an auction house. The teller, bank management and auction house use Foundry ApplicationV2 and DialogV2. The standalone Bankers and Auctioneer modules are optional and can register their original types in the same world.
@@ -57,7 +65,7 @@ Item Piles is the only module that QoL requires directly. Banks and auction hous
 | `banker`                         | Item Piles Bankers                                              |
 | `auctioneer`                     | Item Piles Auctioneer                                           |
 
-If its provider is off, the actor, its inventory and its records remain in the world. Enable the provider again to reopen the service. To switch providers, enable QoL and open **Compendium Packs → Item Piles QoL — Service Transitions** as GM. Choose the macro for the service and direction, select the actor and click **Convert**. To keep using the official interface after disabling QoL, run the conversion first and enable the corresponding official module.
+If its provider is off, the actor, its inventory and its records remain in the world. Enable the provider again to reopen the service. To switch providers, enable QoL and open **Compendium Packs → Item Piles QoL — Service Transitions** as GM. Choose the macro for the service and direction, paste the world actor UUID (`Actor.ID`), check the displayed name and click **Convert**. To keep using the official interface after disabling QoL, run the conversion first and enable the corresponding official module.
 
 The same actor keeps its inventory, currency, permissions and Item Piles configuration in both directions. QoL stores new vault links under `flags.item-piles-qol.bankVault` and reads the older Bankers links for compatibility. Auction listings, bids, buyouts and claims belong to the module that recorded them. Switch back to that module to resume an outstanding trade. [Bank conversion](wiki/features/bankers.md#6-switch-between-bankers-and-banker-qol) · [Auction house conversion](wiki/features/auctioneer.md#3-switch-between-auctioneer-and-auctioneer-qol)
 

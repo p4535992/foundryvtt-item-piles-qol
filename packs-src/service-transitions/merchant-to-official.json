@@ -1,0 +1,13 @@
+{
+  "_id": "QoLServiceMacro6",
+  "_key": "!macros!QoLServiceMacro6",
+  "name": "Merchant QoL to Merchant",
+  "type": "script",
+  "img": "icons/commodities/currency/coins-assorted-mix-copper-silver-gold.webp",
+  "scope": "global",
+  "command": "const api = game.modules.get(\"item-piles-qol\")?.api;\nif (!api?.convertService) return ui.notifications.warn(\"Enable Item Piles QoL to run this conversion.\");\nreturn await api.convertService(\"merchant\", false);",
+  "author": null,
+  "ownership": {
+    "default": 0
+  }
+}

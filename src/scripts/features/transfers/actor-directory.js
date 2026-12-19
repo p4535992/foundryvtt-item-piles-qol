@@ -3,6 +3,7 @@ import { getSetting } from "../../settings.ts";
 import { reportError } from "../../logger.ts";
 import { label } from "./dialogs.js";
 import { availabilityMenu, published } from "./directory-availability.js";
+import { serviceInterface } from "../pile-windows/native-service.js";
 
 const icons = new Map([
   ["pile", "fa-coins"],
@@ -75,14 +76,19 @@ function updateBadge(row, actor) {
     badge?.remove();
     return;
   }
-  const type = game.itempiles.API.getActorFlagData(actor).type;
+  const data = game.itempiles.API.getActorFlagData(actor);
+  const type = data.type;
+  const variant = serviceInterface(actor, data);
   const key = "ITEM-PILES.Types." + type;
   const registered = game.i18n.localize(key);
-  const name = ["banker", "banker-qol", "auctioneer", "auctioneer-qol"].includes(type)
-    ? label("PileTypes." + type)
-    : registered === key
-      ? type
-      : registered;
+  const name =
+    variant !== type
+      ? game.i18n.localize(MODULE_ID + ".NativeService." + type)
+      : ["banker", "banker-qol", "auctioneer", "auctioneer-qol"].includes(type)
+        ? label("PileTypes." + type)
+        : registered === key
+          ? type
+          : registered;
   const global = published(actor);
   if (!badge) {
     badge = document.createElement("i");

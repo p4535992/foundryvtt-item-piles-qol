@@ -255,14 +255,15 @@ test("the production bundle runs its Svelte interfaces in simulated Foundry wind
       });
     game.user.character = null;
     const bank = actor("banker-qol", "Bank");
+    const worldActorHooks = new Set(handlers.get("updateActor"));
     assert.equal(pileRenderers[0](bank), false);
     const management = await openedWindow("bank-management-qol-Actor-Bank");
     assert.match(management.content.textContent, /opened a total of 0 vaults/);
     assert.equal(handlers.has("createActor"), true);
-    assert.equal(handlers.get("updateActor").size, 2);
+    assert.equal(handlers.get("updateActor").size, worldActorHooks.size + 1);
     management._tearDown({});
     assert.equal(handlers.has("createActor"), false);
-    assert.equal(handlers.get("updateActor").size, 1);
+    assert.deepEqual(handlers.get("updateActor"), worldActorHooks);
     const house = actor("auctioneer-qol", "House");
     game.user.isGM = false;
     game.user.getFlag = () => undefined;

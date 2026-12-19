@@ -4,6 +4,8 @@
 
 ### Added
 
+- Merchant QoL and Container QoL add a compact list, GM price and access controls, and four manual switching macros. Each keeps its native Item Piles type and stores the interface choice on the world actor.
+
 - Four GM compendium macros switch a bank or auction house between its QoL and official types on the same actor. Its inventory and Item Piles settings carry over. New QoL vaults store their account links in QoL, and each auction module owns its transaction records.
 
 - Scene Loot shows source and destination cards and lets the GM choose participants before sharing. A public chat distribution collects optional player preferences and records GM awards. The immediate Item Piles split is also available.
@@ -12,6 +14,8 @@
 - Independent Banker QoL and Auctioneer QoL pile types with player vaults and auction houses using Foundry ApplicationV2 and DialogV2.
 
 ### Changed
+
+- All eight service macros accept a world actor UUID and show the matched name or validation error before conversion.
 
 - QoL trade controls are now the world default. One setting restores the original Item Piles player-list button and Actors context actions. In the GM’s Actors directory, converted actors show their pile type and whether they are limited to scene tokens or published on all scenes.
 

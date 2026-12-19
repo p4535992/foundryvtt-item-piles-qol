@@ -108,8 +108,8 @@ export class ModuleApi {
     return initiateTransfer(item, target);
   }
 
-  /** Open the GM actor picker for one manual bank or auction house conversion. */
-  async convertService(kind: "banker" | "auctioneer", toQoL: boolean): Promise<boolean> {
+  /** Prompt the GM for a world actor UUID to switch its service interface. */
+  async convertService(kind: "banker" | "auctioneer" | "merchant" | "container", toQoL: boolean): Promise<boolean> {
     await this.whenReady;
     return transitionService(kind, toQoL);
   }

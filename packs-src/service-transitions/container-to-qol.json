@@ -1,0 +1,13 @@
+{
+  "_id": "QoLServiceMacro7",
+  "_key": "!macros!QoLServiceMacro7",
+  "name": "Container to Container QoL",
+  "type": "script",
+  "img": "icons/containers/chest/chest-reinforced-steel-brown.webp",
+  "scope": "global",
+  "command": "const api = game.modules.get(\"item-piles-qol\")?.api;\nif (!api?.convertService) return ui.notifications.warn(\"Enable Item Piles QoL to run this conversion.\");\nreturn await api.convertService(\"container\", true);",
+  "author": null,
+  "ownership": {
+    "default": 0
+  }
+}
