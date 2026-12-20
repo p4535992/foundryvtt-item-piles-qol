@@ -12,6 +12,7 @@ Each feature has a step-by-step guide with screenshots for each role.
 | **Scene Loot**     | [Collect loot, invite characters and distribute items](wiki/features/scene-loot.md) | [Share preferences and see who received the loot](wiki/features/scene-loot-player.md) |
 | **Banker QoL**     | [Set up a bank and manage customer vaults](wiki/features/bankers.md)                | [Open, name and revisit your vault](wiki/features/bankers-player.md)                  |
 | **Auctioneer QoL** | [Configure an auction house and inspect its log](wiki/features/auctioneer.md)       | [List an item, bid and collect winnings](wiki/features/auctioneer-player.md)          |
+| RollTable stock    | [Prepare a merchant, auction house or loot pile](wiki/features/pile-builder.md)     | [Visit a prepared service](wiki/features/pile-builder-player.md)                      |
 | Merchant view      | [Set customer prices](wiki/features/merchant.md)                                    | [Browse stock and buy an item](wiki/features/merchant-player.md)                      |
 | Container view     | [Manage the lid and lock](wiki/features/container.md)                               | [Take part of a stack](wiki/features/container-player.md)                             |
 

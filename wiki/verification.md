@@ -14,6 +14,12 @@ Run `npm run check` from a checkout. The production bundle test uses jsdom and s
 
 ## GM and player walkthroughs in Foundry 14.371
 
+### RollTable stock
+
+In D&D 5e 6.1.2, the GM prepared a world merchant with an empty table selection, then used two **Harbor Supplies** tables with different UUIDs to prepare a loot pile. Two world draws and one compendium draw delivered four ropes and two lanterns. A native text row matched a uniquely named world item despite an accent difference. The player opened the pile from the trade directory and saw the delivered quantities. Preparing an unlinked token from its actor sheet changed only the synthetic actor.
+
+With Better Rolltables 14.0.0 active, two draws produced four lanterns. Closing the auction delivery dialog preserved the preview. Adding it to inventory increased the house’s stock, while publishing a separate draw created one four-lantern lot at 5 GP for one day. The player saw the lot in **Browse**. The official Auctioneer ledger kept its prior entries.
+
 ### Native service views
 
 On Foundry 14.371 with D&D 5e 6.1.2, Item Piles 3.4.0 and both official service modules enabled, a GM and a player opened the same merchant, container, pile and vault. For each type, the GM changed its world default live. The player could temporarily select a different view. The open GM window followed the default, and closing and reopening the player's window restored it. The player could neither see the four world settings nor save them. The view switches preserved actor identity, inventory, currency, Item Piles flags, ownership and prototype. Existing merchant and container interface markers were ignored. The installed compendium contained the four bank and auction house macros.

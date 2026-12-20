@@ -4,6 +4,7 @@ import { sceneLoot } from "./scene-loot/index.js";
 import { bankers } from "./bankers/module.js";
 import { auctioneer } from "./auctioneer/module.js";
 import { nativeViews } from "./pile-windows/native-controls.js";
+import { pileBuilder } from "./pile-builder/index.js";
 
 /** @type {ReadonlyArray<{registerSettings?(): void, activate?(host: import("../integrations/index.ts").ItemPilesHost): void | Promise<void>}>} */
-export const features = [transfers, sceneLoot, bankers, auctioneer, nativeViews];
+export const features = [transfers, sceneLoot, bankers, auctioneer, nativeViews, pileBuilder];

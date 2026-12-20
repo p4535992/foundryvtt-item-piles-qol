@@ -23,6 +23,7 @@ src/scripts/features/auctioneer/constants.js
 src/scripts/features/auctioneer/lib.js
 src/scripts/features/bankers/constants.js
 src/scripts/features/bankers/lib.js
+src/scripts/lib/name-search/
 
 # Keep the shared issue templates in their source format.
 .github/ISSUE_TEMPLATE/bug_report.md

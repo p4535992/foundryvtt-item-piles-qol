@@ -347,6 +347,12 @@ export function getUserAuctions(user = false) {
 	return foundry.utils.deepClone(user.getFlag(CONSTANTS.MODULE_NAME, CONSTANTS.AUCTIONS_FLAG) ?? []);
 }
 
+/** Give each new listing the identity used by both the house and the seller's log. */
+export function newListing(auctioneer, data) {
+	const id = foundry.utils.randomID();
+	return { ...data, id, userId: game.user.id, uuid: `${id}-${auctioneer.uuid}-${game.user.id}` };
+}
+
 export function getUserBids(user = false) {
 	if (!user) user = game.user;
 	return foundry.utils.deepClone(user.getFlag(CONSTANTS.MODULE_NAME, CONSTANTS.BIDS_FLAG) ?? []);

@@ -209,6 +209,12 @@ export function createResourcesPlugin({
       for (const name of ["README.md", "CHANGELOG.md", "LICENSE", "THIRD_PARTY_NOTICES.md", "wiki"]) {
         await copyTree(path.join(projectRoot, name), path.join(targetRoot, name));
       }
+      for (const name of ["LICENSE-fuse.txt", "LICENSE-fuzzysort.txt"]) {
+        await copyTree(
+          path.join(sourceRoot, "scripts/lib/name-search", name),
+          path.join(targetRoot, "assets/licenses", name),
+        );
+      }
       const lock = path.join(targetRoot, `${id}.lock`);
       if (mode === "production") await fs.rm(lock, { force: true });
       else await fs.writeFile(lock, "");

@@ -4,14 +4,15 @@ All project guides live in this wiki/ directory alongside the src/ and build/ di
 
 ## Feature guides
 
-| Feature        | Game master                                                        | Player                                                                      |
-| -------------- | ------------------------------------------------------------------ | --------------------------------------------------------------------------- |
-| Transfers      | [Configure trade and move supplies](features/transfers.md)         | [Trade, move supplies and visit scene tokens](features/transfers-player.md) |
-| Scene Loot     | [Collect piles and distribute loot](features/scene-loot.md)        | [Share preferences and check deliveries](features/scene-loot-player.md)     |
-| Banker QoL     | [Configure a bank and manage customer vaults](features/bankers.md) | [Open, name and revisit a vault](features/bankers-player.md)                |
-| Auctioneer QoL | [Configure a house and inspect its log](features/auctioneer.md)    | [List, bid, buy out and collect](features/auctioneer-player.md)             |
-| Merchant view  | [Set customer prices](features/merchant.md)                        | [Browse stock and buy an item](features/merchant-player.md)                 |
-| Container view | [Manage the lid and lock](features/container.md)                   | [Take part of a stack](features/container-player.md)                        |
+| Feature         | Game master                                                        | Player                                                                      |
+| --------------- | ------------------------------------------------------------------ | --------------------------------------------------------------------------- |
+| Transfers       | [Configure trade and move supplies](features/transfers.md)         | [Trade, move supplies and visit scene tokens](features/transfers-player.md) |
+| Scene Loot      | [Collect piles and distribute loot](features/scene-loot.md)        | [Share preferences and check deliveries](features/scene-loot-player.md)     |
+| Banker QoL      | [Configure a bank and manage customer vaults](features/bankers.md) | [Open, name and revisit a vault](features/bankers-player.md)                |
+| Auctioneer QoL  | [Configure a house and inspect its log](features/auctioneer.md)    | [List, bid, buy out and collect](features/auctioneer-player.md)             |
+| RollTable stock | [Prepare actors and draw stock](features/pile-builder.md)          | [Browse the resulting loot and auctions](features/pile-builder-player.md)   |
+| Merchant view   | [Set customer prices](features/merchant.md)                        | [Browse stock and buy an item](features/merchant-player.md)                 |
+| Container view  | [Manage the lid and lock](features/container.md)                   | [Take part of a stack](features/container-player.md)                        |
 
 ## Developer guides
 

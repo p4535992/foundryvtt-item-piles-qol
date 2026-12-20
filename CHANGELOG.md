@@ -4,6 +4,8 @@
 
 ### Added
 
+- GMs can prepare an actor as a merchant, Auctioneer QoL house or loot pile from the Actors sidebar or sheet header. Optional stock comes from searchable world and compendium RollTables, with a draw preview and support for Better Rolltables. The GM can publish auction lots with an opening bid and duration.
+
 - Merchants, containers, loot piles and vaults keep their native types. The GM sets a world default per type, and anyone can switch views for one open window. The QoL view offers compact lists, vault item names and GM shortcuts for merchant prices and container access.
 
 - Four GM compendium macros switch a bank or auction house between its QoL and official types on the same actor. Its inventory and Item Piles settings carry over. New QoL vaults store their account links in QoL, and each auction module owns its transaction records.

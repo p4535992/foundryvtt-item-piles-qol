@@ -551,12 +551,7 @@ export function createStore(auctioneer, playerActor = null) {
 		const auctions = lib.getUserAuctions();
 
 		for (let i = 0; i < data.numAuctions; i++) {
-			const id = foundry.utils.randomID();
-			auctions.push({
-				...baseFlagData,
-				id,
-				uuid: `${id}-${auctioneer.uuid}-${game.user.id}`
-			});
+			auctions.push(lib.newListing(auctioneer, baseFlagData));
 		}
 
 		const item = await fromUuid(data.uuid);

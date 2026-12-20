@@ -1,5 +1,9 @@
 # Third-party notices
 
+## Better Rolltables name search
+
+The standalone name search comes from Better Rolltables (MIT, copyright 2020 Samir Hadi and 2025 Derek Fredrickson). It bundles Fuse.js 6.6.2 (Apache-2.0, copyright 2022 Kiro Risk) and fuzzysort (MIT, copyright 2018 Stephen Kamenar). The module distribution includes both library licenses under `assets/licenses/`. The MIT terms appear below.
+
 ## Bundled libWrapper shim
 
 MIT License

@@ -35,6 +35,7 @@ export default [
       ".vite-cache/**",
       "coverage/**",
       ".test-tmp/**",
+      "src/scripts/lib/name-search/**",
     ],
   },
   js.configs.recommended,
