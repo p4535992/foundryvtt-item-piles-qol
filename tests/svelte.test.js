@@ -480,9 +480,15 @@ async function testTransfers(window) {
       ],
     ],
   ]);
-  const cancelled = simulateDialog(window, async (form) => {
-    form.querySelector('[name="item"]').click();
+  const cancelled = simulateDialog(window, async (form, submit) => {
+    for (const checkbox of form.querySelectorAll('[name="item"]')) checkbox.click();
+    const search = form.querySelector('input[type="search"]');
+    await change(search, "absent");
+    form.querySelector(".clear-selection").click();
     await setImmediate();
+    assert.match(form.querySelector("output").textContent, /0 \/ 2/);
+    assert.equal(submit.disabled, true);
+    assert.equal(search.value, "absent");
     return false;
   });
   await move();

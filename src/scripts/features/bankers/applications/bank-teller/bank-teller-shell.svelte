@@ -9,7 +9,7 @@
   let bankerActor;
   export { bankerActor as actor };
   export let closeWindow;
-  const playerActor = game.user.character;
+  export let playerActor = game.user.character;
 
   const flags = bankerActor.getFlag("item-piles", 'data');
   const maxVaults = flags?.maxVaults ?? 1;
@@ -55,7 +55,8 @@
 
     const vault = await lib.createNewVault(
       bankerActor,
-      result
+      result,
+      playerActor
     );
     return openVault(vault);
   }

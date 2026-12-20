@@ -8,6 +8,7 @@ import { resolveDocument } from "./inventory.js";
 import { label, notify } from "./dialogs.js";
 import { sceneAccess } from "./scene-access.js";
 import { published } from "./directory-availability.js";
+import { openDirectoryService } from "./directory-service.js";
 import { isPileWindowOpening } from "../pile-windows/open.js";
 import { directoryPanels, serviceFamily } from "../pile-windows/native-service.js";
 
@@ -63,6 +64,7 @@ function sceneGroups(source) {
       game.user.isGM || token.isOwner || [modes.HOVER, modes.ALWAYS].includes(token.document.displayName);
     section.tiles.push({
       id: token.document.uuid,
+      localToken: true,
       actorId: token.document.actorId,
       name: showName
         ? token.name
@@ -77,8 +79,7 @@ function sceneGroups(source) {
   return [...sections.values()];
 }
 
-/** Delegate to the same Item Piles wrapper as a double-click on this scene token. */
-function interact(token, event, onSheet) {
+function interact(token, source, event, onSheet) {
   // When the user's Item Piles modifier selects the ordinary sheet, retain Foundry's view check.
   const pressed = game.keybindings
     .get("item-piles", "force-open-item-pile-inventory")
@@ -86,8 +87,21 @@ function interact(token, event, onSheet) {
   if (pressed !== Boolean(game.settings.get("item-piles", "invertSheetOpen"))) {
     if (!token._canView(game.user, event)) return notify("PileModifier", true);
     onSheet(token.actor.sheet);
+    return token._onClickLeft2(event);
   }
-  return token._onClickLeft2(event);
+  return openDirectoryService(token.document, source);
+}
+
+function tradeSource(uuid) {
+  const actor = resolveDocument(uuid);
+  return actor?.documentName === "Actor" && actor.isOwner && ownedActors().some((a) => a.uuid === uuid) ? actor : null;
+}
+
+function fixTradeActor(app, actor) {
+  app.svelte.applicationShell.actor = actor;
+  const root = app.element?.[0] ?? app.element;
+  const picker = root.querySelector(".item-piles-actor-container")?.parentElement;
+  if (picker) picker.inert = true;
 }
 
 let directory;
@@ -130,16 +144,19 @@ class TradeDirectoryApplication extends SvelteApplication {
   }
 
   async visit(doc, open) {
-    // Some native show() promises stay pending after their window closes. The close hook
-    // also completes this visit. A veto or an error can finish without creating a window.
+    // Several Item Piles windows keep their show() promise pending. Once the window renders,
+    // canSelect tracks the open application itself. A veto can finish without a window.
     const actor = doc.actor ?? doc;
-    const closed = Promise.withResolvers();
-    const onClose = (app) => {
-      if (isServiceWindow(app) || app.document === actor) closed.resolve();
+    const mounted = Promise.withResolvers();
+    const onRender = (app) => {
+      if (isServiceWindow(app) || app.document === actor) mounted.resolve();
     };
-    const hooks = ["closeApplication", "closeApplicationV2"].map((key) => [key, Hooks.on(key, onClose)]);
+    const hooks = ["renderApplication", "renderApplicationV1", "renderApplicationV2"].map((key) => [
+      key,
+      Hooks.on(key, onRender),
+    ]);
     try {
-      await Promise.race([open(), closed.promise]);
+      await Promise.race([open(), mounted.promise]);
     } finally {
       for (const [key, hook] of hooks) Hooks.off(key, hook);
     }
@@ -147,23 +164,25 @@ class TradeDirectoryApplication extends SvelteApplication {
   async request(user, source) {
     if (this.requesting) return;
     this.requesting = user;
-    // The native API accepts a user. Its optional chooser exposes the actors it can trade as.
+    // An unlinked token is a different inventory from its world actor. Force the native chooser
+    // for that case so Item Piles cannot take its single-world-actor shortcut.
+    const forcePrompt = source.isToken;
     let prompt;
     const hook = Hooks.on("renderTradePromptDialog", (app) => {
       const shell = app.svelte?.applicationShell;
-      if (shell?.user !== user || prompt) return;
+      if (!shell || (!forcePrompt && shell.user !== user) || prompt) return;
       prompt = app;
-      const actor = shell.actors?.find((a) => a.uuid === source && a.isOwner);
-      if (actor) shell.actor = actor;
+      shell.user = user;
+      fixTradeActor(app, source);
       // Item Piles 3.4's chooser returns isPrivate, while its trade service reads private.
       const resolve = app.options.resolve;
       if (typeof resolve === "function")
-        app.options.resolve = (result) =>
-          resolve(
-            result && "isPrivate" in result && !("private" in result)
-              ? { ...result, private: result.isPrivate }
-              : result,
-          );
+        app.options.resolve = (result) => {
+          if (!result) return resolve(result);
+          const actor = tradeSource(source.uuid);
+          if (!actor) notify("NoSourceActor", true);
+          return resolve(actor && { ...result, user, actor, private: result.private ?? result.isPrivate });
+        };
       showParticipant(app, user, "InviteUser");
     });
     const close = Hooks.on("closeTradePromptDialog", (app) => {
@@ -172,7 +191,7 @@ class TradeDirectoryApplication extends SvelteApplication {
     });
     try {
       if (this.rendered) await this.render();
-      await game.itempiles.API.requestTrade(user);
+      await game.itempiles.API.requestTrade(forcePrompt ? undefined : user);
     } finally {
       Hooks.off("renderTradePromptDialog", hook);
       Hooks.off("closeTradePromptDialog", close);
@@ -193,10 +212,13 @@ class TradeDirectoryApplication extends SvelteApplication {
       invitations: Object.values(ui.windows)
         .filter((app) => app.rendered && app.tradeId && app.svelte?.applicationShell?.tradingUser)
         .map((app) => ({ id: app.appId, name: app.svelte.applicationShell.tradingUser.name })),
-      review: (id) => {
+      review: (id, source) => {
         const app = ui.windows[id];
         const sender = app?.svelte?.applicationShell?.tradingUser;
         if (app?.tradeId && sender && this.canSelect(id)) {
+          const actor = tradeSource(source);
+          if (!actor) return notify("NoSourceActor", true);
+          fixTradeActor(app, actor);
           showParticipant(app, sender, "IncomingFrom");
           app.bringToTop();
         }
@@ -225,36 +247,29 @@ class TradeDirectoryApplication extends SvelteApplication {
             if (!other) return notify("NoTargets", true);
             return await openSelection(resolveDocument(source), other.uuid);
           }
-          const { kind, id } = destination;
+          const { kind, id, locate } = destination;
+          const inspectingTarget = tradeSource(source);
+          if (!inspectingTarget && (source || !game.user.isGM || kind === "user")) return notify("NoSourceActor", true);
           if (kind === "pile") {
             const doc = resolveDocument(id);
-            if (doc?.documentName === "Actor" && published(doc)) {
-              const inspectingTarget = resolveDocument(source);
-              if (!game.user.isGM && !inspectingTarget?.isOwner) return notify("NoSourceActor", true);
-              return await this.visit(doc, async () => {
-                const api = game.itempiles.API;
-                const data = api.getActorFlagData(doc);
-                if (data.type === "container") {
-                  if (data.locked && !game.user.isGM) {
-                    await api.rattleItemPile(doc, inspectingTarget);
-                    return notify("LockedContainer", true);
-                  }
-                  if (data.closed) {
-                    await api.openItemPile(doc, inspectingTarget);
-                    if (api.isItemPileClosed(doc)) return;
-                  }
-                }
-                return api.renderItemPileInterface(doc, { inspectingTarget });
-              });
+            if (!locate && doc?.documentName === "Actor" && published(doc)) {
+              return await this.visit(doc, () => openDirectoryService(doc, inspectingTarget));
             }
-            const token = doc?.object;
-            const state = sceneAccess(source)(token, true);
+            const token = doc?.documentName === "Token" && doc.object;
+            const state = sceneAccess(source)(token, true, !locate);
             if (!state?.reachable) {
               await this.render();
               return notify(state ? "OutOfReach" : "Unavailable", true);
             }
+            if (locate) {
+              const { x, y } = token.center;
+              return await Promise.all([
+                this.minimize(),
+                canvas.animatePan({ x, y, scale: Math.max(canvas.stage.scale.x, 1.5) }),
+              ]);
+            }
             return await this.visit(doc, () =>
-              interact(token, event, (sheet) => {
+              interact(token, inspectingTarget, event, (sheet) => {
                 this.visitedSheet = sheet;
               }),
             );
@@ -262,7 +277,7 @@ class TradeDirectoryApplication extends SvelteApplication {
           if (!game.settings.get("item-piles", "enableTrading")) return notify("Disabled", true);
           const user = game.users.get(id);
           if (!user?.active || user.id === game.user.id) return notify("Unavailable", true);
-          return await this.request(user, source);
+          return await this.request(user, inspectingTarget);
         } catch (error) {
           reportError(label("RequestTradeQoL"), error);
         } finally {

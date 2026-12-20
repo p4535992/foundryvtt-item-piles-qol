@@ -17,7 +17,7 @@ export function getVaults({ userId = false, bankerActor = false } = {}) {
 	return bankVaults;
 }
 
-export function getCostOfVault(bankerActor) {
+export function getCostOfVault(bankerActor, playerActor = game.user.character) {
 
 	const totalVaults = getVaults({ userId: game.user.id });
 	const currentVaults = getVaults({ bankerActor, userId: game.user.id });
@@ -37,8 +37,8 @@ export function getCostOfVault(bankerActor) {
 	if (!primary || !Number.isFinite(vaultTotal) || vaultTotal < 0) return { vaultPrice: false, canBuy: false };
 	const vaultPrice = primary.abbreviation.replace("{#}", String(vaultTotal));
 
-	const canBuy = game.user.character ? game.itempiles.API.getPaymentData(vaultPrice, {
-		target: game.user.character
+	const canBuy = playerActor?.isOwner ? game.itempiles.API.getPaymentData(vaultPrice, {
+		target: playerActor
 	})?.canBuy : false
 
 	return { vaultPrice, canBuy };
@@ -73,9 +73,10 @@ export function getVaultFolderPath(bankerActor, user) {
 
 }
 
-export async function createNewVault(bankerActor, vaultName) {
+export async function createNewVault(bankerActor, vaultName, playerActor = game.user.character) {
 
-	const { vaultPrice, canBuy } = getCostOfVault(bankerActor);
+	if (playerActor && !playerActor.isOwner) return false;
+	const { vaultPrice, canBuy } = getCostOfVault(bankerActor, playerActor);
 
 	if (!canBuy) return;
 
@@ -109,7 +110,7 @@ export async function createNewVault(bankerActor, vaultName) {
 	if (!result?.actorUuid) return false;
 
 	if (vaultPrice) {
-		await game.itempiles.API.removeCurrencies(game.user.character, vaultPrice);
+		await game.itempiles.API.removeCurrencies(playerActor, vaultPrice);
 	}
 
 	return { uuid: result.actorUuid };

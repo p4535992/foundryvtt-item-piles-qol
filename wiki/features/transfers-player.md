@@ -24,7 +24,7 @@ On Mira’s side, check **Climbing Rope** and **Field Rations**, enter **1** and
 
 ### 4. Retrieve an item from the right
 
-Both inventories refresh after the move. On Rowan’s side, check **Climbing Rope**, enter **1** and click **Move selection** to send one rope back to Mira. Each confirmation moves items in one direction. Clear any checked rows to switch sides before confirming.
+Both inventories refresh after the move. On Rowan’s side, check **Climbing Rope**, enter **1** and click **Move selection** to send one rope back to Mira. To switch sides before confirming, click **Clear selection** beside the stack count. It clears every check on that side, including stacks hidden by your search.
 
 ![One rope is selected on Rowan’s side to return it to Mira.](screenshots/transfers-player-retrieve.png)
 
@@ -42,7 +42,7 @@ You can also open an owned character’s header menu and choose **Move selection
 
 ### 7. Trade with another player
 
-Select the player under **Trade with another user**, then click **Request trade** in **Actions**. You can also right-click their character in the Actors sidebar and choose **Item Piles QoL: Request Trade** to select the connected player. The invitation names the recipient and proposes your active character when Item Piles offers a character picker. Select **Make this trade private** if desired, then send the request. Finish or cancel that trade before starting another activity from the directory.
+Select the player under **Trade with another user**, then click **Request trade** in **Actions**. You can also right-click their character in the Actors sidebar and choose **Item Piles QoL: Request Trade** to select the connected player. The invitation uses the green source in **Owned inventories**. To use a different character, cancel and choose that source in the directory. Select **Make this trade private** if desired, then send the request. Opening an incoming invitation through **Review invitation** also uses your green source.
 
 ![Mira’s trade request shows Rowan as the recipient and Mira Ashford as her character.](screenshots/transfers-player-native.png)
 
@@ -54,7 +54,7 @@ The recipient can choose their own character and accept or decline. If the incom
 
 ### 9. Visit a place on the scene
 
-Use the search field in **Banks** to find **Harbor Bank**. Select it and click **Open bank** in **Actions**, or double-click its image to open the teller. Other panels keep their own results. A grey entry is visible but out of reach of your chosen character. Move closer or select another active character. With token vision enabled, places that character cannot see are omitted.
+Type **Harbor** in the **Banks** search field. The count shows how many banks match. Press **Escape** in that field to clear the search and keep your selections. Select **Harbor Bank** and click **Open bank** in **Actions**, or double-click its image to open the teller. A grey tile marked **Out of reach** becomes available when your active character moves close enough. You can also choose another owned character. With token vision enabled, the directory only lists places the active character can see.
 
 ![The Harbor Bank teller opened by clicking the bank image in the player’s scene directory.](screenshots/transfers-player-bank.png)
 
@@ -69,6 +69,14 @@ Entries marked **All scenes** are made available by the GM. Here **Harbor Bank**
 Open a vault you can access. Choose **QoL** in the title bar, then **Show item names** to display labels on the grid. Pick **Default** to follow the GM’s vault preference again. Closing the vault clears your temporary choice.
 
 ![A player viewing the named items in Harbor Strongbox.](screenshots/transfers-player-vault-view.png)
+
+### 12. Locate a token or open a published shop
+
+Select a scene service and choose **Locate token** in **Actions** to zoom to it. You can activate the button with **Enter** or right-click the tile as a shortcut. Double-click the minimized title bar to return. Right-click a tile marked **All scenes** to open the service directly, even on a scene without its token.
+
+The character selected in **Owned inventories** pays and receives the goods. Here Rowan Vale is the customer at Harbor Forge while Mira Ashford is the character assigned to the connected player.
+
+![Harbor Forge shows Rowan Vale as the customer for this visit.](screenshots/transfers-player-service-source.png)
 
 ### Giving to a different owner
 

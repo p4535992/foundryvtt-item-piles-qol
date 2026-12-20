@@ -5,6 +5,7 @@ export class PileWindowV2 extends foundry.applications.api.ApplicationV2 {
   #component;
   #Shell;
   #actor;
+  #playerActor;
   #controls;
 
   static async show(definition, options) {
@@ -23,6 +24,7 @@ export class PileWindowV2 extends foundry.applications.api.ApplicationV2 {
     });
     app.#Shell = definition.Shell;
     app.#actor = actor;
+    app.#playerActor = options.playerActor;
     app.#controls = definition.controls;
     this.#open.set(id, app);
     try {
@@ -41,7 +43,11 @@ export class PileWindowV2 extends foundry.applications.api.ApplicationV2 {
       this.#body.style.display = "contents";
       this.#component = new this.#Shell({
         target: this.#body,
-        props: { actor: this.#actor, closeWindow: () => this.close() },
+        props: {
+          actor: this.#actor,
+          ...(this.#playerActor ? { playerActor: this.#playerActor } : {}),
+          closeWindow: () => this.close(),
+        },
       });
     }
     return this.#body;

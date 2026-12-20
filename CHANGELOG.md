@@ -15,6 +15,8 @@
 
 ### Changed
 
+- Select a scene service and choose **Locate token** or right-click its tile to find it on the map. Right-click a published service to open it. The trade directory labels out-of-reach services and shows the number of matches while searching a panel. Trade invitations, merchant purchases, vault visits and QoL bank and auction transactions use the character selected in the directory.
+
 - The GM’s Actors sidebar uses one Font Awesome icon per category and colors for scene or world availability, with two additional colors for QoL banks and auction houses. Merchants, banks, auction houses, piles, containers and vaults can be published from the sidebar. Both variants share their trade panel.
 
 - All four service macros accept a world actor UUID and show the matched name or validation error before conversion.
@@ -26,7 +28,7 @@
 - The trade directory now previews token reach and sight for the selected character, supports optional Arms Reach checks, and lets the GM publish individual merchants, banks and auction houses across scenes.
 - Player invitations now use the recipient’s portrait and the selected character. The standard trade picker remains on the original Item Piles button.
 
-- Rebuilt settings, inventory selection, and scene loot previews with Svelte 5. The inventory filter keeps checked stacks and quantities when you change the search.
+- Rebuilt settings, inventory selection, and scene loot previews with Svelte 5. The inventory filter keeps checked stacks and quantities when you change the search. **Clear selection** clears all checks on that side so you can switch transfer direction, including when a filter hides the selected stacks.
 - Kept the Item Piles readiness hook, transfer API, world preferences, and pending gift receipts.
 
 ## [14.0.0] - 2026-12-17

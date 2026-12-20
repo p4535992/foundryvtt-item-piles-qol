@@ -11,7 +11,7 @@ import Logs from "~/applications/auctioneer/Logs/Logs.svelte";
 
 const dialogs = foundry.applications.api.DialogV2;
 
-export function createStore(auctioneer) {
+export function createStore(auctioneer, playerActor = null) {
     const store = writable({
 		itemsPerPage: 12,
 		currentPage: 1,
@@ -413,7 +413,7 @@ export function createStore(auctioneer) {
 
 	const selectedActorUuids = game.user.getFlag(CONSTANTS.MODULE_NAME, CONSTANTS.USER_AUCTIONEER_FLAGS) ?? {};
 
-	const selectedCharacterUuid = selectedActorUuids?.[auctioneer.id] ?? game.user.character?.uuid;
+	const selectedCharacterUuid = playerActor?.uuid ?? selectedActorUuids?.[auctioneer.id] ?? game.user.character?.uuid;
 	const actorUuid = writable("");
 
 	/**
@@ -427,7 +427,7 @@ export function createStore(auctioneer) {
 		const actor = fromUuidSync(uuid);
 		if (!actor) return;
 		actorDoc.set(actor);
-		game.user.setFlag(CONSTANTS.MODULE_NAME, CONSTANTS.USER_AUCTIONEER_FLAGS, {
+		if (!playerActor) game.user.setFlag(CONSTANTS.MODULE_NAME, CONSTANTS.USER_AUCTIONEER_FLAGS, {
 			[auctioneer.id]: uuid
 		});
 		updateActorCurrencies();
@@ -992,6 +992,7 @@ export function createStore(auctioneer) {
 		relistAuction,
 
 		auctioneer,
+		playerActor,
 		auctioneerDoc,
 		auctioneerFlags,
 

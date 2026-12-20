@@ -26,8 +26,9 @@ export function sceneAccess(actorUuid) {
   const mode = getSetting("sceneInteractionRange");
   const arms = mode === "arms-reach" && game.modules.get("arms-reach");
   const api = arms?.active && arms.api;
-  return (token, onClick = false) => {
+  return (token, onClick = false, opening = false) => {
     if (
+      !globalThis.canvas?.ready ||
       !token?.actor ||
       token.document.parent !== globalThis.canvas?.scene ||
       !game.itempiles.API.isValidItemPile(token.document)
@@ -42,8 +43,9 @@ export function sceneAccess(actorUuid) {
       candidates = sources.filter((s) => sees(s, config));
       if (!candidates.length) return null;
     }
-    if (mode === "off") return { reachable: true };
+    if (mode === "off" && !opening) return { reachable: true };
     const limit = game.itempiles.API.getActorFlagData(token.document).distance;
+    if (mode === "off" && !limit) return { reachable: true };
     const reachable = candidates.some((s) => {
       if (!withinPileRange(s, token, limit)) return false;
       if (typeof api?.canReachToken === "function") return api.canReachToken(s, token);

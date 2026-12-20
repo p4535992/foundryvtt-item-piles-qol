@@ -10,6 +10,56 @@ import {
   getUserBuyouts,
 } from "../src/scripts/features/auctioneer/lib.js";
 import { MODULE_ID } from "../src/scripts/constants.ts";
+import { openDirectoryService } from "../src/scripts/features/transfers/directory-service.js";
+import { directoryVisitor } from "../src/scripts/features/pile-windows/open.js";
+
+test("scene and global visits pass the same chosen actor and a veto stops local interaction", async (t) => {
+  const service = { documentName: "Actor", uuid: "Actor.shop" };
+  const token = { documentName: "Token", actor: service };
+  const source = { uuid: "Actor.courier" };
+  const calls = [];
+  let allowed = true;
+  const globals = {
+    Hooks: {
+      call: (key, doc, actor) => {
+        calls.push([key, doc, actor]);
+        return allowed;
+      },
+    },
+    game: {
+      user: { isGM: false, character: { uuid: "Actor.other" } },
+      itempiles: {
+        hooks: { PILE: { PRE_CLICK: "preClick" } },
+        API: {
+          getActorFlagData: () => ({ type: "merchant" }),
+          isItemPileLootable: () => false,
+          renderItemPileInterface: (doc, options) => {
+            assert.equal(directoryVisitor(service), source);
+            calls.push(["open", doc, options.inspectingTarget]);
+          },
+        },
+      },
+    },
+  };
+  for (const [key, value] of Object.entries(globals)) {
+    const original = Object.getOwnPropertyDescriptor(globalThis, key);
+    Object.defineProperty(globalThis, key, { configurable: true, value });
+    t.after(() =>
+      original ? Object.defineProperty(globalThis, key, original) : Reflect.deleteProperty(globalThis, key),
+    );
+  }
+  await openDirectoryService(token, source);
+  assert.equal(directoryVisitor(service), undefined);
+  await openDirectoryService(service, source);
+  allowed = false;
+  await openDirectoryService(token, source);
+  assert.deepEqual(calls, [
+    ["preClick", token, source],
+    ["open", token, source],
+    ["open", service, source],
+    ["preClick", token, source],
+  ]);
+});
 
 test("auction logs show the price of each denomination independently of the wallet balance", () => {
   const currencies = [

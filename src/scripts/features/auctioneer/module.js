@@ -1,12 +1,12 @@
 import CONSTANTS, { getAuctioneerSettings } from "./constants.js";
 import * as lib from "./lib.js";
 import { reportError } from "../../logger.ts";
-import { openPileWindow } from "../pile-windows/open.js";
+import { directoryVisitor, openPileWindow } from "../pile-windows/open.js";
 
 function auctioneerRendered(itemPile) {
   const auctioneer = itemPile?.actor ?? itemPile;
   if (auctioneer.getFlag("item-piles", "data")?.type !== CONSTANTS.AUCTIONEER) return;
-  openPileWindow("Auctioneer", { auctioneer });
+  openPileWindow("Auctioneer", { auctioneer, playerActor: directoryVisitor(auctioneer) });
   return false;
 }
 

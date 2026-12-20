@@ -1,7 +1,7 @@
 import CONSTANTS from "./constants.js";
 import * as lib from "./lib.js";
 import BankerSocket from "./sockets.js";
-import { openPileWindow } from "../pile-windows/open.js";
+import { directoryVisitor, openPileWindow } from "../pile-windows/open.js";
 
 function bankTellerRendered(itemPile) {
   const bankerActor = itemPile?.actor ?? itemPile;
@@ -10,7 +10,8 @@ function bankTellerRendered(itemPile) {
 
   if (flags?.type !== CONSTANTS.BANKER) return;
 
-  if (!game.user.character) {
+  const playerActor = directoryVisitor(bankerActor) ?? game.user.character;
+  if (!playerActor) {
     if (game.user.isGM) {
       openPileWindow("BankManagementApp", { bankerActor });
       return false;
@@ -29,9 +30,9 @@ function bankTellerRendered(itemPile) {
 
   const vaults = lib.getVaults({ userId: game.user.id, bankerActor });
   if (maxVaults === 1 && vaults.length === 1) {
-    game.itempiles.API.renderItemPileInterface(vaults[0], { inspectingTarget: game.user.character });
+    game.itempiles.API.renderItemPileInterface(vaults[0], { inspectingTarget: playerActor });
   } else {
-    openPileWindow("BankTellerApp", { bankerActor });
+    openPileWindow("BankTellerApp", { bankerActor, playerActor });
   }
 
   return false;

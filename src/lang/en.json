@@ -185,6 +185,9 @@
       "OpenInventory": "Open inventory",
       "OpenVault": "Open vault",
       "FilterPanel": "Search {panel}",
+      "FilterCount": "{shown} of {total}",
+      "DistanceLabel": "Out of reach",
+      "LocateToken": "Locate token",
       "OnlineUsers": "Trade with another user",
       "InviteUser": "Trade with {user}",
       "IncomingFrom": "Trade invitation from {user}",
@@ -203,7 +206,12 @@
         "auctioneer-qol": "Auctioneer QoL"
       },
       "AllScenes": "All scenes",
-      "NoSourceActor": "Choose a character you own to visit this place.",
+      "NoSourceActor": "Choose a character you own to act with.",
+      "RightClickZoom": "Right-click to zoom to this token on the scene.",
+      "LootGM": "A GM must be connected to access this loot.",
+      "RightClickOpen": "Right-click to open this service as the selected character.",
+      "OfficialBankSource": "The standalone Bankers teller uses your assigned character. Select that character as the source to visit this bank.",
+      "OfficialAuctionSource": "Standalone Auctioneer uses the character selected in its window. Open the house through Item Piles, choose the same character and try again.",
       "TradingOff": "Player trading is disabled in Item Piles.",
       "NoUsers": "No other users are online.",
       "Merchants": "Merchants",
@@ -245,6 +253,7 @@
       "NoSelectionItems": "This inventory has no loose items available to move.",
       "Search": "Filter items",
       "Selected": "Selected stacks",
+      "ClearStacks": "Clear selection",
       "NoMatches": "No items match this filter."
     }
   }

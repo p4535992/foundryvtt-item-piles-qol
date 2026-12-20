@@ -1,6 +1,22 @@
 import { reportError } from "../../logger.ts";
 
 const opening = new Set();
+let directoryVisit;
+
+/** Item Piles calls preRenderInterface synchronously, before running a service macro or opening a window. */
+export function renderDirectoryInterface(doc, source) {
+  const previous = directoryVisit;
+  directoryVisit = { service: doc.actor ?? doc, source };
+  try {
+    return game.itempiles.API.renderItemPileInterface(doc, { inspectingTarget: source });
+  } finally {
+    directoryVisit = previous;
+  }
+}
+
+export function directoryVisitor(service) {
+  return directoryVisit?.service === service ? directoryVisit.source : undefined;
+}
 export function isPileWindowOpening() {
   return opening.size > 0;
 }

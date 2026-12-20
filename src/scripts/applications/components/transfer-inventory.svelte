@@ -18,6 +18,7 @@
     } = $props();
     const text = (key: string) => game.i18n.localize(translationKey(`Transfer.${key}`));
     let filter = $state("");
+    let searchField: HTMLInputElement;
     let rows = $state(
         untrack(() => items.map((item) => ({ ...item, checked: false, amount: item.quantity as number | undefined }))),
     );
@@ -25,6 +26,10 @@
         rows.filter((row) => row.name.toLocaleLowerCase().includes(filter.trim().toLocaleLowerCase())),
     );
     const checked = $derived(rows.filter((row) => row.checked));
+    function clearSelection() {
+        for (const row of checked) row.checked = false;
+        searchField.focus();
+    }
     $effect(() => {
         const entries: Selection["entries"] = [];
         for (const row of checked) {
@@ -41,7 +46,13 @@
 
 <section aria-label={name}>
     <header><strong>{name}</strong><span>{direction}</span></header>
-    <input type="search" aria-label={text("Search") + " · " + name} placeholder={text("Search")} bind:value={filter} />
+    <input
+        type="search"
+        aria-label={text("Search") + " · " + name}
+        placeholder={text("Search")}
+        bind:this={searchField}
+        bind:value={filter}
+    />
     <div class="inventory">
         {#if visible.length}
             <table>
@@ -85,7 +96,12 @@
             </table>
         {:else}<p>{text(rows.length ? "NoMatches" : "NoSelectionItems")}</p>{/if}
     </div>
-    <output aria-live="polite">{text("Selected")} · {checked.length} / {rows.length}</output>
+    <div class="selection-summary">
+        <output aria-live="polite">{text("Selected")} · {checked.length} / {rows.length}</output>
+        {#if checked.length}
+            <button type="button" class="clear-selection" onclick={clearSelection}>{text("ClearStacks")}</button>
+        {/if}
+    </div>
 </section>
 
 <style>
@@ -141,8 +157,18 @@
     .chosen {
         background-color: color-mix(in srgb, currentColor 9%, transparent);
     }
-    output {
+    .selection-summary {
         margin-top: auto;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.4rem;
+    }
+    .clear-selection {
+        width: auto;
+    }
+    output {
         font-size: 0.9em;
         font-weight: 600;
     }

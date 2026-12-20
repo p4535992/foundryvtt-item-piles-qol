@@ -18,7 +18,8 @@
 	const selectedItem = writable();
 
 	function getValidActors(){
-		validActors = game.actors.filter(actor => {
+		const candidates = store.playerActor ? [store.playerActor] : game.actors;
+		validActors = candidates.filter(actor => {
 			if (actor.id === store.auctioneer.id) return false;
 			return actor.isOwner
 				|| (
@@ -114,6 +115,7 @@
 				--value-container-padding="0"
 				--width="100%"
 				bind:value={$selectedItem}
+				disabled={!!store.playerActor}
 				clearable={false}
 				floatingConfig={{ strategy: "fixed", placement: "bottom" }}
 				{groupBy}

@@ -24,6 +24,16 @@ In a separate player session, a 4 gp lantern cost 5 gp after the GM set customer
 
 ### Other feature walkthroughs
 
+The GM and a player activated **Locate token** with Enter and verified the map center, zoom and selection after restoring the directory. Moving a selected bank out of range disabled both player actions immediately. A published bank opened from another scene. Pressing Escape inside a filtered panel restored its list, kept keyboard focus and preserved the other panel’s search. The GM scrolled a grid of 38 owned actors. The directory fit at window widths of 340, 440 and 1020 pixels.
+
+In the two-inventory review, Mira selected two stacks and filtered both out. **Clear selection** cleared the checks, returned focus to her filter and enabled Rowan’s side. Both inventories kept their quantities until confirmation. Mira then sent one rope and two rations to Rowan, retrieved one rope and the GM sent two more. Rowan finished with three ropes and four rations.
+
+In the isolated D&D 5e world `qol-directory-visits`, the GM and a player right-clicked scene services and checked the actual canvas center and zoom. A distant token stayed disabled for the player, a hidden shop was absent, and the GM could locate the distant shop. The player chose Rowan Vale while controlling Mira Ashford’s token. Buying a lantern at the scene merchant took 3 gp from Rowan and placed the lantern in Rowan’s inventory. Mira kept her 11 gp.
+
+Both clients opened a published merchant directly with their own selected source. The player visited a native vault and a QoL auction house as Rowan, then purchased a new QoL vault for 2 gp from Rowan’s funds. The vault opened with Rowan as its inventory partner. A locked container stayed closed. The standalone teller and auction house each warned when their character differed from the directory selection.
+
+A trade invitation reached the GM with Rowan as sender, and accepting it through the directory opened the native exchange for both users. Selecting an unlinked token in a separate visit passed its synthetic actor UUID to both the merchant and the native trade prompt.
+
 On 2026-12-19, separate GM and player clients ran the [eight feature walkthroughs](README.md#feature-guides) in the dedicated D&D 5e 6.1.2 world `qol-feature-guides`. Item Piles 3.4.0, its D&D 5e companion 1.2.0 and QoL 14.0.0 were active together with standalone Bankers 1.2.0 and the laboratory’s standalone Auctioneer build 100.0.0.
 
 - **Owned inventories.** A player sent one rope and two rations from Mira Ashford to Rowan Vale using the left panel, then returned one rope using the right panel. Rowan finished with one rope and four rations. The GM then sent two more ropes, bringing his stack to three. An actor owned only by the GM appeared only in the GM’s directory.

@@ -2,8 +2,16 @@
     import { onMount } from "svelte";
     import type { Readable } from "svelte/store";
     import { translationKey } from "../../constants.ts";
-    type Tile = { id: string; actorId?: string; name: string; img?: string; detail?: string; blocked?: boolean };
-    type Destination = { kind: "user" | "pile"; id: string };
+    type Tile = {
+        id: string;
+        actorId?: string;
+        name: string;
+        img?: string;
+        detail?: string;
+        localToken?: boolean;
+        blocked?: boolean;
+    };
+    type Destination = { kind: "user" | "pile"; id: string; locate?: boolean };
     type FocusActor = { id: string; uuid: string; userId?: string };
     let {
         view,
@@ -17,7 +25,7 @@
             users: Tile[];
             outgoing?: string;
             invitations: { id: number; name: string }[];
-            review: (id: number) => void;
+            review: (id: number, source: string) => void;
             groups: (source: string) => { key: string; tiles: Tile[] }[];
             canSelect: () => boolean;
             refresh: () => void;
@@ -82,9 +90,13 @@
     function select(panel: string, tile: Tile) {
         if (!tile.blocked && $view.canSelect()) target = { panel, id: tile.id };
     }
-    function perform(panel: string, tile: Tile, event: MouseEvent) {
+    function perform(panel: string, tile: Tile, event: MouseEvent, locate = false) {
         if (tile.blocked) return;
-        return $view.choose(active?.id ?? "", event, { kind: panel === "OnlineUsers" ? "user" : "pile", id: tile.id });
+        return $view.choose(active?.id ?? "", event, {
+            kind: panel === "OnlineUsers" ? "user" : "pile",
+            id: tile.id,
+            locate,
+        });
     }
     onMount(() => {
         let frame = 0;
@@ -131,16 +143,6 @@
     });
 </script>
 
-{#snippet search(panel: string)}
-    <input
-        type="search"
-        aria-label={format("FilterPanel", { panel: text(panel) })}
-        placeholder={text("DirectorySearch")}
-        value={filters[panel] ?? ""}
-        oninput={(e) => (filters[panel] = e.currentTarget.value)}
-    />
-{/snippet}
-
 {#snippet portrait(tile: Tile)}
     {#if tile.img && /\.(webm|mp4|m4v|ogg)(\?|$)/i.test(tile.img)}
         <video src={tile.img} muted playsinline preload="auto" aria-hidden="true"></video>
@@ -177,23 +179,57 @@
         data-id={tile.id}
         aria-pressed={target?.panel === panel && target?.id === tile.id}
         disabled={tile.blocked}
-        title={tile.blocked ? text("OutOfReach") : undefined}
+        title={tile.blocked
+            ? text("OutOfReach")
+            : panel === "OnlineUsers"
+              ? undefined
+              : text(tile.localToken ? "RightClickZoom" : "RightClickOpen")}
         onclick={(e) => {
             if (e.detail < 2) select(panel, tile);
         }}
         ondblclick={(e) => perform(panel, tile, e)}
+        oncontextmenu={(e) => {
+            if (panel === "OnlineUsers") return;
+            e.preventDefault();
+            perform(panel, tile, e, tile.localToken);
+        }}
     >
         {@render portrait(tile)}
         <span
-            >{tile.name}{#if tile.detail}<small>{tile.detail}</small>{/if}</span
+            >{tile.name}{#if tile.blocked}<small>{text("DistanceLabel")}</small>{:else if tile.detail}<small
+                    >{tile.detail}</small
+                >{/if}</span
         >
     </button>
 {/snippet}
 
 {#snippet tiles(panel: string, list: Tile[], empty: string)}
-    {@render search(panel)}
+    {@const results = matches(list, panel)}
+    {#if list.length}
+        <div class="filter-row">
+            <input
+                type="search"
+                aria-label={format("FilterPanel", { panel: text(panel) })}
+                placeholder={text("DirectorySearch")}
+                value={filters[panel] ?? ""}
+                oninput={(e) => (filters[panel] = e.currentTarget.value)}
+                onkeydown={(e) => {
+                    if (e.key !== "Escape" || !filters[panel]) return;
+                    e.preventDefault();
+                    e.stopPropagation();
+                    filters[panel] = "";
+                }}
+            />
+            <span role="status"
+                >{#if filters[panel]?.trim()}{format("FilterCount", {
+                        shown: String(results.length),
+                        total: String(list.length),
+                    })}{/if}</span
+            >
+        </div>
+    {/if}
     <div class="grid">
-        {#each matches(list, panel) as tile (tile.id)}
+        {#each results as tile (tile.id)}
             {#if panel === sourcePanel}
                 {@render sourceTile(tile)}
             {:else}
@@ -217,6 +253,16 @@
                     >
                         {text(actions[target.panel])}
                     </button>
+                    {#if destination.localToken}
+                        <button
+                            type="button"
+                            data-action="locate"
+                            disabled={destination.blocked}
+                            onclick={(event) =>
+                                target && destination && perform(target.panel, destination, event, true)}
+                            ><i class="fa-solid fa-crosshairs" aria-hidden="true"></i>{text("LocateToken")}</button
+                        >
+                    {/if}
                     <button
                         type="button"
                         data-action="clear"
@@ -234,13 +280,16 @@
                     data-action="perform"
                     onclick={(event) => active && $view.choose(active.id, event)}>{text("MoveItems")}</button
                 >
-            {:else}
+            {:else if active}
+                <strong>{active.name}</strong>
                 <span>{text("ChooseDestination")}</span>
+            {:else}
+                <span>{text($view.isGM ? "ChooseDestination" : "NoSourceActor")}</span>
             {/if}
         </div>
         {#if $view.outgoing}<p role="status">{format("RequestOpen", { user: $view.outgoing })}</p>{/if}
         {#each $view.invitations as invite (invite.id)}
-            <button class="invitation" type="button" onclick={() => $view.review(invite.id)}
+            <button class="invitation" type="button" onclick={() => $view.review(invite.id, active?.id ?? "")}
                 >{format("ReviewInvite", { user: invite.name })}</button
             >
         {/each}
@@ -303,6 +352,7 @@
     }
     .action-row {
         display: flex;
+        flex-wrap: wrap;
         flex: 1 1 14rem;
         align-items: center;
         justify-content: space-between;
@@ -311,12 +361,17 @@
     }
     .action-row button {
         width: auto;
-        flex-shrink: 0;
+        height: auto;
+        min-height: var(--button-size, 2rem);
+        white-space: normal;
     }
     .sections {
         display: grid;
         gap: 0.65rem;
         grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+    }
+    .sections > section {
+        container-type: inline-size;
     }
     h3,
     h4,
@@ -327,14 +382,28 @@
     h4 {
         font-size: 1.1rem;
     }
+    .filter-row {
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+    }
+    .filter-row [role="status"] {
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+        font-size: 0.9em;
+    }
+    .filter-row [role="status"]:empty {
+        position: absolute;
+    }
     input[type="search"] {
         height: 1.65rem;
         width: 100%;
+        min-width: 0;
         font-size: 0.9em;
     }
     .grid {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(min(100%, 8.6rem), 1fr));
+        grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 0.35rem;
         align-content: start;
         max-height: clamp(6rem, 19vh, 12rem);
@@ -343,6 +412,11 @@
     }
     .grid p {
         grid-column: 1/-1;
+    }
+    @container (max-width: 14rem) {
+        .grid {
+            grid-template-columns: minmax(0, 1fr);
+        }
     }
     .tile {
         height: auto;
@@ -366,6 +440,7 @@
     }
     .action-buttons {
         display: flex;
+        flex-wrap: wrap;
         gap: 0.3rem;
     }
     .tile img,
@@ -384,7 +459,11 @@
     }
     .tile.unreachable {
         filter: grayscale(1);
-        opacity: 0.58;
+        color: var(--color-text-secondary);
+    }
+    .tile:focus-visible {
+        outline: 2px solid currentColor;
+        outline-offset: -4px;
     }
     .tile small {
         display: block;

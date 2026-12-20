@@ -12,7 +12,9 @@ Open **Configure Settings → Item Piles QoL** and enable **Transfers**. **Use Q
 
 ### 2. Choose an inventory or scene token
 
-Click **Request Trade QoL** below the player list. **Actions** is at the top. In **Act as**, click **Mira Ashford** to give her the green source border. Select **Harbor Bank** under **Banks** to give it the orange destination border. Click **Open bank** or double-click the bank portrait to open it. Choosing a different destination keeps Mira active. The GM can also open hidden tokens such as **Private Warehouse**.
+Click **Request Trade QoL** below the player list. In **Act as**, click **Mira Ashford** to give her the green source border. Type **Harbor** under **Banks**. The count shows **1 of 2**. Press **Escape** in the field to show both banks again. Each panel keeps its own search.
+
+Select **Harbor Bank** to give it the orange destination border. In **Actions**, choose **Open bank** to visit as Mira or **Locate token** to find the bank on the map. Double-clicking the portrait also opens the bank. The GM can locate hidden tokens such as **Private Warehouse**.
 
 To transfer items between actors, clear the selected destination with the **×** in **Actions**, click **Move items**, and choose **Rowan Vale** as the **Right inventory**.
 
@@ -26,7 +28,7 @@ For a single move, you can open the source actor’s sheet and choose **Move sel
 
 ### 4. Choose the stacks and direction
 
-To send two ropes from Mira to Rowan, check **Climbing Rope** on the left, enter **2** and click **Move selection**. To retrieve supplies from Rowan, select stacks on the right instead. Item Piles handles stacking according to the active system.
+To send two ropes from Mira to Rowan, check **Climbing Rope** on the left, enter **2** and click **Move selection**. To change direction before sending, click **Clear selection** beside the stack count, then select stacks on Rowan’s side. This also clears checks hidden by a search. Item Piles handles stacking according to the active system.
 
 ![The GM’s review shows two of Mira’s three ropes selected and Rowan’s inventory alongside.](screenshots/transfers.png)
 
@@ -75,3 +77,17 @@ For ordinary drops between sheets, the GM can also change the quantity, stacking
 Open a loot pile and choose **QoL** in the title bar to use **Compact list**. Select **Default** to follow the world’s **Default loot pile view** again. The same choice is available to players in an accessible pile.
 
 ![A GM inspecting Expedition Cache with its compact item list.](screenshots/transfers-gm-pile-view.png)
+
+### 9. Find a service token on the scene
+
+Select a scene service and choose **Locate token**, or right-click its tile. The directory minimizes and the map centers on the token. Double-click the minimized title bar to return to the same selection. The GM can locate distant and hidden tokens.
+
+![The canvas is centered on the Harbor Forge token after the GM right-clicks its tile.](screenshots/transfers-gm-token-zoom.png)
+
+### 10. Visit a published service as a character
+
+Choose a character in **Act as**, then right-click a service marked **All scenes** to open its window. This also works when the service has a token on the current scene. Here the GM is shopping as Mira Ashford.
+
+![The GM opens a published merchant with Mira Ashford as the customer.](screenshots/transfers-gm-service-source.png)
+
+Native merchants, loot inventories and vaults use the green source, as do the QoL teller and auction house. Bank accounts still belong to the connected user. Standalone Bankers uses the user’s assigned character at the teller, although an existing single-vault account can open directly with the selected inventory. Standalone Auctioneer uses the character chosen in its own window. If either provider would use a different inventory, the directory explains how to select a matching character.

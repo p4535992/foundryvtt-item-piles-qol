@@ -185,6 +185,9 @@
       "OpenInventory": "Apri l’inventario",
       "OpenVault": "Apri il caveau",
       "FilterPanel": "Cerca in {panel}",
+      "FilterCount": "{shown} di {total}",
+      "DistanceLabel": "Fuori portata",
+      "LocateToken": "Inquadra token",
       "OnlineUsers": "Scambia con un altro utente",
       "InviteUser": "Scambia con {user}",
       "IncomingFrom": "Invito allo scambio da {user}",
@@ -203,7 +206,12 @@
         "auctioneer-qol": "Banditore QoL"
       },
       "AllScenes": "Tutte le scene",
-      "NoSourceActor": "Scegli un personaggio di tua proprietà per accedere a questo luogo.",
+      "NoSourceActor": "Scegli un personaggio di tua proprietà con cui operare.",
+      "RightClickZoom": "Clic destro per inquadrare il token sulla scena.",
+      "LootGM": "Serve un GM collegato per accedere al bottino.",
+      "RightClickOpen": "Clic destro per aprire il servizio con il personaggio selezionato.",
+      "OfficialBankSource": "Lo sportello di Bankers usa il personaggio assegnato al tuo utente. Selezionalo come sorgente per visitare questa banca.",
+      "OfficialAuctionSource": "Auctioneer usa il personaggio scelto nella sua finestra. Apri la casa d’aste da Item Piles, scegli lo stesso personaggio e riprova.",
       "TradingOff": "Gli scambi tra utenti sono disattivati in Item Piles.",
       "NoUsers": "Non ci sono altri utenti collegati.",
       "Merchants": "Mercanti",
@@ -245,6 +253,7 @@
       "NoSelectionItems": "Questo inventario non contiene oggetti sfusi disponibili per lo spostamento.",
       "Search": "Filtra oggetti",
       "Selected": "Pile selezionate",
+      "ClearStacks": "Deseleziona tutto",
       "NoMatches": "Nessun oggetto corrisponde al filtro."
     }
   }

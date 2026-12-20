@@ -9,7 +9,8 @@
 	let auctioneer;
   export { auctioneer as actor };
 
-	export const store = createStore(auctioneer);
+	export let playerActor = null;
+	export const store = createStore(auctioneer, playerActor);
 	setContext("store", store);
 
 	onDestroy(() => {

@@ -68,6 +68,7 @@ test("scene entries use the chosen actor's footprint and never limit the GM", (t
   assert.equal(access().reachable, false);
   mode = "off";
   assert.equal(access().reachable, true);
+  assert.equal(sceneAccess(source.actor.uuid)(target, true, true).reachable, false);
   target.x -= 100;
   mode = "arms-reach";
   assert.equal(access().reachable, false);
@@ -76,6 +77,11 @@ test("scene entries use the chosen actor's footprint and never limit the GM", (t
   assert.equal(access(), null);
   user.isGM = true;
   assert.equal(access().reachable, true);
+  target.document.parent = {};
+  assert.equal(access(), null);
+  target.document.parent = scene;
+  globals.canvas.ready = false;
+  assert.equal(access(), null);
   assert.equal(preview.mock.callCount(), 1);
 });
 
