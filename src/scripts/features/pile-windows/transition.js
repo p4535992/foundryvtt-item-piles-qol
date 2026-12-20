@@ -1,5 +1,4 @@
-import { MODULE_ID, translationKey } from "../../constants.ts";
-import { interfaceFlag, nativeServices, serviceInterface } from "./native-service.js";
+import { translationKey } from "../../constants.ts";
 
 const providers = { banker: "item_piles_bankers", auctioneer: "item_piles_auctioneer" };
 const typePath = "flags.item-piles.data.type";
@@ -14,7 +13,7 @@ function resolveService(value, source) {
   const actor = game.actors.get(match[1]);
   if (!actor || actor.uuid !== uuid || actor.documentName !== "Actor" || actor.parent || actor.pack || actor.isToken)
     throw new Error(message("MissingActor", { uuid }));
-  if (!actor.flags?.["item-piles"]?.data?.enabled || serviceInterface(actor) !== source)
+  if (!actor.flags?.["item-piles"]?.data?.enabled || pileType(actor) !== source)
     throw new Error(message("WrongType", { name: actor.name, source }));
   return actor;
 }
@@ -47,22 +46,26 @@ function planConversion(actor, source, target) {
 
 /** Run one explicitly requested GM conversion after the world actor UUID is confirmed. */
 export async function transitionService(kind, toQoL) {
-  const native = nativeServices.has(kind);
-  if (!game.user.isGM || !(native || Object.hasOwn(providers, kind)) || typeof toQoL !== "boolean") return false;
+  if (!game.user.isGM || typeof toQoL !== "boolean") return false;
+  if (kind === "merchant" || kind === "container") {
+    ui.notifications.info(message("UseView"));
+    return false;
+  }
+  if (!Object.hasOwn(providers, kind)) return false;
   if (busy) return false;
   busy = true;
   try {
     const source = toQoL ? kind : kind + "-qol";
     const target = toQoL ? kind + "-qol" : kind;
     const escape = foundry.utils.escapeHTML;
-    const inactive = !native && !toQoL && !game.modules.get(providers[kind])?.active;
+    const inactive = !toQoL && !game.modules.get(providers[kind])?.active;
     const title = message("Title", { source, target });
     const id = await foundry.applications.api.DialogV2.prompt({
       window: { title },
       modal: true,
       rejectClose: false,
       content:
-        `<p>${escape(message("Scope"))}</p><p>${escape(message(native ? "Native" : kind === "banker" ? "Vaults" : "Auctions"))}</p>` +
+        `<p>${escape(message("Scope"))}</p><p>${escape(message(kind === "banker" ? "Vaults" : "Auctions"))}</p>` +
         `<label>${escape(message("ActorUuid"))}<input type="text" name="service" placeholder="Actor.ID" required autofocus spellcheck="false" autocomplete="off" aria-describedby="qol-service-feedback"></label>` +
         `<p id="qol-service-feedback" data-service-feedback role="status" aria-live="polite"></p>` +
         (inactive ? `<p>${escape(message("Inactive", { module: providers[kind] }))}</p>` : ""),
@@ -88,12 +91,6 @@ export async function transitionService(kind, toQoL) {
     });
     if (!id) return false;
     const actor = resolveService(id, source);
-    if (native) {
-      if (toQoL) await actor.setFlag(MODULE_ID, interfaceFlag, target);
-      else await actor.unsetFlag(MODULE_ID, interfaceFlag);
-      ui.notifications.info(message("Done", { name: actor.name, target }));
-      return true;
-    }
     // Keep the world actor, prototype and placed tokens consistent in one Foundry batch.
     const operations = planConversion(actor, source, target);
     const results = await foundry.documents.modifyBatch(operations);

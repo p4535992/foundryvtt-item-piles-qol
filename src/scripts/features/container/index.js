@@ -1,8 +1,8 @@
-import { registerServiceControls, serviceLabel } from "../pile-windows/native-controls.js";
+import { serviceLabel } from "../pile-windows/native-service.js";
 
 const stateOf = (data) => (data.locked ? "locked" : data.closed ? "closed" : "open");
 
-async function editAccess(actor, stillActive) {
+export async function editAccess(actor, stillActive) {
   const api = game.itempiles.API;
   const before = stateOf(api.getActorFlagData(actor));
   const escape = foundry.utils.escapeHTML;
@@ -29,15 +29,3 @@ async function editAccess(actor, stillActive) {
   else if (current === "locked") await api.unlockItemPile(actor);
   else await api.closeItemPile(actor);
 }
-
-export const container = {
-  activate() {
-    registerServiceControls({
-      kind: "container",
-      windowPrefix: "item-pile-inventory-",
-      actorFor: (app) => app.actor,
-      action: "Access",
-      edit: editAccess,
-    });
-  },
-};

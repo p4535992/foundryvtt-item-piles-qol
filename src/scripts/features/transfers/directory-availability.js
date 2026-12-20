@@ -1,7 +1,7 @@
 import { MODULE_ID, translationKey } from "../../constants.ts";
 import { getSetting } from "../../settings.ts";
+import { directoryPanels, serviceFamily } from "../pile-windows/native-service.js";
 
-const publicTypes = new Set(["merchant", "banker", "banker-qol", "auctioneer", "auctioneer-qol"]);
 const flag = "availableOnAllScenes";
 
 function eligible(actor) {
@@ -9,7 +9,7 @@ function eligible(actor) {
     actor &&
     game.actors.get(actor.id) === actor &&
     game.itempiles?.API?.isValidItemPile(actor) &&
-    publicTypes.has(game.itempiles.API.getActorFlagData(actor).type)
+    directoryPanels.has(serviceFamily(game.itempiles.API.getActorFlagData(actor).type))
   );
 }
 

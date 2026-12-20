@@ -36,12 +36,42 @@ Open Rowan’s **Inventory** tab. He had one rope after the player walkthrough. 
 
 ![Rowan’s character sheet after the GM transfer shows three ropes and four rations.](screenshots/transfers-gm-result.png)
 
-### 6. Make a service available from any scene
+### 6. Read the icons in the Actors sidebar
 
-In the GM’s **Actors** sidebar, look to the right of a converted actor’s name. Coins identify a pile, a box a container, a storefront a merchant, a safe a vault, bank columns a banker and a gavel an auctioneer. The standalone and QoL bank and auction types share their respective symbols. Other extension types use cubes. Hover over the symbol to read the type and scope.
+Foundry shows the icon automatically beside each Item Piles actor’s name in the GM’s sidebar. Its shape identifies the category, and its color identifies the variant and availability. Hover over the icon to read both in words.
 
-**Blue** means the actor is available through scene tokens. **Amber** means the service is available from every scene. Right-click a world merchant, banker or auctioneer and choose **Item Piles QoL: Make available on all scenes**. Players can now visit that actor without a nearby or visible token. The trade directory lists the world actor once with **All scenes**. Choose **Item Piles QoL: Limit to scene tokens** to restore the blue icon and scene access rules.
+Each row starts with **scene tokens** (light blue) and **all scenes** (amber). Banks and auction houses have two additional samples for their QoL types, **scene tokens** (violet) and **all scenes** (green).
+
+| Category   | Sidebar icon                                      | Font Awesome          | Trade panel         |
+| ---------- | ------------------------------------------------- | --------------------- | ------------------- |
+| Merchant   | ![Storefront in two colors](icons/merchant.webp)  | `fa-store`            | Merchants           |
+| Banker     | ![Bank columns in four colors](icons/banker.webp) | `fa-building-columns` | Banks               |
+| Auctioneer | ![Gavel in four colors](icons/auctioneer.webp)    | `fa-gavel`            | Auction houses      |
+| Pile       | ![Coins in two colors](icons/pile.webp)           | `fa-coins`            | Loot and containers |
+| Container  | ![Box in two colors](icons/container.webp)        | `fa-box`              | Loot and containers |
+| Vault      | ![Safe in two colors](icons/vault.webp)           | `fa-vault`            | Vaults              |
+
+| Variant  | Available through scene tokens | Available on all scenes |
+| -------- | ------------------------------ | ----------------------- |
+| Standard | Light blue                     | Amber                   |
+| QoL      | Violet                         | Green                   |
+
+![Four banks in the GM’s Actors sidebar share the columns icon. Its color indicates the variant and availability.](screenshots/transfers-gm-bank-icons.png)
+
+Banks and auction houses take their color from the registered type. Merchants, containers, piles and vaults use their native type in either view. This includes vaults created at a QoL bank. Only changing the actor’s availability changes their sidebar color.
+
+### 7. Make a service available from any scene
+
+Right-click a world merchant, banker, auction house, pile, container or vault and choose **Item Piles QoL: Make available on all scenes**. The trade directory lists the world actor once with **All scenes**. Choose **Item Piles QoL: Limit to scene tokens** to require a scene token again. A published container keeps its lock and a vault keeps its Item Piles access rules.
+
+In **Request Trade QoL**, both variants appear in the same panel. Piles and containers share **Loot and containers**. Merchants, banks, auction houses and vaults each have their own panel.
 
 ![The GM’s Actors sidebar shows pile types and availability beside their names, with the QoL menu open on Harbor Forge.](screenshots/transfers-gm-global.png)
 
 For ordinary drops between sheets, the GM can also change the quantity, stacking and owner-confirmation preferences. [World settings](../../README.md#world-settings)
+
+### 8. Choose a loot pile view
+
+Open a loot pile and choose **QoL** in the title bar to use **Compact list**. Select **Default** to follow the world’s **Default loot pile view** again. The same choice is available to players in an accessible pile.
+
+![A GM inspecting Expedition Cache with its compact item list.](screenshots/transfers-gm-pile-view.png)

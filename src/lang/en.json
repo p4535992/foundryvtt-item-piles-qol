@@ -1,7 +1,7 @@
 {
   "item-piles-qol": {
     "Transition": {
-      "Native": "Only the QoL interface selection changes. Item Piles continues to manage this actor with its native type.",
+      "UseView": "Use the View selector in the service window. The GM sets its default in Item Piles QoL settings.",
       "Title": "Convert {source} to {target}",
       "Scope": "The actor and its matching tokens keep their inventory, permissions and Item Piles settings.",
       "Vaults": "Vaults keep their contents and access permissions. Each teller uses its own account links. QoL also recognizes legacy Bankers links.",
@@ -17,6 +17,20 @@
       "Failed": "Conversion stopped. {error}"
     },
     "NativeService": {
+      "View": "View",
+      "Standard": "Item Piles",
+      "Enhanced": "QoL",
+      "WorldDefault": "Default · {view}",
+      "DefaultHint": "Initial view for everyone. Each user can change the view for the open window.",
+      "Defaults": {
+        "merchant": "Default merchant view",
+        "container": "Default container view",
+        "pile": "Default loot pile view",
+        "vault": "Default vault view"
+      },
+      "pile": "Loot pile",
+      "vault": "Vault",
+      "ItemNames": "Show item names",
       "merchant": "Merchant QoL",
       "container": "Container QoL",
       "Compact": "Compact list",
@@ -181,6 +195,7 @@
       "UnpublishPlace": "Item Piles QoL: Limit to scene tokens",
       "SceneTokensOnly": "Scene tokens only",
       "PileBadge": "{type} — {scope}",
+      "LockedContainer": "This container is locked.",
       "PileTypes": {
         "banker": "Banker",
         "banker-qol": "Banker QoL",

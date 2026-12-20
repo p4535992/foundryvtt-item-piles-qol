@@ -44,6 +44,12 @@
     &[data-scope="global"] {
         color: #ffbf60;
     }
+    &[data-variant="qol"] {
+        color: #d3b1ff;
+    }
+    &[data-variant="qol"][data-scope="global"] {
+        color: #76ddaa;
+    }
 }
 
 .#{$module-id}-invite {
@@ -123,4 +129,33 @@
         font-size: 0.75rem;
         opacity: 0.7;
     }
+}
+select.#{$module-id}-view-picker {
+    flex: 0 1 auto;
+    align-self: center;
+    width: auto;
+    max-width: 10rem;
+    height: 1.5rem;
+    margin-inline: 0.3rem;
+    font: inherit;
+    color-scheme: dark;
+    color: #f3efe6;
+    background: #302e32;
+}
+
+// Item Piles uses ::after for hover and search highlights and the lower corner for stack quantities.
+.#{$module-id}-vault-names .grid-item[data-fast-tooltip]::before {
+    content: attr(data-fast-tooltip);
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 1;
+    overflow: hidden;
+    padding-inline: 2px;
+    color: white;
+    background: #141414d9;
+    font-size: 0.7rem;
+    line-height: 1.2;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    pointer-events: none;
 }

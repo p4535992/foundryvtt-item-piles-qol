@@ -47,11 +47,11 @@ const target = game.actors.getName("Party Mule");
 if (item && target) await api.transferItem(item, target);
 ```
 
-## Switch a service interface
+## Convert a bank or auction house
 
-Call `await api.convertService(kind, toQoL)` as GM to open a world actor UUID prompt. Supported values for `kind` are `"banker"`, `"auctioneer"`, `"merchant"` and `"container"`. Pass `true` for QoL and `false` for the original interface. The name appears when the UUID identifies an enabled world actor of the expected source type. Cancellation or an invalid conversion returns `false`. A successful conversion returns `true`.
+Call `await api.convertService(kind, toQoL)` as GM to open a world actor UUID prompt for `"banker"` or `"auctioneer"`. Pass `true` for the QoL type and `false` for the official type. The prompt shows the matched actor’s name. A completed conversion returns `true`. Cancelling or providing an invalid target returns `false`. Each provider keeps its own records.
 
-Merchants and containers retain their native type under `flags.item-piles.data.type`. Their macro sets `flags.item-piles-qol.serviceInterface` to `merchant-qol` or `container-qol`. The reverse macro removes that flag. Matching unlinked tokens use the interface selected on the world actor. Banks and auction houses switch their registered pile type. Each provider keeps its own records.
+Previously imported merchant and container macros still calling this API show a notice pointing to the window’s **View** selector and return `false`. Old actor flags at `flags.item-piles-qol.serviceInterface` are ignored. The GM configures the initial presentation for the four native types in world settings. [Native service views](../../README.md#native-service-views)
 
 ## Remote calls
 

@@ -9,14 +9,7 @@ import { label, notify } from "./dialogs.js";
 import { sceneAccess } from "./scene-access.js";
 import { published } from "./directory-availability.js";
 import { isPileWindowOpening } from "../pile-windows/open.js";
-
-const groups = {
-  Merchants: ["merchant"],
-  Banks: ["banker", "banker-qol"],
-  Auctions: ["auctioneer", "auctioneer-qol"],
-  Loot: ["pile", "container"],
-  Vaults: ["vault"],
-};
+import { directoryPanels, serviceFamily } from "../pile-windows/native-service.js";
 
 // Keep Item Piles' own actor picker and decision buttons connected to the native trade.
 function showParticipant(app, user, caption) {
@@ -42,12 +35,12 @@ function showParticipant(app, user, caption) {
 
 function sceneGroups(source) {
   const access = sceneAccess(source);
-  const sections = Object.keys(groups).map((key) => ({ key, tiles: [] }));
+  const sections = new Map([...new Set(directoryPanels.values())].map((key) => [key, { key, tiles: [] }]));
   const publishedIds = new Set();
   for (const actor of game.actors) {
     if (!published(actor)) continue;
-    const type = game.itempiles.API.getActorFlagData(actor).type;
-    const section = sections.find(({ key }) => groups[key].includes(type));
+    const type = serviceFamily(game.itempiles.API.getActorFlagData(actor).type);
+    const section = sections.get(directoryPanels.get(type));
     section.tiles.push({
       id: actor.uuid,
       actorId: actor.id,
@@ -61,8 +54,8 @@ function sceneGroups(source) {
     if (publishedIds.has(token.actor?.uuid)) continue;
     const state = access(token);
     if (!state) continue;
-    const type = game.itempiles.API.getActorFlagData(token.document).type;
-    const section = sections.find(({ key }) => groups[key].includes(type));
+    const type = serviceFamily(game.itempiles.API.getActorFlagData(token.document).type);
+    const section = sections.get(directoryPanels.get(type));
     if (!section) continue;
     const src = token.document.texture.src;
     const modes = CONST.TOKEN_DISPLAY_MODES;
@@ -71,13 +64,17 @@ function sceneGroups(source) {
     section.tiles.push({
       id: token.document.uuid,
       actorId: token.document.actorId,
-      name: showName ? token.name : game.i18n.localize("ITEM-PILES.Types." + type),
+      name: showName
+        ? token.name
+        : ["banker", "auctioneer"].includes(type)
+          ? label("PileTypes." + type)
+          : game.i18n.localize("ITEM-PILES.Types." + type),
       img: src || token.actor.img,
       blocked: !state.reachable,
     });
   }
-  for (const section of sections) section.tiles.sort((a, b) => a.name.localeCompare(b.name));
-  return sections;
+  for (const section of sections.values()) section.tiles.sort((a, b) => a.name.localeCompare(b.name));
+  return [...sections.values()];
 }
 
 /** Delegate to the same Item Piles wrapper as a double-click on this scene token. */
@@ -234,7 +231,21 @@ class TradeDirectoryApplication extends SvelteApplication {
             if (doc?.documentName === "Actor" && published(doc)) {
               const inspectingTarget = resolveDocument(source);
               if (!game.user.isGM && !inspectingTarget?.isOwner) return notify("NoSourceActor", true);
-              return await this.visit(doc, () => game.itempiles.API.renderItemPileInterface(doc, { inspectingTarget }));
+              return await this.visit(doc, async () => {
+                const api = game.itempiles.API;
+                const data = api.getActorFlagData(doc);
+                if (data.type === "container") {
+                  if (data.locked && !game.user.isGM) {
+                    await api.rattleItemPile(doc, inspectingTarget);
+                    return notify("LockedContainer", true);
+                  }
+                  if (data.closed) {
+                    await api.openItemPile(doc, inspectingTarget);
+                    if (api.isItemPileClosed(doc)) return;
+                  }
+                }
+                return api.renderItemPileInterface(doc, { inspectingTarget });
+              });
             }
             const token = doc?.object;
             const state = sceneAccess(source)(token, true);

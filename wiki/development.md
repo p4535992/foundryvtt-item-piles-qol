@@ -68,7 +68,7 @@ On Windows, the link command creates a directory junction. Running it again with
 
 ## Build modes
 
-A fresh local installation also needs `npm run pack` to compile the eight GM macros from `packs-src/service-transitions`. Subsequent builds preserve the compiled pack. Release preparation compiles it from source.
+A fresh local installation also needs `npm run pack` to compile the four GM macros from `packs-src/service-transitions`. Subsequent builds preserve the compiled pack. Release preparation compiles it from source.
 
 | Command         | Behavior                                                                                    |
 | --------------- | ------------------------------------------------------------------------------------------- |

@@ -1,13 +1,99 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFile } from "node:fs/promises";
+import { JSDOM } from "jsdom";
 import { MODULE_ID } from "../src/scripts/constants.ts";
+import { nativeViews } from "../src/scripts/features/pile-windows/native-controls.js";
 import { transitionService } from "../src/scripts/features/pile-windows/transition.js";
-import { serviceInterface } from "../src/scripts/features/pile-windows/native-service.js";
+import { directoryPanels, serviceFamily } from "../src/scripts/features/pile-windows/native-service.js";
 
-test("the eight compendium scripts select the intended service and handle a disabled QoL module", async () => {
+test("native view defaults belong to the GM and temporary choices belong to one open window", (t) => {
+  const dom = new JSDOM();
+  const { document, Option, Event } = dom.window;
+  const hooks = new Map();
+  const settings = new Map();
+  const apps = [];
+  const game = {
+    user: { isGM: false },
+    itempiles: { API: { getActorFlagData: (actor) => actor.data } },
+    settings: {
+      register: (_id, key, spec) => settings.set(key, spec),
+      get: (_id, key) => settings.get(key).value ?? settings.get(key).default,
+    },
+    i18n: { format: (key) => key },
+  };
+  for (const [key, value] of Object.entries({
+    document,
+    Option,
+    game,
+    Hooks: { on: (k, fn) => hooks.set(k, fn) },
+    ui: { windows: apps },
+  })) {
+    const original = Object.getOwnPropertyDescriptor(globalThis, key);
+    Object.defineProperty(globalThis, key, { configurable: true, value });
+    t.after(() =>
+      original ? Object.defineProperty(globalThis, key, original) : Reflect.deleteProperty(globalThis, key),
+    );
+  }
+  t.after(() => dom.window.close());
+  nativeViews.registerSettings();
+  assert.deepEqual(
+    [...settings.keys()],
+    ["merchantDefaultView", "containerDefaultView", "pileDefaultView", "vaultDefaultView"],
+  );
+  for (const spec of settings.values())
+    assert.deepEqual([spec.scope, spec.config, spec.default], ["world", false, "qol"]);
+  game.user.isGM = true;
+  nativeViews.activate();
+  assert.ok([...settings.values()].every((spec) => spec.config));
+
+  const makeWindow = (id) => {
+    const element = document.createElement("article");
+    element.innerHTML = '<header class="window-header"></header><main class="window-content"></main>';
+    const actor = { data: { enabled: true, type: "merchant" } };
+    const app = { id: "item-pile-merchant-" + id, element, merchant: actor };
+    apps.push(app);
+    hooks.get("renderApplication")(app);
+    return app;
+  };
+  const pinned = makeWindow("first");
+  const following = makeWindow("second");
+  const select = pinned.element.querySelector("select");
+  select.value = "qol";
+  select.dispatchEvent(new Event("change"));
+  const spec = settings.get("merchantDefaultView");
+  spec.value = "standard";
+  spec.onChange();
+  hooks.get("renderApplication")(pinned);
+  assert.equal(pinned.element.querySelectorAll("[data-qol-service]").length, 1);
+  assert.equal(following.element.querySelector("[data-qol-service]"), null);
+  assert.equal(following.element.querySelector("select").value, "default");
+  hooks.get("closeApplication")(pinned);
+  hooks.get("renderApplication")(pinned);
+  assert.equal(select.value, "default");
+  assert.equal(pinned.element.querySelector("[data-qol-service]"), null);
+});
+
+test("only banks and auction houses have a QoL actor type in the trade directory", () => {
+  for (const [type, panel] of Object.entries({
+    merchant: "Merchants",
+    banker: "Banks",
+    auctioneer: "Auctions",
+    pile: "Loot",
+    container: "Loot",
+    vault: "Vaults",
+  })) {
+    assert.equal(directoryPanels.get(serviceFamily(type)), panel);
+    const variant = type + "-qol";
+    const separateProvider = type === "banker" || type === "auctioneer";
+    assert.equal(directoryPanels.get(serviceFamily(variant)), separateProvider ? panel : undefined);
+  }
+  assert.equal(serviceFamily("workshop-qol"), "workshop-qol");
+});
+
+test("the four compendium scripts select the intended service and handle a disabled QoL module", async () => {
   const Script = Object.getPrototypeOf(async () => {}).constructor;
-  for (const kind of ["banker", "auctioneer", "merchant", "container"]) {
+  for (const kind of ["banker", "auctioneer"]) {
     for (const toQoL of [true, false]) {
       const file = new URL(
         `../packs-src/service-transitions/${kind}-to-${toQoL ? "qol" : "official"}.json`,
@@ -137,42 +223,16 @@ test("the macro rejects non-world UUIDs, missing actors, disabled piles and wron
   }
 });
 
-test("native service transitions change only the world actor interface, including for matching synthetic actors", async (t) => {
-  const prior = { game: globalThis.game, foundry: globalThis.foundry, ui: globalThis.ui };
+test("previously imported merchant and container macros direct the GM to View without changing any actor", async (t) => {
+  const prior = { game: globalThis.game, ui: globalThis.ui };
   t.after(() => Object.assign(globalThis, prior));
+  const notices = [];
+  globalThis.game = { user: { isGM: true }, i18n: { format: (key) => key } };
+  globalThis.ui = { notifications: { info: (message) => notices.push(message) } };
   for (const kind of ["merchant", "container"]) {
-    const data = { type: kind, enabled: true, locked: false, buyPriceModifier: 1.25 };
-    const actor = {
-      id: "native",
-      uuid: "Actor.native",
-      documentName: "Actor",
-      name: kind,
-      flags: { "item-piles": { data }, [MODULE_ID]: { other: true } },
-      setFlag(scope, key, value) {
-        this.flags[scope][key] = value;
-      },
-      unsetFlag(scope, key) {
-        delete this.flags[scope][key];
-      },
-    };
-    const start = structuredClone(actor.flags);
-    const synthetic = { id: actor.id, isToken: true, flags: { "item-piles": { data } } };
-    globalThis.game = { user: { isGM: true }, actors: new Map([[actor.id, actor]]), i18n: { format: (key) => key } };
-    globalThis.foundry = {
-      utils: { escapeHTML: String },
-      applications: { api: { DialogV2: { prompt: () => actor.uuid } } },
-    };
-    globalThis.ui = { notifications: { info() {}, error() {} } };
-    assert.equal(await transitionService(kind, true), true);
-    assert.equal(serviceInterface(synthetic), kind + "-qol");
-    assert.equal(serviceInterface(synthetic, { type: "pile", enabled: true }), "pile");
-    assert.equal(serviceInterface(synthetic, { type: kind, enabled: false }), kind);
-    assert.equal(await transitionService(kind, true), false);
-    assert.deepEqual(actor.flags, { ...start, [MODULE_ID]: { other: true, serviceInterface: kind + "-qol" } });
-    assert.equal(await transitionService(kind, false), true);
-    assert.equal(serviceInterface(synthetic), kind);
-    assert.deepEqual(actor.flags, start);
+    for (const direction of [true, false]) assert.equal(await transitionService(kind, direction), false);
   }
+  assert.deepEqual(notices, Array(4).fill(MODULE_ID + ".Transition.UseView"));
 });
 
 test("players cannot start a service transition directly", async (t) => {

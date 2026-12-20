@@ -1,6 +1,6 @@
-import { registerServiceControls, serviceLabel } from "../pile-windows/native-controls.js";
+import { serviceLabel } from "../pile-windows/native-service.js";
 
-async function editPrices(actor, stillActive) {
+export async function editPrices(actor, stillActive) {
   const api = game.itempiles.API;
   const data = api.getActorFlagData(actor);
   const fields = ["buyPriceModifier", "sellPriceModifier"];
@@ -31,15 +31,3 @@ async function editPrices(actor, stillActive) {
   });
   if (changes && Object.keys(changes).length && stillActive()) await api.updateItemPile(actor, changes);
 }
-
-export const merchant = {
-  activate() {
-    registerServiceControls({
-      kind: "merchant",
-      windowPrefix: "item-pile-merchant-",
-      actorFor: (app) => app.merchant,
-      action: "Prices",
-      edit: editPrices,
-    });
-  },
-};

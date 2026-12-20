@@ -3,8 +3,7 @@ import { transfers } from "./transfers/index.js";
 import { sceneLoot } from "./scene-loot/index.js";
 import { bankers } from "./bankers/module.js";
 import { auctioneer } from "./auctioneer/module.js";
-import { merchant } from "./merchant/index.js";
-import { container } from "./container/index.js";
+import { nativeViews } from "./pile-windows/native-controls.js";
 
 /** @type {ReadonlyArray<{registerSettings?(): void, activate?(host: import("../integrations/index.ts").ItemPilesHost): void | Promise<void>}>} */
-export const features = [transfers, sceneLoot, bankers, auctioneer, merchant, container];
+export const features = [transfers, sceneLoot, bankers, auctioneer, nativeViews];

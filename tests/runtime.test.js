@@ -305,6 +305,10 @@ test("lifecycle exposes the public API and active socket after services are read
       "showNotifications",
       "showGiveTo",
       "enableSceneLoot",
+      "merchantDefaultView",
+      "containerDefaultView",
+      "pileDefaultView",
+      "vaultDefaultView",
     ],
   );
   assert.equal(typeof renderHooks.get("renderSettingsConfig"), "function");

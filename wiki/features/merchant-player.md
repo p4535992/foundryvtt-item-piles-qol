@@ -1,10 +1,10 @@
-# Merchant QoL for the player
+# Merchant view for the player
 
 Choose the character that should pay and receive the goods. Open an available merchant from the scene or the trade directory. The [GM guide](merchant.md) explains how prices are set.
 
 ### 1. Browse the stock
 
-Check the character shown by Item Piles. Choose **Compact list** to reduce the size of item portraits in this window. Click it again for the original size. Find the item you want and choose **Buy** on its row.
+Choose **QoL** in the title bar to use the extra controls, or **Default** to follow the GM’s preference. Closing the window clears your choice. Check the character shown by Item Piles. Choose **Compact list** to reduce the size of item portraits in this window. Click it again for the original size. Find the item you want and choose **Buy** on its row.
 
 ![The customer browses Brass Lantern and the other items in the compact merchant catalogue.](screenshots/merchant-player-catalogue.png)
 

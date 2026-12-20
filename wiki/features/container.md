@@ -1,12 +1,12 @@
-# Container QoL for the GM
+# Container view for the GM
 
 Start with a world actor configured as an Item Piles **Container**. The [player guide](container-player.md) shows how a character takes part of a stack.
 
-### 1. Enable the container interface
+### 1. Choose the container view
 
-Copy the container actor’s UUID. Open **Compendium Packs → Item Piles QoL — Service Transitions** and run **Container to Container QoL**. Paste the world UUID (`Actor.ID`) and check the container name before clicking **Convert**. Matching scene tokens use the same choice.
+Open the chest and select **QoL** in its title bar to use **Change access**. Select **Item Piles** for the ordinary window or **Default** to follow the GM’s **Default container view** world setting.
 
-![Harbor Supply Chest matches the UUID in the container conversion macro.](screenshots/container-gm-transition.png)
+![Harbor Supply Chest with the view selector and GM access controls.](screenshots/container-gm-transition.png)
 
 ### 2. Set the lid and lock
 
@@ -14,4 +14,4 @@ Open the container as GM and choose **Change access**. **Open** lifts the lid an
 
 ![The GM selects Closed and locked for Harbor Supply Chest.](screenshots/container-gm-access.png)
 
-**Switch back.** Run **Container QoL to Container** with the same UUID. The current contents, sharing configuration and lock state stay with the native container. Disabling QoL also returns it to the ordinary Item Piles window immediately.
+Changing the view applies only to the open window. The next time you open it, it follows the GM’s world default.

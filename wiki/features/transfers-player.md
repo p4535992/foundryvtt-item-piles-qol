@@ -64,6 +64,12 @@ Entries marked **All scenes** are made available by the GM. Here **Harbor Bank**
 
 ![The player has selected Harbor Bank from three published services. The Actions panel offers Open bank.](screenshots/transfers-player-global.png)
 
+### 11. Read item names in a vault
+
+Open a vault you can access. Choose **QoL** in the title bar, then **Show item names** to display labels on the grid. Pick **Default** to follow the GM’s vault preference again. Closing the vault clears your temporary choice.
+
+![A player viewing the named items in Harbor Strongbox.](screenshots/transfers-player-vault-view.png)
+
 ### Giving to a different owner
 
 Drop an item onto the other character’s token to start Item Piles’ gift workflow. The D&D 5e companion also supplies an inventory gift action. On supported sheets, QoL provides **Give to…** in the item menu or sheet header.

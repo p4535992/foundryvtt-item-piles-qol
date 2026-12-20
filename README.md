@@ -12,8 +12,8 @@ Each feature has a step-by-step guide with screenshots for each role.
 | **Scene Loot**     | [Collect loot, invite characters and distribute items](wiki/features/scene-loot.md) | [Share preferences and see who received the loot](wiki/features/scene-loot-player.md) |
 | **Banker QoL**     | [Set up a bank and manage customer vaults](wiki/features/bankers.md)                | [Open, name and revisit your vault](wiki/features/bankers-player.md)                  |
 | **Auctioneer QoL** | [Configure an auction house and inspect its log](wiki/features/auctioneer.md)       | [List an item, bid and collect winnings](wiki/features/auctioneer-player.md)          |
-| Merchant QoL       | [Set customer prices](wiki/features/merchant.md)                                    | [Browse stock and buy an item](wiki/features/merchant-player.md)                      |
-| Container QoL      | [Manage the lid and lock](wiki/features/container.md)                               | [Take part of a stack](wiki/features/container-player.md)                             |
+| Merchant view      | [Set customer prices](wiki/features/merchant.md)                                    | [Browse stock and buy an item](wiki/features/merchant-player.md)                      |
+| Container view     | [Manage the lid and lock](wiki/features/container.md)                               | [Take part of a stack](wiki/features/container-player.md)                             |
 
 ## Set up
 
@@ -24,7 +24,7 @@ The GM and player walkthroughs were tested in Foundry VTT **14.371** with the **
 ## Transfers
 
 - **Request Trade QoL.** The top **Actions** panel uses the green source and the orange destination. Players choose their source in **Owned inventories** and start as their assigned character. GMs choose theirs in **Act as**. Click one online user or service to select a destination, then use its action or double-click its portrait. To transfer between owned actors, clear any destination, click **Move items**, and choose the other inventory in the transfer window. The GM can restore the standard player-list button and Actor context actions by turning off **Use QoL trade controls**.
-- **Places.** The directory groups visible merchants, banks, auction houses, loot and vaults. For players, distant tokens appear grey and token vision follows the chosen character. GMs can use every scene entry. In the GM’s Actors sidebar, a blue symbol marks an Item Piles actor limited to its scene tokens. An amber symbol marks a service published on all scenes. Right-click a merchant, banker or auctioneer and choose **Item Piles QoL: Make available on all scenes** to publish it, or **Item Piles QoL: Limit to scene tokens** to reverse the change.
+- **Places.** Standard and QoL services share the same trade panels. Piles and containers appear together under **Loot and containers**. Distant tokens appear grey for players, and token vision follows the chosen character. The GM’s Actors sidebar uses one icon per category. Standard entries are light blue for scene tokens and amber for all scenes. Banks and auction houses with a QoL type use violet for scene tokens and green for all scenes. Switching a window’s view leaves the icon color unchanged. Right-click a service to change its availability. [Sidebar color guide](wiki/features/transfers.md#6-read-the-icons-in-the-actors-sidebar)
 - **Move several items.** The left and right panels show both inventories. Select stacks and quantities on the side they should leave, then confirm. The destination can be empty. A GM can work across actors, and a player needs Owner access to both. This uses Item Piles stacking rules and requires an online GM. The same review is available from **Move selection** in an owned actor sheet’s header. Use the system’s own sheet for bags and their contents.
 - **Move one item.** Drag an item from an owned actor onto another sheet. QoL handles ordinary sheet drops where enabled. PF2e and SF2e handle their own drops. If another sheet supplies its own inventory moves, turn off **Handle drops between sheets** and keep the selection tool.
 - **Give an item.** Drop it onto a token to use Item Piles. The Item Piles companion for D&D 5e also provides an inventory gift action. On supported sheets without a native gift action, the item menu, item sheet header or **Shift + right-click** can open the Item Piles gift picker. Native actions follow Item Piles settings.
@@ -42,11 +42,11 @@ The GM can enable **Scene Loot** in world settings and reload Foundry. Open the 
 
 Linked tokens that use the same inventory count once. Unlinked tokens keep their individual inventories. Scene Loot works with Transfers disabled and leaves ordinary Item Piles controls available.
 
-## Merchants and containers
+## Native service views
 
-The GM can opt individual world actors into **Merchant QoL** or **Container QoL** using the **Service Transitions** compendium. Both add a compact list to the native Item Piles window. Merchants get a shortcut for customer purchase and sale prices. Containers get a shortcut to open, close or lock them.
+In **Configure Settings → Item Piles QoL**, the GM chooses the world’s default view separately for merchants, containers, loot piles and vaults. All four start with **QoL**. In an open window, any user can choose **Item Piles**, **QoL** or **Default** from the title bar. Closing the window discards the temporary choice. Windows following **Default** pick up a GM change immediately.
 
-The actor keeps its native Item Piles type. QoL stores the interface choice in its own flag, so turning QoL off immediately opens the usual merchant or container. Stock, prices, locks and loot sharing continue to work through Item Piles. To remove the choice permanently, run the reverse macro while QoL is active.
+Merchants, containers and piles offer a compact list. Vaults can show item names in their grid. The merchant adds **Edit prices** for the GM, and the container adds **Change access**. Item Piles continues to handle stock, prices, locks, permissions and sharing. These actors use their native types and open normally with QoL disabled. Only banks and auction houses have a separate QoL type.
 
 ## Bankers and Auctioneer
 

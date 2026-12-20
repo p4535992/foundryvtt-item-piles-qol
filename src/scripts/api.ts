@@ -108,7 +108,7 @@ export class ModuleApi {
     return initiateTransfer(item, target);
   }
 
-  /** Prompt the GM for a world actor UUID to switch its service interface. */
+  /** Convert a bank or auction house. Legacy merchant and container calls point the GM to the window's View selector. */
   async convertService(kind: "banker" | "auctioneer" | "merchant" | "container", toQoL: boolean): Promise<boolean> {
     await this.whenReady;
     return transitionService(kind, toQoL);

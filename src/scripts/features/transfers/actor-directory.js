@@ -3,7 +3,7 @@ import { getSetting } from "../../settings.ts";
 import { reportError } from "../../logger.ts";
 import { label } from "./dialogs.js";
 import { availabilityMenu, published } from "./directory-availability.js";
-import { serviceInterface } from "../pile-windows/native-service.js";
+import { serviceFamily } from "../pile-windows/native-service.js";
 
 const icons = new Map([
   ["pile", "fa-coins"],
@@ -11,9 +11,7 @@ const icons = new Map([
   ["merchant", "fa-store"],
   ["vault", "fa-vault"],
   ["banker", "fa-building-columns"],
-  ["banker-qol", "fa-building-columns"],
   ["auctioneer", "fa-gavel"],
-  ["auctioneer-qol", "fa-gavel"],
 ]);
 
 /** Keep the native conditions and player chooser. Foundry caches the options, so test the preference at menu open. */
@@ -52,7 +50,7 @@ export function actorDirectoryMenu(app, options) {
   availabilityMenu(options, actorFor);
 }
 
-/** Decorate world Actors only. Native and QoL bank/auction types use the same symbol. */
+/** Show the GM each pile's family, interface and availability beside its actor name. */
 export function renderPileBadges(app, html) {
   if (!game.user.isGM || app.collection !== game.actors || !game.itempiles?.API?.isValidItemPile) return;
   for (const row of html.querySelectorAll(".directory-item.actor[data-entry-id]")) {
@@ -76,26 +74,24 @@ function updateBadge(row, actor) {
     badge?.remove();
     return;
   }
-  const data = game.itempiles.API.getActorFlagData(actor);
-  const type = data.type;
-  const variant = serviceInterface(actor, data);
-  const key = "ITEM-PILES.Types." + type;
-  const registered = game.i18n.localize(key);
-  const name =
-    variant !== type
-      ? game.i18n.localize(MODULE_ID + ".NativeService." + type)
-      : ["banker", "banker-qol", "auctioneer", "auctioneer-qol"].includes(type)
-        ? label("PileTypes." + type)
-        : registered === key
-          ? type
-          : registered;
+  const variant = game.itempiles.API.getActorFlagData(actor).type;
+  const family = serviceFamily(variant);
+  const isQoL = family !== variant;
+  let name;
+  if (family === "banker" || family === "auctioneer") name = label("PileTypes." + variant);
+  else {
+    const key = "ITEM-PILES.Types." + family;
+    const translated = game.i18n.localize(key);
+    name = translated === key ? family : translated;
+  }
   const global = published(actor);
   if (!badge) {
     badge = document.createElement("i");
     badge.setAttribute("role", "img");
     row.querySelector(".entry-name")?.after(badge);
   }
-  badge.className = badgeClass + " fa-solid " + (icons.get(type) ?? "fa-cubes");
+  badge.className = badgeClass + " fa-solid " + (icons.get(family) ?? "fa-cubes");
+  badge.dataset.variant = isQoL ? "qol" : "standard";
   badge.dataset.scope = global ? "global" : "scene";
   badge.title = label("PileBadge", { type: name, scope: label(global ? "AllScenes" : "SceneTokensOnly") });
   badge.setAttribute("aria-label", badge.title);

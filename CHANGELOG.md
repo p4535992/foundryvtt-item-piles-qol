@@ -4,7 +4,7 @@
 
 ### Added
 
-- Merchant QoL and Container QoL add a compact list, GM price and access controls, and four manual switching macros. Each keeps its native Item Piles type and stores the interface choice on the world actor.
+- Merchants, containers, loot piles and vaults keep their native types. The GM sets a world default per type, and anyone can switch views for one open window. The QoL view offers compact lists, vault item names and GM shortcuts for merchant prices and container access.
 
 - Four GM compendium macros switch a bank or auction house between its QoL and official types on the same actor. Its inventory and Item Piles settings carry over. New QoL vaults store their account links in QoL, and each auction module owns its transaction records.
 
@@ -15,7 +15,9 @@
 
 ### Changed
 
-- All eight service macros accept a world actor UUID and show the matched name or validation error before conversion.
+- The GM’s Actors sidebar uses one Font Awesome icon per category and colors for scene or world availability, with two additional colors for QoL banks and auction houses. Merchants, banks, auction houses, piles, containers and vaults can be published from the sidebar. Both variants share their trade panel.
+
+- All four service macros accept a world actor UUID and show the matched name or validation error before conversion.
 
 - QoL trade controls are now the world default. One setting restores the original Item Piles player-list button and Actors context actions. In the GM’s Actors directory, converted actors show their pile type and whether they are limited to scene tokens or published on all scenes.
 
