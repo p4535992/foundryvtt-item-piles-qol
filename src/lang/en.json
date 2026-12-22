@@ -1,6 +1,17 @@
 {
   "item-piles-qol": {
     "ClosingTime": {
+      "publicEvent": "Event · {name}",
+      "specialEvent": "Special event",
+      "specialHours": "Special hours",
+      "regularHours": "Regular hours",
+      "outsideHours": "Outside hours",
+      "eventOnly": "Event opening only",
+      "overrideHours": "GM exception",
+      "opensToday": "Opens at {time}",
+      "closesToday": "Closes at {time}",
+      "opensOn": "Opens {date} at {time}",
+      "closesOn": "Closes {date} at {time}",
       "reselect": "Clear weekday selection",
       "publicOnly": "Only public events with a duration or full day. Individual occurrences require stable IDs. Available selectors",
       "title": "Closing Time",
@@ -145,7 +156,8 @@
       "Standard": "Item Piles",
       "Enhanced": "QoL",
       "WorldDefault": "Default · {view}",
-      "DefaultHint": "Initial view for everyone. Each user can change the view for the open window.",
+      "Off": "Disable QoL view",
+      "DefaultHint": "Choose the initial view. Disable the QoL view to remove the picker and its controls for everyone.",
       "Defaults": {
         "merchant": "Default merchant view",
         "container": "Default container view",
@@ -172,6 +184,23 @@
       "Save": "Apply"
     },
     "Settings": {
+      "DisabledService": "This QoL service is disabled in world settings.",
+      "enableTradeDirectory": {
+        "Name": "Enable Request Trade QoL",
+        "Hint": "Show the directory of players and services when Transfers is on. Turn this off to keep only the standard trade controls."
+      },
+      "enableBankers": {
+        "Name": "Enable Banker QoL",
+        "Hint": "Enable QoL tellers and bank management after a world reload. Existing vaults and records are preserved."
+      },
+      "enableAuctioneer": {
+        "Name": "Enable Auctioneer QoL",
+        "Hint": "Enable QoL auction houses and archiving after a world reload. Existing lots keep their expiry dates."
+      },
+      "enablePileBuilder": {
+        "Name": "Enable pile preparation",
+        "Hint": "Let the GM prepare piles and stock them from RollTables."
+      },
       "sceneInteractionRange": {
         "Name": "Scene token reach in Request Trade QoL",
         "Hint": "Grey out places beyond the selected character’s reach. Arms Reach adds its token range when available. The GM can open any entry.",

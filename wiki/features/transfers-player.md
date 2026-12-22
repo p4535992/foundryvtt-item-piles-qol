@@ -54,6 +54,8 @@ The recipient can choose their own character and accept or decline. If the incom
 
 ### 9. Visit a place on the scene
 
+Check the lock below the name. **Closed** can mean the service is outside its regular hours or a special event is in effect. The next change appears when known. A linked vault follows its bank. The status updates in **Actions** while you have a service selected. [Read the availability labels](closing-time-player.md)
+
 Type **Harbor** in the **Banks** search field. The count shows how many banks match. Press **Escape** in that field to clear the search and keep your selections. Select **Harbor Bank** and click **Open bank** in **Actions**, or double-click its image to open the teller. A grey tile marked **Out of reach** becomes available when your active character moves close enough. You can also choose another owned character. With token vision enabled, the directory only lists places the active character can see.
 
 ![The Harbor Bank teller opened by clicking the bank image in the player’s scene directory.](screenshots/transfers-player-bank.png)

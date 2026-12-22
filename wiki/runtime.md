@@ -174,7 +174,7 @@ The [Svelte guide](svelte.md) describes the two modal reviews and their cleanup.
 
 ## Closing Time
 
-The GM chooses one calendar in `closingTimeProvider`. At setup QoL registers cancelable Item Piles hooks before the service modules register their render handlers. Activation starts the selected adapter and indexes enabled schedules. Off removes calendar and document subscriptions. The service editor remains accessible from Actors and sheet headers independently of Transfers.
+The GM chooses one calendar in `closingTimeProvider`. At setup QoL registers cancelable Item Piles hooks before the service modules register their render handlers. Activation starts the selected adapter and indexes enabled schedules. Off removes calendar and document subscriptions and hides the editor and hours. With a calendar selected, the GM can edit hours from Actors and sheet headers independently of Transfers and pile preparation.
 
 The controller serializes provider changes. A generation and an abort signal invalidate pending work. The GM editor submits versioned schedules through `closingTimeSave` to the active GM. It rechecks sender, target, type and revision before writing `flags.item-piles-qol.closingTime`. Public event reads are shared within the current client and date range. Incomplete results suspend access. The Svelte 4 windows use a synchronous hook to consult the same access checks as the main bundle.
 

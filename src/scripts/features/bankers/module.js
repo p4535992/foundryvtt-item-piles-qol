@@ -1,4 +1,5 @@
 import CONSTANTS from "./constants.js";
+import { registerServiceWindow, registerSwitch, serviceEnabled } from "../feature-settings.js";
 import { allow } from "../closing-time/runtime/access.js";
 import * as lib from "./lib.js";
 import BankerSocket from "./sockets.js";
@@ -8,8 +9,6 @@ function bankTellerRendered(itemPile) {
   const bankerActor = itemPile?.actor ?? itemPile;
 
   const flags = bankerActor.getFlag("item-piles", "data");
-
-  if (flags?.type !== CONSTANTS.BANKER) return;
 
   const playerActor = directoryVisitor(bankerActor) ?? game.user.character;
   if (!allow(bankerActor, playerActor ? "visit" : "manage")) return false;
@@ -41,10 +40,15 @@ function bankTellerRendered(itemPile) {
 }
 
 export const bankers = {
+  registerSettings() {
+    registerSwitch("enableBankers", { requiresReload: true });
+  },
   activate(host) {
+    if (!registerServiceWindow(host, CONSTANTS.BANKER, bankTellerRendered)) return;
     BankerSocket.initialize();
-    Hooks.on(host.hooks.PRE_RENDER_INTERFACE, bankTellerRendered);
-    Hooks.on(host.hooks.PILE.PRE_RIGHT_CLICK_ITEM, lib.vaultItemRightClicked);
+    Hooks.on(host.hooks.PILE.PRE_RIGHT_CLICK_ITEM, (...args) => {
+      if (serviceEnabled(CONSTANTS.BANKER)) return lib.vaultItemRightClicked(...args);
+    });
     return host.API.registerItemPileType(CONSTANTS.BANKER, "Banker QoL", {
       maxVaults: {
         title: "Max Vaults",

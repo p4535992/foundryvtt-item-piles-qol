@@ -4,6 +4,7 @@ import { reportError } from "../../logger.ts";
 import { label } from "./dialogs.js";
 import { availabilityMenu, published } from "./directory-availability.js";
 import { serviceFamily } from "../pile-windows/native-service.js";
+import { directoryEnabled, serviceEnabled } from "../feature-settings.js";
 
 const icons = new Map([
   ["pile", "fa-coins"],
@@ -21,7 +22,7 @@ export function actorDirectoryMenu(app, options) {
     const data = (row?.[0] ?? row)?.closest?.("[data-entry-id], [data-document-id]")?.dataset;
     return data && app.collection.get(data.entryId ?? data.documentId);
   };
-  const replace = () => getSetting("enableTransfers") && getSetting("hideStandardTradeButton");
+  const replace = () => directoryEnabled() && getSetting("hideStandardTradeButton");
   for (const action of ["ShowToPlayers", "RequestTrade"]) {
     const text = game.i18n.localize("ITEM-PILES.ContextMenu." + action);
     const native = options.find((option) => (option.label ?? option.name) === "Item Piles: " + text);
@@ -70,11 +71,12 @@ export function refreshActorBadge(actor, changes) {
 function updateBadge(row, actor) {
   const badgeClass = MODULE_ID + "-pile-badge";
   let badge = row.querySelector("." + badgeClass);
-  if (!actor || !game.itempiles.API.isValidItemPile(actor)) {
+  if (!directoryEnabled() || !actor || !game.itempiles.API.isValidItemPile(actor)) {
     badge?.remove();
     return;
   }
   const variant = game.itempiles.API.getActorFlagData(actor).type;
+  if (!serviceEnabled(variant)) return badge?.remove();
   const family = serviceFamily(variant);
   const isQoL = family !== variant;
   let name;

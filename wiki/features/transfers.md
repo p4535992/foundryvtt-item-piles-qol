@@ -4,7 +4,9 @@ The GM can move supplies between ordinary actor inventories, including character
 
 ### 1. Configure the player list
 
-Open **Configure Settings → Item Piles QoL** and enable **Transfers**. **Use QoL trade controls** is on by default. Players see **Request Trade QoL** in the lower left. Right-clicking an actor offers **Item Piles QoL: Request Trade** where trading is available. For a converted actor, the GM can also choose **Item Piles QoL: Show To Players** and pick the recipients. Turn off **Use QoL trade controls** to restore the original Item Piles menu actions and show both player-list buttons.
+Open **Configure Settings → Item Piles QoL** and enable **Transfers** and **Enable Request Trade QoL**. Players see **Request Trade QoL** in the lower left. Right-clicking an actor offers **Item Piles QoL: Request Trade** where trading is available. For a converted actor, the GM can also choose **Item Piles QoL: Show To Players** and pick the recipients.
+
+Turn off **Use QoL trade controls** to show both player-list buttons and restore the original Item Piles menu actions. Turn off **Enable Request Trade QoL** to remove the QoL directory, sidebar badges and publication actions while keeping sheet transfers. [Closing Time](closing-time.md) continues to apply to scheduled services.
 
 ![The world setting Use QoL trade controls is enabled.](screenshots/transfers-gm-settings.png)
 

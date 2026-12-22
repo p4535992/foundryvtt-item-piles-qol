@@ -1,4 +1,5 @@
 import { translationKey } from "../../constants.ts";
+import { serviceEnabled } from "../feature-settings.js";
 
 const providers = { banker: "item_piles_bankers", auctioneer: "item_piles_auctioneer" };
 const typePath = "flags.item-piles.data.type";
@@ -57,6 +58,10 @@ export async function transitionService(kind, toQoL) {
   try {
     const source = toQoL ? kind : kind + "-qol";
     const target = toQoL ? kind + "-qol" : kind;
+    if (!serviceEnabled(target)) {
+      ui.notifications.warn(game.i18n.localize(translationKey("Settings.DisabledService")));
+      return false;
+    }
     const escape = foundry.utils.escapeHTML;
     const inactive = !toQoL && !game.modules.get(providers[kind])?.active;
     const title = message("Title", { source, target });
@@ -90,6 +95,7 @@ export async function transitionService(kind, toQoL) {
       },
     });
     if (!id) return false;
+    if (!serviceEnabled(target)) return false;
     const actor = resolveService(id, source);
     // Keep the world actor, prototype and placed tokens consistent in one Foundry batch.
     const operations = planConversion(actor, source, target);

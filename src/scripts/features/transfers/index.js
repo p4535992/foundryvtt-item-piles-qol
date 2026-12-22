@@ -4,10 +4,19 @@ import { registerTransferUI } from "./ui.js";
 import { registerTransferSocket } from "./service.js";
 import { refreshTradeButton, updateTradeButton } from "./trade-button.js";
 import { actorDirectoryMenu, refreshActorBadge, renderPileBadges } from "./actor-directory.js";
+import { registerSwitch } from "../feature-settings.js";
+
+function refreshDirectoryControls() {
+  refreshTradeButton();
+  for (const app of [globalThis.ui?.actors, globalThis.ui?.actors?.popout]) {
+    if (app?.rendered) renderPileBadges(app, app.element);
+  }
+}
 
 export const transfers = {
   /** Register the feature switch and the existing world's transfer preferences at init. */
   registerSettings() {
+    registerSwitch("enableTradeDirectory", { onChange: refreshDirectoryControls });
     game.settings.register(MODULE_ID, "sceneInteractionRange", {
       name: translationKey("Settings.sceneInteractionRange.Name"),
       hint: translationKey("Settings.sceneInteractionRange.Hint"),
@@ -41,7 +50,7 @@ export const transfers = {
         config: true,
         type: typeof value === "boolean" ? Boolean : String,
         default: value,
-        ...(["enableTransfers", "hideStandardTradeButton"].includes(key) ? { onChange: refreshTradeButton } : {}),
+        ...(["enableTransfers", "hideStandardTradeButton"].includes(key) ? { onChange: refreshDirectoryControls } : {}),
       });
     }
     // Foundry builds the Actors directory menu before ready. Its entries evaluate visibility when opened.

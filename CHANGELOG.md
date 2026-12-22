@@ -4,6 +4,9 @@
 
 ### Added
 
+- GMs can disable Request Trade QoL, pile preparation, Banker QoL and Auctioneer QoL separately. Each native service view also has a **Disable QoL view** option.
+- Request Trade QoL shows each scheduled service’s opening status, reason and next verified change. Linked vaults follow their bank. The selected action updates when a service closes or reopens.
+
 - Closing Time adds optional service hours, date exceptions, public calendar events and a GM preview. Select the Foundry world calendar or a supported integration. See the [version and access matrix](wiki/features/closing-time-integrations.md) for limitations on standalone banks and auction houses.
 
 - GMs can prepare an actor as a merchant, Auctioneer QoL house or loot pile from the Actors sidebar or sheet header. Optional stock comes from searchable world and compendium RollTables, with a draw preview and support for Better Rolltables. The GM can publish auction lots with an opening bid and duration.

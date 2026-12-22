@@ -81,16 +81,20 @@ export function evaluate(data: Schedule, p: CalendarProvider, now: Snapshot, eve
   }
 }
 
-// Evaluate only boundaries. Midnight can change the weekday even when no shift starts there.
-/** Project changes from civil midnight over at least seven days, including overnight carry. */
-export function preview(data: Schedule, p: CalendarProvider, first: Snapshot, events?: Events) {
+// Walk the same boundaries for the editor and the player's next opening, including overnight carry.
+function* scheduleDays(
+  data: Schedule,
+  p: CalendarProvider,
+  first: Snapshot,
+  events: Events | undefined,
+  horizon: number,
+) {
   validate(data, p, first, events?.catalog);
-  const horizon = Math.max(7, p.listWeekdays().length);
-  const days = [];
   let previous: Decision | undefined;
   for (let i = 0; i < horizon; i++) {
     const date = p.shiftCivilDays(first.date, i);
     const start = startOf(p, date);
+    if (events && start >= events.span.end) return;
     const end = startOf(p, p.shiftCivilDays(date, 1));
     const day = p.fromInstant(start);
     const times = new Set([start]);
@@ -112,7 +116,25 @@ export function preview(data: Schedule, p: CalendarProvider, first: Snapshot, ev
         entries.push({ moment, decision, changed });
       previous = decision;
     }
-    days.push({ date, entries });
+    yield { date, entries };
   }
-  return days;
+}
+
+/** Project changes from civil midnight over at least seven days, including overnight carry. */
+export function preview(data: Schedule, p: CalendarProvider, first: Snapshot, events?: Events) {
+  return Array.from(scheduleDays(data, p, first, events, Math.max(7, p.listWeekdays().length)));
+}
+
+/** Stop at the next verified change of access, disregarding changes of rule with the same effect. */
+export function nextChange(data: Schedule, p: CalendarProvider, now: Snapshot, events?: Events) {
+  if (data.override !== "auto" || !data.rules.length) return;
+  // After today's only shift has ended, the next one can fall on the same weekday next week.
+  const horizon = Math.max(7, p.listWeekdays().length + 1);
+  for (const day of scheduleDays(data, p, now, events, horizon)) {
+    for (const entry of day.entries) {
+      if (entry.moment.instant <= now.instant) continue;
+      if (entry.decision.status !== "open" && entry.decision.status !== "closed") return;
+      if (entry.changed) return entry;
+    }
+  }
 }

@@ -1,6 +1,17 @@
 {
   "item-piles-qol": {
     "ClosingTime": {
+      "publicEvent": "Evento · {name}",
+      "specialEvent": "Evento speciale",
+      "specialHours": "Orario speciale",
+      "regularHours": "In orario",
+      "outsideHours": "Fuori orario",
+      "eventOnly": "Apertura per evento",
+      "overrideHours": "Eccezione del GM",
+      "opensToday": "Apre alle {time}",
+      "closesToday": "Chiude alle {time}",
+      "opensOn": "Apre il {date} alle {time}",
+      "closesOn": "Chiude il {date} alle {time}",
       "reselect": "Azzera la scelta dei giorni",
       "publicOnly": "Solo eventi pubblici con durata o giornata intera. Le singole repliche richiedono un ID stabile. Selettori disponibili",
       "title": "Closing Time",
@@ -145,7 +156,8 @@
       "Standard": "Item Piles",
       "Enhanced": "QoL",
       "WorldDefault": "Predefinita · {view}",
-      "DefaultHint": "Vista iniziale per tutti. Ogni utente può cambiare vista per la finestra aperta.",
+      "Off": "Disattiva vista QoL",
+      "DefaultHint": "Scegli la vista iniziale. Disattiva la vista QoL per togliere il selettore e i suoi comandi a tutti gli utenti.",
       "Defaults": {
         "merchant": "Vista predefinita dei mercanti",
         "container": "Vista predefinita dei contenitori",
@@ -172,6 +184,23 @@
       "Save": "Applica"
     },
     "Settings": {
+      "DisabledService": "Questo servizio QoL è disattivato nelle impostazioni del mondo.",
+      "enableTradeDirectory": {
+        "Name": "Attiva Richiedi scambio QoL",
+        "Hint": "Mostra il pannello dei giocatori e dei servizi quando Trasferimenti è attivo. Disattivalo per mantenere soltanto i comandi di scambio standard."
+      },
+      "enableBankers": {
+        "Name": "Attiva Banker QoL",
+        "Hint": "Abilita sportelli e gestione delle banche QoL. Ricarica il mondo per applicare la modifica. I caveau e i dati salvati restano invariati."
+      },
+      "enableAuctioneer": {
+        "Name": "Attiva Auctioneer QoL",
+        "Hint": "Abilita case d’aste e archiviazione QoL dopo il ricaricamento. I lotti esistenti conservano la scadenza."
+      },
+      "enablePileBuilder": {
+        "Name": "Attiva preparazione delle pile",
+        "Hint": "Mostra al GM il comando per preparare pile e rifornirle dalle tabelle casuali."
+      },
       "sceneInteractionRange": {
         "Name": "Portata dei token in Richiedi scambio QoL",
         "Hint": "Mostra in grigio i luoghi fuori portata del personaggio scelto. Arms Reach aggiunge il proprio limite quando disponibile. Il GM può aprire tutte le voci.",

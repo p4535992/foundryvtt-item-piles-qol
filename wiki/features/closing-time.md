@@ -14,6 +14,8 @@ The preview shows the draft as enabled, with all matching rules and the next cha
 
 ## Exceptions and other services
 
+Players see the current status on scheduled service cards and in **Actions** in **Request Trade QoL**. The reason distinguishes normal hours, date exceptions, public events and GM overrides. Only a public event label is shown. The next opening or closing is omitted when it falls beyond the verified calendar data or a manual closure takes precedence. [Player guide](closing-time-player.md)
+
 - A bank can default to open with a closed **Specific date**. Its linked vaults follow the same restriction. Independent vaults keep their existing behavior.
 - For a temporary auction house choose closed by default and add an open **Date range**. The end instant is excluded. Lot expiration, archive, payments and winnings retain their original semantics.
 - A container can use a night shift or a public event. When its schedule opens, it retains its physical lock and lid state.
@@ -28,6 +30,6 @@ The editor shows dependencies and connection status. An unavailable source suspe
 
 For a merchant with automatic Item Piles hours, either keep those hours and suspend the saved QoL schedule, or turn off the host automation before enabling QoL. The handoff control preserves saved rules for later use. Enter supported hours manually in Item Piles. A manually closed merchant remains closed. Closing Time does not refresh stock or change prices, currency, notifications or logs.
 
-To suspend a single service clear **Enforce schedule** and save. To suspend everything choose **Off** in the world selector or reset visible QoL preferences. Reopening schedules requires a compatible calendar. A GM must be connected to save shared changes. Review token visibility with the active GM after restoring a disconnected world.
+To suspend a single service clear **Enforce schedule** and save. To suspend everything choose **Off** in the world selector. This hides the editor and status labels and keeps the saved rules. Select a compatible calendar to resume. A GM must be connected to save shared changes. Review token visibility with the active GM after restoring a disconnected world.
 
 [Player guide](closing-time-player.md) · [Integration and verification matrix](closing-time-integrations.md)

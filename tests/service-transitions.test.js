@@ -72,6 +72,21 @@ test("native view defaults belong to the GM and temporary choices belong to one 
   hooks.get("renderApplication")(pinned);
   assert.equal(select.value, "default");
   assert.equal(pinned.element.querySelector("[data-qol-service]"), null);
+  select.value = "qol";
+  select.dispatchEvent(new Event("change"));
+  pinned.element.querySelector("[data-qol-service] button").click();
+  assert.ok(pinned.element.classList.contains(MODULE_ID + "-compact-stock"));
+  for (const entry of settings.values()) assert.ok(Object.hasOwn(entry.choices, "off"));
+  spec.value = "off";
+  spec.onChange();
+  for (const app of apps) {
+    assert.equal(app.element.querySelector("[data-qol-service], [data-qol-view]"), null);
+    assert.equal(app.element.classList.contains(MODULE_ID + "-compact-stock"), false);
+  }
+  spec.value = "qol";
+  spec.onChange();
+  assert.equal(pinned.element.querySelector("select").value, "default");
+  assert.ok(pinned.element.querySelector("[data-qol-service]"));
 });
 
 test("only banks and auction houses have a QoL actor type in the trade directory", () => {

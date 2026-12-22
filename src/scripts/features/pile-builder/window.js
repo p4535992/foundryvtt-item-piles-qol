@@ -3,6 +3,7 @@ import { SvelteApplication } from "../../applications/svelte-application.ts";
 import Builder from "../../applications/components/pile-builder.svelte";
 import { documentSearch } from "../../lib/document-search.js";
 import { applyStock, drawStock, message } from "./stock.js";
+import { enabled, serviceEnabled } from "../feature-settings.js";
 
 const applying = new Set();
 class BuilderWindow extends SvelteApplication {
@@ -22,9 +23,11 @@ class BuilderWindow extends SvelteApplication {
       name: actor.name,
       img: actor.img,
       brt: !!game.modules.get("better-rolltables")?.active,
+      auctioneer: serviceEnabled("auctioneer-qol"),
       catalog: () => documentSearch("RollTable", message("World")),
       draw: (selections) => drawStock(actor, selections),
       apply: async (type, entries) => {
+        if (!enabled("enablePileBuilder") || !serviceEnabled(type)) throw new Error(message("ActorUnavailable"));
         if (applying.has(actor.uuid)) throw new Error(message("Busy"));
         applying.add(actor.uuid);
         try {
@@ -46,6 +49,7 @@ class BuilderWindow extends SvelteApplication {
 }
 
 export function openBuilder(actor) {
+  if (!enabled("enablePileBuilder")) return;
   const id = MODULE_ID + "-builder-" + actor.uuid.replaceAll(".", "-");
   const app = foundry.applications.instances.get(id) ?? new BuilderWindow({ id });
   app.actor = actor;

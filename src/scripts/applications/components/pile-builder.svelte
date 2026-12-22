@@ -13,6 +13,7 @@
             name: string;
             img: string;
             brt: boolean;
+            auctioneer: boolean;
             catalog: () => Promise<Catalog>;
             draw: (selection: { uuid: string; draws: number }[]) => Promise<Preview>;
             apply: (type: string, entries: Stock[]) => Promise<void>;
@@ -160,7 +161,7 @@
         <section>
             <h3>{text("Convert")}</h3>
             <div class="actions">
-                {#each kinds as kind (kind.id)}
+                {#each kinds.filter((kind) => kind.id !== "auctioneer-qol" || $view.auctioneer) as kind (kind.id)}
                     <button
                         type="button"
                         data-kind={kind.id}

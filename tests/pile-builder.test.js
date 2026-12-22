@@ -31,6 +31,21 @@ function setup(t) {
   return { actor, docs, packs, modules, items, api: globalThis.game.itempiles.API };
 }
 
+test("disabled builder or auctioneer cannot convert a pile, stock it or draw new inventory", async (t) => {
+  const { actor, api } = setup(t);
+  const switches = { enablePileBuilder: false, enableAuctioneer: true };
+  globalThis.game.settings = { get: (_id, key) => switches[key] };
+  let writes = 0;
+  api.isValidItemPile = () => false;
+  api.updateItemPile = () => writes++;
+  await assert.rejects(drawStock(actor, []), /ActorUnavailable/);
+  await assert.rejects(applyStock(actor, "merchant", []), /ActorUnavailable/);
+  switches.enablePileBuilder = true;
+  switches.enableAuctioneer = false;
+  await assert.rejects(applyStock(actor, "auctioneer-qol", []), /ActorUnavailable/);
+  assert.equal(writes, 0);
+});
+
 test("native text stock accepts unique normalized names and skips ambiguous or broken references", async (t) => {
   const { actor, docs, packs, items } = setup(t);
   const item = {

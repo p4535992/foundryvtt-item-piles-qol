@@ -1,6 +1,7 @@
 import { translationKey } from "../../constants.ts";
 import { documentSearch } from "../../lib/document-search.js";
 import { editableActor } from "./index.js";
+import { enabled, serviceEnabled } from "../feature-settings.js";
 
 export const message = (key, data = {}) => game.i18n.format(translationKey("Builder." + key), data);
 export const kinds = ["merchant", "auctioneer-qol", "pile"];
@@ -16,7 +17,7 @@ function stockEntry(value) {
 
 /** Stage all results before changing the actor. Reusing the preview never draws a table twice. */
 export async function drawStock(actor, selections) {
-  if (!editableActor(actor)) throw new Error(message("ActorUnavailable"));
+  if (!enabled("enablePileBuilder") || !editableActor(actor)) throw new Error(message("ActorUnavailable"));
   const tables = await Promise.all(
     selections.map(async ({ uuid, draws }) => {
       const table = await foundry.utils.fromUuid(uuid);
@@ -31,6 +32,7 @@ export async function drawStock(actor, selections) {
   const brt = game.modules.get("better-rolltables");
   let items;
   for (const { table, draws } of tables) {
+    if (!enabled("enablePileBuilder")) throw new Error(message("ActorUnavailable"));
     const before = entries.length;
     if (brt?.active) {
       if (typeof brt.api?.retrieveItemsDataFromRollTableResult !== "function")
@@ -72,7 +74,8 @@ export async function drawStock(actor, selections) {
 }
 
 export async function applyStock(actor, type, entries) {
-  if (!editableActor(actor) || !kinds.includes(type)) throw new Error(message("ActorUnavailable"));
+  if (!enabled("enablePileBuilder") || !serviceEnabled(type) || !editableActor(actor) || !kinds.includes(type))
+    throw new Error(message("ActorUnavailable"));
   const api = game.itempiles.API;
   const configured = () => api.isValidItemPile(actor) && api.getActorFlagData(actor).type === type;
   if (!configured()) {

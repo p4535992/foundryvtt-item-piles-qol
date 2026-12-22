@@ -25,6 +25,7 @@ The GM and player walkthroughs were tested in Foundry VTT **14.371** with the **
 
 ## Transfers
 
+- **Service hours.** With [Closing Time](wiki/features/closing-time.md) enabled, the trade directory shows a lock icon, **Open** or **Closed**, the reason and the next known change. Linked vaults follow their bank. Only public calendar entries can supply an event name. Distance and **All scenes** remain visible separately.
 - **Request Trade QoL.** The top **Actions** panel uses the green source and the orange destination. Players choose their source in **Owned inventories** and start as their assigned character. GMs choose theirs in **Act as**. Click one online user or service to select a destination, then use its action or double-click its portrait. To transfer between owned actors, clear any destination, click **Move items**, and choose the other inventory in the transfer window. The GM can restore the standard player-list button and Actor context actions by turning off **Use QoL trade controls**.
 - **Find a service on the map.** Choose **Locate token** or right-click a scene service to center the map and minimize the directory. Right-click a service marked **All scenes** to open it with the green source as its customer. Player reach and visibility apply to scene tiles. [GM instructions](wiki/features/transfers.md#9-find-a-service-token-on-the-scene) · [Player instructions](wiki/features/transfers-player.md#12-locate-a-token-or-open-a-published-shop)
 - **Places.** Standard and QoL services share the same trade panels. Piles and containers appear together under **Loot and containers**. Distant tokens appear grey for players, and token vision follows the chosen character. The GM’s Actors sidebar uses one icon per category. Standard entries are light blue for scene tokens and amber for all scenes. Banks and auction houses with a QoL type use violet for scene tokens and green for all scenes. Switching a window’s view leaves the icon color unchanged. Right-click a service to change its availability. [Sidebar color guide](wiki/features/transfers.md#6-read-the-icons-in-the-actors-sidebar)
@@ -47,7 +48,7 @@ Linked tokens that use the same inventory count once. Unlinked tokens keep their
 
 ## Native service views
 
-In **Configure Settings → Item Piles QoL**, the GM chooses the world’s default view separately for merchants, containers, loot piles and vaults. All four start with **QoL**. In an open window, any user can choose **Item Piles**, **QoL** or **Default** from the title bar. Closing the window discards the temporary choice. Windows following **Default** pick up a GM change immediately.
+In **Configure Settings → Item Piles QoL**, the GM chooses the world’s default view separately for merchants, containers, loot piles and vaults. All four start with **QoL**. In an open window, any user can choose **Item Piles**, **QoL** or **Default** from the title bar. Closing the window discards the temporary choice. Choose **Disable QoL view** to remove the picker and controls for everyone for that type. Closing Time works independently.
 
 Merchants, containers and piles offer a compact list. Vaults can show item names in their grid. The merchant adds **Edit prices** for the GM, and the container adds **Change access**. Item Piles continues to handle stock, prices, locks, permissions and sharing. These actors use their native types and open normally with QoL disabled. Only banks and auction houses have a separate QoL type.
 
@@ -74,21 +75,28 @@ The same actor keeps its inventory, currency, permissions and Item Piles configu
 
 ## World settings
 
-| Setting                       | Default    | Effect                                                                                                                                  |
-| ----------------------------- | ---------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `enableTransfers`             | On         | Enable QoL transfers in this world. Previously accepted offers can still be resumed.                                                    |
-| `closingTimeProvider`         | Off        | Choose one world calendar for scheduled services. [Supported versions and access limits](wiki/features/closing-time-integrations.md)    |
-| `hideStandardTradeButton`     | On         | Hide the native player-list button and replace the standard Item Piles Actor context actions while Transfers is on.                     |
-| `sceneInteractionRange`       | Item Piles | Use the pile’s grid range, add Arms Reach, or turn off the QoL distance check. Native token interactions still enforce their own rules. |
-| `enableSceneLoot`             | Off        | Add selection-based loot tools to the GM token toolbar after reload.                                                                    |
-| `handleSheetDrops`            | On         | Handle ordinary inventory drops on sheets without recognized native moves.                                                              |
-| `bypassConfirmForOwnedActors` | On         | Skip confirmation when moving between two actors you own.                                                                               |
-| `askQuantityOnMove`           | On         | Choose a quantity when moving a stack. Turn off to move the full stack.                                                                 |
-| `autoMergeStacks`             | On         | Merge compatible items during individual QoL transfers.                                                                                 |
-| `enableGmLessTransfers`       | On         | Allow gifts while the GM is offline.                                                                                                    |
-| `excludedItemTypes`           | Empty      | Add comma-separated system item type IDs to the Item Piles exclusions.                                                                  |
-| `showNotifications`           | On         | Show transfer requests and outcomes.                                                                                                    |
-| `showGiveTo`                  | On         | Enable the inventory menu action and its shortcut.                                                                                      |
+Open **Configure Settings → Item Piles QoL** as GM. Disabling a QoL bank or auction house preserves its actor, vault links, lots and expiry dates. Reload the world after changing either setting. The official companion types remain available if their modules are active.
+
+| Setting                                                                              | Default    | Effect                                                                                                                                  |
+| ------------------------------------------------------------------------------------ | ---------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `enableTransfers`                                                                    | On         | Enable QoL transfers in this world. Previously accepted offers can still be resumed.                                                    |
+| `enableTradeDirectory`                                                               | On         | Show Request Trade QoL when Transfers is enabled. Turn off to keep sheet transfers with the standard trade controls.                    |
+| `enableBankers`                                                                      | On         | Enable Banker QoL tellers and bank management.                                                                                          |
+| `enableAuctioneer`                                                                   | On         | Enable Auctioneer QoL houses and archiving.                                                                                             |
+| `enablePileBuilder`                                                                  | On         | Show the GM's pile preparation tools in Actors and sheet headers.                                                                       |
+| `merchantDefaultView`, `containerDefaultView`, `pileDefaultView`, `vaultDefaultView` | QoL        | Choose an initial view or disable the QoL controls separately for each type.                                                            |
+| `closingTimeProvider`                                                                | Off        | Choose one world calendar for scheduled services. [Supported versions and access limits](wiki/features/closing-time-integrations.md)    |
+| `hideStandardTradeButton`                                                            | On         | Hide the native player-list button and replace the standard Item Piles Actor context actions while Request Trade QoL is enabled.        |
+| `sceneInteractionRange`                                                              | Item Piles | Use the pile’s grid range, add Arms Reach, or turn off the QoL distance check. Native token interactions still enforce their own rules. |
+| `enableSceneLoot`                                                                    | Off        | Add selection-based loot tools to the GM token toolbar after reload.                                                                    |
+| `handleSheetDrops`                                                                   | On         | Handle ordinary inventory drops on sheets without recognized native moves.                                                              |
+| `bypassConfirmForOwnedActors`                                                        | On         | Skip confirmation when moving between two actors you own.                                                                               |
+| `askQuantityOnMove`                                                                  | On         | Choose a quantity when moving a stack. Turn off to move the full stack.                                                                 |
+| `autoMergeStacks`                                                                    | On         | Merge compatible items during individual QoL transfers.                                                                                 |
+| `enableGmLessTransfers`                                                              | On         | Allow gifts while the GM is offline.                                                                                                    |
+| `excludedItemTypes`                                                                  | Empty      | Add comma-separated system item type IDs to the Item Piles exclusions.                                                                  |
+| `showNotifications`                                                                  | On         | Show transfer requests and outcomes.                                                                                                    |
+| `showGiveTo`                                                                         | On         | Enable the inventory menu action and its shortcut.                                                                                      |
 
 Open **Configure Settings → Item Piles QoL → Item Piles QoL settings** to toggle debug logging for your client. The module includes its Svelte interface and both English and Italian translations. [Macro API](wiki/api/api.md) · [Runtime and recovery](wiki/runtime.md)
 

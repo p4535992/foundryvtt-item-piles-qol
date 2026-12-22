@@ -2,6 +2,8 @@
 
 The GM can turn an existing actor into a merchant, an Auctioneer QoL house or a loot pile. The actor keeps its inventory and ownership. You can also use the tool on an existing service to add fresh stock. [Player guide](pile-builder-player.md)
 
+To hide the preparation tools, clear **Enable pile preparation** in **Configure Settings → Item Piles QoL**. The auction house option is available only when **Enable Auctioneer QoL** is on.
+
 ### 1. Convert an actor without drawing stock
 
 Right-click the actor in the Actors sidebar and choose **Item Piles QoL: Prepare actor**. The same action is in the actor sheet’s header menu. Check the portrait and name, leave **Draw stock from RollTables** unchecked, and click the desired type. Here **Merchant** turns Harbor Outfitter into a shop immediately.

@@ -1,4 +1,5 @@
 import { notify } from "./dialogs.js";
+import { serviceEnabled } from "../feature-settings.js";
 import { allow, authorizeAction } from "../closing-time/runtime/access.js";
 import { renderDirectoryInterface } from "../pile-windows/open.js";
 
@@ -8,6 +9,7 @@ export async function openDirectoryService(doc, source) {
   const local = doc.documentName === "Token";
   const service = local ? doc.actor : doc;
   const data = api.getActorFlagData(doc);
+  if (!serviceEnabled(data.type)) return notify("Unavailable", true);
   const action = data.type === "banker-qol" && !source && !game.user.character ? "manage" : "visit";
   if (!(await authorizeAction(doc, action)) || !allow(doc, action)) return;
   if (api.isItemPileLootable(doc) && !game.user.isGM && !game.users.activeGM) return notify("LootGM", true);

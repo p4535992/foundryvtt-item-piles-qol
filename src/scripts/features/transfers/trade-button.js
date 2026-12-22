@@ -2,13 +2,14 @@ import { MODULE_ID } from "../../constants.ts";
 import { getSetting } from "../../settings.ts";
 import { reportError } from "../../logger.ts";
 import { label } from "./dialogs.js";
+import { directoryEnabled } from "../feature-settings.js";
 
 /** Add the QoL entry below Item Piles' own button, including after a Players re-render. */
 export function updateTradeButton(_app, element) {
   const list = element?.querySelector?.("#players-active .players-list");
   if (!list) return;
   const native = list.querySelector(".item-piles-player-list-trade-button");
-  const enabled = getSetting("enableTransfers");
+  const enabled = directoryEnabled();
   list.classList.toggle(MODULE_ID + "-hide-native-trade", enabled && getSetting("hideStandardTradeButton"));
   const buttonClass = MODULE_ID + "-request-trade";
   const existing = list.querySelector("." + buttonClass);

@@ -10,6 +10,7 @@ const states = new Map();
 let queued = false;
 let pendingCause;
 let last;
+let lastDay;
 let subscriptions = [];
 function listen(name, callback) {
   subscriptions.push([name, Hooks.on(name, callback)]);
@@ -54,7 +55,9 @@ function refresh(cause) {
     if (cause === "time" && now && last === now.instant) return;
     if (cause === "time") Hooks.callAll(MODULE_ID + ".closingTimeClock");
     last = now?.instant;
-    let dirty = cause !== "time";
+    const day = now && JSON.stringify(now.date);
+    let dirty = cause !== "time" || day !== lastDay;
+    lastDay = day;
     if (cause === "availability") {
       watch();
       scan();
@@ -65,7 +68,13 @@ function refresh(cause) {
     for (const [uuid, actor] of targets) {
       const decision = decisionFor(actor);
       const old = states.get(uuid);
-      if (old?.status !== decision.status || old?.revision !== decision.revision) dirty = true;
+      if (
+        old?.status !== decision.status ||
+        old?.revision !== decision.revision ||
+        old?.winningRuleId !== decision.winningRuleId ||
+        old?.reasonKey !== decision.reasonKey
+      )
+        dirty = true;
       const change = now && transition(uuid, old, decision, now, cause, decision.revision);
       if (change) Hooks.callAll(MODULE_ID + ".closingTimeTransition", change);
       states.set(uuid, decision);

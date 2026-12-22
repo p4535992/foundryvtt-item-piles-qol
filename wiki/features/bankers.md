@@ -2,6 +2,8 @@
 
 Use the bank actor to configure accounts, then manage customer vaults from the GM view. The [player guide](bankers-player.md) covers opening and naming a vault.
 
+To suspend QoL tellers and bank management, clear **Enable Banker QoL** in **Configure Settings → Item Piles QoL** and reload the world. The bank actor and its vault links are preserved. Linked vaults remain Item Piles vaults and continue to follow the bank's [Closing Time](closing-time.md) schedule.
+
 ### 1. Configure the bank actor
 
 Open the actor’s Item Piles configuration, enable Item Piles in **Main Settings**, then open **Other Settings**. Set **Item Pile Type** to **Custom: Banker QoL**. Choose the maximum vaults per user, cost formula, vault folder and dimensions. Click **Config Update**. Harbor Bank allows three vaults and charges zero for a new one.

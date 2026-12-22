@@ -1,16 +1,13 @@
 import { MODULE_ID, translationKey } from "../../constants.ts";
-import { getSetting } from "../../settings.ts";
+import { directoryEnabled, serviceEnabled } from "../feature-settings.js";
 import { directoryPanels, serviceFamily } from "../pile-windows/native-service.js";
 
 const flag = "availableOnAllScenes";
 
 function eligible(actor) {
-  return (
-    actor &&
-    game.actors.get(actor.id) === actor &&
-    game.itempiles?.API?.isValidItemPile(actor) &&
-    directoryPanels.has(serviceFamily(game.itempiles.API.getActorFlagData(actor).type))
-  );
+  if (!actor || game.actors.get(actor.id) !== actor || !game.itempiles?.API?.isValidItemPile(actor)) return false;
+  const type = game.itempiles.API.getActorFlagData(actor).type;
+  return serviceEnabled(type) && directoryPanels.has(serviceFamily(type));
 }
 
 export function published(actor) {
@@ -29,11 +26,11 @@ export function availabilityMenu(options, actorFor) {
       icon: enable ? "fa-solid fa-globe" : "fa-solid fa-map-location-dot",
       visible: (row) => {
         const actor = actorFor(row);
-        return getSetting("enableTransfers") && eligible(actor) && (actor.getFlag(MODULE_ID, flag) === true) !== enable;
+        return directoryEnabled() && eligible(actor) && (actor.getFlag(MODULE_ID, flag) === true) !== enable;
       },
       onClick: (_event, row) => {
         const actor = actorFor(row);
-        if (!game.user.isGM || !getSetting("enableTransfers") || !eligible(actor)) return;
+        if (!game.user.isGM || !directoryEnabled() || !eligible(actor)) return;
         return enable ? actor.setFlag(MODULE_ID, flag, true) : actor.unsetFlag(MODULE_ID, flag);
       },
     });

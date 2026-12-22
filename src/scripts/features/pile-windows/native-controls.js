@@ -48,7 +48,9 @@ function renderControls(app) {
   const content = root?.querySelector?.(".window-content");
   if (!header || !content) return;
   const actor = app.merchant ?? app.actor;
-  const kind = windowKind(app, actor);
+  const detected = windowKind(app, actor);
+  const world = detected && game.settings.get(MODULE_ID, settingKey(detected));
+  const kind = world === "off" ? null : detected;
   renderHours(app, header, actor);
   let select = header.querySelector("[data-qol-view]");
   const previous = root.querySelector("[data-qol-service]");
@@ -68,7 +70,6 @@ function renderControls(app) {
     if (title) title.after(select);
     else header.prepend(select);
   }
-  const world = game.settings.get(MODULE_ID, settingKey(kind));
   select.options[0].text = serviceLabel("WorldDefault", {
     view: serviceLabel(world === "qol" ? "Enhanced" : "Standard"),
   });
@@ -125,7 +126,11 @@ export const nativeViews = {
           return game.user?.isGM === true;
         },
         type: String,
-        choices: { qol: translationKey("NativeService.Enhanced"), standard: translationKey("NativeService.Standard") },
+        choices: {
+          qol: translationKey("NativeService.Enhanced"),
+          standard: translationKey("NativeService.Standard"),
+          off: translationKey("NativeService.Off"),
+        },
         default: "qol",
         onChange: () => {
           for (const app of Object.values(globalThis.ui?.windows ?? {})) {

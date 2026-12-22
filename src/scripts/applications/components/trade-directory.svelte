@@ -10,7 +10,11 @@
         detail?: string;
         localToken?: boolean;
         blocked?: boolean;
+        distant?: boolean;
+        state?: "open" | "closed" | "pending" | "unavailable";
         hours?: string;
+        reason?: string;
+        next?: string;
     };
     type Destination = { kind: "user" | "pile"; id: string; locate?: boolean };
     type FocusActor = { id: string; uuid: string; userId?: string };
@@ -34,6 +38,23 @@
         }>;
     } = $props();
     const text = (key: string) => game.i18n.localize(translationKey("Transfer." + key));
+    const icons = {
+        open: "fa-lock-open",
+        closed: "fa-lock",
+        pending: "fa-hourglass-half",
+        unavailable: "fa-circle-exclamation",
+    };
+    function tileTitle(tile: Tile) {
+        return [
+            tile.hours,
+            tile.reason,
+            tile.next,
+            tile.distant && text("OutOfReach"),
+            !tile.blocked && text(tile.localToken ? "RightClickZoom" : "RightClickOpen"),
+        ]
+            .filter(Boolean)
+            .join(" · ");
+    }
     let source = $state("");
     let target = $state<{ panel: string; id: string }>();
     const filters = $state<Record<string, string>>({});
@@ -172,20 +193,28 @@
     </button>
 {/snippet}
 
+{#snippet availability(tile: Tile)}
+    {#if tile.state && tile.hours}
+        <span class="availability" data-availability={tile.state}>
+            <span class="indicator"><i class={"fa-solid " + icons[tile.state]} aria-hidden="true"></i>{tile.hours}</span
+            >
+            {#if tile.reason}<span class="reason">{tile.reason}</span>{/if}
+            {#if tile.next}<span class="next">{tile.next}</span>{/if}
+        </span>
+    {/if}
+{/snippet}
+
 {#snippet targetTile(panel: string, tile: Tile)}
     <button
         type="button"
         class="tile"
-        class:unreachable={tile.blocked}
+        class:unreachable={tile.distant}
+        class:scheduled={!!tile.state}
         data-kind={panel === "OnlineUsers" ? "user" : "pile"}
         data-id={tile.id}
         aria-pressed={target?.panel === panel && target?.id === tile.id}
         disabled={tile.blocked}
-        title={tile.blocked
-            ? (tile.hours ?? text("OutOfReach"))
-            : panel === "OnlineUsers"
-              ? undefined
-              : text(tile.localToken ? "RightClickZoom" : "RightClickOpen")}
+        title={panel === "OnlineUsers" ? undefined : tileTitle(tile)}
         onclick={(e) => {
             if (e.detail < 2) select(panel, tile);
         }}
@@ -197,11 +226,12 @@
         }}
     >
         {@render portrait(tile)}
-        <span
-            >{tile.name}{#if tile.hours}<small>{tile.hours}</small>{:else if tile.blocked}<small
-                    >{text("DistanceLabel")}</small
-                >{:else if tile.detail}<small>{tile.detail}</small>{/if}</span
-        >
+        <span class="tile-content">
+            <span>{tile.name}</span>
+            {@render availability(tile)}
+            {#if tile.distant}<small>{text("DistanceLabel")}</small>{/if}
+            {#if tile.detail}<small>{tile.detail}</small>{/if}
+        </span>
     </button>
 {/snippet}
 
@@ -245,7 +275,11 @@
         <h3>{text("Actions")}</h3>
         <div class="action-row" aria-live="polite">
             {#if target && destination}
-                <strong>{active ? `${active.name} → ${destination.name}` : destination.name}</strong>
+                <div class="summary">
+                    <strong>{active ? `${active.name} → ${destination.name}` : destination.name}</strong>
+                    {@render availability(destination)}
+                    {#if destination.distant}<small>{text("DistanceLabel")}</small>{/if}
+                </div>
                 <div class="action-buttons">
                     <button
                         type="button"
@@ -460,8 +494,77 @@
         line-height: 1.15;
     }
     .tile.unreachable {
-        filter: grayscale(1);
         color: var(--color-text-secondary);
+    }
+    .tile.unreachable img,
+    .tile.unreachable video {
+        filter: grayscale(1);
+    }
+    .tile.scheduled {
+        display: grid;
+        grid-template-columns: 2rem minmax(0, 1fr);
+        gap: 0.35rem;
+        padding: 0.4rem;
+    }
+    .tile.scheduled:disabled {
+        opacity: 1;
+        filter: none;
+        color: var(--color-text-primary, inherit);
+        cursor: not-allowed;
+    }
+    .tile.scheduled img,
+    .tile.scheduled video {
+        width: 2rem;
+        height: 2rem;
+    }
+    .tile.scheduled .tile-content {
+        display: contents;
+    }
+    .availability {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.3rem 0.45rem;
+        font-size: 0.86em;
+        overflow-wrap: anywhere;
+    }
+    .tile.scheduled .availability,
+    .tile.scheduled small {
+        grid-column: 1/-1;
+        margin: 0;
+    }
+    .summary .availability {
+        margin-top: 0.25rem;
+    }
+    .availability .indicator {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+        border-radius: 0.25rem;
+        padding: 0.2rem 0.36rem;
+        font-weight: 600;
+        background: #584921;
+        color: #fff;
+        line-height: 1.2;
+    }
+    .indicator i {
+        margin: 0;
+    }
+    .availability[data-availability="open"] .indicator {
+        background: #256046;
+    }
+    .availability[data-availability="closed"] .indicator {
+        background: #8c3533;
+    }
+    .availability .next {
+        font-variant-numeric: tabular-nums;
+        font-weight: 600;
+    }
+    .tile .next {
+        flex-basis: 100%;
+    }
+    .tile.scheduled small {
+        opacity: 0.8;
     }
     .tile:focus-visible {
         outline: 2px solid currentColor;

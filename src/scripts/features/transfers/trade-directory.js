@@ -1,5 +1,5 @@
 import { MODULE_ID, translationKey } from "../../constants.ts";
-import { getSetting } from "../../settings.ts";
+import { directoryEnabled, serviceEnabled } from "../feature-settings.js";
 import { reportError } from "../../logger.ts";
 import { SvelteApplication } from "../../applications/svelte-application.ts";
 import TradeDirectory from "../../applications/components/trade-directory.svelte";
@@ -57,7 +57,9 @@ function sceneGroups(source) {
     if (publishedIds.has(token.actor?.uuid)) continue;
     const state = access(token);
     if (!state) continue;
-    const type = serviceFamily(game.itempiles.API.getActorFlagData(token.document).type);
+    const variant = game.itempiles.API.getActorFlagData(token.document).type;
+    if (!serviceEnabled(variant)) continue;
+    const type = serviceFamily(variant);
     const section = sections.get(directoryPanels.get(type));
     if (!section) continue;
     const src = token.document.texture.src;
@@ -74,7 +76,8 @@ function sceneGroups(source) {
           ? label("PileTypes." + type)
           : game.i18n.localize("ITEM-PILES.Types." + type),
       img: src || token.actor.img,
-      ...(state.reachable ? tileStatus(token.document) : { blocked: true }),
+      ...tileStatus(token.document),
+      ...(!state.reachable && { blocked: true, distant: true }),
     });
   }
   for (const section of sections.values()) section.tiles.sort((a, b) => a.name.localeCompare(b.name));
@@ -235,13 +238,13 @@ class TradeDirectoryApplication extends SvelteApplication {
               detail: user.character?.visible ? user.character.name : undefined,
             }))
         : [],
-      refresh: () => (getSetting("enableTransfers") ? this.render() : this.close()),
+      refresh: () => (directoryEnabled() ? this.render() : this.close()),
       canSelect: () => this.canSelect(),
       choose: async (source, event, destination) => {
         if (!this.canSelect()) return;
         this.starting = true;
         try {
-          if (!getSetting("enableTransfers")) return this.close();
+          if (!directoryEnabled()) return this.close();
           if (!destination) {
             const actors = ownedActors();
             if (!actors.some((actor) => actor.uuid === source)) return notify("Changed", true);
@@ -292,7 +295,7 @@ class TradeDirectoryApplication extends SvelteApplication {
 }
 
 export function openTradeDirectory(actor) {
-  if (!getSetting("enableTransfers")) return;
+  if (!directoryEnabled()) return;
   directory ??= new TradeDirectoryApplication();
   if (actor && !directory.canSelect()) return;
   directory.focusActor = actor

@@ -2,6 +2,8 @@
 
 Create a house with its own rules and use its activity log to follow sales. For posting, bidding and claiming items, see the [player guide](auctioneer-player.md).
 
+To suspend QoL auction houses and archiving, clear **Enable Auctioneer QoL** in **Configure Settings → Item Piles QoL** and reload the world. Existing listings keep their expiry dates. Re-enable the feature and reload to use the houses again.
+
 ### 1. Configure the auction house
 
 Enable Item Piles on the house actor. In its Item Piles configuration open **Other Settings**, choose **Custom: Auctioneer QoL**, then set the fee, deposit formula and bid visibility. Use **Closed** to control access. Choose **Config Update** to save.

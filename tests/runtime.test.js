@@ -263,7 +263,7 @@ test("lifecycle exposes the public API and active socket after services are read
       get(namespace, key) {
         if (phase === "init") throw new Error("Settings storage is unavailable during init.");
         reads.push({ namespace, key, phase });
-        return false;
+        return ["enableBankers", "enableAuctioneer"].includes(key);
       },
     },
   };
@@ -299,6 +299,7 @@ test("lifecycle exposes the public API and active socket after services are read
     registered.map((entry) => entry.key),
     [
       "debug",
+      "enableTradeDirectory",
       "sceneInteractionRange",
       "enableTransfers",
       "hideStandardTradeButton",
@@ -312,10 +313,13 @@ test("lifecycle exposes the public API and active socket after services are read
       "showGiveTo",
       "enableSceneLoot",
       "closingTimeProvider",
+      "enableBankers",
+      "enableAuctioneer",
       "merchantDefaultView",
       "containerDefaultView",
       "pileDefaultView",
       "vaultDefaultView",
+      "enablePileBuilder",
     ],
   );
   assert.equal(typeof renderHooks.get("renderSettingsConfig"), "function");
