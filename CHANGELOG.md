@@ -4,6 +4,8 @@
 
 ### Added
 
+- Closing Time adds optional service hours, date exceptions, public calendar events and a GM preview. Select the Foundry world calendar or a supported integration. See the [version and access matrix](wiki/features/closing-time-integrations.md) for limitations on standalone banks and auction houses.
+
 - GMs can prepare an actor as a merchant, Auctioneer QoL house or loot pile from the Actors sidebar or sheet header. Optional stock comes from searchable world and compendium RollTables, with a draw preview and support for Better Rolltables. The GM can publish auction lots with an opening bid and duration.
 
 - Merchants, containers, loot piles and vaults keep their native types. The GM sets a world default per type, and anyone can switch views for one open window. The QoL view offers compact lists, vault item names and GM shortcuts for merchant prices and container access.

@@ -1,4 +1,5 @@
 import { get, writable } from "svelte/store";
+import { serviceAllowed, changeHook } from "../../../closing-time/runtime/legacy.js";
 import { TJSDocument } from "#runtime/svelte/store/fvtt/document";
 import CONSTANTS from "~/constants.js";
 import * as lib from "~/lib.js";
@@ -12,6 +13,7 @@ import Logs from "~/applications/auctioneer/Logs/Logs.svelte";
 const dialogs = foundry.applications.api.DialogV2;
 
 export function createStore(auctioneer, playerActor = null) {
+	const available = (notify = true) => serviceAllowed(auctioneer, CONSTANTS.AUCTIONEER, game.user, notify);
     const store = writable({
 		itemsPerPage: 12,
 		currentPage: 1,
@@ -316,6 +318,7 @@ export function createStore(auctioneer, playerActor = null) {
 	const selectedCategories = writable([]);
 
 	async function bidOnAuction(auction, bidCurrencies) {
+		if (!available()) return false;
 
 		if (!bidCurrencies) return false;
 
@@ -367,6 +370,7 @@ export function createStore(auctioneer, playerActor = null) {
 	}
 
 	async function buyoutAuction(auction) {
+		if (!available()) return false;
 		if (!auction.buyoutPrice) return;
 		const targetActor = get(actorDoc);
 		const buyoutPaymentData = lib.getPriceFromData(auction.buyoutPrice, targetActor);
@@ -441,6 +445,7 @@ export function createStore(auctioneer, playerActor = null) {
 	});
 
 	actorUuid.set(selectedCharacterUuid);
+	const hoursHook = Hooks.on(changeHook, evaluateAccess);
 
 	function updateActorCurrencies() {
 		const doc = get(actorDoc);
@@ -460,7 +465,7 @@ export function createStore(auctioneer, playerActor = null) {
 				const foundSimilarItem = game.itempiles.API.findSimilarItem(doc.items, flags.entryItem.data);
 				data.access = !!foundSimilarItem || game.user.isGM;
 			}
-			data.closed = flags.auctioneerClosed && !game.user.isGM;
+			data.closed = (flags.auctioneerClosed && !game.user.isGM) || !available(false);
 			return data;
 		})
 	}
@@ -471,6 +476,7 @@ export function createStore(auctioneer, playerActor = null) {
 	})
 
 	function unsubscribe() {
+		Hooks.off(changeHook, hoursHook);
 		Hooks.off("updateUser", userHookId);
 		Hooks.off("updateWorldTime", calendarHookId);
 		actorDocUnsubscribe();
@@ -479,6 +485,7 @@ export function createStore(auctioneer, playerActor = null) {
 	}
 
 	async function createAuctions(data) {
+		if (!available()) return false;
 
 		let bidPriceString = lib.turnCurrenciesIntoString(data.bidCurrencies);
 		let bidPriceData = false;
@@ -555,6 +562,7 @@ export function createStore(auctioneer, playerActor = null) {
 		}
 
 		const item = await fromUuid(data.uuid);
+		if (!available()) return false;
 		if (item?.parent && actor) {
 			await lib.removeItems(actor, [{
 				_id: item.id, quantity: data.quantityPerAuction * data.numAuctions
@@ -571,6 +579,7 @@ export function createStore(auctioneer, playerActor = null) {
 	}
 
 	async function claimWonAuctions(auctions) {
+		if (!available()) return false;
 
 		const otherAuctions = auctions.filter(auction => {
 			return auction.user !== game.user && auction.won.user === game.user && !auction.won.claimed
@@ -644,6 +653,7 @@ export function createStore(auctioneer, playerActor = null) {
 	}
 
 	async function claimFailedBids(auctions) {
+		if (!available()) return false;
 
 		const otherAuctions = auctions.filter(auction => {
 			return auction.user !== game.user && auction.won.user !== game.user
@@ -724,6 +734,7 @@ export function createStore(auctioneer, playerActor = null) {
 	}
 
 	async function claimAuctions(auctions) {
+		if (!available()) return false;
 		const failedAuctions = auctions.filter(auction => auction.user === game.user && !auction.claimed && !auction.toMigrate && !auction.won);
 		const successfulAuctions = auctions.filter(auction => auction.user === game.user && !auction.claimed && !auction.toMigrate && auction.won);
 		await claimFailedAuctions(failedAuctions)
@@ -731,6 +742,7 @@ export function createStore(auctioneer, playerActor = null) {
 	}
 
 	async function claimFailedAuctions(auctions) {
+		if (!available()) return false;
 
 		const actor = get(actorDoc);
 
@@ -770,6 +782,7 @@ export function createStore(auctioneer, playerActor = null) {
 	}
 
 	async function claimSuccessfulAuctions(auctions) {
+		if (!available()) return false;
 
 		const successfulAuctions = auctions.filter(auction => auction.user === game.user && !auction.claimed && !auction.toMigrate && auction.won);
 
@@ -830,6 +843,7 @@ export function createStore(auctioneer, playerActor = null) {
 	}
 
 	async function cancelAuctions(auctions) {
+		if (!available()) return false;
 
 		const auctionsToCancel = auctions.filter(auction => auction.user === game.user && !auction.claimed && !auction.toMigrate && !auction.won);
 		if (!auctionsToCancel.length) return false;
@@ -847,7 +861,7 @@ export function createStore(auctioneer, playerActor = null) {
 			yes: { default: true },
 			no: { default: false }
 		});
-		if (!proceed) return;
+		if (!proceed || !available()) return;
 
 		const itemsToCreate = auctionsToCancel.map(auction => {
 			return {
@@ -885,6 +899,7 @@ export function createStore(auctioneer, playerActor = null) {
 	}
 
 	async function relistAuction(auction) {
+		if (!available()) return false;
 		const existingAuctions = lib.getUserAuctions();
 		const indexToRefresh = existingAuctions.findIndex(existingAuction => existingAuction.uuid === auction.uuid);
 		if (indexToRefresh === -1) {
@@ -910,7 +925,7 @@ export function createStore(auctioneer, playerActor = null) {
 						yes: { default: true },
 						no: { default: false }
 					});
-					if (!proceed) return;
+					if (!proceed || !available()) return;
 				} else {
 					return dialogs.prompt({
 						window: { title: "Cannot Relist Failed Auction" },
@@ -937,7 +952,7 @@ export function createStore(auctioneer, playerActor = null) {
 						},
 						no: { default: false }
 					});
-					if (!proceed) return;
+					if (!proceed || !available()) return;
 					if (!ignoreDeposit) {
 						await lib.removeCurrencies(actor, duplicatedAuction.depositPrice);
 					}
@@ -949,7 +964,7 @@ export function createStore(auctioneer, playerActor = null) {
 						yes: { default: true },
 						no: { default: false }
 					});
-					if (!proceed) return;
+					if (!proceed || !available()) return;
 					await lib.removeCurrencies(actor, duplicatedAuction.depositPrice);
 				}
 			}

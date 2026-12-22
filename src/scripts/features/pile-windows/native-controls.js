@@ -2,6 +2,8 @@
 import { editPrices } from "../merchant/index.js";
 import { editAccess } from "../container/index.js";
 import { serviceLabel } from "./native-service.js";
+import { renderHours } from "../closing-time/ui/status.js";
+import { changed } from "../closing-time/runtime/access.js";
 
 const views = {
   merchant: { prefix: "item-pile-merchant-", action: "Prices", edit: editPrices },
@@ -47,6 +49,7 @@ function renderControls(app) {
   if (!header || !content) return;
   const actor = app.merchant ?? app.actor;
   const kind = windowKind(app, actor);
+  renderHours(app, header, actor);
   let select = header.querySelector("[data-qol-view]");
   const previous = root.querySelector("[data-qol-service]");
   if (select && select.dataset.qolView !== kind) {
@@ -133,6 +136,9 @@ export const nativeViews = {
     }
   },
   activate() {
+    Hooks.on(changed, () => {
+      for (const app of Object.values(globalThis.ui?.windows ?? {})) if (app.rendered) renderControls(app);
+    });
     Hooks.on("renderApplication", renderControls);
     Hooks.on("closeApplication", (app) => overrides.delete(app));
     Hooks.on("updateActor", (changed, changes) => {

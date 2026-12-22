@@ -1,4 +1,5 @@
 import BankerSocket from "./sockets.js";
+import {serviceAllowed} from "../closing-time/runtime/legacy.js";
 import CONSTANTS, { getVaultLink } from "./constants.js";
 export function evaluateFormula(formula, data, warn = true) {
 	const rollFormula = Roll.replaceFormulaData(formula, data, { warn });
@@ -12,7 +13,10 @@ export function getVaults({ userId = false, bankerActor = false } = {}) {
 		bankVaults = (bankVaults || game.actors).filter(actor => getVaultLink(actor)?.vaultUserId === userId);
 	}
 	if (bankerActor) {
-		bankVaults = (bankVaults || game.actors).filter(actor => getVaultLink(actor)?.bankerActorId === bankerActor.id)
+		bankVaults = (bankVaults || game.actors).filter(actor => {
+			const link = getVaultLink(actor);
+			return link?.bankerUuid ? link.bankerUuid === bankerActor.uuid : link?.bankerActorId === bankerActor.id;
+		})
 	}
 	return bankVaults;
 }
@@ -74,6 +78,7 @@ export function getVaultFolderPath(bankerActor, user) {
 }
 
 export async function createNewVault(bankerActor, vaultName, playerActor = game.user.character) {
+	if (!serviceAllowed(bankerActor, CONSTANTS.BANKER)) return false;
 
 	if (playerActor && !playerActor.isOwner) return false;
 	const { vaultPrice, canBuy } = getCostOfVault(bankerActor, playerActor);
@@ -91,6 +96,7 @@ export async function createNewVault(bankerActor, vaultName, playerActor = game.
 	}
 
 	const folderId = await BankerSocket.FUNCTIONS.GET_VAULT_FOLDER(bankerActor.uuid);
+	if (!serviceAllowed(bankerActor, CONSTANTS.BANKER)) return false;
 
 	const result = await game.itempiles.API.createItemPile({
 		actor: vaultName,
@@ -103,6 +109,7 @@ export async function createNewVault(bankerActor, vaultName, playerActor = game.
 			[CONSTANTS.VAULT_LINK_FLAG]: {
 				vaultUserId: game.user.id,
 				bankerActorId: bankerActor.id,
+				...(bankerActor.isToken ? { bankerUuid: bankerActor.uuid } : {}),
 			}
 		}
 	});

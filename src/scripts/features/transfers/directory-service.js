@@ -1,4 +1,5 @@
 import { notify } from "./dialogs.js";
+import { allow, authorizeAction } from "../closing-time/runtime/access.js";
 import { renderDirectoryInterface } from "../pile-windows/open.js";
 
 /** Open a service with the directory's source, including Item Piles' checks for a local token interaction. */
@@ -7,6 +8,8 @@ export async function openDirectoryService(doc, source) {
   const local = doc.documentName === "Token";
   const service = local ? doc.actor : doc;
   const data = api.getActorFlagData(doc);
+  const action = data.type === "banker-qol" && !source && !game.user.character ? "manage" : "visit";
+  if (!(await authorizeAction(doc, action)) || !allow(doc, action)) return;
   if (api.isItemPileLootable(doc) && !game.user.isGM && !game.users.activeGM) return notify("LootGM", true);
   if (data.type === "container") {
     if (data.locked && !game.user.isGM) {
@@ -18,7 +21,7 @@ export async function openDirectoryService(doc, source) {
       if (api.isItemPileClosed(doc)) return;
     }
   }
-  if (local && Hooks.call(game.itempiles.hooks.PILE.PRE_CLICK, doc, source) === false) return;
+  if (!allow(doc, action) || (local && Hooks.call(game.itempiles.hooks.PILE.PRE_CLICK, doc, source) === false)) return;
 
   // The standalone teller always charges the assigned character. Existing single-vault accounts
   // can be visited directly with the chosen inventory through the same Item Piles vault interface.

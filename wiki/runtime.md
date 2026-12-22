@@ -19,7 +19,7 @@ Foundry VTT 14 loads `module.js` from the built package. The Svelte template pro
 | `src/scripts/handlebars-helpers.ts`                          | Module-scoped template helper registration during init                                        |
 | `src/scripts/logger.ts`                                      | Module diagnostics and user-facing error reporting                                            |
 | `src/scripts/applications/module-settings.ts`                | `ModuleSettingsApplication`                                                                   |
-| `src/scripts/wrappers.ts`                                    | Optional libWrapper registrations; empty by default                                           |
+| `src/scripts/wrappers.ts`                                    | Shared libWrapper registration helper                                                         |
 | `src/scripts/lib/libwrapper-shim.ts`                         | Attributed, limited libWrapper fallback                                                       |
 | `src/lang/`                                                  | Translation JSON with the manifest ID as the only root key                                    |
 | `src/scripts/applications/svelte-application.ts`             | Native ApplicationV2 host for Svelte components                                               |
@@ -28,7 +28,8 @@ Foundry VTT 14 loads `module.js` from the built package. The Svelte template pro
 | `src/scripts/integrations/index.ts`                          | Required Item Piles host checks and ready event                                               |
 | `src/styles/module.scss`                                     | Styles scoped using injected `$module-id`                                                     |
 | `src/assets/`                                                | Static assets, including the reusable module icon                                             |
-| `src/scripts/features/index.js`                              | Registers Transfers, Scene Loot, Bankers and Auctioneer                                       |
+| `src/scripts/features/index.js`                              | Registers Closing Time, Transfers, Scene Loot, Bankers and Auctioneer                         |
+| `src/scripts/features/closing-time/`                         | Calendar registry, civil date rules, access checks, service editor and token visibility       |
 | `src/scripts/features/transfers/`                            | Ownership checks, sheet actions, quantities, and gift recovery                                |
 | `src/scripts/features/scene-loot/`                           | GM toolbar actions and live checks when collecting or splitting loot                          |
 | `src/scripts/applications/reviews.ts`                        | Svelte reviews in Foundry dialogs                                                             |
@@ -171,6 +172,14 @@ Debug logging defaults to false and applies only to the current client. The modu
 
 The [Svelte guide](svelte.md) describes the two modal reviews and their cleanup. Single-item quantities and gift consent still use native dialogs.
 
+## Closing Time
+
+The GM chooses one calendar in `closingTimeProvider`. At setup QoL registers cancelable Item Piles hooks before the service modules register their render handlers. Activation starts the selected adapter and indexes enabled schedules. Off removes calendar and document subscriptions. The service editor remains accessible from Actors and sheet headers independently of Transfers.
+
+The controller serializes provider changes. A generation and an abort signal invalidate pending work. The GM editor submits versioned schedules through `closingTimeSave` to the active GM. It rechecks sender, target, type and revision before writing `flags.item-piles-qol.closingTime`. Public event reads are shared within the current client and date range. Incomplete results suspend access. The Svelte 4 windows use a synchronous hook to consult the same access checks as the main bundle.
+
+The [verification matrix](features/closing-time-integrations.md) records supported public APIs and the limitations of individual operations. [GM guide](features/closing-time.md) · [Player guide](features/closing-time-player.md)
+
 ## Item transfers
 
 Each feature in the registry registers its settings during Foundry's `init`. Features that depend on the Item Piles API can also register an activation callback at `item-piles-ready`. Transfers owns the sheet controls, inventory operations and recovery queries. Disabling it still allows a previously accepted offer to finish. [Feature registry](../src/scripts/features/index.js) · [Transfers](../src/scripts/features/transfers/index.js)
@@ -208,7 +217,7 @@ The review holds token IDs and their actor UUIDs from the active scene. Confirma
 
 ## Optional libWrapper integration
 
-QoL registers no wrappers by default. Add an intentional definition in `src/scripts/wrappers.ts` only when a feature needs it, and prefer public hooks or extension points when they fit.
+Closing Time registers a MIXED wrapper for `game.itempiles.API.rattleItemPile` when available. It delegates unchanged while off. Item Piles 3.4.0 ignores the return value of its pre-rattle hook. The other access checks use cancellable hooks or QoL actions.
 
 The adapter selects `globalThis.libWrapper` when available. Its attributed fallback supports basic methods and getters/setters through explicit property paths, preserving the wrapped context and result. It does not promise complete libWrapper priorities, conflict handling, or unregistration. Features needing the full library should declare that dependency.
 

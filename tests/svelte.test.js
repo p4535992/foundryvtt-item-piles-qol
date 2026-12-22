@@ -97,6 +97,10 @@ test("the production bundle runs its Svelte interfaces in simulated Foundry wind
       if (!handlers.get(hook).size) handlers.delete(hook);
     },
     callAll: (hook, ...args) => Promise.all(Array.from(handlers.get(hook) ?? [], (fn) => fn(...args))),
+    call: (hook, ...args) => {
+      for (const fn of handlers.get(hook) ?? []) if (fn(...args) === false) return false;
+      return true;
+    },
   });
   install("foundry", { applications: { api: { ApplicationV2, DialogV2: class {} } } });
   install("CONFIG", { queries: {} });
@@ -150,6 +154,7 @@ test("the production bundle runs its Svelte interfaces in simulated Foundry wind
       },
       get: (_id, key) => {
         if (key === "debug") return debug;
+        if (key === "closingTimeProvider") return "off";
         if (key === "excludedItemTypes") return "";
         return true;
       },
@@ -170,6 +175,8 @@ test("the production bundle runs its Svelte interfaces in simulated Foundry wind
   await globalThis.Hooks.callAll("item-piles-ready");
   assert.equal(handlers.has("dropActorSheetData"), true);
   assert.equal(record.api.ready, true);
+  // Closing Time runs first. The host stops dispatch at the first literal false.
+  const renderPile = (actor) => (pileRenderers.some((handler) => handler(actor) === false) ? false : undefined);
   assert.deepEqual([...pileTypes.values()], ["Banker QoL", "Auctioneer QoL"]);
   for (const type of ["banker", "auctioneer", "vault"]) {
     assert.ok(pileRenderers.every((handler) => handler({ getFlag: () => ({ type }) }) === undefined));
@@ -207,7 +214,7 @@ test("the production bundle runs its Svelte interfaces in simulated Foundry wind
         name: "Bank",
         getFlag: () => ({ type: "banker-qol", vaultCostFormula: "0" }),
       };
-      assert.equal(pileRenderers[0](banker), false);
+      assert.equal(renderPile(banker), false);
       const app = await openedWindow("bank-teller-qol-Actor-bank");
       const button = app.content.querySelector("button");
       assert.match(button.textContent, /Open first vault/);
@@ -256,7 +263,7 @@ test("the production bundle runs its Svelte interfaces in simulated Foundry wind
     game.user.character = null;
     const bank = actor("banker-qol", "Bank");
     const worldActorHooks = new Set(handlers.get("updateActor"));
-    assert.equal(pileRenderers[0](bank), false);
+    assert.equal(renderPile(bank), false);
     const management = await openedWindow("bank-management-qol-Actor-Bank");
     assert.match(management.content.textContent, /opened a total of 0 vaults/);
     assert.equal(handlers.has("createActor"), true);
@@ -267,21 +274,34 @@ test("the production bundle runs its Svelte interfaces in simulated Foundry wind
     const house = actor("auctioneer-qol", "House");
     game.user.isGM = false;
     game.user.getFlag = () => undefined;
-    assert.equal(pileRenderers[1](house), false);
+    assert.equal(renderPile(house), false);
     const auction = await openedWindow("auctioneer-qol-Actor-House");
     assert.match(auction.content.textContent, /auctioneer is closed/);
     assert.equal(handlers.has("updateUser"), true);
     auction._tearDown({});
     assert.equal(handlers.has("updateUser"), false);
     game.user.isGM = true;
-    assert.equal(pileRenderers[1](house), false);
+    assert.equal(renderPile(house), false);
     const browse = await openedWindow("auctioneer-qol-Actor-House");
     assert.ok(browse.content.querySelector('input[placeholder="Search..."]'));
     const bids = [...browse.content.querySelectorAll(".tab")].find((tab) => tab.textContent.trim() === "Bids");
     bids.click();
     await setImmediate();
     assert.ok(browse.content.querySelector(".bids"));
+    const change = MODULE_ID + ".closingTimeChanged";
+    const check = MODULE_ID + ".closingTimeCheck";
+    const subscribed = handlers.get(change).size;
+    const deny = globalThis.Hooks.on(check, (actor) => actor !== house);
+    await globalThis.Hooks.callAll(change);
+    await setImmediate();
+    assert.match(browse.content.textContent, /auctioneer is closed/);
+    assert.equal(browse.content.querySelector(".bids"), null);
+    globalThis.Hooks.off(check, deny);
+    await globalThis.Hooks.callAll(change);
+    await setImmediate();
+    assert.ok(browse.content.querySelector(".bids"));
     browse._tearDown({});
+    assert.equal(handlers.get(change)?.size ?? 0, subscribed - 1);
     assert.equal(handlers.has("updateUser"), false);
   });
   await t.test("owned selection validates amounts and submits each direction once", async () => {

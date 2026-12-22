@@ -4,11 +4,12 @@ Item Piles QoL is an independent **quality-of-life add-on** for Foundry VTT 14 b
 
 ## Features
 
-Each feature has a step-by-step guide with screenshots for each role.
+Choose a guide for your role.
 
 | Feature            | GM guide                                                                            | Player guide                                                                          |
 | ------------------ | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
 | **Transfers**      | [Configure trading and move gear between actors](wiki/features/transfers.md)        | [Move gear, request a trade or visit a service](wiki/features/transfers-player.md)    |
+| **Closing Time**   | [Schedule services and preview exceptions](wiki/features/closing-time.md)           | [Check availability](wiki/features/closing-time-player.md)                            |
 | **Scene Loot**     | [Collect loot, invite characters and distribute items](wiki/features/scene-loot.md) | [Share preferences and see who received the loot](wiki/features/scene-loot-player.md) |
 | **Banker QoL**     | [Set up a bank and manage customer vaults](wiki/features/bankers.md)                | [Open, name and revisit your vault](wiki/features/bankers-player.md)                  |
 | **Auctioneer QoL** | [Configure an auction house and inspect its log](wiki/features/auctioneer.md)       | [List an item, bid and collect winnings](wiki/features/auctioneer-player.md)          |
@@ -76,6 +77,7 @@ The same actor keeps its inventory, currency, permissions and Item Piles configu
 | Setting                       | Default    | Effect                                                                                                                                  |
 | ----------------------------- | ---------- | --------------------------------------------------------------------------------------------------------------------------------------- |
 | `enableTransfers`             | On         | Enable QoL transfers in this world. Previously accepted offers can still be resumed.                                                    |
+| `closingTimeProvider`         | Off        | Choose one world calendar for scheduled services. [Supported versions and access limits](wiki/features/closing-time-integrations.md)    |
 | `hideStandardTradeButton`     | On         | Hide the native player-list button and replace the standard Item Piles Actor context actions while Transfers is on.                     |
 | `sceneInteractionRange`       | Item Piles | Use the pile’s grid range, add Arms Reach, or turn off the QoL distance check. Native token interactions still enforce their own rules. |
 | `enableSceneLoot`             | Off        | Add selection-based loot tools to the GM token toolbar after reload.                                                                    |

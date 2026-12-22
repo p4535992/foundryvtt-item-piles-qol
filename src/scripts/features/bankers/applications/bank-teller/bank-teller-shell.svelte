@@ -2,6 +2,8 @@
 
 
   import * as lib from "../../lib.js";
+  import { serviceAllowed, changeHook } from "../../../closing-time/runtime/legacy.js";
+  import { onDestroy } from "svelte";
 
   import { promptVaultName } from "../components/vault-name.js";
   import BankerSocket from "../../sockets.js";
@@ -10,6 +12,11 @@
   export { bankerActor as actor };
   export let closeWindow;
   export let playerActor = game.user.character;
+  const available = (notify = true) => serviceAllowed(bankerActor, "banker-qol", game.user, notify);
+  const hoursHook = Hooks.on(changeHook, () => {
+    if (!available(false)) closeWindow();
+  });
+  onDestroy(() => Hooks.off(changeHook, hoursHook));
 
   const flags = bankerActor.getFlag("item-piles", 'data');
   const maxVaults = flags?.maxVaults ?? 1;
@@ -42,7 +49,7 @@
   }
 
   function openVault(vault) {
-    if (!vault) return;
+    if (!vault || !available()) return;
     game.itempiles.API.renderItemPileInterface(vault.uuid, { inspectingTarget: playerActor });
     closeWindow();
   }
@@ -67,7 +74,7 @@
     try {
       const vault = currentVaults.find(actor => actor.id === selectedVault);
       const result = await promptVaultName("Rename vault", vault.name);
-      if (!result || result === vault.name) return;
+      if (!result || result === vault.name || !available()) return;
       await BankerSocket.FUNCTIONS.RENAME_VAULT(vault, result);
       currentVaults = getCurrentVaults();
     } finally {

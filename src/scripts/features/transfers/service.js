@@ -15,6 +15,11 @@ import {
 } from "./inventory.js";
 import { chooseQuantity, confirmTransfer, label, notify } from "./dialogs.js";
 import { reportError } from "../../logger.ts";
+import { allow } from "../closing-time/runtime/access.js";
+
+function checkAvailability(source, target) {
+  if (!allow(source, "transfer") || !allow(target, "transfer")) throw new Error(label("Changed"));
+}
 
 const channel = `module.${MODULE_ID}`;
 const offers = new Map();
@@ -100,6 +105,7 @@ function accept({ id }, { user }) {
     const pending = item.getFlag(MODULE_ID, "pending");
     if (pending && !sameOffer(offer, pending)) throw new Error(label("Busy"));
     if (!pending && !allowed()) throw new Error(label("Disabled"));
+    if (!pending) checkAvailability(item.parent, target);
     if (!pending && game.users.activeGM && offer.merge) {
       clearTimeout(offers.get(id).timer);
       try {
@@ -237,6 +243,7 @@ async function moveWithItemPiles(item, target, amount) {
 }
 
 async function transferEntries(source, target, entries) {
+  checkAvailability(source, target);
   const result = await game.itempiles.API.transferItems(source, target, entries);
   if (!result || (Array.isArray(result) && !result.length)) throw new Error(label("Changed"));
 }
@@ -308,6 +315,7 @@ async function moveOwned(item, target, amount) {
       throw new Error(label("Changed"));
     if (!getSetting("enableTransfers")) throw new Error(label("Disabled"));
     const merge = getSetting("autoMergeStacks");
+    checkAvailability(item.parent, target);
     if (game.users.activeGM && merge) await moveWithItemPiles(item, target, amount);
     else await writeBatch([creditOperation(item, target, amount, merge), debitOperation(item, amount)]);
   });
@@ -344,6 +352,7 @@ export async function initiateTransfer(item, target) {
     }
     const amount = pending?.amount ?? (await chooseQuantity(item, quantity(item)));
     if (amount == null) return false;
+    if (!pending && (!allow(item.parent, "transfer") || !allow(target, "transfer"))) return false;
     if (!available(item, amount)) {
       notify("Changed", true);
       return false;

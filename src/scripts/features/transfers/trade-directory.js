@@ -9,6 +9,7 @@ import { label, notify } from "./dialogs.js";
 import { sceneAccess } from "./scene-access.js";
 import { published } from "./directory-availability.js";
 import { openDirectoryService } from "./directory-service.js";
+import { allow, tileStatus } from "../closing-time/runtime/access.js";
 import { isPileWindowOpening } from "../pile-windows/open.js";
 import { directoryPanels, serviceFamily } from "../pile-windows/native-service.js";
 
@@ -48,6 +49,7 @@ function sceneGroups(source) {
       name: actor.name,
       img: actor.img,
       detail: label("AllScenes"),
+      ...tileStatus(actor),
     });
     publishedIds.add(actor.uuid);
   }
@@ -72,7 +74,7 @@ function sceneGroups(source) {
           ? label("PileTypes." + type)
           : game.i18n.localize("ITEM-PILES.Types." + type),
       img: src || token.actor.img,
-      blocked: !state.reachable,
+      ...(state.reachable ? tileStatus(token.document) : { blocked: true }),
     });
   }
   for (const section of sections.values()) section.tiles.sort((a, b) => a.name.localeCompare(b.name));
@@ -268,6 +270,7 @@ class TradeDirectoryApplication extends SvelteApplication {
                 canvas.animatePan({ x, y, scale: Math.max(canvas.stage.scale.x, 1.5) }),
               ]);
             }
+            if (!allow(doc)) return;
             return await this.visit(doc, () =>
               interact(token, inspectingTarget, event, (sheet) => {
                 this.visitedSheet = sheet;

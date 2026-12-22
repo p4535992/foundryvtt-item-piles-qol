@@ -1,6 +1,7 @@
 import { MODULE_ID } from "../../constants.ts";
 import CONSTANTS, { getVaultLink } from "./constants.js";
 import { getVaultFolderPath } from "./lib.js";
+import { serviceAllowed } from "../closing-time/runtime/legacy.js";
 
 export default class BankerSocket {
   static folderQueue = Promise.resolve();
@@ -14,7 +15,8 @@ export default class BankerSocket {
     [this.HANDLERS.RENAME_VAULT]: async ({ vaultActorUuid, newName }, { user }) => {
       const vaultActor = await fromUuid(vaultActorUuid);
       const { bankerActorId, vaultUserId: ownerId } = getVaultLink(vaultActor) ?? {};
-      const bank = game.actors.get(bankerActorId);
+      const bankUuid = getVaultLink(vaultActor)?.bankerUuid;
+      const bank = bankUuid ? fromUuidSync(bankUuid) : game.actors.get(bankerActorId);
       if (
         !user ||
         !ownerId ||
@@ -27,6 +29,7 @@ export default class BankerSocket {
       ) {
         throw new Error("Cannot rename this vault.");
       }
+      if (!serviceAllowed(bank, CONSTANTS.BANKER, user)) throw new Error("Cannot rename this vault.");
       await vaultActor.update({ name: newName });
       return newName;
     },
@@ -39,8 +42,21 @@ export default class BankerSocket {
       ) {
         throw new Error("Cannot resolve a vault folder for this banker.");
       }
-      const path = getVaultFolderPath(banker, user);
-      const pending = BankerSocket.folderQueue.then(() => BankerSocket._getOrCreateFolderPath(path));
+      const check = () => {
+        if (
+          !serviceAllowed(banker, CONSTANTS.BANKER, user) ||
+          game.users.activeGM?.id !== game.user.id ||
+          game.users.get(user.id) !== user ||
+          user.active === false ||
+          banker.getFlag("item-piles", "data")?.type !== CONSTANTS.BANKER
+        )
+          throw new Error("Cannot resolve a vault folder for this banker.");
+      };
+      check();
+      const pending = BankerSocket.folderQueue.then(() => {
+        check();
+        return BankerSocket._getOrCreateFolderPath(getVaultFolderPath(banker, user), "Actor", check);
+      });
       BankerSocket.folderQueue = pending.then(
         () => {},
         () => {},
@@ -70,7 +86,7 @@ export default class BankerSocket {
    * @param {string} [type="Actor"]
    * @returns {Promise<Folder|null>}
    */
-  static async _getOrCreateFolderPath(folderNames, type = "Actor") {
+  static async _getOrCreateFolderPath(folderNames, type = "Actor", check = () => {}) {
     let parent = null;
     for (const name of folderNames) {
       const parentId = parent?.id ?? null;
@@ -81,6 +97,7 @@ export default class BankerSocket {
       if (!folder) {
         const folderData = { name, type, sorting: "a" };
         if (parentId) folderData.folder = parentId;
+        check();
         folder = await Folder.create(folderData);
       }
       parent = folder;
@@ -104,6 +121,7 @@ export default class BankerSocket {
       CONFIG.queries[handler] = (data, { user }) => {
         if (!game.user.isGM || game.users.activeGM?.id !== game.user.id) throw new Error("An active GM is required.");
         const sender = game.users.get(typeof user === "string" ? user : user?.id);
+        if (!sender || sender.active === false) throw new Error("An active sender is required.");
         return callback(data, { user: sender });
       };
     }

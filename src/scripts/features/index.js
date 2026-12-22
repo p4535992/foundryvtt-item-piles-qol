@@ -1,10 +1,12 @@
 /** Features shipped in this build. Each owns its settings and entry points. @module */
 import { transfers } from "./transfers/index.js";
 import { sceneLoot } from "./scene-loot/index.js";
+import { closingTime } from "./closing-time/index.ts";
+export { closingTime };
 import { bankers } from "./bankers/module.js";
 import { auctioneer } from "./auctioneer/module.js";
 import { nativeViews } from "./pile-windows/native-controls.js";
 import { pileBuilder } from "./pile-builder/index.js";
 
 /** @type {ReadonlyArray<{registerSettings?(): void, activate?(host: import("../integrations/index.ts").ItemPilesHost): void | Promise<void>}>} */
-export const features = [transfers, sceneLoot, bankers, auctioneer, nativeViews, pileBuilder];
+export const features = [transfers, sceneLoot, closingTime, bankers, auctioneer, nativeViews, pileBuilder];

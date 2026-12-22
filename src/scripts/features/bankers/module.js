@@ -1,4 +1,5 @@
 import CONSTANTS from "./constants.js";
+import { allow } from "../closing-time/runtime/access.js";
 import * as lib from "./lib.js";
 import BankerSocket from "./sockets.js";
 import { directoryVisitor, openPileWindow } from "../pile-windows/open.js";
@@ -11,6 +12,7 @@ function bankTellerRendered(itemPile) {
   if (flags?.type !== CONSTANTS.BANKER) return;
 
   const playerActor = directoryVisitor(bankerActor) ?? game.user.character;
+  if (!allow(bankerActor, playerActor ? "visit" : "manage")) return false;
   if (!playerActor) {
     if (game.user.isGM) {
       openPileWindow("BankManagementApp", { bankerActor });

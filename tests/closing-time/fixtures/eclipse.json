@@ -1,0 +1,10 @@
+{
+  "id": "eclipse-opening",
+  "kind": "event",
+  "effect": "open",
+  "selector": {
+    "kind": "occurrence",
+    "id": "demo-eclipse",
+    "occurrenceKey": "eclipse-03"
+  }
+}

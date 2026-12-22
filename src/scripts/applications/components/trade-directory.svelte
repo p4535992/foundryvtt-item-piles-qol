@@ -1,7 +1,7 @@
 <script lang="ts">
     import { onMount } from "svelte";
     import type { Readable } from "svelte/store";
-    import { translationKey } from "../../constants.ts";
+    import { MODULE_ID, translationKey } from "../../constants.ts";
     type Tile = {
         id: string;
         actorId?: string;
@@ -10,6 +10,7 @@
         detail?: string;
         localToken?: boolean;
         blocked?: boolean;
+        hours?: string;
     };
     type Destination = { kind: "user" | "pile"; id: string; locate?: boolean };
     type FocusActor = { id: string; uuid: string; userId?: string };
@@ -108,6 +109,7 @@
                 });
         }
         const hooks = [
+            MODULE_ID + ".closingTimeChanged",
             "canvasReady",
             "canvasTearDown",
             "visibilityRefresh",
@@ -180,7 +182,7 @@
         aria-pressed={target?.panel === panel && target?.id === tile.id}
         disabled={tile.blocked}
         title={tile.blocked
-            ? text("OutOfReach")
+            ? (tile.hours ?? text("OutOfReach"))
             : panel === "OnlineUsers"
               ? undefined
               : text(tile.localToken ? "RightClickZoom" : "RightClickOpen")}
@@ -196,9 +198,9 @@
     >
         {@render portrait(tile)}
         <span
-            >{tile.name}{#if tile.blocked}<small>{text("DistanceLabel")}</small>{:else if tile.detail}<small
-                    >{tile.detail}</small
-                >{/if}</span
+            >{tile.name}{#if tile.hours}<small>{tile.hours}</small>{:else if tile.blocked}<small
+                    >{text("DistanceLabel")}</small
+                >{:else if tile.detail}<small>{tile.detail}</small>{/if}</span
         >
     </button>
 {/snippet}

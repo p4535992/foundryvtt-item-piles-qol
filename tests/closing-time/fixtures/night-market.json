@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "revision": 4,
+  "enabled": true,
+  "family": "merchant",
+  "binding": { "provider": "calendaria", "calendarKey": "demo-world" },
+  "defaultState": "closed",
+  "override": "auto",
+  "hideTokenWhenClosed": false,
+  "rules": [
+    {
+      "id": "monday",
+      "kind": "weekly",
+      "effect": "open",
+      "weekdayKeys": ["mon"],
+      "windows": [
+        { "start": [9, 0], "end": [12, 0] },
+        { "start": [14, 0], "end": [18, 0] }
+      ]
+    },
+    {
+      "id": "night-market",
+      "kind": "weekly",
+      "effect": "open",
+      "weekdayKeys": ["fri"],
+      "windows": [{ "start": [22, 0], "end": [4, 0] }]
+    },
+    {
+      "id": "annual-fair",
+      "kind": "event",
+      "effect": "open",
+      "selector": { "kind": "series", "id": "demo-fair" }
+    },
+    {
+      "id": "maintenance",
+      "kind": "date",
+      "effect": "closed",
+      "date": { "year": 1492, "monthKey": "m04", "day": 7 },
+      "allDay": true
+    },
+    {
+      "id": "winter-break",
+      "kind": "range",
+      "effect": "closed",
+      "start": {
+        "date": { "year": 1492, "monthKey": "m12", "day": 29 },
+        "clock": { "hour": 16, "minute": 0, "second": 0 }
+      },
+      "end": {
+        "date": { "year": 1493, "monthKey": "m01", "day": 3 },
+        "clock": { "hour": 9, "minute": 0, "second": 0 }
+      }
+    }
+  ]
+}
