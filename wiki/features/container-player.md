@@ -4,7 +4,7 @@ Interact with an accessible container using the character who should receive the
 
 ### 1. Choose a quantity
 
-Choose **QoL** in the title bar to use the extra controls, or **Default** to follow the GM’s preference. Closing the window clears your choice. Check the receiving character shown by Item Piles. **Compact list** makes the item portraits smaller. In the **Cargo Seal** row, enter **2** to take two seals from the stack of four.
+Choose **QoL** near the top of the window to use the extra controls, or **Default** to follow the GM’s preference. Closing the window clears your choice. Check the receiving character shown by Item Piles. **Compact list** makes the item portraits smaller. In the **Cargo Seal** row, enter **2** to take two seals from the stack of four.
 
 ![The player has selected two Cargo Seals in Harbor Supply Chest.](screenshots/container-player-quantity.png)
 

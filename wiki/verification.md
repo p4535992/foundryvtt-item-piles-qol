@@ -14,6 +14,15 @@ Run `npm run check` from a checkout. The production bundle test uses jsdom and s
 
 ## GM and player walkthroughs in Foundry 14.371
 
+### Service hours and feature controls
+
+On 2026-12-22 a GM and a player used the isolated D&D 5e 6.1.2 world at `http://127.0.0.1:31176/game` with Item Piles 3.4.0, its D&D 5e companion 1.2.0, QoL 14.0.0 and Simple Calendar Reborn 2.6.1. The updated screenshots in [the feature guides](README.md#feature-guides) are Chromium window captures from a 1600 × 1080 viewport at 1×. The calendar module's floating window was closed for the captures. The GM checked the schedule editor in both light and dark application themes.
+
+- **Hours.** The merchant preview showed closed at 08:59, open at 09:00 and closed at 18:00. Cancel preserved world time. Saving a bank event advanced the schedule revision. Compare [the selected bank before the festival](features/transfers-player.md#10-visit-a-service-from-another-scene) with [the same bank during the festival](features/closing-time-player.md#2-check-a-selected-service-during-an-event). Editing the public series updated the selected action, bank, vault and auction house without closing the directory. A vault opened from the directory closed when the bank closed.
+- **Directory.** The English and Italian QoL labels were checked at widths of 340, 440, 720 and 1080 pixels. The scope badge preceded the lock, with the reason in parentheses after the opening or closing time. Turning off Request Trade QoL closed the directory and restored standard controls while Transfers stayed enabled. Turning off pile preparation left the schedule editor available. The GM disabled and restored the four native view pickers.
+- **Inventory and services.** Mira sent Rowan a rope and two rations, then retrieved a rope. Selecting Rowan for the merchant visit charged Rowan 5 gp for one Brass Lantern and left Mira’s money unchanged. The GM locked, unlocked and opened Harbor Supply Chest. Taking two of four seals left two. Opening the bank through the directory and selecting the named account opened Harbor Strongbox.
+- **Loot and stock.** The GM collected the Silver Cup into Travel Satchel and split two Trade Goods between Mira and Rowan. The world and compendium draws supplied four ropes and two lanterns to Dockside Cache. Two further native draws produced two auction lots of two lanterns, each listed for one day at 5 gp. Both appeared in the player's auction browser.
+
 ### RollTable stock
 
 In D&D 5e 6.1.2, the GM prepared a world merchant with an empty table selection, then used two **Harbor Supplies** tables with different UUIDs to prepare a loot pile. Two world draws and one compendium draw delivered four ropes and two lanterns. A native text row matched a uniquely named world item despite an accent difference. The player opened the pile from the trade directory and saw the delivered quantities. Preparing an unlinked token from its actor sheet changed only the synthetic actor.

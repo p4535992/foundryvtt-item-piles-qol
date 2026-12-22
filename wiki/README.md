@@ -6,6 +6,7 @@ All project guides live in this wiki/ directory alongside the src/ and build/ di
 
 | Feature         | Game master                                                        | Player                                                                      |
 | --------------- | ------------------------------------------------------------------ | --------------------------------------------------------------------------- |
+| Closing Time    | [Set opening hours and event exceptions](features/closing-time.md) | [Read service hours and reopening times](features/closing-time-player.md)   |
 | Transfers       | [Configure trade and move supplies](features/transfers.md)         | [Trade, move supplies and visit scene tokens](features/transfers-player.md) |
 | Scene Loot      | [Collect piles and distribute loot](features/scene-loot.md)        | [Share preferences and check deliveries](features/scene-loot-player.md)     |
 | Banker QoL      | [Configure a bank and manage customer vaults](features/bankers.md) | [Open, name and revisit a vault](features/bankers-player.md)                |
@@ -16,15 +17,16 @@ All project guides live in this wiki/ directory alongside the src/ and build/ di
 
 ## Developer guides
 
-| Guide                             | What it covers                                                                             |
-| --------------------------------- | ------------------------------------------------------------------------------------------ |
-| [Configuration](configuration.md) | Module metadata, local Foundry configuration, build settings, and project conventions      |
-| [Development](development.md)     | Source and output layout, development builds, linking, the local launcher, and compendiums |
-| [Module API](api/api.md)          | Public methods, readiness, remote calls, and examples for macros and integrations          |
-| [Svelte windows](svelte.md)       | Settings, inventory selection, loot previews, and cleanup                                  |
-| [Runtime](runtime.md)             | Lifecycle, settings, public API, optional wrappers, and Foundry smoke tests                |
-| [Releasing](releasing.md)         | Changelog preparation, exact-tag artifacts, release descriptions, and installation         |
-| [Upstream](upstream.md)           | Checking for changes in the template used to create your module                            |
+| Guide                                                          | What it covers                                                                             |
+| -------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| [Configuration](configuration.md)                              | Module metadata, local Foundry configuration, build settings, and project conventions      |
+| [Development](development.md)                                  | Source and output layout, development builds, linking, the local launcher, and compendiums |
+| [Module API](api/api.md)                                       | Public methods, readiness, remote calls, and examples for macros and integrations          |
+| [Svelte windows](svelte.md)                                    | Settings, inventory selection, loot previews, and cleanup                                  |
+| [Runtime](runtime.md)                                          | Lifecycle, settings, public API, optional wrappers, and Foundry smoke tests                |
+| [Calendar integrations](features/closing-time-integrations.md) | Verified versions, provider capabilities and limits of service access checks               |
+| [Releasing](releasing.md)                                      | Changelog preparation, exact-tag artifacts, release descriptions, and installation         |
+| [Upstream](upstream.md)                                        | Checking for changes in the template used to create your module                            |
 
 See the [project README](../README.md) for installation and usage. For local setup, start with the [development guide](development.md#local-setup) and its [command reference](development.md#development-commands).
 

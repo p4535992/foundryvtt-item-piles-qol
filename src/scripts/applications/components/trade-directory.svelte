@@ -8,6 +8,7 @@
         name: string;
         img?: string;
         detail?: string;
+        allScenes?: boolean;
         localToken?: boolean;
         blocked?: boolean;
         distant?: boolean;
@@ -46,9 +47,9 @@
     };
     function tileTitle(tile: Tile) {
         return [
+            tile.allScenes && text("AllScenes"),
             tile.hours,
-            tile.reason,
-            tile.next,
+            [tile.next, tile.reason && `(${tile.reason})`].filter(Boolean).join(" "),
             tile.distant && text("OutOfReach"),
             !tile.blocked && text(tile.localToken ? "RightClickZoom" : "RightClickOpen"),
         ]
@@ -194,12 +195,22 @@
 {/snippet}
 
 {#snippet availability(tile: Tile)}
-    {#if tile.state && tile.hours}
+    {#if tile.allScenes || (tile.state && tile.hours)}
         <span class="availability" data-availability={tile.state}>
-            <span class="indicator"><i class={"fa-solid " + icons[tile.state]} aria-hidden="true"></i>{tile.hours}</span
-            >
-            {#if tile.reason}<span class="reason">{tile.reason}</span>{/if}
-            {#if tile.next}<span class="next">{tile.next}</span>{/if}
+            {#if tile.allScenes}
+                <span class="scope"><i class="fa-solid fa-globe" aria-hidden="true"></i>{text("AllScenes")}</span>
+            {/if}
+            {#if tile.state && tile.hours}
+                <span class="indicator"
+                    ><i class={"fa-solid " + icons[tile.state]} aria-hidden="true"></i>{tile.hours}</span
+                >
+                {#if tile.next || tile.reason}
+                    <span class="schedule-line">
+                        {#if tile.next}<span class="next">{tile.next}</span>{/if}
+                        {#if tile.reason}<span class="reason">({tile.reason})</span>{/if}
+                    </span>
+                {/if}
+            {/if}
         </span>
     {/if}
 {/snippet}
@@ -439,6 +450,7 @@
     }
     .grid {
         display: grid;
+        grid-auto-rows: max-content;
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 0.35rem;
         align-content: start;
@@ -448,6 +460,10 @@
     }
     .grid p {
         grid-column: 1/-1;
+    }
+    .grid:has(.scheduled) {
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 13.5rem), 1fr));
+        max-height: clamp(8rem, 22vh, 14rem);
     }
     @container (max-width: 14rem) {
         .grid {
@@ -533,10 +549,12 @@
         grid-column: 1/-1;
         margin: 0;
     }
-    .summary .availability {
+    .summary .availability,
+    .tile:not(.scheduled) .availability {
         margin-top: 0.25rem;
     }
-    .availability .indicator {
+    .availability .indicator,
+    .availability .scope {
         display: inline-flex;
         align-items: center;
         gap: 0.3rem;
@@ -547,8 +565,17 @@
         color: #fff;
         line-height: 1.2;
     }
-    .indicator i {
+    .indicator i,
+    .scope i {
         margin: 0;
+    }
+    .availability .scope {
+        background: #355779;
+    }
+    .schedule-line {
+        flex-basis: 100%;
+        min-width: 0;
+        line-height: 1.25;
     }
     .availability[data-availability="open"] .indicator {
         background: #256046;
@@ -559,9 +586,6 @@
     .availability .next {
         font-variant-numeric: tabular-nums;
         font-weight: 600;
-    }
-    .tile .next {
-        flex-basis: 100%;
     }
     .tile.scheduled small {
         opacity: 0.8;

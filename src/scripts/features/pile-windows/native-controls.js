@@ -51,8 +51,9 @@ function renderControls(app) {
   const detected = windowKind(app, actor);
   const world = detected && game.settings.get(MODULE_ID, settingKey(detected));
   const kind = world === "off" ? null : detected;
-  renderHours(app, header, actor);
-  let select = header.querySelector("[data-qol-view]");
+  const hours = renderHours(app, actor);
+  let options = root.querySelector("[data-qol-options]");
+  let select = root.querySelector("[data-qol-view]");
   const previous = root.querySelector("[data-qol-service]");
   if (select && select.dataset.qolView !== kind) {
     select.remove();
@@ -60,15 +61,27 @@ function renderControls(app) {
     overrides.delete(app);
     root.classList.remove(...Object.values(displayClasses));
   }
+  if (hours) {
+    if (!options) {
+      options = document.createElement("div");
+      options.dataset.qolOptions = "";
+      options.className = MODULE_ID + "-window-options";
+      header.after(options);
+    }
+    options.replaceChildren(hours);
+  }
   if (!kind) {
+    if (!hours) options?.remove();
     previous?.remove();
     return;
   }
-  if (!select) {
-    select = viewPicker(app, kind);
+  select ??= viewPicker(app, kind);
+  if (hours) options.prepend(select);
+  else if (!header.contains(select)) {
     const title = header.querySelector(".window-title");
     if (title) title.after(select);
     else header.prepend(select);
+    options?.remove();
   }
   select.options[0].text = serviceLabel("WorldDefault", {
     view: serviceLabel(world === "qol" ? "Enhanced" : "Standard"),

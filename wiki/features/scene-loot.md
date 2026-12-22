@@ -28,7 +28,7 @@ To collect into a selected pile, choose it under **Destination pile**. Choosing 
 
 ### 5. Choose the loot and participants
 
-Select the recipient tokens on the canvas, then click **Distribute scene loot**. You can also select the pile beforehand. The left panel shows the source and its contents. Click portraits on the right to include or exclude characters. Here Mira and Rowan are included and First Mate is left out. Searching a panel keeps your selections. If you start without selected characters, the player-owned characters on the scene start included.
+Select the recipient tokens on the canvas, then click **Distribute scene loot**. You can also select the pile beforehand. The left panel shows the source and its contents. Click portraits on the right to include or exclude characters. Here Mira and Rowan are both included. Searching a panel keeps your selections. If you start without selected characters, the player-owned characters on the scene start included.
 
 ![The GM selects Travel Satchel and includes Mira and Rowan before opening public preferences.](screenshots/scene-loot-split.png)
 

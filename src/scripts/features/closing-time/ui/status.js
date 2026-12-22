@@ -28,8 +28,7 @@ export function registerEditor() {
       controls.push({ action: MODULE_ID + "-hours", label: title, icon, onClick: () => open(app.document) });
   });
 }
-export function renderHours(app, header, doc) {
-  header.querySelector("[data-closing-time]")?.remove();
+export function renderHours(app, doc) {
   if (controller.selected === "off") return;
   const target = resolve(doc);
   if (!target) return;
@@ -38,13 +37,14 @@ export function renderHours(app, header, doc) {
   if (!edit && !hours) return;
   const badge = document.createElement(edit ? "button" : "span");
   badge.dataset.closingTime = "";
-  badge.textContent = hours ?? label("title");
-  badge.title = [hours, reason, next].filter(Boolean).join(" · ");
+  const detail = [next, reason && `(${reason})`].filter(Boolean).join(" ");
+  badge.textContent = [hours ?? label("title"), detail].filter(Boolean).join(" · ");
+  badge.title = badge.textContent;
   if (edit) {
     badge.type = "button";
     badge.title = [label("title"), badge.title].filter(Boolean).join(" · ");
     badge.addEventListener("click", () => open(target.actor));
   }
-  header.append(badge);
   if (blocked && !game.user.isGM) void app.close();
+  return badge;
 }

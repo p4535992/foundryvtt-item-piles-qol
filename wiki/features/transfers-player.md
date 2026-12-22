@@ -62,13 +62,13 @@ Type **Harbor** in the **Banks** search field. The count shows how many banks ma
 
 ### 10. Visit a service from another scene
 
-Entries marked **All scenes** are made available by the GM. Here **Harbor Bank** is selected on a scene with no service tokens. Click **Open bank** in **Actions** to visit it. Selecting the merchant or the auction house changes the action.
+Entries marked **All scenes** are available on any scene during their opening hours. Mira has selected **Harbor Bank**. The bank and its linked vault close at 10:00, when Harbor Exchange opens for the festival. Click **Open bank** in **Actions** to visit the teller. [See the same selection during the festival](closing-time-player.md#2-check-a-selected-service-during-an-event).
 
-![The player has selected Harbor Bank from three published services. The Actions panel offers Open bank.](screenshots/transfers-player-global.png)
+![The player has selected Harbor Bank. Actions shows the 10:00 closing time and an enabled Open bank button.](screenshots/transfers-player-global.png)
 
 ### 11. Read item names in a vault
 
-Open a vault you can access. Choose **QoL** in the title bar, then **Show item names** to display labels on the grid. Pick **Default** to follow the GM’s vault preference again. Closing the vault clears your temporary choice.
+Open a vault you can access. Choose **QoL** near the top of the window, then **Show item names** to display labels on the grid. Pick **Default** to follow the GM’s vault preference again. Closing the vault clears your temporary choice.
 
 ![A player viewing the named items in Harbor Strongbox.](screenshots/transfers-player-vault-view.png)
 

@@ -417,29 +417,31 @@
             </fieldset>
         {/if}
     {/if}
-    <footer>
-        {#if error}<span role="alert">{message(error)}</span>{/if}
-        <button type="button" onclick={$view.cancel}>{label("cancel")}</button>
-        <button
-            type="button"
-            disabled={saving ||
-                draft.schemaVersion !== 1 ||
-                (draft.enabled &&
-                    (!p ||
-                        !!result?.error ||
-                        $view.policy.automatic ||
-                        (remap && !confirmed) ||
-                        (alwaysClosed && !permanent) ||
-                        handoff)) ||
-                (!draft.enabled && !$view.data.enabled)}
-            onclick={save}>{label("save")}</button
-        >
-    </footer>
 </section>
+<footer>
+    {#if error}<span role="alert">{message(error)}</span>{/if}
+    <button type="button" onclick={$view.cancel}>{label("cancel")}</button>
+    <button
+        type="button"
+        disabled={saving ||
+            draft.schemaVersion !== 1 ||
+            (draft.enabled &&
+                (!p ||
+                    !!result?.error ||
+                    $view.policy.automatic ||
+                    (remap && !confirmed) ||
+                    (alwaysClosed && !permanent) ||
+                    handoff)) ||
+            (!draft.enabled && !$view.data.enabled)}
+        onclick={save}>{label("save")}</button
+    >
+</footer>
 
 <style>
     .hours {
         display: flex;
+        flex: 1 1 auto;
+        min-height: 0;
         flex-direction: column;
         gap: 0.65rem;
         overflow: auto;
@@ -485,10 +487,8 @@
     }
     footer {
         justify-content: end;
-        position: sticky;
-        bottom: 0;
-        background: var(--color-cool-5);
-        color: white;
+        flex: 0 0 auto;
+        border-top: 1px solid var(--color-border-light-2);
         padding: 0.55rem;
     }
 </style>

@@ -48,7 +48,7 @@ function sceneGroups(source) {
       actorId: actor.id,
       name: actor.name,
       img: actor.img,
-      detail: label("AllScenes"),
+      allScenes: true,
       ...tileStatus(actor),
     });
     publishedIds.add(actor.uuid);

@@ -4,7 +4,9 @@ Start with a world actor configured as an Item Piles **Container**. The [player 
 
 ### 1. Choose the container view
 
-Open the chest and select **QoL** in its title bar to use **Change access**. Select **Item Piles** for the ordinary window or **Default** to follow the GM’s **Default container view** world setting.
+Open the chest and select **QoL** near the top of the window to use **Change access**. When Closing Time is active, click the hours beside the picker to edit the schedule. Select **Item Piles** for the ordinary window or **Default** to follow the GM’s **Default container view** world setting.
+
+If the picker is missing, check **Configure Settings → Item Piles QoL → Default container view**. Choosing **Disable QoL view** hides the picker and the extra controls. A [Closing Time](closing-time.md) schedule can still restrict visits to an unlocked container.
 
 ![Harbor Supply Chest with the view selector and GM access controls.](screenshots/container-gm-transition.png)
 

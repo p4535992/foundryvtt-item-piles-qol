@@ -4,7 +4,7 @@ Choose the character that should pay and receive the goods. Open an available me
 
 ### 1. Browse the stock
 
-Choose **QoL** in the title bar to use the extra controls, or **Default** to follow the GM’s preference. Closing the window clears your choice. Check the character shown by Item Piles. Choose **Compact list** to reduce the size of item portraits in this window. Click it again for the original size. Find the item you want and choose **Buy** on its row.
+Choose **QoL** near the top of the window to use the extra controls, or **Default** to follow the GM’s preference. Closing the window clears your choice. Check the character shown by Item Piles. Choose **Compact list** to reduce the size of item portraits in this window. Click it again for the original size. Find the item you want and choose **Buy** on its row.
 
 ![The customer browses Brass Lantern and the other items in the compact merchant catalogue.](screenshots/merchant-player-catalogue.png)
 

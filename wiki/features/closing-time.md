@@ -2,15 +2,33 @@
 
 Closing Time is off by default. It controls access to merchants, containers, bank accounts and auctions using one calendar for the world. You can apply different schedules to each service.
 
-## Open a merchant from 09:00 to 18:00
+### 1. Choose the world calendar
 
-1. Enable Item Piles, its system integration and QoL in a Foundry 14 test world. Leave all external calendar modules disabled.
-2. In **Configure Settings → Item Piles QoL → Closing Time · Active calendar**, select **Native Foundry calendar** and save.
-3. Right-click a merchant in Actors and choose **Closing Time**, or use the clock in its sheet header. The editor works with Transfers disabled. Check the displayed UUID. Linked tokens share the world actor. A synthetic actor can inherit the base schedule or save a local override.
-4. Select **Enforce schedule**, **Closed** as the default and **Follow rules**. Add **Weekly shifts**, leave all days checked and enter 09:00 and 18:00. Add a second shift for a lunch break. The opening minute is included. Closing at 18:00 excludes 18:00 itself.
-5. Check the preview and use **Simulate date and time** to compare 08:59, 09:00 and 18:00. Select **Save**. Simulation and **Cancel** leave the clock and schedule untouched. A stale revision requires reopening the editor.
+Enable Item Piles, its system integration and QoL. Open **Configure Settings → Item Piles QoL → Closing Time · Active calendar**. Select **Native Foundry calendar** to use the world clock without any additional modules. For the public festival example below, enable **Simple Calendar Reborn** and select it here. Save and reopen settings to check the connected calendar, date and supported rules.
+
+![Closing Time connected to Simple Calendar Reborn 2.6.1, with the current date and the available rule types.](screenshots/closing-time-gm-calendar.png)
+
+### 2. Open Harbor Forge from 09:00 to 18:00
+
+Right-click the merchant in Actors and choose **Closing Time**, or use the clock in its sheet header. The editor works with Transfers disabled. Check the displayed UUID. Linked tokens share the world actor. A synthetic actor can inherit the base schedule or save a local override.
+
+Select **Enforce schedule**, **Closed** as the default and **Follow rules**. Add **Weekly shifts** with the **Open** effect. Leave all days checked and enter 09:00 and 18:00. For a lunch break, set the first shift to end at noon and add an afternoon shift.
+
+![Harbor Forge opens every day from 09:00 to 18:00. The preview shows the next change.](screenshots/closing-time-gm-hours.png)
+
+### 3. Check both ends of a shift
+
+Select **Simulate date and time**. With seconds set to zero, try 08:59, 09:00 and 18:00. The shop is closed, then open, then closed again. Choose **Use current time** to return to the world clock. Select **Save** to apply the schedule. Simulation and **Cancel** leave the clock and schedule untouched. A stale revision requires reopening the editor.
+
+![At 08:59 the shop is closed and the next change is 09:00. The weekly preview lists each opening and closing.](screenshots/closing-time-gm-preview.png)
 
 The preview shows the draft as enabled, with all matching rules and the next change within the displayed period. A weekday shift belongs to its start day. A Friday 22:00–04:00 shift covers Saturday 03:59. An explicit Saturday closure can interrupt it at midnight.
+
+### 4. Close a bank during a public event
+
+Create a public festival with a start and end time in Simple Calendar Reborn. Open **Closing Time** for Harbor Bank, enable its schedule and set the default to **Open**. Add an **Event**, choose the **Closed** effect and select the festival series. Check the end time in the preview and save. In this example the teller and its linked vault reopen at 17:00. To open an auction house only during that festival, reverse the default and the effect on the house.
+
+![Harbor Bank defaults to open. The Harbor Festival series closes the bank until 17:00.](screenshots/closing-time-gm-event.png)
 
 ## Exceptions and other services
 

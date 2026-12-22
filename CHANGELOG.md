@@ -22,6 +22,8 @@
 
 ### Changed
 
+- Published services show a blue **All scenes** badge before **Open** or **Closed**. The next opening or closing time is followed by the reason in parentheses. Scheduled windows show the view picker beside the hours below the title. The Closing Time editor keeps Save and Cancel visible in both themes.
+
 - Select a scene service and choose **Locate token** or right-click its tile to find it on the map. Right-click a published service to open it. The trade directory labels out-of-reach services and shows the number of matches while searching a panel. Trade invitations, merchant purchases, vault visits and QoL bank and auction transactions use the character selected in the directory.
 
 - The GM’s Actors sidebar uses one Font Awesome icon per category and colors for scene or world availability, with two additional colors for QoL banks and auction houses. Merchants, banks, auction houses, piles, containers and vaults can be published from the sidebar. Both variants share their trade panel.

@@ -8,15 +8,15 @@ Open **Configure Settings → Item Piles QoL** and enable **Transfers** and **En
 
 Turn off **Use QoL trade controls** to show both player-list buttons and restore the original Item Piles menu actions. Turn off **Enable Request Trade QoL** to remove the QoL directory, sidebar badges and publication actions while keeping sheet transfers. [Closing Time](closing-time.md) continues to apply to scheduled services.
 
-![The world setting Use QoL trade controls is enabled.](screenshots/transfers-gm-settings.png)
+![The GM has enabled Request Trade QoL, Transfers and Use QoL trade controls.](screenshots/transfers-gm-settings.png)
 
 **Scene token reach in Request Trade QoL** defaults to **Item Piles**, which measures the gap between the character and service tokens in grid spaces. Choose **Item Piles + Arms Reach** to apply its range and elevation rules as well. Install the Arms Reach build with `api.canReachToken` for a silent preview. Without Arms Reach, the directory uses Item Piles. Older Arms Reach builds can still check the click. **Disable the directory distance check** turns off the player preview. Native token opening rules still apply. The GM can use all scene entries.
 
 ### 2. Choose an inventory or scene token
 
-Click **Request Trade QoL** below the player list. In **Act as**, click **Mira Ashford** to give her the green source border. Type **Harbor** under **Banks**. The count shows **1 of 2**. Press **Escape** in the field to show both banks again. Each panel keeps its own search.
+Click **Request Trade QoL** below the player list. Type **Mira** in **Act as** and click **Mira Ashford** to give her the green source border. Searching for **Harbor** under **Loot and containers** narrows that panel to one result. Press **Escape** in the field to restore that list. Each panel keeps its own search.
 
-Select **Harbor Bank** to give it the orange destination border. In **Actions**, choose **Open bank** to visit as Mira or **Locate token** to find the bank on the map. Double-clicking the portrait also opens the bank. The GM can locate hidden tokens such as **Private Warehouse**.
+Select **Harbor Bank** to give it the orange destination border. The blue **All scenes** badge comes first, followed by **Open**. **Actions** shows that the bank closes at 10:00. Choose **Open bank** to visit as Mira or double-click the portrait. For a service tied to a scene token, **Locate token** finds it on the map.
 
 To transfer items between actors, clear the selected destination with the **×** in **Actions**, click **Move items**, and choose **Rowan Vale** as the **Right inventory**.
 

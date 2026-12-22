@@ -16,6 +16,6 @@ Dockside Cache holds two harbor lanterns and four mooring ropes. Enter the quant
 
 ### 3. Find a published auction lot
 
-Open **Harbor Exchange** under **Auction houses**. In **Browse**, select **Harbor Lantern** to inspect the lot. The GM’s opening bid covers the four lanterns together. Follow the auction guide to bid and collect a winning lot. [Player auction guide](auctioneer-player.md)
+Open **Harbor Exchange** under **Auction houses**. In **Browse**, select **Harbor Lantern** to inspect a lot. This draw produced two lots of two lanterns. Each lot has its own opening bid of 5 gp. [Bid and collect a winning lot](auctioneer-player.md).
 
-![The player sees the Harbor Lantern listing at Harbor Exchange.](screenshots/builder-player-auction.png)
+![The player sees two Harbor Lantern lots of two lanterns each at Harbor Exchange.](screenshots/builder-player-auction.png)
