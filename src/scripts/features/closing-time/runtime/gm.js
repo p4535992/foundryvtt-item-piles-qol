@@ -1,6 +1,6 @@
 import { moduleSocket } from "../../../socket/module-socket.ts";
 import { MODULE_ID } from "../../../constants.ts";
-import { editableActor } from "../../pile-builder/index.js";
+import { editableActor } from "../../common/documents.js";
 import { validate } from "../core/rules.ts";
 import { resolve, scheduleOf, merchantPolicy } from "../targets/resolve.js";
 import { controller } from "./access.js";

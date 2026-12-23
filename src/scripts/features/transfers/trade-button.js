@@ -2,7 +2,7 @@ import { MODULE_ID } from "../../constants.ts";
 import { getSetting } from "../../settings.ts";
 import { reportError } from "../../logger.ts";
 import { label } from "./dialogs.js";
-import { directoryEnabled } from "../feature-settings.js";
+import { directoryEnabled } from "../common/feature-settings.js";
 
 /** Add the QoL entry below Item Piles' own button, including after a Players re-render. */
 export function updateTradeButton(_app, element) {

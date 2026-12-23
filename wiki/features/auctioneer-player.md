@@ -20,11 +20,15 @@ Choose **Browse**. Locate the item and check its seller and prices. Rowan’s la
 
 Select another seller’s listing. Enter your amount beside the appropriate coin and choose **Bid**. Rowan raises his bid on **Harbor Longsword** from 65 gp to 70 gp. The additional charge is 5 gp.
 
+Further raises also deduct only the difference. Buying out the same listing for 90 gp after bidding 70 gp costs another 20 gp. A reserve is met when the highest bid equals or exceeds it.
+
 ![Rowan enters 70 in the gold field on the expanded Harbor Longsword listing.](screenshots/auctioneer-player-bid.png)
 
 ### 4. Check your bid
 
 Choose **Bids** and find the item. **Status** shows whether you hold the highest bid, and **Current Bid** shows its amount.
+
+If another player wins or buys the item, the seller cancels, or the reserve is missed, select your lost bid and choose **Collect currency**. **Collect all** returns all outstanding refunds to the selected inventory. Each listing refunds only the last amount held.
 
 ![The player’s Bids tab lists Harbor Longsword at 70 gp with Highest Bid status.](screenshots/auctioneer-player-bids.png)
 

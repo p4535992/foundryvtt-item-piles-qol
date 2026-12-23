@@ -8,6 +8,8 @@ Your vault is a standard Item Piles vault. Its inventory and access permissions 
 
 Read the offer for your first vault. Harbor Bank greets Mira Ashford and offers a free vault, so the button reads **Open first vault**. A bank that charges for the vault offers **Purchase first vault**.
 
+The GM checks your selected character, the quoted price and the remaining slots before charging. If the price or availability changes, reopen the teller to see the current offer. If a payment remains unresolved after a disconnect, ask the GM to inspect the account and balance before retrying.
+
 ![The teller welcomes Mira and offers to open her first vault for free.](screenshots/banker-teller.png)
 
 ### 2. Name your vault

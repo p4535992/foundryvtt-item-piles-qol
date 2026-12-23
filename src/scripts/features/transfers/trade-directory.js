@@ -1,5 +1,5 @@
 import { MODULE_ID, translationKey } from "../../constants.ts";
-import { directoryEnabled, serviceEnabled } from "../feature-settings.js";
+import { directoryEnabled, serviceEnabled } from "../common/feature-settings.js";
 import { reportError } from "../../logger.ts";
 import { SvelteApplication } from "../../applications/svelte-application.ts";
 import TradeDirectory from "../../applications/components/trade-directory.svelte";
@@ -11,7 +11,7 @@ import { published } from "./directory-availability.js";
 import { openDirectoryService } from "./directory-service.js";
 import { allow, tileStatus } from "../closing-time/runtime/access.js";
 import { isPileWindowOpening } from "../pile-windows/open.js";
-import { directoryPanels, serviceFamily } from "../pile-windows/native-service.js";
+import { directoryPanels, serviceFamily } from "../common/native-service.js";
 
 // Keep Item Piles' own actor picker and decision buttons connected to the native trade.
 function showParticipant(app, user, caption) {

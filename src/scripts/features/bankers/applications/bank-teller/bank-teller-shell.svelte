@@ -2,7 +2,8 @@
 
 
   import * as lib from "../../lib.js";
-  import { serviceAllowed, changeHook } from "../../../closing-time/runtime/legacy.js";
+  import { MODULE_ID } from "../../../../constants.ts";
+  import { serviceAllowed, changeHook } from "../../../common/service-access.js";
   import { onDestroy } from "svelte";
 
   import { promptVaultName } from "../components/vault-name.js";
@@ -43,6 +44,8 @@
       } else {
         openVault(currentVaults.find(actor => actor.id === selectedVault));
       }
+    } catch (error) {
+      ui.notifications.error(error.message);
     } finally {
       hasButtonBeenPressed = false;
     }
@@ -63,8 +66,10 @@
     const vault = await lib.createNewVault(
       bankerActor,
       result,
-      playerActor
+        playerActor,
+        vaultPrice
     );
+    if (!vault) return ui.notifications.warn(game.i18n.localize(MODULE_ID + ".Payments.Changed"));
     return openVault(vault);
   }
 

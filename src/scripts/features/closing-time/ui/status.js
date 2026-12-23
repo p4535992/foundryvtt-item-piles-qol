@@ -1,8 +1,8 @@
 import { MODULE_ID, translationKey } from "../../../constants.ts";
-import { editableActor } from "../../pile-builder/index.js";
+import { editableActor } from "../../common/documents.js";
 import { resolve } from "../targets/resolve.js";
 import { tileStatus, label, controller } from "../runtime/access.js";
-import { serviceEnabled } from "../../feature-settings.js";
+import { serviceEnabled } from "../../common/feature-settings.js";
 
 const canEdit = (actor) => {
   if (controller.selected === "off" || !editableActor(actor)) return false;

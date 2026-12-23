@@ -1,5 +1,5 @@
 import { allow, controller } from "../runtime/access.js";
-import { checkHook } from "../runtime/legacy.js";
+import { checkHook } from "../../common/service-access.js";
 import { resolve, actorOf } from "./resolve.js";
 import { registerWrapper } from "../../../wrappers.ts";
 

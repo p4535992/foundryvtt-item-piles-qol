@@ -1,6 +1,7 @@
 /** Item Piles inventory rules and Foundry document operations. @module */
 import { MODULE_ID } from "../../constants.ts";
 import { getSetting } from "../../settings.ts";
+import { quantity } from "../common/documents.js";
 
 /** Resolve a world or synthetic token document synchronously for cancellable drop hooks. */
 export function resolveDocument(uuid) {
@@ -33,14 +34,6 @@ export function canTransfer(item, target) {
     !game.itempiles.API.isValidItemPile(item.parent) &&
     !game.itempiles.API.isValidItemPile(target)
   );
-}
-
-/** Read the configured quantity, treating items without that field as individual items. */
-export function quantity(item) {
-  const api = game.itempiles.API;
-  const path = api.ITEM_QUANTITY_ATTRIBUTE;
-  if (!path || !foundry.utils.hasProperty(item, path)) return 1;
-  return api.getItemQuantity(item);
 }
 
 /** Require a positive whole number that the source can supply. */

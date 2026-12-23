@@ -1,4 +1,4 @@
-import { serviceLabel } from "../pile-windows/native-service.js";
+import { serviceLabel } from "../common/native-service.js";
 
 export async function editPrices(actor, stillActive) {
   const api = game.itempiles.API;

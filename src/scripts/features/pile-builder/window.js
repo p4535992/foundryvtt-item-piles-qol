@@ -3,7 +3,7 @@ import { SvelteApplication } from "../../applications/svelte-application.ts";
 import Builder from "../../applications/components/pile-builder.svelte";
 import { documentSearch } from "../../lib/document-search.js";
 import { applyStock, drawStock, message } from "./stock.js";
-import { enabled, serviceEnabled } from "../feature-settings.js";
+import { enabled, serviceEnabled } from "../common/feature-settings.js";
 
 const applying = new Set();
 class BuilderWindow extends SvelteApplication {

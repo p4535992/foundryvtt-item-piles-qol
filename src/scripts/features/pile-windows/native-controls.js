@@ -1,7 +1,7 @@
 ﻿import { MODULE_ID, translationKey } from "../../constants.ts";
 import { editPrices } from "../merchant/index.js";
 import { editAccess } from "../container/index.js";
-import { serviceLabel } from "./native-service.js";
+import { serviceLabel } from "../common/native-service.js";
 import { renderHours } from "../closing-time/ui/status.js";
 import { changed } from "../closing-time/runtime/access.js";
 

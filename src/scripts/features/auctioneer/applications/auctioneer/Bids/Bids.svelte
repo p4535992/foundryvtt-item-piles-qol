@@ -1,6 +1,7 @@
 <script>
 
 	import { getContext } from "svelte";
+	import { refundable } from "~/settlement.js";
 	import { VirtualScroll } from "svelte-virtual-scroll-list";
 	import SortByTabs from "~/applications/auctioneer/Components/SortByTabs.svelte";
 	import BidItem from "~/applications/auctioneer/Bids/BidItem.svelte";
@@ -13,14 +14,7 @@
 		const sortAlg = tab.sortByColumns[tab.sortBy].sort;
 		sortedBids = $store.auctionData.auctions
 			.filter(auction => {
-				return auction.highestOwnedBid
-					&& (
-						auction.cancelled
-						||
-						!auction.expired
-						||
-						(auction.expired && auction.won.user !== game.user && !auction.highestOwnedBid?.claimed)
-					);
+				return refundable(auction) || (auction.highestOwnedBid && !auction.expired && !auction.cancelled && !auction.won);
 			})
 			.map(auction => auction.highestOwnedBid)
 			.sort((a, b) => {

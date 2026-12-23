@@ -4,7 +4,7 @@ import { registerTransferUI } from "./ui.js";
 import { registerTransferSocket } from "./service.js";
 import { refreshTradeButton, updateTradeButton } from "./trade-button.js";
 import { actorDirectoryMenu, refreshActorBadge, renderPileBadges } from "./actor-directory.js";
-import { registerSwitch } from "../feature-settings.js";
+import { registerSwitch } from "../common/feature-settings.js";
 
 function refreshDirectoryControls() {
   refreshTradeButton();

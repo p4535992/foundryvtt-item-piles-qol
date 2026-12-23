@@ -1,17 +1,23 @@
 import { MODULE_ID } from "../../constants.ts";
 import CONSTANTS, { getVaultLink } from "./constants.js";
 import { getVaultFolderPath } from "./lib.js";
-import { serviceAllowed } from "../closing-time/runtime/legacy.js";
+import { serviceAllowed } from "../common/service-access.js";
+
+import { registerGMRequest, requestGM, serialQueue } from "../common/gm-requests.js";
+import { purchaseVault } from "./purchase.js";
 
 export default class BankerSocket {
-  static folderQueue = Promise.resolve();
+  static folderQueue = serialQueue();
 
   static HANDLERS = {
+    PURCHASE: `${MODULE_ID}.bankers.purchase`,
     RENAME_VAULT: `${MODULE_ID}.bankers.renameVault`,
     GET_VAULT_FOLDER: `${MODULE_ID}.bankers.getVaultFolder`,
   };
 
   static BINDINGS = {
+    [this.HANDLERS.PURCHASE]: (data, { user }) =>
+      purchaseVault(data, user, () => BankerSocket.BINDINGS[BankerSocket.HANDLERS.GET_VAULT_FOLDER](data, { user })),
     [this.HANDLERS.RENAME_VAULT]: async ({ vaultActorUuid, newName }, { user }) => {
       const vaultActor = await fromUuid(vaultActorUuid);
       const { bankerActorId, vaultUserId: ownerId } = getVaultLink(vaultActor) ?? {};
@@ -53,28 +59,20 @@ export default class BankerSocket {
           throw new Error("Cannot resolve a vault folder for this banker.");
       };
       check();
-      const pending = BankerSocket.folderQueue.then(() => {
+      const folder = await BankerSocket.folderQueue(() => {
         check();
         return BankerSocket._getOrCreateFolderPath(getVaultFolderPath(banker, user), "Actor", check);
       });
-      BankerSocket.folderQueue = pending.then(
-        () => {},
-        () => {},
-      );
-      const folder = await pending;
       return folder?.id ?? null;
     },
   };
 
   static FUNCTIONS = {
     RENAME_VAULT: (vaultActor, newName) => {
-      return BankerSocket._executeAsGM(BankerSocket.HANDLERS.RENAME_VAULT, {
+      return requestGM(BankerSocket.HANDLERS.RENAME_VAULT, {
         vaultActorUuid: vaultActor.uuid,
         newName,
       });
-    },
-    GET_VAULT_FOLDER: (bankerActorUuid) => {
-      return BankerSocket._executeAsGM(BankerSocket.HANDLERS.GET_VAULT_FOLDER, { bankerActorUuid });
     },
   };
 
@@ -105,25 +103,7 @@ export default class BankerSocket {
     return parent;
   }
 
-  static _executeAsGM(handler, queryData) {
-    const gm = game.users.activeGM;
-    if (!gm) {
-      return Promise.reject(new Error(`No active GM available to handle ${handler}`));
-    }
-    if (gm === game.user) {
-      return CONFIG.queries[handler](queryData, { user: game.user });
-    }
-    return gm.query(handler, queryData);
-  }
-
   static initialize() {
-    for (const [handler, callback] of Object.entries(this.BINDINGS)) {
-      CONFIG.queries[handler] = (data, { user }) => {
-        if (!game.user.isGM || game.users.activeGM?.id !== game.user.id) throw new Error("An active GM is required.");
-        const sender = game.users.get(typeof user === "string" ? user : user?.id);
-        if (!sender || sender.active === false) throw new Error("An active sender is required.");
-        return callback(data, { user: sender });
-      };
-    }
+    for (const [handler, callback] of Object.entries(this.BINDINGS)) registerGMRequest(handler, callback);
   }
 }

@@ -1,5 +1,11 @@
 {
   "item-piles-qol": {
+    "Payments": {
+      "Inspect": "Un’operazione è rimasta in sospeso. Chiedi al GM di controllare l’inventario e la ricevuta prima di riprovare.",
+      "Changed": "L’operazione non è più disponibile. Controlla il servizio e il saldo.",
+      "Bid": "Controlla l’offerta attuale, il rilancio minimo e il prezzo di acquisto immediato.",
+      "Funds": "Pagamento non riuscito. Controlla il saldo."
+    },
     "ClosingTime": {
       "publicEvent": "Evento · {name}",
       "specialEvent": "Evento speciale",

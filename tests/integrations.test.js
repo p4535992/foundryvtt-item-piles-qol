@@ -5,6 +5,8 @@ import { createNewVault, getVaults, vaultItemRightClicked } from "../src/scripts
 import BankerSocket from "../src/scripts/features/bankers/sockets.js";
 import {
   formatAuctionPrice,
+  dateNumberToRelativeString,
+  getAuctioneerData,
   getUserAuctions,
   getUserBids,
   getUserBuyouts,
@@ -68,6 +70,358 @@ test("auction logs show the price of each denomination independently of the wall
     { abbreviation: "{#}cp", cost: 0, quantity: 8 },
   ];
   assert.equal(formatAuctionPrice(currencies), "65 gp 3 sp");
+});
+
+function auctionWorld(t) {
+  const amounts = [];
+  const users = ["seller", "bidder", "buyer"].map((id) => ({
+    id,
+    active: true,
+    flags: {},
+    getFlag(scope, key) {
+      assert.equal(scope, MODULE_ID);
+      return this.flags[key];
+    },
+    async update(changes) {
+      for (const [path, value] of Object.entries(changes)) this.flags[path.split(".").at(-1)] = value;
+      return this;
+    },
+  }));
+  const [seller, bidder, buyer] = users;
+  users.get = (id) => users.find((u) => u.id === id);
+  seller.isGM = true;
+  users.activeGM = seller;
+  const house = { uuid: "Actor.house", documentName: "Actor", getFlag: () => undefined };
+  const config = { enabled: true, type: "auctioneer-qol", auctionFee: 5 };
+  const uuid = "listing-Actor.house-seller";
+  const listing = {
+    id: "listing",
+    uuid,
+    userId: seller.id,
+    expiryDate: Date.now() + 60000,
+    startPrice: "10 gp",
+    buyoutPrice: "90 gp",
+  };
+  seller.flags.auctions = [listing];
+  const payer = { uuid: "Actor.payer", documentName: "Actor", testUserPermission: () => true };
+  const api = {
+    getActorFlagData: () => config,
+    getPaymentData: (price) => ({
+      finalPrices: [],
+      totalCurrencyCost: parseFloat(price),
+      basePriceString: price,
+      canBuy: true,
+    }),
+    calculateCurrencies: (a, b, subtract = true) =>
+      (typeof b === "number" ? parseFloat(a) * b : parseFloat(a) + (subtract ? -1 : 1) * parseFloat(b)) + " gp",
+    removeCurrencies: async (_actor, n) => {
+      amounts.push(-parseFloat(n));
+      return true;
+    },
+    addCurrencies: async (_actor, n) => {
+      amounts.push(parseFloat(n));
+      return true;
+    },
+  };
+  let id = 0;
+  globalThis.game = { users, user: seller, itempiles: { API: api }, i18n: { localize: (k) => k } };
+  globalThis.foundry = {
+    utils: {
+      mergeObject: Object.assign,
+      deepClone: structuredClone,
+      randomID: () => String(++id),
+      isEmpty: (o) => !Object.keys(o).length,
+    },
+  };
+  globalThis.Item = { implementation: class {} };
+  globalThis.fromUuidSync = (key) => [payer, house].find((a) => a.uuid === key);
+  globalThis.window = {};
+  t.after(() => {
+    for (const key of ["game", "foundry", "Item", "fromUuidSync", "window"]) delete globalThis[key];
+  });
+  return {
+    house,
+    payer,
+    seller,
+    bidder,
+    buyer,
+    config,
+    listing,
+    api,
+    amounts,
+    current: () => getAuctioneerData(house, bidder).auctions[0],
+  };
+}
+
+test("reserve is inclusive and buyouts retain competing bids for refunds", (t) => {
+  const { listing, bidder, buyer, current } = auctionWorld(t);
+  listing.expiryDate = 1;
+  listing.reservePrice = "50 gp";
+  for (const [price, won] of [
+    [40, false],
+    [50, true],
+    [60, true],
+  ]) {
+    bidder.flags.bids = [{ id: "b", auctionUuid: listing.uuid, userId: bidder.id, price: price + " gp" }];
+    assert.equal(!!current().won, won, String(price));
+  }
+  buyer.flags.buyouts = [{ id: "sale", auctionUuid: listing.uuid, userId: buyer.id, price: "90 gp" }];
+  assert.equal(current().won.user, buyer);
+  assert.equal(current().highestOwnedBid.price, "60 gp");
+});
+
+test("calendar seconds and real milliseconds give the same duration label", (t) => {
+  const { house, config } = auctionWorld(t);
+  const expected = dateNumberToRelativeString(house, Date.now() + 86400000);
+  config.timeType = "simpleCalendar";
+  globalThis.window.SimpleCalendar = { api: { timestamp: () => 5000 } };
+  assert.deepEqual(dateNumberToRelativeString(house, 5000 + 86400), expected);
+});
+
+test("three bids and a buyout only debit the outstanding balance", async (t) => {
+  const { house, payer, listing, bidder, amounts, api, current } = auctionWorld(t);
+  const { placeOffer } = await import("../src/scripts/features/auctioneer/offers.js");
+  const offer = (price) => placeOffer(house, payer, bidder, listing.uuid, price);
+  assert.equal(await offer("65 gp"), true);
+  const original = api.getPaymentData;
+  api.getPaymentData = (price, { target }) => ({ ...original(price), canBuy: !target || parseFloat(price) <= 15 });
+  assert.equal(await offer("70 gp"), true);
+  assert.equal(await offer("75 gp"), true);
+  assert.equal(await offer(null), true);
+  assert.deepEqual(amounts, [-65, -5, -5, -15]);
+  assert.equal(current().won.price, "90 gp");
+  assert.equal(await offer(null), "Changed");
+  assert.equal(bidder.flags.pendingAuction, null);
+});
+
+test("expired, refused and overlapping offers cannot change the balance twice", async (t) => {
+  const { house, payer, listing, bidder, buyer, amounts, api } = auctionWorld(t);
+  const { placeOffer } = await import("../src/scripts/features/auctioneer/offers.js");
+  const offer = (user, price) => placeOffer(house, payer, user, listing.uuid, price);
+  listing.expiryDate = 1;
+  assert.equal(await offer(bidder, "60 gp"), "Changed");
+  assert.equal(await offer(bidder, null), "Changed");
+  listing.expiryDate = Date.now() + 60000;
+  const debit = api.removeCurrencies;
+  api.removeCurrencies = async () => false;
+  assert.equal(await offer(bidder, "60 gp"), "Funds");
+  assert.equal(bidder.flags.bids, undefined);
+  api.removeCurrencies = debit;
+  assert.deepEqual(await Promise.all([offer(bidder, null), offer(buyer, null)]), [true, "Changed"]);
+  assert.deepEqual(amounts, [-90]);
+});
+
+test("other buyouts, cancelled auctions and unmet reserves refund the last escrow once", async (t) => {
+  const { listing, bidder, buyer, house, payer, amounts, api } = auctionWorld(t);
+  const { refundBids } = await import("../src/scripts/features/auctioneer/settlement.js");
+  globalThis.game.user = bidder;
+  const rows = ["sale", "cancel", "reserve", "live"].map((id) => ({
+    ...listing,
+    id,
+    uuid: id + "-Actor.house-seller",
+  }));
+  rows[1].cancelled = true;
+  rows[2].expiryDate = 1;
+  rows[2].reservePrice = "70 gp";
+  globalThis.game.users[0].flags.auctions = rows;
+  buyer.flags.buyouts = [{ id: "sale", auctionUuid: rows[0].uuid, userId: buyer.id, price: "90 gp" }];
+  bidder.flags.bids = rows.flatMap((row, i) => [
+    { id: "old" + i, auctionUuid: row.uuid, userId: bidder.id, price: "30 gp", toMigrate: true },
+    { id: "b" + i, auctionUuid: row.uuid, userId: bidder.id, price: "60 gp" },
+  ]);
+  const credit = api.addCurrencies;
+  api.addCurrencies = async () => false;
+  assert.equal(await refundBids(house, payer, rows), false);
+  assert.equal(bidder.flags.bids[1].claimed, undefined);
+  api.addCurrencies = credit;
+  await Promise.all([refundBids(house, payer, [rows[0]]), refundBids(house, payer, rows)]);
+  await refundBids(house, payer, rows);
+  assert.deepEqual(amounts, [60, 120]);
+  assert.equal(bidder.flags.bids.at(-1).claimed, undefined);
+});
+
+test("commission follows the winning price, deposits are retained once on failed auctions", async (t) => {
+  const { listing, bidder, seller, house, payer, amounts, current, config } = auctionWorld(t);
+  const { collectSales } = await import("../src/scripts/features/auctioneer/settlement.js");
+  const { getAuctionMigrationData } = await import("../src/scripts/features/auctioneer/lib.js");
+  listing.expiryDate = 1;
+  listing.depositPrice = "2 gp";
+  bidder.flags.bids = [{ id: "b", auctionUuid: listing.uuid, userId: bidder.id, price: "60 gp" }];
+  const snapshot = current();
+  await collectSales(house, payer, [snapshot]);
+  await collectSales(house, payer, [snapshot]);
+  assert.deepEqual(amounts, [59]);
+  config.auctionFee = 10;
+  seller.flags.auctions.push({
+    ...listing,
+    uuid: "second-Actor.house-seller",
+    id: "second",
+    claimed: true,
+    toMigrate: true,
+  });
+  const result = getAuctionMigrationData(house);
+  assert.equal(result.recipientCurrencies, "5 gp");
+  house.getFlag = (_scope, key) => result.actorUpdates["flags." + MODULE_ID + "." + key];
+  assert.equal(getAuctionMigrationData(house).recipientCurrencies, "");
+});
+
+test("vault purchase rejects refused payments, refunds failed creation and serializes the last slot", async (t) => {
+  const { seller: gm, bidder: user, api, amounts, payer } = auctionWorld(t);
+  const bank = {
+    documentName: "Actor",
+    id: "bank",
+    uuid: "Actor.bank",
+    getFlag: () => ({ type: "banker-qol", enabled: true, maxVaults: 1, vaultCostFormula: "10" }),
+  };
+  user.viewedScene = "scene";
+  user.uuid = "User.bidder";
+  globalThis.game.actors = [];
+  globalThis.CONFIG = { queries: {} };
+  globalThis.fromUuid = async (key) => [bank, payer].find((a) => a.uuid === key);
+  globalThis.Roll = class {
+    static replaceFormulaData() {
+      return "10";
+    }
+    evaluateSync() {
+      return { total: 10 };
+    }
+  };
+  globalThis.foundry.utils.duplicate = structuredClone;
+  t.after(() => {
+    for (const key of ["CONFIG", "fromUuid", "Roll"]) delete globalThis[key];
+  });
+  api.CURRENCIES = [{ primary: true, abbreviation: "{#} gp" }];
+  BankerSocket.initialize();
+  t.mock.method(BankerSocket.BINDINGS, BankerSocket.HANDLERS.GET_VAULT_FOLDER, async () => "folder");
+  const request = (name) =>
+    globalThis.CONFIG.queries[MODULE_ID + ".bankers.purchase"](
+      { bankerActorUuid: bank.uuid, actorUuid: payer.uuid, name, quote: "10 gp" },
+      { user: user.id },
+    );
+  const debit = api.removeCurrencies;
+  api.removeCurrencies = async () => false;
+  let creates = 0;
+  api.createItemPile = async () => {
+    creates++;
+    return false;
+  };
+  assert.equal(await request("unpaid"), false);
+  assert.equal(creates, 0);
+  api.removeCurrencies = debit;
+  assert.equal(await request("failed"), false);
+  assert.deepEqual(amounts, [-10, 10]);
+  api.createItemPile = async (options) => {
+    assert.equal(options.itemPileFlags.vaultAccess[0].uuid, user.uuid);
+    const link = options.actorOverrides["flags." + MODULE_ID + ".bankVault"];
+    assert.equal(link.vaultUserId, user.id);
+    globalThis.game.actors.push({ name: options.actor, flags: { [MODULE_ID]: { bankVault: link } } });
+    return { actorUuid: "Actor.new" };
+  };
+  payer.testUserPermission = () => false;
+  assert.equal(await request("not owned"), false);
+  payer.testUserPermission = () => true;
+  assert.deepEqual(await Promise.all([request("first"), request("second")]), [{ uuid: "Actor.new" }, false]);
+  assert.deepEqual(amounts, [-10, 10, -10]);
+  assert.equal(globalThis.game.actors.length, 1);
+  assert.equal(globalThis.game.user, gm);
+  assert.equal(user.flags.pendingVault, null);
+});
+
+test("a refused house payout survives archiving and is paid exactly once on retry", async (t) => {
+  const { listing, house, config, amounts, api, payer, seller } = auctionWorld(t);
+  const { migrateData } = await import("../src/scripts/features/auctioneer/lib.js");
+  Object.assign(listing, { expiryDate: 1, claimed: true, toMigrate: true, depositPrice: "2 gp" });
+  config.owner = { uuid: payer.uuid };
+  house.id = "house";
+  const flags = {};
+  house.getFlag = (scope, key) => (scope === "item-piles" ? config : flags[key]);
+  house.update = async (changes) => {
+    for (const [path, value] of Object.entries(changes))
+      if (path.startsWith("flags.")) flags[path.split(".").at(-1)] = value;
+    return house;
+  };
+  globalThis.game.actors = [house];
+  globalThis.User = { updateDocuments: async (updates) => Promise.all(updates.map((update) => seller.update(update))) };
+  t.after(() => delete globalThis.User);
+  const credit = api.addCurrencies;
+  api.addCurrencies = async () => false;
+  await migrateData();
+  assert.equal(flags.auctions.length, 1);
+  assert.equal(seller.flags.auctions.length, 0);
+  assert.equal(flags.pendingFees.amount, "2 gp");
+  api.addCurrencies = async (recipient, value) => {
+    assert.equal(recipient, payer);
+    return credit(recipient, value);
+  };
+  await migrateData();
+  await migrateData();
+  assert.deepEqual(amounts, [2]);
+  assert.equal(flags.pendingFees, null);
+});
+
+test("unconfirmed payment retains the receipt and blocks another debit", async (t) => {
+  const { house, payer, listing, bidder, api } = auctionWorld(t);
+  const { placeOffer } = await import("../src/scripts/features/auctioneer/offers.js");
+  let calls = 0;
+  api.removeCurrencies = async () => {
+    calls++;
+    throw Error("Lost response");
+  };
+  const offer = () => placeOffer(house, payer, bidder, listing.uuid, "50 gp");
+  await assert.rejects(offer, /Lost response/);
+  assert.equal(bidder.flags.pendingAuction.cost, "50 gp");
+  assert.equal(bidder.flags.pendingAuction.uuid, listing.uuid);
+  await assert.rejects(offer, /Inspect/);
+  assert.equal(calls, 1);
+});
+
+test("a lot expiring while reserving payment cannot debit a stale bid", async (t) => {
+  const { house, payer, listing, bidder, amounts } = auctionWorld(t);
+  const { placeOffer } = await import("../src/scripts/features/auctioneer/offers.js");
+  const save = bidder.update.bind(bidder);
+  bidder.update = (changes) => {
+    listing.expiryDate = 1;
+    return save(changes);
+  };
+  assert.equal(await placeOffer(house, payer, bidder, listing.uuid, "50 gp"), "Changed");
+  assert.equal(bidder.flags.pendingAuction, null);
+  assert.deepEqual(amounts, []);
+});
+
+test("GM-less payments use the Item Piles transaction and return the buyer's change", async (t) => {
+  const { seller, payer, bidder, api } = auctionWorld(t);
+  const { removeCurrencies, addCurrencies } = await import("../src/scripts/features/auctioneer/lib.js");
+  globalThis.game.user = bidder;
+  seller.active = false;
+  globalThis.game.users.activeGM = null;
+  payer.isOwner = true;
+  const changes = [];
+  api.getPaymentData = (_price, { target }) => ({
+    canBuy: target === payer,
+    finalPrices: [
+      { quantity: 5, cost: 4 },
+      { quantity: 0, cost: 1 },
+    ],
+    buyerChange: [{ quantity: 1 }],
+  });
+  api.getCurrenciesFromString = () => [{ quantity: 8 }];
+  globalThis.game.itempiles.Transaction = class {
+    constructor(actor) {
+      assert.equal(actor, payer);
+    }
+    appendCurrencyChanges(rows, { remove = false } = {}) {
+      for (const r of rows) changes.push((remove ? -1 : 1) * r.quantity);
+    }
+    prepare() {
+      this.prepared = true;
+    }
+    commit() {
+      return this.prepared;
+    }
+  };
+  assert.equal(await removeCurrencies(payer, "4 GP 1 EP"), true);
+  assert.equal(await addCurrencies(payer, "8 GP"), true);
+  assert.deepEqual(changes, [-5, 1, 8]);
 });
 
 test("Item Piles must be active and provide the inventory API before QoL activates", (t) => {
@@ -145,8 +499,13 @@ test("QoL confiscation logs committed quantities without reclassifying other wit
 });
 
 test("new QoL vaults use a private bank link and old vaults remain discoverable", async (t) => {
-  const bank = { id: "bank", uuid: "Actor.bank", getFlag: () => ({ maxVaults: 4, vaultCostFormula: "0" }) };
-  const user = { id: "owner", uuid: "User.owner", viewedScene: "scene" };
+  const bank = {
+    documentName: "Actor",
+    id: "bank",
+    uuid: "Actor.bank",
+    getFlag: () => ({ enabled: true, type: "banker-qol", maxVaults: 4, vaultCostFormula: "0" }),
+  };
+  const user = { id: "owner", uuid: "User.owner", viewedScene: "scene", isGM: true };
   const link = { bankerActorId: bank.id, vaultUserId: user.id };
   const legacy = { flags: { item_piles_bankers: Object.freeze({ ...link }) } };
   const linked = { flags: { [MODULE_ID]: { bankVault: { ...link } } } };
@@ -173,9 +532,13 @@ test("new QoL vaults use a private bank link and old vaults remain discoverable"
       return { total: 0 };
     }
   };
-  t.mock.method(BankerSocket.FUNCTIONS, "GET_VAULT_FOLDER", async () => "folder");
+  globalThis.game.users = Object.assign(new Map([[user.id, user]]), { activeGM: user });
+  globalThis.CONFIG = { queries: {} };
+  globalThis.fromUuid = async () => bank;
+  BankerSocket.initialize();
+  t.mock.method(BankerSocket.BINDINGS, BankerSocket.HANDLERS.GET_VAULT_FOLDER, async () => "folder");
   t.after(() => {
-    for (const key of ["game", "foundry", "Roll"]) delete globalThis[key];
+    for (const key of ["game", "foundry", "Roll", "CONFIG", "fromUuid"]) delete globalThis[key];
   });
   assert.deepEqual(getVaults({ bankerActor: bank, userId: user.id }), [legacy, linked]);
   assert.deepEqual(await createNewVault(bank, "New vault"), { uuid: "Actor.new" });

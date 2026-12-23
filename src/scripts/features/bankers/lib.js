@@ -1,5 +1,6 @@
-import BankerSocket from "./sockets.js";
-import {serviceAllowed} from "../closing-time/runtime/legacy.js";
+import { requestGM } from "../common/gm-requests.js";
+import { MODULE_ID } from "../../constants.ts";
+import {serviceAllowed} from "../common/service-access.js";
 import CONSTANTS, { getVaultLink } from "./constants.js";
 export function evaluateFormula(formula, data, warn = true) {
 	const rollFormula = Roll.replaceFormulaData(formula, data, { warn });
@@ -21,10 +22,10 @@ export function getVaults({ userId = false, bankerActor = false } = {}) {
 	return bankVaults;
 }
 
-export function getCostOfVault(bankerActor, playerActor = game.user.character) {
+export function getCostOfVault(bankerActor, playerActor = game.user.character, user = game.user) {
 
-	const totalVaults = getVaults({ userId: game.user.id });
-	const currentVaults = getVaults({ bankerActor, userId: game.user.id });
+	const totalVaults = getVaults({ userId: user.id });
+	const currentVaults = getVaults({ bankerActor, userId: user.id });
 	const flags = bankerActor.getFlag("item-piles", 'data');
 	const baseVaultCost = flags?.vaultCostFormula || CONSTANTS.DEFAULT_VAULT_COST_FORMULA;
 
@@ -41,7 +42,7 @@ export function getCostOfVault(bankerActor, playerActor = game.user.character) {
 	if (!primary || !Number.isFinite(vaultTotal) || vaultTotal < 0) return { vaultPrice: false, canBuy: false };
 	const vaultPrice = primary.abbreviation.replace("{#}", String(vaultTotal));
 
-	const canBuy = playerActor?.isOwner ? game.itempiles.API.getPaymentData(vaultPrice, {
+	const canBuy = (playerActor?.testUserPermission?.(user, "OWNER") ?? playerActor?.isOwner) ? game.itempiles.API.getPaymentData(vaultPrice, {
 		target: playerActor
 	})?.canBuy : false
 
@@ -77,53 +78,17 @@ export function getVaultFolderPath(bankerActor, user) {
 
 }
 
-export async function createNewVault(bankerActor, vaultName, playerActor = game.user.character) {
-	if (!serviceAllowed(bankerActor, CONSTANTS.BANKER)) return false;
-
-	if (playerActor && !playerActor.isOwner) return false;
+export async function createNewVault(bankerActor, vaultName, playerActor = game.user.character, quote) {
+	if (!serviceAllowed(bankerActor, CONSTANTS.BANKER) || (playerActor && !playerActor.isOwner)) return false;
 	const { vaultPrice, canBuy } = getCostOfVault(bankerActor, playerActor);
-
-	if (!canBuy) return;
-
-	const flags = bankerActor.getFlag("item-piles", 'data');
-
-	if (getVaults({ bankerActor, userId: game.user.id }).length >= (flags?.maxVaults ?? 1)) return false;
-
-	const sceneId = game.user.viewedScene ?? game.scenes.current?.id;
-	if (!sceneId) {
-		ui.notifications.error("You must be viewing a scene to open a new vault.");
-		return false;
-	}
-
-	const folderId = await BankerSocket.FUNCTIONS.GET_VAULT_FOLDER(bankerActor.uuid);
-	if (!serviceAllowed(bankerActor, CONSTANTS.BANKER)) return false;
-
-	const result = await game.itempiles.API.createItemPile({
-		actor: vaultName,
-		createActor: true,
-		sceneId,
-		itemPileFlags: CONSTANTS.GET_VAULT_DEFAULTS(bankerActor),
-		actorOverrides: {
-			folder: folderId,
-			img: flags?.defaultImage || "icons/svg/item-bag.svg",
-			[CONSTANTS.VAULT_LINK_FLAG]: {
-				vaultUserId: game.user.id,
-				bankerActorId: bankerActor.id,
-				...(bankerActor.isToken ? { bankerUuid: bankerActor.uuid } : {}),
-			}
-		}
+	if (!canBuy || (quote !== undefined && vaultPrice !== quote)) return false;
+	return requestGM(MODULE_ID + ".bankers.purchase", {
+		bankerActorUuid: bankerActor.uuid,
+		actorUuid: playerActor?.uuid,
+		name: vaultName,
+		quote: vaultPrice
 	});
-
-	if (!result?.actorUuid) return false;
-
-	if (vaultPrice) {
-		await game.itempiles.API.removeCurrencies(playerActor, vaultPrice);
-	}
-
-	return { uuid: result.actorUuid };
-
 }
-
 
 export function vaultItemRightClicked(item, contextMenu, vault) {
 	if (!game.user.isGM) return;

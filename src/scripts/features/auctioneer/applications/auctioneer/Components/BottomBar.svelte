@@ -1,7 +1,8 @@
 <script>
 
 	import * as lib from "~/lib.js";
-	import BANKERS, { getVaultLink } from "../../../../bankers/constants.js";
+	import { refundable, sold, unsold, won } from "~/settlement.js";
+	import { getVaultLink, vaultLinkFlag } from "../../../../common/vault-link.js";
 	import { getContext, onDestroy } from "svelte";
 	import Select from 'svelte-select';
 	import { writable } from "svelte/store";
@@ -58,9 +59,9 @@
 	const groupBy = (item) => item.group;
 
 	$: $actorUuidStore = $selectedItem?.value;
-	$: failedAuctions = $store.auctionData.auctions.filter(auction => auction.user === game.user && auction.expired);
-	$: wonAuctions = $store.auctionData.auctions.filter(auction => auction.won.user === game.user);
-	$: failedBids = $store.auctionData.auctions.filter(auction => auction.won && auction.won.user !== game.user);
+	$: ownAuctions = $store.auctionData.auctions.filter(a => sold(a) || unsold(a));
+	$: wonAuctions = $store.auctionData.auctions.filter(won);
+	$: failedBids = $store.auctionData.auctions.filter(refundable);
 
 	const refreshActors = foundry.utils.debounce(() => getValidActors(), 100);
 
@@ -72,7 +73,7 @@
 			if (foundry.utils.hasProperty(changes, "ownership")
 				|| foundry.utils.hasProperty(changes, "name")
 				|| foundry.utils.hasProperty(changes, "flags.item-piles.data")
-				|| foundry.utils.hasProperty(changes, BANKERS.VAULT_LINK_FLAG)
+				|| foundry.utils.hasProperty(changes, vaultLinkFlag)
 				|| foundry.utils.hasProperty(changes, "flags.item_piles_bankers")) {
 				refreshActors();
 			}
@@ -139,12 +140,12 @@
 		</div>
 	</div>
 
-	{#if $store.access && ($store.activeTab === "auctions" || $store.activeTab === "wins" || $store.activeTab === "bids")}
+	{#if !$store.closed && $store.access && ($store.activeTab === "auctions" || $store.activeTab === "wins" || $store.activeTab === "bids")}
 		<div class="buttons">
 			{#if $store.activeTab === "auctions"}
 				<ReactiveButton
-					callback={async () => await store.claimAuctions(failedAuctions)}
-					disabled={!failedAuctions.length}>
+					callback={async () => await store.claimAuctions(ownAuctions)}
+					disabled={!ownAuctions.length}>
 					Collect all
 				</ReactiveButton>
 			{:else if $store.activeTab === "bids"}

@@ -1,5 +1,5 @@
 import { notify } from "./dialogs.js";
-import { serviceEnabled } from "../feature-settings.js";
+import { serviceEnabled } from "../common/feature-settings.js";
 import { allow, authorizeAction } from "../closing-time/runtime/access.js";
 import { renderDirectoryInterface } from "../pile-windows/open.js";
 

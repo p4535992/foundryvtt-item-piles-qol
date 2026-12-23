@@ -11,7 +11,7 @@ import {
 import { enqueueSave } from "../../src/scripts/features/closing-time/runtime/gm.js";
 import { resolve, scheduleOf } from "../../src/scripts/features/closing-time/targets/resolve.js";
 import { registerGuards, guardRattle } from "../../src/scripts/features/closing-time/targets/guards.js";
-import { serviceAllowed } from "../../src/scripts/features/closing-time/runtime/legacy.js";
+import { serviceAllowed } from "../../src/scripts/features/common/service-access.js";
 import { openDirectoryService } from "../../src/scripts/features/transfers/directory-service.js";
 import { createNewVault } from "../../src/scripts/features/bankers/lib.js";
 import BankerSocket from "../../src/scripts/features/bankers/sockets.js";

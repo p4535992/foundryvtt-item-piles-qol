@@ -1,4 +1,4 @@
-import { serviceLabel } from "../pile-windows/native-service.js";
+import { serviceLabel } from "../common/native-service.js";
 
 const stateOf = (data) => (data.locked ? "locked" : data.closed ? "closed" : "open");
 

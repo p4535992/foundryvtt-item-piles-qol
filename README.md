@@ -2,6 +2,10 @@
 
 Item Piles QoL is an independent **quality-of-life add-on** for Foundry VTT 14 built on Haxxer’s [Item Piles](https://github.com/fantasycalendar/FoundryVTT-ItemPiles). It uses the core module’s inventory and trading tools to help GMs and players move gear and share loot. The banking and auction features adapt two of Haxxer’s companion projects, [Item Piles Bankers](https://github.com/fantasycalendar/FoundryVTT-ItemPiles-Bankers) and [Item Piles Auctioneer](https://github.com/fantasycalendar/FoundryVTT-ItemPiles-Auctioneer).
 
+> **_AI Usage Explanation_**
+>
+> _Generative AI tools were used to assist with software development, including code generation, refactoring, debugging, documentation, and testing. I have personally reviewed the submitted codebase and can understand, explain, modify, and maintain all included code. No generative AI is used at runtime, and the package does not include AI-generated prepared artwork, audio, rules, lore, or other media._
+
 ## Features
 
 Choose a guide for your role.

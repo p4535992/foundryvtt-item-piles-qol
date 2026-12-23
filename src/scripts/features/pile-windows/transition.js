@@ -1,5 +1,5 @@
 import { translationKey } from "../../constants.ts";
-import { serviceEnabled } from "../feature-settings.js";
+import { serviceEnabled } from "../common/feature-settings.js";
 
 const providers = { banker: "item_piles_bankers", auctioneer: "item_piles_auctioneer" };
 const typePath = "flags.item-piles.data.type";

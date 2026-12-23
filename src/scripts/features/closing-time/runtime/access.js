@@ -1,4 +1,4 @@
-import { MODULE_ID, translationKey } from "../../../constants.ts";
+import { translationKey } from "../../../constants.ts";
 import { evaluate } from "../core/evaluate.ts";
 import { resolve, scheduleOf, merchantPolicy } from "../targets/resolve.js";
 import { Controller } from "./controller.ts";
@@ -6,7 +6,7 @@ import { EventCache } from "./events.ts";
 import { publicHours } from "./public-hours.js";
 
 export const label = (key) => game.i18n.localize(translationKey("ClosingTime." + key));
-export const changed = MODULE_ID + ".closingTimeChanged";
+export { changeHook as changed } from "../../common/service-access.js";
 const cache = new EventCache();
 let refresh = () => {};
 export function onRefresh(callback) {

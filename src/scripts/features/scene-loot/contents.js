@@ -1,4 +1,4 @@
-import { quantity } from "../transfers/inventory.js";
+import { quantity } from "../common/documents.js";
 
 /** Read the same transferable items and currencies that Item Piles exposes for the source actor. */
 export function lootContents(actor, includeItems) {

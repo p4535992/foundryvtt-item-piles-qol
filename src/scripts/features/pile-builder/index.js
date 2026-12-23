@@ -1,19 +1,7 @@
 import { MODULE_ID, translationKey } from "../../constants.ts";
 import { reportError } from "../../logger.ts";
-import { enabled, registerSwitch } from "../feature-settings.js";
-
-export function editableActor(actor) {
-  return (
-    game.user?.isGM &&
-    actor?.documentName === "Actor" &&
-    !!actor.id &&
-    !actor.pack &&
-    actor.isOwner &&
-    (actor.isToken
-      ? actor.token?.parent?.tokens.get(actor.token.id)?.actor === actor
-      : game.actors.get(actor.id) === actor)
-  );
-}
+import { enabled, registerSwitch } from "../common/feature-settings.js";
+import { editableActor } from "../common/documents.js";
 
 const label = translationKey("Builder.Title");
 const icon = "fa-solid fa-box-open";

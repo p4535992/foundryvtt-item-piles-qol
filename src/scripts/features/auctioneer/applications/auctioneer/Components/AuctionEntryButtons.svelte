@@ -1,6 +1,7 @@
 <script>
 
 	import { getContext } from "svelte";
+	import { refundable } from "~/settlement.js";
 	import { writable } from "svelte/store";
 	import { getValidCurrenciesForPrice, turnCurrenciesIntoString } from "~/lib.js";
 	import ReactiveButton from "~/applications/auctioneer/Components/ReactiveButton.svelte";
@@ -45,7 +46,7 @@
 </script>
 
 <div class="item-list-entry-actions">
-	{#if showCurrency && !auction.expired && !auction.cancelled}
+	{#if showCurrency && !auction.expired && !auction.cancelled && !auction.won}
 		<div class="character-currencies">
 			{#each currencies as currency (currency.name)}
 				<div class="currency-list-item" data-tooltip={currency.name}>
@@ -75,33 +76,27 @@
 				Collect item
 			</ReactiveButton>
 		{:else}
-			{#if auction.expired || auction.cancelled}
-				<ReactiveButton callback={() => store.claimSuccessfulAuctions([auction])} completelyDisable
-				                disabled={!auction.expired && !auction.cancelled}>
+			{#if auction.expired || auction.cancelled || auction.won}
+				<ReactiveButton callback={() => store.claimFailedBids([auction])} completelyDisable
+				                disabled={!refundable(auction)}>
 					Collect currency
 				</ReactiveButton>
 			{:else}
 				{#if auction.startPrice}
 					<ReactiveButton
 						disabled={(auction.user === game.user && !game.user.isGM) || auction.actorUuid === $actorUuidStore || auction.expired}
-						callback={() => {
-						store.bidOnAuction(auction, currencyString).then((result) => {
-							if(!result) return;
-							clearCurrencyStore();
-						});
-					}}>
+						callback={async () => {
+							if (await store.bidOnAuction(auction, currencyString)) clearCurrencyStore();
+						}}>
 						Bid
 					</ReactiveButton>
 				{/if}
-				{#if auction?.buyoutPrice}
+				{#if auction?.buyoutPrice && auction.buyoutPriceData}
 					<ReactiveButton
 						disabled={(auction.user === game.user && !game.user.isGM) || auction.actorUuid === $actorUuidStore || auction.expired || !auction.buyoutPrice}
-						callback={() => {
-						store.buyoutAuction(auction).then((result) => {
-							if(!result) return;
-							clearCurrencyStore();
-						});
-					}}>
+						callback={async () => {
+							if (await store.buyoutAuction(auction)) clearCurrencyStore();
+						}}>
 						Buyout
 					</ReactiveButton>
 				{/if}

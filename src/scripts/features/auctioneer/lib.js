@@ -1,81 +1,57 @@
 import CONSTANTS from "./constants.js";
 import moment from "moment";
+import { completed } from "../common/payments.js";
 
-export async function addItems(actor, itemsToAdd) {
-
-	if (getActiveGMs().length) {
-		return game.itempiles.API.addItems(actor, itemsToAdd);
-	}
-
-	const transaction = new game.itempiles.API.Transaction(actor);
-	await transaction.appendItemChanges(itemsToAdd);
-	transaction.prepare();
-	return transaction.commit();
-
+function localTransaction(actor) {
+	const Transaction = game.itempiles.Transaction ?? game.itempiles.API.Transaction;
+	return actor?.isOwner && typeof Transaction === "function" ? new Transaction(actor) : null;
 }
 
-export async function removeItems(actor, itemsToRemove) {
-
-	if (getActiveGMs().length) {
-		return game.itempiles.API.removeItems(actor, itemsToRemove);
-	}
-
-	const transaction = new game.itempiles.API.Transaction(actor);
-	await transaction.appendItemChanges(itemsToRemove, { remove: true });
-	transaction.prepare();
+async function changeItems(actor, items, remove) {
+	const transaction = localTransaction(actor);
+	if (!transaction) return false;
+	await transaction.appendItemChanges(items, { remove });
+	await transaction.prepare();
 	return transaction.commit();
-
 }
 
-export async function addCurrencies(actor, totalCurrenciesToAdd) {
-
-	if (getActiveGMs().length) {
-		return game.itempiles.API.addCurrencies(actor, totalCurrenciesToAdd);
-	}
-
-	const currenciesToAdd = game.itempiles.API.getCurrenciesFromString(totalCurrenciesToAdd)
-		.filter(currency => isRealNumber(currency.quantity) && currency.quantity > 0);
-
-	const itemsToAdd = currenciesToAdd.filter(currency => currency.type === "item")
-		.map(currency => ({ item: currency.data.item, quantity: currency.quantity }));
-
-	const attributesToAdd = currenciesToAdd.filter(currency => currency.type === "attribute")
-		.map(currency => ({ path: currency.data.path, quantity: currency.quantity }));
-
-	const transaction = new game.itempiles.API.Transaction(actor);
-	await transaction.appendItemChanges(itemsToAdd, { type: "currency" });
-	await transaction.appendActorChanges(attributesToAdd, { type: "currency" });
-	return transaction.commit();
-
+export async function addItems(actor, items) {
+	return getActiveGMs().length ? game.itempiles.API.addItems(actor, items) : changeItems(actor, items, false);
 }
 
-export async function removeCurrencies(actor, totalCurrenciesToRemove) {
+export async function removeItems(actor, items) {
+	return getActiveGMs().length ? game.itempiles.API.removeItems(actor, items) : changeItems(actor, items, true);
+}
 
-	if (getActiveGMs().length) {
-		return game.itempiles.API.removeCurrencies(actor, totalCurrenciesToRemove);
+async function changeCurrencies(actor, incoming, outgoing = []) {
+	const transaction = localTransaction(actor);
+	if (!transaction) return false;
+	for (const [rows, remove] of [[outgoing, true], [incoming, false]]) {
+		const coins = rows.filter(c => isRealNumber(c.quantity) && c.quantity > 0);
+		if (!coins.length) continue;
+		if (transaction.appendCurrencyChanges) {
+			await transaction.appendCurrencyChanges(coins, { remove });
+		} else {
+			const items = coins.filter(c => c.type === "item").map(c => ({ item: c.data.item, quantity: c.quantity }));
+			const attributes = coins.filter(c => c.type === "attribute").map(c => ({ path: c.data.path, quantity: c.quantity }));
+			await transaction.appendItemChanges(items, { type: "currency", remove });
+			await transaction.appendActorChanges(attributes, { type: "currency", remove });
+		}
 	}
-
-	const paymentData = game.itempiles.API.getPaymentData(totalCurrenciesToRemove, { buyer: actor });
-
-	const itemsToRemove = paymentData.finalPrices.filter(currency => currency.type === "item" && currency.quantity)
-		.map(currency => ({ item: currency.data.item, quantity: currency.quantity }));
-
-	const attributesToRemove = paymentData.finalPrices.filter(currency => currency.type === "attribute" && currency.quantity)
-		.map(currency => ({ path: currency.data.path, quantity: currency.quantity }));
-
-	const itemsToAdd = paymentData.buyerChange.filter(currency => currency.type === "item" && currency.quantity)
-		.map(currency => ({ item: currency.data.item, quantity: currency.quantity }));
-
-	const attributesToAdd = paymentData.buyerChange.filter(currency => currency.type === "attribute" && currency.quantity)
-		.map(currency => ({ path: currency.data.path, quantity: currency.quantity }));
-
-	const transaction = new game.itempiles.API.Transaction(actor);
-	await transaction.appendItemChanges(itemsToRemove, { type: "currency", remove: true });
-	await transaction.appendActorChanges(attributesToRemove, { type: "currency", remove: true });
-	await transaction.appendItemChanges(itemsToAdd, { type: "currency" });
-	await transaction.appendActorChanges(attributesToAdd, { type: "currency" });
+	await transaction.prepare();
 	return transaction.commit();
+}
 
+export async function addCurrencies(actor, amount) {
+	if (getActiveGMs().length) return game.itempiles.API.addCurrencies(actor, amount);
+	return changeCurrencies(actor, game.itempiles.API.getCurrenciesFromString(amount));
+}
+
+export async function removeCurrencies(actor, amount) {
+	if (getActiveGMs().length) return game.itempiles.API.removeCurrencies(actor, amount);
+	const payment = game.itempiles.API.getPaymentData(amount, { target: actor });
+	if (!payment.canBuy || !payment.finalPrices.some(c => c.quantity > 0)) return false;
+	return changeCurrencies(actor, payment.buyerChange ?? [], payment.finalPrices);
 }
 
 export function isRealNumber(inNumber) {
@@ -142,7 +118,10 @@ export function dateNumberToRelativeString(auctioneer, date) {
 		}
 	}
 
-	const hours = (date - now) / 1000 / 60 / 60;
+	const calendar = flags.timeType === CONSTANTS.AUCTION_TIME_TYPE_KEYS.SIMPLE_CALENDAR && window?.SimpleCalendar?.api;
+	const units = calendar?.getTimeConfiguration?.();
+	const perHour = calendar ? (units?.secondsInMinute ?? 60) * (units?.minutesInHour ?? 60) : 3600000;
+	const hours = (date - now) / perHour;
 
 	for (const [value, label] of relativeDateStrings) {
 		if (hours <= value) return { value, label };
@@ -403,6 +382,10 @@ function cleanUserFlags(acc, entry, flagPath) {
 	return acc;
 }
 
+export function feeRate(flags) {
+	return Math.min(100, Math.max(0, Number(flags.auctionFee) || 0)) / 100;
+}
+
 export function getAuctionMigrationData(auctioneer) {
 
 	const flags = getAuctioneerActorFlags(auctioneer);
@@ -435,21 +418,17 @@ export function getAuctionMigrationData(auctioneer) {
 			return acc;
 		}, {}));
 
-		for (const auction of auctionsToMigrate) {
-			if (auction.claimed) continue;
-			if (!auction.won) {
-				recipientCurrencies = recipientCurrencies && auction.depositPrice
-					? game.itempiles.API.calculateCurrencies(recipientCurrencies, auction.depositPrice, false)
-					: auction.depositPrice || recipientCurrencies;
-			} else if (flags.auctionFee) {
-				const price = auction.buyoutPrice || auction.startPrice;
-				if (!price) continue;
-				const auctionFee = Math.max(0, Number(flags.auctionFee) || 0);
-				const fee = game.itempiles.API.calculateCurrencies(price, auctionFee / 100);
-				recipientCurrencies = recipientCurrencies
-					? game.itempiles.API.calculateCurrencies(recipientCurrencies, fee, false)
-					: fee;
-			}
+		// Freeze the actual commission at collection. Older records only have the winning bid.
+		const archived = new Set(auctioneerAuctionsData.map(a => a.uuid));
+		for (const auction of auctions) {
+			if (auction.origin !== "user" || !auction.toMigrate || archived.has(auction.uuid)) continue;
+			const amount = auction.won
+				? (auction._source.houseProceeds ?? (feeRate(flags)
+					? game.itempiles.API.calculateCurrencies(auction.won.price, feeRate(flags)) : ""))
+				: auction.depositPrice;
+			if (!amount) continue;
+			recipientCurrencies = recipientCurrencies
+				? game.itempiles.API.calculateCurrencies(recipientCurrencies, amount, false) : amount;
 		}
 	}
 
@@ -691,7 +670,7 @@ export function getLogData(auctioneer) {
  * @param {Actor} auctioneer
  * @return {AuctionData}
  */
-export function getAuctioneerData(auctioneer) {
+export function getAuctioneerData(auctioneer, viewer = game.user) {
 
 	const flags = getAuctioneerActorFlags(auctioneer);
 
@@ -752,8 +731,7 @@ export function getAuctioneerData(auctioneer) {
 
 	auctioneerBidsData.filter(source => {
 		return source.auctionUuid.includes("-" + auctioneer.uuid + "-")
-			&& auctions[source.auctionUuid]
-			&& !auctions[source.auctionUuid].won;
+			&& auctions[source.auctionUuid];
 	}).forEach(source => {
 		const bid = makeBid(auctioneer, source, auctions, flags);
 		bid.origin = "auctioneer";
@@ -762,8 +740,7 @@ export function getAuctioneerData(auctioneer) {
 
 	userBidFlags.filter(source => {
 		return source.auctionUuid.includes("-" + auctioneer.uuid + "-")
-			&& auctions[source.auctionUuid]
-			&& !auctions[source.auctionUuid].won;
+			&& auctions[source.auctionUuid];
 	}).forEach(source => {
 		const bid = makeBid(auctioneer, source, auctions, flags);
 		bid.origin = "user";
@@ -787,13 +764,13 @@ export function getAuctioneerData(auctioneer) {
 			}
 		}
 
-		const ownedBids = auction.bids.filter(bid => bid.user === game.user);
+		const ownedBids = auction.bids.filter(bid => bid.user === viewer);
 
-		auction.bidPriceData = auction.bidVisibility === CONSTANTS.VISIBILITY_KEYS.VISIBLE || auction.user === game.user
+		auction.bidPriceData = auction.bidVisibility === CONSTANTS.VISIBILITY_KEYS.VISIBLE || auction.user === viewer
 			? (auction.bids.length ? auction.bids[0].priceData : auction.startPriceData)
 			: (ownedBids.length ? ownedBids[0].priceData : auction.startPriceData);
 
-		auction.bidPrice = auction.bidVisibility === CONSTANTS.VISIBILITY_KEYS.VISIBLE || auction.user === game.user
+		auction.bidPrice = auction.bidVisibility === CONSTANTS.VISIBILITY_KEYS.VISIBLE || auction.user === viewer
 			? (auction.bids.length ? auction.bids[0].price : auction.startPrice)
 			: (ownedBids.length ? ownedBids[0].price : auction.startPrice);
 
@@ -824,7 +801,7 @@ export function getAuctioneerData(auctioneer) {
 			} else {
 				auction.highBidder = auction.bids?.[0]?.displayName;
 				if (auction.expired && auction.bids.length) {
-					if (!auction.reservePrice || !isPriceHigherThan(auction.bids[0].priceData, auction.reservePriceData)) {
+					if (!auction.reservePrice || isPriceHigherThan(auction.bids[0].priceData, auction.reservePriceData)) {
 						auction.won = auction.bids[0];
 						if (auction.user === game.user) {
 							auction.timeLeft = {
@@ -841,7 +818,7 @@ export function getAuctioneerData(auctioneer) {
 			const highestOwnedBid = ownedBids[0];
 			auction.highestOwnedBid = highestOwnedBid;
 			const bidIndex = auction.bids.indexOf(highestOwnedBid);
-			if (auction.cancelled || (auction.expired && auction.won !== highestOwnedBid)) {
+			if (auction.cancelled || ((auction.expired || auction.won) && auction.won !== highestOwnedBid)) {
 				highestOwnedBid.bidStatus = {
 					value: Math.min(bidIndex, 3),
 					label: "Lost bid"
@@ -976,18 +953,36 @@ export function makeBid(auctioneer, source, auctions, flags) {
 	return bid;
 }
 
+const feesPath = CONSTANTS.FLAG + ".pendingFees";
+
+// Write intent with the archive. Retry only a known refusal, never an ambiguous credit.
+async function payFees(house, receipt) {
+	if (receipt.paying) {
+		ui.notifications.warn(game.i18n.localize(CONSTANTS.MODULE_NAME + ".Payments.Inspect"));
+		return false;
+	}
+	const recipient = fromUuidSync(receipt.recipient);
+	if (!recipient || !isResponsibleGM()) return false;
+	if (!await house.update({ [feesPath]: { ...receipt, paying: true } })) return false;
+	const paid = completed(await game.itempiles.API.addCurrencies(recipient, receipt.amount));
+	await house.update({ [feesPath]: paid ? null : receipt });
+	return paid;
+}
+
 export async function migrateData() {
-    if (!isResponsibleGM()) return;
-    const houses = game.actors.filter(actor => actor.getFlag("item-piles", "data")?.type === CONSTANTS.AUCTIONEER);
-    // Each house reads the user flags after the previous house finished removing its own records.
-    for (const auctioneer of houses) {
-        const { actorUpdates, userUpdates, recipientCurrencies } = getAuctionMigrationData(auctioneer);
-        if (!foundry.utils.isEmpty(actorUpdates)) await auctioneer.update(actorUpdates);
-        if (userUpdates.length) await User.updateDocuments(userUpdates);
-        if (recipientCurrencies) {
-            const owner = getAuctioneerActorFlags(auctioneer).owner;
-            const recipient = owner?.uuid ? fromUuidSync(owner.uuid) ?? auctioneer : auctioneer;
-            await game.itempiles.API.addCurrencies(recipient, recipientCurrencies);
-        }
-    }
+	if (!isResponsibleGM()) return;
+	const houses = game.actors.filter(actor => actor.getFlag("item-piles", "data")?.type === CONSTANTS.AUCTIONEER);
+	// Each house reads the user flags after the previous house finished removing its own records.
+	for (const auctioneer of houses) {
+		const pending = auctioneer.getFlag(CONSTANTS.MODULE_NAME, "pendingFees");
+		if (pending && !await payFees(auctioneer, pending)) continue;
+		const { actorUpdates, userUpdates, recipientCurrencies } = getAuctionMigrationData(auctioneer);
+		if (recipientCurrencies) {
+			const owner = getAuctioneerActorFlags(auctioneer).owner;
+			actorUpdates[feesPath] = { recipient: owner?.uuid || auctioneer.uuid, amount: recipientCurrencies, paying: false };
+		}
+		if (!foundry.utils.isEmpty(actorUpdates) && !await auctioneer.update(actorUpdates)) continue;
+		if (userUpdates.length) await User.updateDocuments(userUpdates);
+		if (recipientCurrencies) await payFees(auctioneer, auctioneer.getFlag(CONSTANTS.MODULE_NAME, "pendingFees"));
+	}
 }

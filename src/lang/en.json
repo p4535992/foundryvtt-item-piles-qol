@@ -1,5 +1,11 @@
 {
   "item-piles-qol": {
+    "Payments": {
+      "Inspect": "An operation is unresolved. Ask the GM to check the inventory and receipt before retrying.",
+      "Changed": "This transaction is no longer available. Check the service and your balance.",
+      "Bid": "Check the current bid, minimum increase and buyout price.",
+      "Funds": "The payment could not be completed. Check your balance."
+    },
     "ClosingTime": {
       "publicEvent": "Event · {name}",
       "specialEvent": "Special event",

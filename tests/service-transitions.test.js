@@ -5,7 +5,7 @@ import { JSDOM } from "jsdom";
 import { MODULE_ID } from "../src/scripts/constants.ts";
 import { nativeViews } from "../src/scripts/features/pile-windows/native-controls.js";
 import { transitionService } from "../src/scripts/features/pile-windows/transition.js";
-import { directoryPanels, serviceFamily } from "../src/scripts/features/pile-windows/native-service.js";
+import { directoryPanels, serviceFamily } from "../src/scripts/features/common/native-service.js";
 
 test("native view defaults belong to the GM and temporary choices belong to one open window", (t) => {
   const dom = new JSDOM();

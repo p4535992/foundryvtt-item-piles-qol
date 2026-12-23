@@ -3,8 +3,8 @@ import { getSetting } from "../../settings.ts";
 import { reportError } from "../../logger.ts";
 import { label } from "./dialogs.js";
 import { availabilityMenu, published } from "./directory-availability.js";
-import { serviceFamily } from "../pile-windows/native-service.js";
-import { directoryEnabled, serviceEnabled } from "../feature-settings.js";
+import { serviceFamily } from "../common/native-service.js";
+import { directoryEnabled, serviceEnabled } from "../common/feature-settings.js";
 
 const icons = new Map([
   ["pile", "fa-coins"],

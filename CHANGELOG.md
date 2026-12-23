@@ -2,12 +2,21 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- Auctioneer QoL applies the reserve at or above the specified price. Raises and instant purchases credit the bidder's existing offer. A competing buyout, cancellation or unmet reserve leaves the losing player's last offer available for collection.
+- The auction window updates on expiry and rechecks the lot before payment. The house collects fees on the winning price, and calendar durations use the calendar's clock units.
+- Banker QoL checks the current owner's vault limit and price on the active GM. Failed payments stop creation. A refused creation returns the charge.
+
 ### Added
 
 - GMs can disable Request Trade QoL, pile preparation, Banker QoL and Auctioneer QoL separately. Each native service view also has a **Disable QoL view** option.
 - Request Trade QoL shows each scheduled service’s opening status, reason and next verified change. Linked vaults follow their bank. The selected action updates when a service closes or reopens.
 
 - Closing Time adds optional service hours, date exceptions, public calendar events and a GM preview. Select the Foundry world calendar or a supported integration. See the [version and access matrix](wiki/features/closing-time-integrations.md) for limitations on standalone banks and auction houses.
+    - Upstream repository [fantasycalendar/FoundryVTT-ItemPiles](https://github.com/fantasycalendar/FoundryVTT-ItemPiles)
+    - Related pull requests [#852](https://github.com/fantasycalendar/FoundryVTT-ItemPiles/pull/852), [#870](https://github.com/fantasycalendar/FoundryVTT-ItemPiles/pull/870)
+    - Related issues [#810](https://github.com/fantasycalendar/FoundryVTT-ItemPiles/issues/810), [#796](https://github.com/fantasycalendar/FoundryVTT-ItemPiles/issues/796), [#763](https://github.com/fantasycalendar/FoundryVTT-ItemPiles/issues/763), [#566](https://github.com/fantasycalendar/FoundryVTT-ItemPiles/issues/566), [#531](https://github.com/fantasycalendar/FoundryVTT-ItemPiles/issues/531), [#471](https://github.com/fantasycalendar/FoundryVTT-ItemPiles/issues/471), [#399](https://github.com/fantasycalendar/FoundryVTT-ItemPiles/issues/399)
 
 - GMs can prepare an actor as a merchant, Auctioneer QoL house or loot pile from the Actors sidebar or sheet header. Optional stock comes from searchable world and compendium RollTables, with a draw preview and support for Better Rolltables. The GM can publish auction lots with an opening bid and duration.
 

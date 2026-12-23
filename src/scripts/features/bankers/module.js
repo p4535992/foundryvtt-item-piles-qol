@@ -1,5 +1,5 @@
 import CONSTANTS from "./constants.js";
-import { registerServiceWindow, registerSwitch, serviceEnabled } from "../feature-settings.js";
+import { registerServiceWindow, registerSwitch, serviceEnabled } from "../common/feature-settings.js";
 import { allow } from "../closing-time/runtime/access.js";
 import * as lib from "./lib.js";
 import BankerSocket from "./sockets.js";

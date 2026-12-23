@@ -1,7 +1,7 @@
 import { translationKey } from "../../constants.ts";
 import { documentSearch } from "../../lib/document-search.js";
-import { editableActor } from "./index.js";
-import { enabled, serviceEnabled } from "../feature-settings.js";
+import { editableActor } from "../common/documents.js";
+import { enabled, serviceEnabled } from "../common/feature-settings.js";
 
 export const message = (key, data = {}) => game.i18n.format(translationKey("Builder." + key), data);
 export const kinds = ["merchant", "auctioneer-qol", "pile"];

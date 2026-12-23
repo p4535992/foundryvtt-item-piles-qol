@@ -1,6 +1,6 @@
 import { MODULE_ID, translationKey } from "../../constants.ts";
-import { directoryEnabled, serviceEnabled } from "../feature-settings.js";
-import { directoryPanels, serviceFamily } from "../pile-windows/native-service.js";
+import { directoryEnabled, serviceEnabled } from "../common/feature-settings.js";
+import { directoryPanels, serviceFamily } from "../common/native-service.js";
 
 const flag = "availableOnAllScenes";
 

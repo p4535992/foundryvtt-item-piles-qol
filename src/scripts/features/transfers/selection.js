@@ -1,7 +1,8 @@
 /** Review an owned inventory and move selected quantities to one destination. @module */
 import { reviews } from "../../applications/reviews.ts";
 import { getSetting } from "../../settings.ts";
-import { quantity, resolveDocument, selectableItems } from "./inventory.js";
+import { quantity } from "../common/documents.js";
+import { resolveDocument, selectableItems } from "./inventory.js";
 import { notify } from "./dialogs.js";
 import { moveOwnedSelection } from "./service.js";
 

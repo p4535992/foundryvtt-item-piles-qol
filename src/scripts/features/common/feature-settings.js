@@ -1,4 +1,4 @@
-import { MODULE_ID, translationKey } from "../constants.ts";
+import { MODULE_ID, translationKey } from "../../constants.ts";
 
 /**
  * Expose a previously always-on tool as a world preference without changing existing worlds.

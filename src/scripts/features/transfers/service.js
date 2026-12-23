@@ -1,13 +1,13 @@
 /** Owned moves and recipient-confirmed transfers. @module */
 import { MODULE_ID } from "../../constants.ts";
 import { getSetting } from "../../settings.ts";
+import { quantity } from "../common/documents.js";
 import { moduleSocket } from "../../socket/module-socket.ts";
 import {
   available,
   canTransfer,
   creditOperation,
   debitOperation,
-  quantity,
   recipientFor,
   resolveDocument,
   selectableItems,

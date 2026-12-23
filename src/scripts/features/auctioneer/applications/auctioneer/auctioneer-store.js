@@ -1,8 +1,11 @@
 import { get, writable } from "svelte/store";
-import { serviceAllowed, changeHook } from "../../../closing-time/runtime/legacy.js";
+import { serviceAllowed, changeHook } from "../../../common/service-access.js";
 import { TJSDocument } from "#runtime/svelte/store/fvtt/document";
 import CONSTANTS from "~/constants.js";
 import * as lib from "~/lib.js";
+import { submitOffer } from "~/offers.js";
+import { collectItems, collectSales, refundBids, sold, unsold } from "~/settlement.js";
+import { completed } from "../../../common/payments.js";
 import { getCurrencies } from "~/lib.js";
 import Browse from "~/applications/auctioneer/Browse/Browse.svelte";
 import Bids from "~/applications/auctioneer/Bids/Bids.svelte";
@@ -80,7 +83,7 @@ export function createStore(auctioneer, playerActor = null) {
 					"bid-status": { label: "Status", sort: (a, b) => b.bidStatus.value - a.bidStatus.value },
 					"bid": {
 						label: "Current Bid",
-						sort: (a, b) => b.bidPriceData.totalPrice - a.bidPriceData.totalPrice
+						sort: (a, b) => b.priceData.totalPrice - a.priceData.totalPrice
 					},
 				}
 			},
@@ -229,9 +232,20 @@ export function createStore(auctioneer, playerActor = null) {
 	}
 
 	// Debounced method to update the auctioneer's auction data when data is changed
+	let timer;
+	let disposed = false;
 	function updateAuctionData() {
+		if (disposed) return;
+		clearTimeout(timer);
 		update((data) => {
 			data.auctionData = lib.getAuctioneerData(auctioneer);
+			if (lib.getAuctioneerActorFlags(auctioneer).timeType === CONSTANTS.AUCTION_TIME_TYPE_KEYS.REAL_TIME) {
+				const pending = data.auctionData.auctions.filter(a => !a.expired && !a.won && !a.cancelled && !a.claimed);
+				if (pending.length) {
+					const next = Math.min(...pending.map(a => a.expiryDate));
+					timer = setTimeout(updateAuctionData, Math.max(1, Math.min(next - Date.now(), 60000)));
+				}
+			}
 			return data;
 		});
 	}
@@ -245,20 +259,12 @@ export function createStore(auctioneer, playerActor = null) {
 		debounceUpdateAuctionData();
 	});
 
-	/*
-	Simple calendar tends to touch update world time, the module's hook for date updated is only local to the gm, meaning
-	other users do not get the updated date - also handles regular time, but throttled to once per minute
-  */
-	let lastUpdate = null;
-	const calendarHookId = Hooks.on("updateWorldTime", () => {
-		if (Date.now() < (lastUpdate + 10000)
-			|| get(auctioneerFlags).timeType === CONSTANTS.AUCTION_TIME_TYPE_KEYS.REAL_TIME
-			|| !window?.SimpleCalendar) {
-			return;
-		}
-		debounceUpdateAuctionData();
-		lastUpdate = Date.now();
-	});
+	const clockChanged = () => {
+		if (get(auctioneerFlags).timeType === CONSTANTS.AUCTION_TIME_TYPE_KEYS.SIMPLE_CALENDAR)
+			debounceUpdateAuctionData();
+	};
+	const calendarHookId = Hooks.on("updateWorldTime", clockChanged);
+	const dateHookId = Hooks.on("simple-calendar-date-time-change", clockChanged);
 
 	updateAuctionData();
 
@@ -317,93 +323,22 @@ export function createStore(auctioneer, playerActor = null) {
 	}).filter(Boolean));
 	const selectedCategories = writable([]);
 
-	async function bidOnAuction(auction, bidCurrencies) {
+	async function offer(auction, price) {
 		if (!available()) return false;
-
-		if (!bidCurrencies) return false;
-
-		const targetActor = get(actorDoc);
-
-		const bidPaymentData = lib.getPriceFromData(bidCurrencies, targetActor);
-
-		if (lib.isPriceHigherThan(auction.actualMininumBidPriceData, bidPaymentData)) {
-			ui.notifications.warn(`Insufficient bid - you must bid more than ${auction.actualMininumBidPrice}`);
+		const result = await submitOffer(auctioneer, get(actorDoc), auction.uuid, price);
+		updateAuctionData();
+		if (result !== true) {
+			ui.notifications.warn(game.i18n.localize(CONSTANTS.MODULE_NAME + ".Payments." + result));
 			return false;
 		}
-
-		if (!bidPaymentData.canBuy) {
-			ui.notifications.warn(`Insufficient funds - you cannot afford to bid ${bidCurrencies}`);
-			return false;
-		}
-
-		const existingBids = lib.getUserBids();
-
-		const existingBidForAuctionIndex = existingBids.findIndex(bid => bid.auctionUuid === auction.uuid)
-
-		for(const bid of existingBids){
-			if(bid.auctionUuid === auction.uuid){
-				bid.toMigrate = true;
-			}
-		}
-
-		existingBids.push({
-			id: foundry.utils.randomID(),
-			userId: game.userId,
-			actorUuid: targetActor.uuid,
-			auctionUuid: existingBids?.[existingBidForAuctionIndex]?.auctionUuid ?? auction.uuid,
-			price: bidPaymentData.basePriceString,
-			date: lib.evaluateFoundryTime(auctioneer)
-		});
-
-		const currencyCost = existingBids[existingBidForAuctionIndex]?.price
-			? game.itempiles.API.calculateCurrencies(bidPaymentData.basePriceString, existingBids[existingBidForAuctionIndex]?.price)
-			: bidPaymentData.basePriceString;
-
-		await lib.removeCurrencies(targetActor, currencyCost);
-
-		await game.user.setFlag(CONSTANTS.MODULE_NAME, CONSTANTS.BIDS_FLAG, existingBids);
-
-		ui.notifications.notify(`You have successfully bid on the auction for ${auction.item.name}! Check the bids tab to see all of your bids.`);
-
-		return true;
-
-	}
-
-	async function buyoutAuction(auction) {
-		if (!available()) return false;
-		if (!auction.buyoutPrice) return;
-		const targetActor = get(actorDoc);
-		const buyoutPaymentData = lib.getPriceFromData(auction.buyoutPrice, targetActor);
-		if (!buyoutPaymentData.canBuy) {
-			ui.notifications.warn("Insufficient funds - you do not have enough funds to buy out this auction");
-			return false;
-		}
-
-		const existingBids = lib.getUserBids();
-		for(const bid of existingBids){
-			if(bid.auctionUuid === auction.uuid){
-				bid.toMigrate = true;
-			}
-		}
-
-		const existingBuyouts = lib.getUserBuyouts();
-		existingBuyouts.push({
-			id: foundry.utils.randomID(),
-			userId: game.userId,
-			actorUuid: targetActor.uuid,
-			auctionUuid: auction.uuid,
-			price: auction.buyoutPrice,
-			date: lib.evaluateFoundryTime(auctioneer)
-		});
-
-		await lib.removeCurrencies(targetActor, auction.buyoutPrice);
-		await game.user.setFlag(CONSTANTS.MODULE_NAME, CONSTANTS.BIDS_FLAG, existingBids);
-		await game.user.setFlag(CONSTANTS.MODULE_NAME, CONSTANTS.BUYOUTS_FLAG, existingBuyouts);
-
-		ui.notifications.notify(`You have successfully bought out the auction for ${auction.item.name}! Claim it from the winnings tab.`);
-
+		ui.notifications.notify(price === null
+			? `You have successfully bought out the auction for ${auction.item.name}! Claim it from the winnings tab.`
+			: `You have successfully bid on the auction for ${auction.item.name}! Check the bids tab to see all of your bids.`);
 		return true;
 	}
+
+	const bidOnAuction = (auction, price) => price ? offer(auction, price) : false;
+	const buyoutAuction = auction => offer(auction, null);
 
 	/**
 	 * @type {TJSDocument<Actor>}
@@ -441,6 +376,7 @@ export function createStore(auctioneer, playerActor = null) {
 	const auctioneerUnsubscribe = auctioneerDoc.subscribe(() => {
 		updateActorCurrencies();
 		auctioneerFlags.set(lib.getAuctioneerActorFlags(auctioneer));
+		updateAuctionData();
 		evaluateAccess();
 	});
 
@@ -476,6 +412,9 @@ export function createStore(auctioneer, playerActor = null) {
 	})
 
 	function unsubscribe() {
+		disposed = true;
+		clearTimeout(timer);
+		Hooks.off("simple-calendar-date-time-change", dateHookId);
 		Hooks.off(changeHook, hoursHook);
 		Hooks.off("updateUser", userHookId);
 		Hooks.off("updateWorldTime", calendarHookId);
@@ -562,290 +501,55 @@ export function createStore(auctioneer, playerActor = null) {
 		}
 
 		const item = await fromUuid(data.uuid);
-		if (!available()) return false;
-		if (item?.parent && actor) {
-			await lib.removeItems(actor, [{
-				_id: item.id, quantity: data.quantityPerAuction * data.numAuctions
-			}]);
-			if (data.depositPrice) {
-				await lib.removeCurrencies(actor, data.depositPrice);
+		if (!available() || !item || !actor || (!item.parent && !game.user.isGM)) return false;
+		if (item.parent) {
+			const quantity = data.quantityPerAuction * data.numAuctions;
+			if (item.parent.uuid !== actor.uuid || !Number.isSafeInteger(quantity) || quantity <= 0 ||
+				quantity > (game.itempiles.API.getItemQuantity(item) ?? 1)) return false;
+			if (data.depositPrice && !completed(await lib.removeCurrencies(actor, data.depositPrice))) return false;
+			if (!completed(await lib.removeItems(actor, [{_id: item.id, quantity}]))) {
+				if (data.depositPrice && !completed(await lib.addCurrencies(actor, data.depositPrice)))
+					throw new Error(game.i18n.localize(CONSTANTS.MODULE_NAME + ".Payments.Inspect"));
+				return false;
 			}
+		} else {
+			for (const listing of auctions.slice(-data.numAuctions)) listing.depositPrice = false;
 		}
-
-		ui.notifications.notify(`You have successfully created auction${data.numAuctions > 1 ? "s" : ""} for ${data.itemData.name}`);
-
-		return game.user.setFlag(CONSTANTS.MODULE_NAME, CONSTANTS.AUCTIONS_FLAG, auctions);
+		const saved = await game.user.setFlag(CONSTANTS.MODULE_NAME, CONSTANTS.AUCTIONS_FLAG, auctions);
+		if (saved) ui.notifications.notify(`You have successfully created auction${data.numAuctions > 1 ? "s" : ""} for ${data.itemData.name}`);
+		return saved;
 
 	}
 
-	async function claimWonAuctions(auctions) {
-		if (!available()) return false;
-
-		const otherAuctions = auctions.filter(auction => {
-			return auction.user !== game.user && auction.won.user === game.user && !auction.won.claimed
-		});
+	async function collect(rows, settle, winners) {
+		if (!rows.length || !available()) return false;
 		const actor = get(actorDoc);
-		const itemsToCreate = [];
-
-		let ownBids = lib.getUserBids();
-		let ownBuyouts = lib.getUserBuyouts();
-
-		for (const auction of otherAuctions) {
-
-			itemsToCreate.push({
-				item: auction.item.toObject(),
-				quantity: auction.quantity
-			});
-
-			ownBids = ownBids.map(existingBid => {
-				if (auction.uuid !== existingBid.auctionUuid || existingBid.toMigrate || existingBid.claimed) {
-					return existingBid;
-				}
-				if(auction.won.id !== existingBid.id){
-					return {
-						...existingBid,
-						claimed: false,
-						toMigrate: true
-					}
-				}
-				return {
-					...existingBid,
-					claimed: true,
-					toMigrate: true,
-					claimedDate: lib.evaluateFoundryTime(auctioneer)
-				}
-			});
-
-			ownBuyouts = ownBuyouts.map(existingBuyout => {
-				if (auction.uuid !== existingBuyout.auctionUuid || existingBuyout.toMigrate || existingBuyout.claimed) {
-					return existingBuyout;
-				}
-				if(auction.won.id !== existingBuyout.id){
-					return {
-						...existingBuyout,
-						claimed: false,
-						toMigrate: true
-					}
-				}
-				return {
-					...existingBuyout,
-					claimed: true,
-					toMigrate: true,
-					claimedDate: lib.evaluateFoundryTime(auctioneer)
-				}
-			});
+		const result = await settle(auctioneer, actor, rows, winners);
+		updateAuctionData();
+		if (!result) {
+			ui.notifications.warn(game.i18n.localize(CONSTANTS.MODULE_NAME + ".Payments.Changed"));
+			return false;
 		}
-
-		if (actor && itemsToCreate.length) {
-			await lib.addItems(actor, itemsToCreate);
-			if(itemsToCreate.length === 1){
-				ui.notifications.info(`${itemsToCreate[0].item.name} was added to ${actor.name}`);
-			}else {
-				ui.notifications.info(`${itemsToCreate.length} items were added to ${actor.name}`);
-			}
-		}
-
-		return game.user.update({
-			[`flags.${CONSTANTS.MODULE_NAME}.${CONSTANTS.BIDS_FLAG}`]: ownBids,
-			[`flags.${CONSTANTS.MODULE_NAME}.${CONSTANTS.BUYOUTS_FLAG}`]: ownBuyouts
-		});
-
+		if (result.count) ui.notifications.info(`${result.count === 1 ? rows[0].item.name : result.count + " items"} added to ${actor.name}`);
+		else if (result.currencies) ui.notifications.info(`${result.currencies} added to ${actor.name}`);
+		return true;
 	}
 
-	async function claimFailedBids(auctions) {
-		if (!available()) return false;
-
-		const otherAuctions = auctions.filter(auction => {
-			return auction.user !== game.user && auction.won.user !== game.user
-		});
-		const actor = get(actorDoc);
-		const failedBidCurrencies = [];
-
-		let ownBids = lib.getUserBids();
-		let ownBuyouts = lib.getUserBuyouts();
-
-		for (const auction of otherAuctions) {
-
-			const ownFailedAuctionBids = auction.bids
-				.filter(bid => bid.user === game.user && !bid.toMigrate)
-				.sort((a, b) => b.date - a.date)
-
-			let idToClaim = null;
-			if (ownFailedAuctionBids.length && !ownFailedAuctionBids[0].claimed) {
-				failedBidCurrencies.push(ownFailedAuctionBids[0].price)
-				idToClaim = ownFailedAuctionBids[0].id;
-			}
-
-			ownBids = ownBids.map(existingBid => {
-				if (auction.uuid !== existingBid.auctionUuid || existingBid.toMigrate || existingBid.claimed) {
-					return existingBid;
-				}
-				if(idToClaim !== existingBid.id){
-					return {
-						...existingBid,
-						claimed: false,
-						toMigrate: true
-					}
-				}
-				return {
-					...existingBid,
-					claimed: true,
-					toMigrate: true,
-					claimedDate: lib.evaluateFoundryTime(auctioneer)
-				}
-			});
-
-			ownBuyouts = ownBuyouts.map(existingBuyout => {
-				if (auction.uuid !== existingBuyout.auctionUuid || existingBuyout.toMigrate || existingBuyout.claimed) {
-					return existingBuyout;
-				}
-				if(idToClaim !== existingBuyout.id){
-					return {
-						...existingBuyout,
-						claimed: false,
-						toMigrate: true
-					}
-				}
-				return {
-					...existingBuyout,
-					claimed: true,
-					toMigrate: true,
-					claimedDate: lib.evaluateFoundryTime(auctioneer)
-				}
-			});
-		}
-
-		if (actor && failedBidCurrencies.length) {
-			let totalCurrenciesToAdd = "";
-			for (const failedBidCurrency of failedBidCurrencies) {
-				totalCurrenciesToAdd = totalCurrenciesToAdd
-					? game.itempiles.API.calculateCurrencies(totalCurrenciesToAdd, failedBidCurrency, false)
-					: failedBidCurrency;
-			}
-			await lib.addCurrencies(actor, totalCurrenciesToAdd);
-			ui.notifications.info(`${totalCurrenciesToAdd} was added to ${actor.name}`);
-		}
-
-		return game.user.update({
-			[`flags.${CONSTANTS.MODULE_NAME}.${CONSTANTS.BIDS_FLAG}`]: ownBids,
-			[`flags.${CONSTANTS.MODULE_NAME}.${CONSTANTS.BUYOUTS_FLAG}`]: ownBuyouts
-		});
-
-	}
-
+	const claimWonAuctions = rows => collect(rows, collectItems, true);
+	const claimFailedBids = rows => collect(rows, refundBids);
+	const claimFailedAuctions = rows => collect(rows, collectItems, false);
+	const claimSuccessfulAuctions = rows => collect(rows, collectSales);
 	async function claimAuctions(auctions) {
-		if (!available()) return false;
-		const failedAuctions = auctions.filter(auction => auction.user === game.user && !auction.claimed && !auction.toMigrate && !auction.won);
-		const successfulAuctions = auctions.filter(auction => auction.user === game.user && !auction.claimed && !auction.toMigrate && auction.won);
-		await claimFailedAuctions(failedAuctions)
-		return claimSuccessfulAuctions(successfulAuctions);
-	}
-
-	async function claimFailedAuctions(auctions) {
-		if (!available()) return false;
-
-		const actor = get(actorDoc);
-
-		const failedAuctions = auctions.filter(auction => auction.user === game.user && !auction.claimed && !auction.toMigrate && !auction.won);
-		const itemsToCreate = failedAuctions.map(auction => {
-			return {
-				item: auction.item,
-				quantity: auction.quantity
-			}
-		});
-
-		const ownAuctions = lib.getUserAuctions().map(existingAuction => {
-			if (existingAuction.claimed || !failedAuctions.some(failedAuction => failedAuction.uuid === existingAuction.uuid)) {
-				return existingAuction;
-			}
-			return {
-				...existingAuction,
-				claimed: true,
-				toMigrate: true,
-				claimedDate: lib.evaluateFoundryTime(auctioneer)
-			}
-		});
-
-		if (actor && itemsToCreate.length) {
-			await lib.addItems(actor, itemsToCreate);
-			if(itemsToCreate.length === 1){
-				ui.notifications.info(`${itemsToCreate[0].item.name} was added to ${actor.name}`);
-			}else {
-				ui.notifications.info(`${itemsToCreate.length} items were added to ${actor.name}`);
-			}
-		}
-
-		return game.user.update({
-			[`flags.${CONSTANTS.MODULE_NAME}.${CONSTANTS.AUCTIONS_FLAG}`]: ownAuctions
-		});
-
-	}
-
-	async function claimSuccessfulAuctions(auctions) {
-		if (!available()) return false;
-
-		const successfulAuctions = auctions.filter(auction => auction.user === game.user && !auction.claimed && !auction.toMigrate && auction.won);
-
-		const actor = get(actorDoc);
-		const flags = get(auctioneerFlags);
-		const successfulAuctionCurrencies = successfulAuctions.map(auction => ({
-			price: auction.won.price,
-			deposit: auction.depositPrice
-		}));
-
-		const ownAuctions = lib.getUserAuctions().map(existingAuction => {
-			if (existingAuction.claimed || !successfulAuctions.some(successfulAuction => successfulAuction.uuid === existingAuction.uuid)) {
-				return existingAuction;
-			}
-			return {
-				...existingAuction,
-				claimed: true,
-				toMigrate: true,
-				claimedDate: lib.evaluateFoundryTime(auctioneer)
-			}
-		});
-
-		if (actor && successfulAuctionCurrencies.length) {
-			let totalFee = "";
-			let totalCurrenciesToAdd = "";
-			const auctionFee = Math.max(0, Number(flags.auctionFee) || 0);
-			for (const { price, deposit } of successfulAuctionCurrencies) {
-
-				if (auctionFee) {
-					const fee = game.itempiles.API.calculateCurrencies(price, auctionFee / 100);
-					totalFee = totalFee
-						? game.itempiles.API.calculateCurrencies(totalFee, fee, false)
-						: fee;
-				}
-
-				const currency = game.itempiles.API.calculateCurrencies(price, (100 - auctionFee) / 100);
-				totalCurrenciesToAdd = totalCurrenciesToAdd
-					? game.itempiles.API.calculateCurrencies(totalCurrenciesToAdd, currency, false)
-					: currency;
-
-				if (deposit) {
-					totalCurrenciesToAdd = game.itempiles.API.calculateCurrencies(totalCurrenciesToAdd, deposit, false);
-				}
-			}
-
-			await lib.addCurrencies(actor, totalCurrenciesToAdd);
-			let message = `${totalCurrenciesToAdd} was added to ${actor.name}`;
-			if (totalFee) {
-				message += ` - ${totalFee} was claimed as auction fees.`;
-			}
-			ui.notifications.info(message);
-		}
-
-		return game.user.update({
-			[`flags.${CONSTANTS.MODULE_NAME}.${CONSTANTS.AUCTIONS_FLAG}`]: ownAuctions
-		});
-
+		const failed = auctions.filter(unsold);
+		const successful = auctions.filter(sold);
+		if (failed.length && !await claimFailedAuctions(failed)) return false;
+		return successful.length ? claimSuccessfulAuctions(successful) : !!failed.length;
 	}
 
 	async function cancelAuctions(auctions) {
 		if (!available()) return false;
 
-		const auctionsToCancel = auctions.filter(auction => auction.user === game.user && !auction.claimed && !auction.toMigrate && !auction.won);
+		const auctionsToCancel = auctions.filter(auction => auction.user === game.user && !auction.expired && !auction.claimed && !auction.toMigrate && !auction.won);
 		if (!auctionsToCancel.length) return false;
 		const actor = get(actorDoc);
 		const flags = get(auctioneerFlags);
@@ -863,6 +567,8 @@ export function createStore(auctioneer, playerActor = null) {
 		});
 		if (!proceed || !available()) return;
 
+		const live = lib.getAuctioneerData(auctioneer).auctionsMap;
+		if (!actor || auctionsToCancel.some(({uuid}) => !live[uuid] || live[uuid].won || live[uuid].claimed || live[uuid].expired)) return false;
 		const itemsToCreate = auctionsToCancel.map(auction => {
 			return {
 				item: auction.item,
@@ -884,7 +590,7 @@ export function createStore(auctioneer, playerActor = null) {
 		});
 
 		if (actor && itemsToCreate.length) {
-			await lib.addItems(actor, itemsToCreate);
+			if (!completed(await lib.addItems(actor, itemsToCreate))) return false;
 			if(itemsToCreate.length === 1){
 				ui.notifications.info(`Auction cancelled - ${itemsToCreate[0].item.name} was added to ${actor.name}`);
 			}else {
@@ -900,6 +606,7 @@ export function createStore(auctioneer, playerActor = null) {
 
 	async function relistAuction(auction) {
 		if (!available()) return false;
+		if (!unsold(lib.getAuctioneerData(auctioneer).auctionsMap[auction.uuid] ?? {})) return false;
 		const existingAuctions = lib.getUserAuctions();
 		const indexToRefresh = existingAuctions.findIndex(existingAuction => existingAuction.uuid === auction.uuid);
 		if (indexToRefresh === -1) {
@@ -907,7 +614,7 @@ export function createStore(auctioneer, playerActor = null) {
 			return false;
 		}
 		const duplicatedAuction = foundry.utils.deepClone(existingAuctions[indexToRefresh]);
-		existingAuctions[indexToRefresh].claimed = true;
+		Object.assign(existingAuctions[indexToRefresh], { claimed: true, toMigrate: true, claimedDate: lib.evaluateFoundryTime(auctioneer) });
 		duplicatedAuction.id = foundry.utils.randomID();
 		duplicatedAuction.uuid = `${duplicatedAuction.id}-${auctioneer.uuid}-${game.user.id}`
 		duplicatedAuction.date = lib.evaluateFoundryTime(auctioneer);
@@ -926,6 +633,7 @@ export function createStore(auctioneer, playerActor = null) {
 						no: { default: false }
 					});
 					if (!proceed || !available()) return;
+					duplicatedAuction.depositPrice = false;
 				} else {
 					return dialogs.prompt({
 						window: { title: "Cannot Relist Failed Auction" },
@@ -953,9 +661,8 @@ export function createStore(auctioneer, playerActor = null) {
 						no: { default: false }
 					});
 					if (!proceed || !available()) return;
-					if (!ignoreDeposit) {
-						await lib.removeCurrencies(actor, duplicatedAuction.depositPrice);
-					}
+					if (ignoreDeposit) duplicatedAuction.depositPrice = false;
+					else if (!completed(await lib.removeCurrencies(actor, duplicatedAuction.depositPrice))) return false;
 				} else {
 					const proceed = await dialogs.confirm({
 						window: { title: "Relist Failed Auction" },
@@ -965,7 +672,7 @@ export function createStore(auctioneer, playerActor = null) {
 						no: { default: false }
 					});
 					if (!proceed || !available()) return;
-					await lib.removeCurrencies(actor, duplicatedAuction.depositPrice);
+					if (!completed(await lib.removeCurrencies(actor, duplicatedAuction.depositPrice))) return false;
 				}
 			}
 		}

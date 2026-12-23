@@ -1,5 +1,6 @@
 import { translationKey } from "../../constants.ts";
 
+/** Shared labels for the merchant and container controls. */
 export const serviceLabel = (key, data = {}) => game.i18n.format(translationKey("NativeService." + key), data);
 
 export const directoryPanels = new Map([

@@ -1,7 +1,8 @@
 import CONSTANTS, { getAuctioneerSettings } from "./constants.js";
-import { registerServiceWindow, registerSwitch } from "../feature-settings.js";
+import { registerServiceWindow, registerSwitch } from "../common/feature-settings.js";
 import { allow } from "../closing-time/runtime/access.js";
 import * as lib from "./lib.js";
+import { registerOffers } from "./offers.js";
 import { reportError } from "../../logger.ts";
 import { directoryVisitor, openPileWindow } from "../pile-windows/open.js";
 
@@ -17,6 +18,7 @@ export const auctioneer = {
   },
   async activate(host) {
     if (!registerServiceWindow(host, CONSTANTS.AUCTIONEER, auctioneerRendered)) return;
+    registerOffers();
     await host.API.registerItemPileType(CONSTANTS.AUCTIONEER, "Auctioneer QoL", getAuctioneerSettings());
     if (lib.isResponsibleGM())
       await lib.migrateData().catch((error) => reportError("Archiving completed auctions", error));

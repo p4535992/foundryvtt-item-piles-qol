@@ -1,6 +1,6 @@
 import { reportError } from "../../logger.ts";
 import { allow } from "../closing-time/runtime/access.js";
-import { serviceAllowed } from "../closing-time/runtime/legacy.js";
+import { serviceAllowed } from "../common/service-access.js";
 
 const opening = new Set();
 let directoryVisit;

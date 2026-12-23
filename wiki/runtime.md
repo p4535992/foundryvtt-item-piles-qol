@@ -29,8 +29,9 @@ Foundry VTT 14 loads `module.js` from the built package. The Svelte template pro
 | `src/styles/module.scss`                                     | Styles scoped using injected `$module-id`                                                     |
 | `src/assets/`                                                | Static assets, including the reusable module icon                                             |
 | `src/scripts/features/index.js`                              | Registers Closing Time, Transfers, Scene Loot, Bankers and Auctioneer                         |
+| `src/scripts/features/common/`                               | Shared document checks, quantities, service types, settings, GM queries and payment helpers   |
 | `src/scripts/features/closing-time/`                         | Calendar registry, civil date rules, access checks, service editor and token visibility       |
-| `src/scripts/features/transfers/`                            | Ownership checks, sheet actions, quantities, and gift recovery                                |
+| `src/scripts/features/transfers/`                            | Ownership checks, sheet actions, transfer limits and gift recovery                            |
 | `src/scripts/features/scene-loot/`                           | GM toolbar actions and live checks when collecting or splitting loot                          |
 | `src/scripts/applications/reviews.ts`                        | Svelte reviews in Foundry dialogs                                                             |
 
@@ -245,6 +246,12 @@ Use a licensed Foundry installation and a disposable world. Record the exact Fou
 Controlled Node tests do not establish real Foundry socket delivery, caller context, rendering, browser timeouts, multiplayer behavior, or runtime alias compatibility. Complete those checks on the installed package.
 
 ## Banker and auctioneer pile types
+
+The two features own separate queues and business rules. Shared settings, service access checks, authenticated GM queries, payment receipts and vault links live in `src/scripts/features/common`. The GM serializes bids and buyouts in `auctioneer/offers.js` and vault purchases in `bankers/purchase.js`. Without a GM, auction offers against owned inventories can only be serialized on the local client. Keep the GM online for competing bids.
+
+The user flags `pendingAuction` and `pendingVault` under `item-piles-qol` record in-flight operations. A confirmed refusal clears the reservation. If a disconnect leaves an uncertain result, compare the recorded actor, lot or vault and amount with the inventories and user flags before reconciling the affected record. Repeating an uncertain debit or delivery can duplicate it.
+
+The house saves `pendingFees` with its archive. A rejected credit is retried at the next GM startup. A receipt still marked `paying` after an interrupted session requires checking the recipient's balance before clearing the receipt. Each new sale records its commission at collection, so later fee changes leave it unchanged.
 
 The feature entries register `banker-qol` and `auctioneer-qol` with the public Item Piles API. They intercept the pre-render hook only for their own type. An actor's pile settings stay in `flags.item-piles.data`. A purchased vault keeps the standard `vault` type. New QoL bank accounts link to it through `flags.item-piles-qol.bankVault`. QoL also reads the older Bankers links for compatibility. QoL replaces the standalone confiscation menu entry only for a QoL bank. A successful confiscation records the transferred item quantities with the action `confiscated` in the standard vault log.
 

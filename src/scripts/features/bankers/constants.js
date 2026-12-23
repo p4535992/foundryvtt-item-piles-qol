@@ -1,22 +1,18 @@
-import { MODULE_ID } from "../../constants.ts";
-
-// Older QoL releases and official Bankers stored the same link. Only read that legacy scope.
-export function getVaultLink(actor) {
-  return actor?.flags?.[MODULE_ID]?.bankVault ?? actor?.flags?.item_piles_bankers;
-}
+import { getVaultLink, vaultLinkFlag } from "../common/vault-link.js";
+export { getVaultLink };
 
 const CONSTANTS = {
 
   BANKER: "banker-qol",
-  VAULT_LINK_FLAG: `flags.${MODULE_ID}.bankVault`,
+  VAULT_LINK_FLAG: vaultLinkFlag,
 
   DEFAULT_FOLDER_NAME: "Bank Vaults/@banker.name/@user.name",
 
   DEFAULT_VAULT_COST_FORMULA: "(@vaults+1)*50",
 
-  GET_VAULT_DEFAULTS: (bankerActor) => {
+  GET_VAULT_DEFAULTS: (bankerActor, user = game.user) => {
     const defaults = foundry.utils.duplicate(CONSTANTS.VAULT_DEFAULTS);
-    defaults.vaultAccess[0].uuid = game.user.uuid;
+    defaults.vaultAccess[0].uuid = user.uuid;
     const flags = bankerActor.getFlag("item-piles", "data");
     defaults.cols = Math.max(1, flags?.bankerColumns ?? 12);
     defaults.rows = Math.max(1, flags?.bankerRows ?? 8);

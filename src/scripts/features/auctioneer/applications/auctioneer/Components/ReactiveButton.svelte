@@ -10,17 +10,18 @@
 	async function runCallback() {
 		if (disabledCallback) return;
 		disabledCallback = true;
-		await callback();
-		if (!completelyDisable) {
-			setTimeout(() => {
-				disabledCallback = false;
-			}, 100);
+		try {
+			const done = await callback();
+			disabledCallback = completelyDisable && !!done;
+		} catch (error) {
+			disabledCallback = false;
+			ui.notifications.error(error.message);
 		}
 	}
 
 </script>
 
-<button {disabled} on:click={() => runCallback()} type="button">
+<button disabled={disabled || disabledCallback} on:click={() => runCallback()} type="button">
 	<slot/>
 </button>
 

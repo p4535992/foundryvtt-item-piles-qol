@@ -1,6 +1,6 @@
 import { MODULE_ID } from "../../../constants.ts";
-import { getVaultLink } from "../../bankers/constants.js";
-import { serviceFamily } from "../../pile-windows/native-service.js";
+import { getVaultLink } from "../../common/vault-link.js";
+import { serviceFamily } from "../../common/native-service.js";
 
 export function actorOf(doc) {
   if (typeof doc === "string") doc = globalThis.fromUuidSync?.(doc);
