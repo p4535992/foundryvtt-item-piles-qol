@@ -283,7 +283,20 @@ test("the production bundle runs its Svelte interfaces in simulated Foundry wind
     game.user.isGM = true;
     assert.equal(renderPile(house), false);
     const browse = await openedWindow("auctioneer-qol-Actor-House");
-    assert.ok(browse.content.querySelector('input[placeholder="Search..."]'));
+    const search = browse.content.querySelector('input[placeholder="Search..."]');
+    assert.ok(search);
+    const errors = [];
+    const captureError = (event) => {
+      errors.push(event.message);
+      event.preventDefault();
+    };
+    dom.window.addEventListener("error", captureError);
+    search.value = "Sword [";
+    search.dispatchEvent(new dom.window.Event("input"));
+    search.dispatchEvent(new dom.window.KeyboardEvent("keydown", { key: "Enter" }));
+    await setImmediate();
+    dom.window.removeEventListener("error", captureError);
+    assert.deepEqual(errors, []);
     const bids = [...browse.content.querySelectorAll(".tab")].find((tab) => tab.textContent.trim() === "Bids");
     bids.click();
     await setImmediate();

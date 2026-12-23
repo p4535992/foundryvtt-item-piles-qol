@@ -10,13 +10,13 @@ Right-click the actor in the Actors sidebar and choose **Item Piles QoL: Prepare
 
 To prepare just one unlinked token, open its sheet on the scene. The sidebar action targets the world actor.
 
-![Harbor Outfitter with the Merchant, Auctioneer QoL and Loot pile buttons.](screenshots/builder-gm-convert.png)
+![Harbor Outfitter with the Merchant, Auctioneer QoL and Loot pile buttons.](../images/screenshots/builder-gm-convert.png)
 
 ### 2. Choose one or more tables
 
 For a stocked actor, select **Draw stock from RollTables**. Search by name and click a result to add it. The source appears below each name. Here two tables are both called **Harbor Supplies**. The GM chose two draws from the world table and one from the **Harbor Tables** compendium.
 
-![The two selected Harbor Supplies tables show their sources and separate draw counts.](screenshots/builder-gm-tables.png)
+![The two selected Harbor Supplies tables show their sources and separate draw counts.](../images/screenshots/builder-gm-tables.png)
 
 ### 3. Preview and deliver the results
 
@@ -24,10 +24,10 @@ Click **Draw and preview**. When Better Rolltables is active, the button reads *
 
 Here the preview contains four ropes and two lanterns. Click **Loot pile** to add them to Dockside Cache. With native Foundry tables, linked Item results resolve by UUID. A plain item name resolves when its normalized name matches exactly one world or compendium item. The preview identifies skipped results and tables that produced no items.
 
-![The Dockside Cache preview contains two rows of two ropes and one row of two lanterns.](screenshots/builder-gm-preview.png)
+![The Dockside Cache preview contains two rows of two ropes and one row of two lanterns.](../images/screenshots/builder-gm-preview.png)
 
 ### 4. Stock an auction house or publish lots
 
 Choose **Auctioneer QoL** from a populated preview. **Add to inventory** keeps the goods on the house actor. To offer them to players immediately, enter the opening bid per lot, select a duration and click **Publish lots**. Each preview row becomes a listing under your GM user, with the house as its seller actor. The whole stack has one opening bid. Here the GM chose **5 GP** for **1 day**. Generating these lots uses the GM’s deposit-free posting option.
 
-![The GM can add the drawn items to the house inventory or publish lots with a five-gold opening bid for one day.](screenshots/builder-gm-auctions.png)
+![The GM can add the drawn items to the house inventory or publish lots with a five-gold opening bid for one day.](../images/screenshots/builder-gm-auctions.png)

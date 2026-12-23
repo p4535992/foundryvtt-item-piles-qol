@@ -38,6 +38,43 @@ export function won(auction) {
   return auction.won?.user === game.user && !auction.won.claimed && !auction.won.toMigrate && !auction.cancelled;
 }
 
+/** Re-read the seller's list after the confirmation dialog, in the same queue as collection. */
+export function relist(house, actor, uuid, quote, waive = false) {
+  return enqueue(async () => {
+    if (!actor || (waive && !game.user.isGM) || !serviceAllowed(house, CONSTANTS.AUCTIONEER)) return false;
+    const current = lib.getAuctioneerData(house).auctionsMap[uuid];
+    if (!current || !unsold(current)) return false;
+    const deposit = (lib.getAuctioneerActorFlags(house).auctionDeposit && current.depositPrice) || false;
+    if (deposit !== quote) return false;
+
+    const auctions = lib.getUserAuctions();
+    const previous = auctions.find((lot) => lot.uuid === uuid);
+    if (!previous) return false;
+    const next = lib.newListing(house, {
+      ...previous,
+      date: lib.evaluateFoundryTime(house),
+      expiryDate: lib.evaluateFoundryTime(house, previous.duration),
+      depositPrice: waive ? false : deposit,
+    });
+    const finish = await reservePayment(game.user, "pendingAuction", {
+      action: "relist",
+      uuid,
+      actorUuid: actor.uuid,
+      cost: next.depositPrice,
+    });
+    if (
+      !serviceAllowed(house, CONSTANTS.AUCTIONEER) ||
+      (next.depositPrice && !completed(await lib.removeCurrencies(actor, next.depositPrice)))
+    ) {
+      await finish();
+      return false;
+    }
+    Object.assign(previous, { claimed: true, toMigrate: true, claimedDate: next.date });
+    await finish({ [CONSTANTS.AUCTIONS_FULL_FLAG]: [...auctions, next] });
+    return true;
+  });
+}
+
 /** Never pay from a cached row. An individual button and Collect all use the same live records. */
 function collect(house, actor, requested, action, matches, prepare) {
   return enqueue(async () => {

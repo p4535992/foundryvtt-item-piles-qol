@@ -2,14 +2,25 @@
 
 ## [Unreleased]
 
+## [14.0.0] - 2026-12-23
+
 ### Fixed
 
 - Auctioneer QoL applies the reserve at or above the specified price. Raises and instant purchases credit the bidder's existing offer. A competing buyout, cancellation or unmet reserve leaves the losing player's last offer available for collection.
 - The auction window updates on expiry and rechecks the lot before payment. The house collects fees on the winning price, and calendar durations use the calendar's clock units.
+- Tied blind bids keep the same winner when the GM archives refunds. Older lots that only have a UUID keep separate archive and log entries.
+- Auction searches treat punctuation literally. The reserve column respects the seller's visibility choice when the house allows it.
+- Auctioneer QoL checks lot counts and quantities before charging the seller. Relisting records only the new deposit actually paid and rechecks that the lot is still available.
 - Banker QoL checks the current owner's vault limit and price on the active GM. Failed payments stop creation. A refused creation returns the charge.
+- Guides in the ZIP link to the matching release tag for source files. Screenshots and other bundled guides stay available offline.
 
 ### Added
 
+- System-agnostic owned item moves and recipient-confirmed gifts, including GM-less delivery and interrupted transfer recovery.
+- Transfers can be enabled independently. An owned actor sheet offers a single review for moving several stacks with an active GM. Pending gifts have a recovery action on the original item sheet.
+- Optional Scene Loot tools let the GM collect several scene piles or distribute a pile among selected tokens using Item Piles.
+- Ordinary token gifts and supported system sheet moves use native controls. Fallback gift actions open the Item Piles recipient picker. English and Italian localization is included.
+- GMs can restore the module’s visible settings to their registered defaults from Configure Settings after confirming the reset.
 - GMs can disable Request Trade QoL, pile preparation, Banker QoL and Auctioneer QoL separately. Each native service view also has a **Disable QoL view** option.
 - Request Trade QoL shows each scheduled service’s opening status, reason and next verified change. Linked vaults follow their bank. The selected action updates when a service closes or reopens.
 
@@ -48,13 +59,3 @@
 
 - Rebuilt settings, inventory selection, and scene loot previews with Svelte 5. The inventory filter keeps checked stacks and quantities when you change the search. **Clear selection** clears all checks on that side so you can switch transfer direction, including when a filter hides the selected stacks.
 - Kept the Item Piles readiness hook, transfer API, world preferences, and pending gift receipts.
-
-## [14.0.0] - 2026-12-17
-
-### Added
-
-- System-agnostic owned item moves and recipient-confirmed gifts, including GM-less delivery and interrupted transfer recovery.
-- Transfers can be enabled independently. An owned actor sheet offers a single review for moving several stacks with an active GM. Pending gifts have a recovery action on the original item sheet.
-- Optional Scene Loot tools let the GM collect several scene piles or distribute a pile among selected tokens using Item Piles.
-- Ordinary token gifts and supported system sheet moves use native controls. Fallback gift actions open the Item Piles recipient picker. English and Italian localization is included.
-- GMs can restore the module’s visible settings to their registered defaults from Configure Settings after confirming the reset.

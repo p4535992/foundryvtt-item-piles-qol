@@ -8,13 +8,13 @@ In **Request Trade QoL**, look below the service name. Published services show t
 
 **All scenes** means the service is listed everywhere. **Out of reach** refers to your character's distance. Neither changes the opening hours. A missing time badge means the usual Item Piles controls apply.
 
-![Mira sees Harbor Forge closed until 09:00, Harbor Supply Chest open until 04:00 and a second merchant out of reach.](screenshots/closing-time-player-directory.png)
+![Mira sees Harbor Forge closed until 09:00, Harbor Supply Chest open until 04:00 and a second merchant out of reach.](../images/screenshots/closing-time-player-directory.png)
 
 ### 2. Check a selected service during an event
 
 Select an open service to see its status in **Actions**. Here Mira selected Harbor Bank before the Harbor Festival began. The bank and its linked vault have both closed until 17:00. **Open bank** stays disabled while the bank is closed. The same festival opens Harbor Exchange for auctions. The status updates without reopening the panel.
 
-![The selected bank and its vault show a red lock and the festival name. Open bank is disabled while the auction house is open.](screenshots/closing-time-player-event.png)
+![The selected bank and its vault show a red lock and the festival name. Open bank is disabled while the auction house is open.](../images/screenshots/closing-time-player-event.png)
 
 ## What the status means
 

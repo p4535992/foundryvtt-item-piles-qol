@@ -7,6 +7,8 @@ import {
   formatAuctionPrice,
   dateNumberToRelativeString,
   getAuctioneerData,
+  getAuctionMigrationData,
+  getLogData,
   getUserAuctions,
   getUserBids,
   getUserBuyouts,
@@ -170,12 +172,120 @@ test("reserve is inclusive and buyouts retain competing bids for refunds", (t) =
   assert.equal(current().highestOwnedBid.price, "60 gp");
 });
 
+test("archiving a refunded hidden bid cannot turn it into the winning bid on a tie", async (t) => {
+  const { listing, house, bidder, buyer, current, payer, amounts } = auctionWorld(t);
+  const { refundBids, won } = await import("../src/scripts/features/auctioneer/settlement.js");
+  Object.assign(listing, { bidVisibility: "hidden", expiryDate: 3 });
+  const bid = { auctionUuid: listing.uuid, price: "50 gp" };
+  bidder.flags.bids = [{ ...bid, id: "first", userId: bidder.id, date: 1 }];
+  buyer.flags.bids = [{ ...bid, id: "last", userId: buyer.id, date: 2 }];
+  globalThis.game.user = bidder;
+  assert.equal(current().won.user, buyer);
+  await refundBids(house, payer, [listing]);
+  assert.deepEqual(amounts, [50]);
+  const { actorUpdates, userUpdates } = getAuctionMigrationData(house);
+  house.getFlag = (scope, key) => actorUpdates[`flags.${scope}.${key}`];
+  await bidder.update(userUpdates[0]);
+  assert.equal(current().won.user, buyer);
+  globalThis.game.user = buyer;
+  assert.equal(won(current()), true);
+});
+
+test("simultaneous blind bids keep the same winner regardless of client user order", (t) => {
+  const { listing, bidder, buyer, current } = auctionWorld(t);
+  Object.assign(listing, { bidVisibility: "hidden", expiryDate: 3 });
+  const bid = { auctionUuid: listing.uuid, price: "50 gp", date: 1 };
+  bidder.flags.bids = [{ ...bid, id: "z", userId: bidder.id }];
+  buyer.flags.bids = [{ ...bid, id: "a", userId: buyer.id }];
+  const winner = current().won.id;
+  globalThis.game.users.reverse();
+  assert.equal(current().won.id, winner);
+});
+
+test("archiving older lots without an id preserves each distinct listing and its log", (t) => {
+  const { listing, house, seller } = auctionWorld(t);
+  delete listing.id;
+  Object.assign(listing, { expiryDate: 1, claimed: true, toMigrate: true });
+  seller.flags.auctions.push({ ...listing, uuid: "second-Actor.house-seller" });
+  assert.equal(getLogData(house).length, 2);
+  const { actorUpdates, userUpdates } = getAuctionMigrationData(house);
+  assert.equal(actorUpdates[`flags.${MODULE_ID}.auctions`].length, 2);
+  assert.deepEqual(userUpdates[0][`flags.${MODULE_ID}.auctions`], []);
+});
+
+test("the seller can hide a reserve while it still determines the winner", (t) => {
+  const { listing, house, bidder, seller, current, config } = auctionWorld(t);
+  config.reserveLimitVisibility = "user";
+  Object.assign(listing, { reservePrice: "70 gp", reserveLimitVisibility: "hidden", expiryDate: 1 });
+  bidder.flags.bids = [{ id: "b", auctionUuid: listing.uuid, userId: bidder.id, price: "60 gp" }];
+  assert.equal(current().won, false);
+  assert.equal(current().reserveHidden, true);
+  assert.equal(current().reservePriceData.totalPrice, 0);
+  assert.equal(getAuctioneerData(house, seller).auctions[0].reservePrice, "70 gp");
+  config.reserveLimitVisibility = "visible";
+  assert.equal(current().reservePrice, "70 gp");
+  config.reserveLimitVisibility = "hidden";
+  listing.reserveLimitVisibility = "visible";
+  assert.equal(current().reserveHidden, true);
+});
+
+test("relisting charges one new deposit and never carries an unpaid deposit forward", async (t) => {
+  const { listing, house, payer, seller, config, amounts } = auctionWorld(t);
+  const { relist } = await import("../src/scripts/features/auctioneer/settlement.js");
+  Object.assign(listing, { expiryDate: 1, duration: "1hours", depositPrice: "2 gp" });
+  config.auctionDeposit = "";
+  assert.equal(await relist(house, payer, listing.uuid, false), true);
+  const [expired, free] = seller.flags.auctions;
+  assert.equal(expired.depositPrice, "2 gp");
+  assert.equal(expired.claimed, true);
+  assert.equal(free.depositPrice, false);
+  assert.deepEqual(amounts, []);
+  const paid = { ...listing, uuid: "paid-Actor.house-seller", id: "paid" };
+  seller.flags.auctions.push(paid);
+  config.auctionDeposit = "2";
+  assert.equal(await relist(house, payer, paid.uuid, "1 gp"), false);
+  assert.deepEqual(
+    await Promise.all([relist(house, payer, paid.uuid, "2 gp"), relist(house, payer, paid.uuid, "2 gp")]),
+    [true, false],
+  );
+  assert.deepEqual(amounts, [-2]);
+  assert.equal(seller.flags.auctions.length, 4);
+  assert.equal(seller.flags.auctions.at(-1).depositPrice, "2 gp");
+  assert.equal(seller.flags.pendingAuction, null);
+});
+
+test("a failed relist debit keeps the original lot available for collection", async (t) => {
+  const { listing, house, payer, seller, api, current } = auctionWorld(t);
+  const { relist, unsold } = await import("../src/scripts/features/auctioneer/settlement.js");
+  Object.assign(listing, { expiryDate: 1, duration: "1hours", depositPrice: "2 gp" });
+  api.removeCurrencies = async () => false;
+  assert.equal(await relist(house, payer, listing.uuid, "2 gp"), false);
+  assert.equal(unsold(current()), true);
+  assert.equal(seller.flags.pendingAuction, null);
+  assert.equal(seller.flags.auctions.length, 1);
+});
+
+test("posting rejects fractional lot counts even when their product is a whole quantity", async () => {
+  const { listingQuantity } = await import("../src/scripts/features/auctioneer/lib.js");
+  assert.equal(listingQuantity(1.5, 2, 4), 0);
+  assert.equal(listingQuantity(2, 1.5, 4), 0);
+  assert.equal(listingQuantity(-2, -2, 4), 0);
+  assert.equal(listingQuantity(3, 2, 5), 0);
+  assert.equal(listingQuantity(3, 2, 6), 6);
+});
+
 test("calendar seconds and real milliseconds give the same duration label", (t) => {
   const { house, config } = auctionWorld(t);
   const expected = dateNumberToRelativeString(house, Date.now() + 86400000);
   config.timeType = "simpleCalendar";
   globalThis.window.SimpleCalendar = { api: { timestamp: () => 5000 } };
   assert.deepEqual(dateNumberToRelativeString(house, 5000 + 86400), expected);
+  globalThis.window.SimpleCalendar.api.getTimeConfiguration = () => ({
+    hoursInDay: 10,
+    minutesInHour: 60,
+    secondsInMinute: 60,
+  });
+  assert.equal(dateNumberToRelativeString(house, 5000 + 72000).label, "2 days");
 });
 
 test("three bids and a buyout only debit the outstanding balance", async (t) => {
@@ -243,7 +353,6 @@ test("other buyouts, cancelled auctions and unmet reserves refund the last escro
 test("commission follows the winning price, deposits are retained once on failed auctions", async (t) => {
   const { listing, bidder, seller, house, payer, amounts, current, config } = auctionWorld(t);
   const { collectSales } = await import("../src/scripts/features/auctioneer/settlement.js");
-  const { getAuctionMigrationData } = await import("../src/scripts/features/auctioneer/lib.js");
   listing.expiryDate = 1;
   listing.depositPrice = "2 gp";
   bidder.flags.bids = [{ id: "b", auctionUuid: listing.uuid, userId: bidder.id, price: "60 gp" }];

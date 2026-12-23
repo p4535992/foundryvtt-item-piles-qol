@@ -112,19 +112,30 @@ export function renderInstallationSection({
   return text.trimEnd();
 }
 
+/** Link files outside the reader's copy to the exact sources used for this release. */
+function releaseLinks(markdown: string, filename: string, repository: string, tag: string) {
+  const base = releaseUrls(repository, tag).repositoryUrl + "/blob/" + encodeURIComponent(tag) + "/";
+  return markdown.replace(/\]\(((?:\.\.\/)*(?:src|build|wiki)\/[^\s)]+)\)/gu, (link, relative: string) => {
+    const target = path.posix.join(path.posix.dirname(filename), relative);
+    const needsRepository = filename === "CHANGELOG.md" ? target.startsWith("wiki/") : /^(?:src|build)\//u.test(target);
+    return needsRepository ? "](" + base + target + ")" : link;
+  });
+}
+
 /**
  * Render a changelog entry as the managed release notes section.
  *
  * @param entry - Validated version, date, and Markdown changes.
+ * @param repository - Repository for guide links in the published description.
  */
-export function renderChangelogSection(entry: ChangelogEntry) {
+export function renderChangelogSection(entry: ChangelogEntry, repository?: string) {
   return [
     CHANGELOG_SECTION_START,
     "## Changes in " + entry.version,
     "",
     "Changelog date: " + entry.date + ".",
     "",
-    entry.body,
+    repository ? releaseLinks(entry.body, "CHANGELOG.md", repository, entry.version) : entry.body,
     CHANGELOG_SECTION_END,
   ].join("\n");
 }
@@ -192,6 +203,12 @@ export function packageExistingDirectory({
   const output = prepareArtifactDirectory(artifactDirectory, moduleDirectory);
   const files = collectModuleFiles(moduleDirectory);
   if (!files.has("module.json")) throw new Error("Built module.json is missing.");
+  for (const [name, bytes] of files) {
+    if (!name.startsWith("wiki/") || !name.endsWith(".md")) continue;
+    const text = bytes.toString("utf8");
+    const linked = releaseLinks(text, name, repository, tag);
+    if (linked !== text) files.set(name, Buffer.from(linked));
+  }
   const manifest = JSON.parse(files.get("module.json")!.toString("utf8"));
   validateModuleId(manifest.id);
   Object.assign(manifest, {
@@ -213,7 +230,7 @@ export function packageExistingDirectory({
     verifyPackage({ manifestPath, zipPath, tag, repository });
     const section = renderInstallationSection({ tag, repository, moduleId: manifest.id });
     writeAtomic(path.join(output, "install-section.md"), section + "\n");
-    writeAtomic(path.join(output, "changelog-section.md"), renderChangelogSection(changelog) + "\n");
+    writeAtomic(path.join(output, "changelog-section.md"), renderChangelogSection(changelog, repository) + "\n");
   } catch (error) {
     for (const name of ARTIFACT_NAMES) fs.rmSync(path.join(output, name), { force: true });
     throw error;

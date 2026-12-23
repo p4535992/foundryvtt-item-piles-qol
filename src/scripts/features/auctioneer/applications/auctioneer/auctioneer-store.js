@@ -4,7 +4,7 @@ import { TJSDocument } from "#runtime/svelte/store/fvtt/document";
 import CONSTANTS from "~/constants.js";
 import * as lib from "~/lib.js";
 import { submitOffer } from "~/offers.js";
-import { collectItems, collectSales, refundBids, sold, unsold } from "~/settlement.js";
+import { collectItems, collectSales, refundBids, relist, sold, unsold } from "~/settlement.js";
 import { completed } from "../../../common/payments.js";
 import { getCurrencies } from "~/lib.js";
 import Browse from "~/applications/auctioneer/Browse/Browse.svelte";
@@ -301,15 +301,10 @@ export function createStore(auctioneer, playerActor = null) {
 	}
 
 	const search = writable("");
-	const searchRegex = writable("");
+	const searchTerm = writable("");
 
 	function searchClicked() {
-		const searchValue = get(search)
-		searchRegex.update(() => {
-			return searchValue
-				? new RegExp(searchValue.toLowerCase(), "g")
-				: "";
-		})
+		searchTerm.set(get(search).trim().toLowerCase());
 	}
 
 	const systemCategories = game.itempiles.API.getItemCategories();
@@ -425,6 +420,15 @@ export function createStore(auctioneer, playerActor = null) {
 
 	async function createAuctions(data) {
 		if (!available()) return false;
+		const actor = get(actorDoc);
+		const item = await fromUuid(data.uuid);
+		if (!actor || !item || !available() || (item.parent ? item.parent.uuid !== actor.uuid : !game.user.isGM)) return false;
+		const stock = game.itempiles.API.canItemStack(item) ? game.itempiles.API.getItemQuantity(item) : 1;
+		const quantity = lib.listingQuantity(data.numAuctions, data.quantityPerAuction, stock);
+		if (!quantity) {
+			ui.notifications.warn(game.i18n.localize(CONSTANTS.MODULE_NAME + ".Payments.Changed"));
+			return false;
+		}
 
 		let bidPriceString = lib.turnCurrenciesIntoString(data.bidCurrencies);
 		let bidPriceData = false;
@@ -473,8 +477,6 @@ export function createStore(auctioneer, playerActor = null) {
 			minBidPriceString = game.itempiles.API.calculateCurrencies(minBidPriceString, data.quantityPerAuction);
 		}
 
-		const actor = get(actorDoc);
-
 		foundry.utils.setProperty(data.itemData, game.itempiles.API.ITEM_QUANTITY_ATTRIBUTE, data.quantityPerAuction);
 
 		const baseFlagData = {
@@ -500,12 +502,7 @@ export function createStore(auctioneer, playerActor = null) {
 			auctions.push(lib.newListing(auctioneer, baseFlagData));
 		}
 
-		const item = await fromUuid(data.uuid);
-		if (!available() || !item || !actor || (!item.parent && !game.user.isGM)) return false;
 		if (item.parent) {
-			const quantity = data.quantityPerAuction * data.numAuctions;
-			if (item.parent.uuid !== actor.uuid || !Number.isSafeInteger(quantity) || quantity <= 0 ||
-				quantity > (game.itempiles.API.getItemQuantity(item) ?? 1)) return false;
 			if (data.depositPrice && !completed(await lib.removeCurrencies(actor, data.depositPrice))) return false;
 			if (!completed(await lib.removeItems(actor, [{_id: item.id, quantity}]))) {
 				if (data.depositPrice && !completed(await lib.addCurrencies(actor, data.depositPrice)))
@@ -605,80 +602,44 @@ export function createStore(auctioneer, playerActor = null) {
 	}
 
 	async function relistAuction(auction) {
-		if (!available()) return false;
-		if (!unsold(lib.getAuctioneerData(auctioneer).auctionsMap[auction.uuid] ?? {})) return false;
-		const existingAuctions = lib.getUserAuctions();
-		const indexToRefresh = existingAuctions.findIndex(existingAuction => existingAuction.uuid === auction.uuid);
-		if (indexToRefresh === -1) {
-			ui.notifications.warn(`The auction for ${auction.item.name} cannot be relisted, as it no longer exists.`);
-			return false;
-		}
-		const duplicatedAuction = foundry.utils.deepClone(existingAuctions[indexToRefresh]);
-		Object.assign(existingAuctions[indexToRefresh], { claimed: true, toMigrate: true, claimedDate: lib.evaluateFoundryTime(auctioneer) });
-		duplicatedAuction.id = foundry.utils.randomID();
-		duplicatedAuction.uuid = `${duplicatedAuction.id}-${auctioneer.uuid}-${game.user.id}`
-		duplicatedAuction.date = lib.evaluateFoundryTime(auctioneer);
-		duplicatedAuction.expiryDate = lib.evaluateFoundryTime(auctioneer, duplicatedAuction.duration);
 		const actor = get(actorDoc);
-		const flags = get(auctioneerFlags);
-		if (flags.auctionDeposit && duplicatedAuction.depositPrice) {
-			const depositPriceData = lib.getPriceFromData(duplicatedAuction.depositPrice, actor);
-			if (!depositPriceData.canBuy) {
-				if (game.user.isGM) {
-					const proceed = await dialogs.confirm({
-						window: { title: "Relist Failed Auction" },
-						content: `<p>${foundry.utils.escapeHTML(actor.name)} can't afford the deposit of <strong>${foundry.utils.escapeHTML(duplicatedAuction.depositPrice)}</strong> - are you sure you want to relist this auction?</p>`,
-						classes: ["dialog", "item-piles-auctioneer-qol"],
-						yes: { default: true },
-						no: { default: false }
-					});
-					if (!proceed || !available()) return;
-					duplicatedAuction.depositPrice = false;
-				} else {
-					return dialogs.prompt({
-						window: { title: "Cannot Relist Failed Auction" },
-						content: `<p>You cannot relist this auction, as ${foundry.utils.escapeHTML(actor.name)} cannot afford the deposit of <strong>${foundry.utils.escapeHTML(duplicatedAuction.depositPrice)}</strong> to do so.</p>`,
-						classes: ["dialog", "item-piles-auctioneer-qol"]
-					});
-				}
-			} else {
-				if (game.user.isGM) {
-					let ignoreDeposit = false;
-					const proceed = await dialogs.confirm({
-						window: { title: "Relist Failed Auction" },
-						content: `
-							<p>By relisting this auction, ${foundry.utils.escapeHTML(actor.name)} must pay <strong>${foundry.utils.escapeHTML(duplicatedAuction.depositPrice)}</strong> - are you sure you want to do this?</p>
-							<p class="dialog-center"><input type="checkbox"><span>Ignore deposit payment</span></p>
-						`,
-						classes: ["dialog", "item-piles-auctioneer-qol"],
-						yes: {
-							default: true,
-							callback: (event, button) => {
-								ignoreDeposit = !!button.form?.querySelector("input[type=checkbox]")?.checked;
-								return true;
-							}
-						},
-						no: { default: false }
-					});
-					if (!proceed || !available()) return;
-					if (ignoreDeposit) duplicatedAuction.depositPrice = false;
-					else if (!completed(await lib.removeCurrencies(actor, duplicatedAuction.depositPrice))) return false;
-				} else {
-					const proceed = await dialogs.confirm({
-						window: { title: "Relist Failed Auction" },
-						content: `<p>By relisting this auction, ${foundry.utils.escapeHTML(actor.name)} must pay <strong>${foundry.utils.escapeHTML(duplicatedAuction.depositPrice)}</strong> - are you sure you want to do this?</p>`,
-						classes: ["dialog", "item-piles-auctioneer-qol"],
-						yes: { default: true },
-						no: { default: false }
-					});
-					if (!proceed || !available()) return;
-					if (!completed(await lib.removeCurrencies(actor, duplicatedAuction.depositPrice))) return false;
-				}
+		if (!actor || !available()) return false;
+		const live = lib.getAuctioneerData(auctioneer).auctionsMap[auction.uuid];
+		if (!live || !unsold(live)) return false;
+		const deposit = (get(auctioneerFlags).auctionDeposit && live.depositPrice) || false;
+		let waive = false;
+		if (deposit) {
+			const name = foundry.utils.escapeHTML(actor.name);
+			const price = foundry.utils.escapeHTML(deposit);
+			const canPay = lib.getPriceFromData(deposit, actor).canBuy;
+			if (!canPay && !game.user.isGM) {
+				ui.notifications.warn(game.i18n.localize(CONSTANTS.MODULE_NAME + ".Payments.Funds"));
+				return false;
 			}
+			const message = canPay
+				? `${name} must pay <strong>${price}</strong> to relist this auction. Continue?`
+				: `${name} cannot afford the deposit of <strong>${price}</strong>. Relist without a deposit?`;
+			const option = game.user.isGM && canPay
+				? '<p class="dialog-center"><label><input type="checkbox"> Ignore deposit payment</label></p>' : "";
+			const proceed = await dialogs.confirm({
+				window: { title: "Relist Failed Auction" },
+				content: `<p>${message}</p>${option}`,
+				classes: ["dialog", "item-piles-auctioneer-qol"],
+				yes: {
+					default: true,
+					callback: (_event, button) => {
+						waive = game.user.isGM && (!canPay || !!button.form?.querySelector("input[type=checkbox]")?.checked);
+						return true;
+					}
+				},
+				no: { default: false }
+			});
+			if (!proceed) return false;
 		}
-		existingAuctions.push(duplicatedAuction);
-		ui.notifications.notify(`The auction for ${auction.item.name} has been relisted.`);
-		return game.user.setFlag(CONSTANTS.MODULE_NAME, CONSTANTS.AUCTIONS_FLAG, existingAuctions);
+		const saved = await relist(auctioneer, actor, auction.uuid, deposit, waive);
+		if (saved) ui.notifications.notify(`The auction for ${auction.item.name} has been relisted.`);
+		else ui.notifications.warn(game.i18n.localize(CONSTANTS.MODULE_NAME + ".Payments.Changed"));
+		return saved;
 	}
 
 	return {
@@ -720,7 +681,7 @@ export function createStore(auctioneer, playerActor = null) {
 		categories,
 		selectedCategories,
 		search,
-		searchRegex,
+		searchTerm,
 	}
 
 }

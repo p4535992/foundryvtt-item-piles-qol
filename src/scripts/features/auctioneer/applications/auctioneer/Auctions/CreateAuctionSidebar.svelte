@@ -147,12 +147,12 @@
 				<div class="auction-title">Num. Auctions</div>
 				<input bind:value={$newAuctionStore.numAuctions} disabled={!$itemDocStore || $newAuctionStore.hiddenQuantity}
 				       on:change={numAuctionsChanged}
-				       type="number"/>
+				       type="number" min="1" step="1"/>
 				<button disabled={!$itemDocStore || $newAuctionStore.hiddenQuantity} on:click={setMaxAuctions} type="button">
 					Max
 				</button>
 				<span class="auction-title">Qty/Auctions</span>
-				<input type="number" bind:value={$newAuctionStore.quantityPerAuction}
+				<input type="number" min="1" step="1" bind:value={$newAuctionStore.quantityPerAuction}
 				       disabled={!$itemDocStore || $newAuctionStore.hiddenQuantity}
 				       on:change={numQuantityPerAuctionChanged}/>
 				<button type="button" on:click={setMaxPerAuction} disabled={!$itemDocStore || $newAuctionStore.hiddenQuantity}>

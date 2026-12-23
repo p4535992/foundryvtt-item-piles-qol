@@ -259,7 +259,7 @@ function loadArtifacts(artifactDirectory: string, request: ReleaseRequest, repos
   return {
     files,
     installation: renderInstallationSection({ tag: request.tag, repository, moduleId: verified.manifest.id }),
-    changes: renderChangelogSection(verified.changelog),
+    changes: renderChangelogSection(verified.changelog, repository),
   };
 }
 

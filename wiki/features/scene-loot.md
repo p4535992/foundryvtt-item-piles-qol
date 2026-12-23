@@ -6,31 +6,31 @@ On the active scene, use **Token Controls** to collect several piles into one or
 
 Open **Configure Settings**, select **Item Piles QoL**, enable **Enable Scene Loot**, save and reload the world.
 
-![The GM’s module settings show the Enable Scene Loot world setting.](screenshots/scene-loot-gm-settings.png)
+![The GM’s module settings show the Enable Scene Loot world setting.](../images/screenshots/scene-loot-gm-settings.png)
 
 ### 2. Select the piles to collect
 
 Select the nonempty pile or container tokens you want to collect. Here the GM has selected **Dockside Cache** and **Travel Satchel**. Choose **Collect into one pile** on the token toolbar.
 
-![The two selected source tokens and the Collect into one pile tool on the GM’s token toolbar.](screenshots/scene-loot-gm-controls.png)
+![The two selected source tokens and the Collect into one pile tool on the GM’s token toolbar.](../images/screenshots/scene-loot-gm-controls.png)
 
 ### 3. Review the sources
 
 Choose **Expedition Chest** as the destination to see **Dockside Cache** and **Travel Satchel** listed as the two sources.
 
-![The collection preview lists both source piles under the Expedition Chest destination.](screenshots/scene-loot.png)
+![The collection preview lists both source piles under the Expedition Chest destination.](../images/screenshots/scene-loot.png)
 
 ### 4. Confirm the destination
 
 To collect into a selected pile, choose it under **Destination pile**. Choosing **Travel Satchel** removes it from the sources. Check the remaining source and any warning about removing an empty pile, then choose **Collect into one pile**. The Silver Cup from Dockside Cache now goes to Travel Satchel.
 
-![After changing the destination to Travel Satchel, only Dockside Cache remains in Piles to collect.](screenshots/scene-loot-destination.png)
+![After changing the destination to Travel Satchel, only Dockside Cache remains in Piles to collect.](../images/screenshots/scene-loot-destination.png)
 
 ### 5. Choose the loot and participants
 
 Select the recipient tokens on the canvas, then click **Distribute scene loot**. You can also select the pile beforehand. The left panel shows the source and its contents. Click portraits on the right to include or exclude characters. Here Mira and Rowan are both included. Searching a panel keeps your selections. If you start without selected characters, the player-owned characters on the scene start included.
 
-![The GM selects Travel Satchel and includes Mira and Rowan before opening public preferences.](screenshots/scene-loot-split.png)
+![The GM selects Travel Satchel and includes Mira and Rowan before opening public preferences.](../images/screenshots/scene-loot-split.png)
 
 Choose **Ask for public preferences** to publish the contents and invited characters in chat. Choose **Split evenly now** to give the selected characters their shares immediately under the pile’s Item Piles sharing rules. The source must allow splitting. Its item-sharing setting determines whether items or only currencies are available. Linked tokens sharing an inventory count once.
 
@@ -38,7 +38,7 @@ Choose **Ask for public preferences** to publish the contents and invited charac
 
 The public distribution opens after publication. You can reopen it from **View loot distribution** in chat. Each character card shows the answers received. Players may change their choices, pass or leave them unanswered. The GM who published the pile selects an item on the left, a recipient on the right and a quantity, then clicks **Give to selected character**. Here Mira has requested the Silver Cup and Rowan has passed.
 
-![The GM has selected a Silver Cup and Mira Ashford while Rowan’s public answer shows no preference.](screenshots/scene-loot-gm-award.png)
+![The GM has selected a Silver Cup and Mira Ashford while Rowan’s public answer shows no preference.](../images/screenshots/scene-loot-gm-award.png)
 
 Each successful delivery updates the remaining quantity and the public delivery history. Click **Close distribution** when finished. Remaining items and currencies stay in the pile.
 
@@ -46,4 +46,4 @@ Each successful delivery updates the remaining quantity and the public delivery 
 
 Select **Trail Rations** from a stack of five, choose **Mira Ashford**, enter **2** and confirm the delivery. Keep the rations selected, choose **Rowan Vale**, enter **3** and confirm again. The GM can assign any available quantity to any included character, including a player who passed. The history lists each delivery separately.
 
-![Mira has received two Trail Rations. Three remain in the pile, and the GM has selected Rowan for the second delivery.](screenshots/scene-loot-gm-stack.png)
+![Mira has received two Trail Rations. Three remain in the pile, and the GM has selected Rowan for the second delivery.](../images/screenshots/scene-loot-gm-stack.png)

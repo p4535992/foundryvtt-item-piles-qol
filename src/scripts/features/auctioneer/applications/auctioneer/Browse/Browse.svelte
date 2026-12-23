@@ -8,7 +8,7 @@
 
 	const store = getContext("store");
 
-	const searchRegexStore = store.searchRegex;
+	const searchTerm = store.searchTerm;
 	const selectedCategoriesStore = store.selectedCategories;
 
 	$: {
@@ -20,7 +20,7 @@
 		$store.filteredAuctions = $store.auctionData.auctions
 			.filter(auction => {
 				if (auction.expired || auction.won || auction.claimed || auction.cancelled) return false;
-				const nameMatch = (!$searchRegexStore || auction.item.name.toLowerCase().match($searchRegexStore));
+				const nameMatch = auction.item.name.toLowerCase().includes($searchTerm);
 				const itemCategory = foundry.utils.getProperty(auction.item, "flags.item-piles.item.customCategory") ?? auction.item.type;
 				return nameMatch && (!activeCategories.length || activeCategories.includes(itemCategory));
 			}).sort((a, b) => {

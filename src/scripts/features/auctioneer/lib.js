@@ -123,13 +123,16 @@ export function dateNumberToRelativeString(auctioneer, date) {
 	const perHour = calendar ? (units?.secondsInMinute ?? 60) * (units?.minutesInHour ?? 60) : 3600000;
 	const hours = (date - now) / perHour;
 
-	for (const [value, label] of relativeDateStrings) {
+	const dayLength = units?.hoursInDay ?? 24;
+	for (const [limit, label] of relativeDateStrings) {
+		const value = limit === 24 ? dayLength : Math.min(limit, dayLength);
 		if (hours <= value) return { value, label };
 	}
 
+	const days = Math.floor(hours / dayLength);
 	return {
 		value: hours,
-		label: Math.floor(hours / 24) + " day" + (Math.floor(hours / 24) > 1 ? "s" : "")
+		label: days + " day" + (days > 1 ? "s" : "")
 	};
 
 }
@@ -326,6 +329,13 @@ export function getUserAuctions(user = false) {
 	return foundry.utils.deepClone(user.getFlag(CONSTANTS.MODULE_NAME, CONSTANTS.AUCTIONS_FLAG) ?? []);
 }
 
+/** Validate both form fields before creating any lots or charging the seller. */
+export function listingQuantity(count, perLot, stock) {
+	if (!Number.isSafeInteger(count) || count < 1 || !Number.isSafeInteger(perLot) || perLot < 1) return 0;
+	const quantity = count * perLot;
+	return Number.isSafeInteger(quantity) && quantity <= stock ? quantity : 0;
+}
+
 /** Give each new listing the identity used by both the house and the seller's log. */
 export function newListing(auctioneer, data) {
 	const id = foundry.utils.randomID();
@@ -413,10 +423,12 @@ export function getAuctionMigrationData(auctioneer) {
 	if (auctionsToMigrate.length) {
 
 		if (!actorUpdates["_id"]) actorUpdates["_id"] = auctioneer.id;
-		actorUpdates[CONSTANTS.AUCTIONS_FULL_FLAG] = Object.values(auctioneerAuctionsData.concat(auctionsToMigrate).reduce((acc, auction) => {
-			if (!acc[auction.id]) acc[auction.id] = auction;
-			return acc;
-		}, {}));
+		// Older lots only carry a uuid. Use the same key as the bid and buyout records.
+		const archive = new Map(auctioneerAuctionsData.map(auction => [auction.uuid, auction]));
+		for (const auction of auctionsToMigrate) {
+			if (!archive.has(auction.uuid)) archive.set(auction.uuid, auction);
+		}
+		actorUpdates[CONSTANTS.AUCTIONS_FULL_FLAG] = [...archive.values()];
 
 		// Freeze the actual commission at collection. Older records only have the winning bid.
 		const archived = new Set(auctioneerAuctionsData.map(a => a.uuid));
@@ -691,7 +703,6 @@ export function getAuctioneerData(auctioneer, viewer = game.user) {
 
 	userAuctionFlags.sort((a, b) => b.date - a.date);
 	userBuyoutFlags.sort((a, b) => b.date - a.date);
-	userBidFlags.sort((a, b) => b.date - a.date);
 
 	const auctioneerAuctionsData = auctioneer.getFlag(CONSTANTS.MODULE_NAME, CONSTANTS.AUCTIONS_FLAG) ?? [];
 	const auctioneerBuyoutsData = auctioneer.getFlag(CONSTANTS.MODULE_NAME, CONSTANTS.BUYOUTS_FLAG) ?? [];
@@ -749,7 +760,10 @@ export function getAuctioneerData(auctioneer, viewer = game.user) {
 
 	for (const auction of Object.values(auctions)) {
 
-		auction.bids.sort((a, b) => b.priceData.totalPrice - a.priceData.totalPrice);
+		// Preserve the newest-first tie order of live blind bids after archiving.
+		// Calendar timestamps can coincide, so use the same final key on every client.
+		auction.bids.sort((a, b) => b.priceData.totalPrice - a.priceData.totalPrice ||
+			b.date - a.date || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
 
 		const userBids = {};
 		for (let i = 0; i < auction.bids.length; i++) {
@@ -814,6 +828,15 @@ export function getAuctioneerData(auctioneer, viewer = game.user) {
 			}
 		}
 
+		// Apply the reserve before masking it in the buyer's display and sort key.
+		const visibility = flags.reserveLimitVisibility === CONSTANTS.VISIBILITY_KEYS.USER
+			? auction._source.reserveLimitVisibility : flags.reserveLimitVisibility;
+		auction.reserveHidden = auction.user !== viewer && visibility === CONSTANTS.VISIBILITY_KEYS.HIDDEN;
+		if (auction.reserveHidden) {
+			auction.reservePrice = "";
+			auction.reservePriceData = getPriceFromData(false);
+		}
+
 		if (ownedBids.length) {
 			const highestOwnedBid = ownedBids[0];
 			auction.highestOwnedBid = highestOwnedBid;
@@ -857,7 +880,7 @@ export function makeAuction(auctioneer, source, flags) {
 	const auction = {};
 	auction._source = foundry.utils.mergeObject(foundry.utils.deepClone(CONSTANTS.DEFAULTS.AUCTION), source);
 	auction.type = "auction";
-	auction.id = auction._source.id;
+	auction.id = auction._source.id || auction._source.uuid;
 	auction.uuid = auction._source.uuid;
 	auction.actorUuid = auction._source.actorUuid;
 	auction.cancelled = auction._source.cancelled;

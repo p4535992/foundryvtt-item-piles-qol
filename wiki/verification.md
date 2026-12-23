@@ -14,6 +14,12 @@ Run `npm run check` from a checkout. The production bundle test uses jsdom and s
 
 ## GM and player walkthroughs in Foundry 14.371
 
+### Local 14.0.0 release check
+
+On 2026-12-23, GM and player sessions loaded the client assets directly from the release ZIP in the isolated D&D 5e 6.1.2 world with Item Piles 3.4.0. The installed server manifest stayed in place. The GM searched for `Sword [` and found **Sword [Silver]**. The reserve column displayed **Hidden** for another seller's private reserve.
+
+The GM relisted a test lamp with a 2 gp deposit. The balance dropped from 20 gp to 18 gp. The old listing was marked claimed, one new listing was active, and no payment was pending. Both temporary actors were removed and the original auction list was restored.
+
 ### Auction and bank payments
 
 On 2026-12-23 two Chromium sessions ran the local build in an isolated D&D 5e world with Item Piles 3.4.0. The player started with 200 gp. Bidding 65, 70 and 75 gp left 125 gp. Buying out the same listing at 90 gp left 110 gp. The player collected one item. Two concurrent requests for the last vault created one account for the player, with one charge of 10 gp.

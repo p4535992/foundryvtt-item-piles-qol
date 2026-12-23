@@ -143,6 +143,33 @@ test("source versions reject prefixes, whitespace, and invalid SemVer even when 
   }
 });
 
+test("release docs link to tagged sources while bundled guides and screenshots remain local", (t) => {
+  const input = fixture(t, "1.2.3+build.7");
+  const guide = path.join(input.moduleDirectory, "wiki/runtime.md");
+  const body =
+    "[hook](../src/hook.ts#start) [tools](../build/README.md) [api](api.md) ![picture](../assets/example.svg)";
+  fs.writeFileSync(guide, body);
+  const changelog = path.join(input.moduleDirectory, "CHANGELOG.md");
+  fs.writeFileSync(
+    changelog,
+    fs.readFileSync(changelog, "utf8").replace("Add the example module.", "[Guide](wiki/runtime.md)"),
+  );
+  const result = packageExistingDirectory(input);
+  const zip = decodeZip(fs.readFileSync(result.zipPath));
+  const prefix = "https://github.com/" + REPOSITORY + "/blob/1.2.3%2Bbuild.7/";
+  assert.equal(
+    zip.get("example-module/wiki/runtime.md").toString("utf8"),
+    body.replaceAll("../src/", prefix + "src/").replaceAll("../build/", prefix + "build/"),
+  );
+  assert.equal(fs.readFileSync(guide, "utf8"), body);
+  assert.ok(zip.get("example-module/CHANGELOG.md").toString("utf8").includes("[Guide](wiki/runtime.md)"));
+  assert.ok(
+    fs
+      .readFileSync(path.join(input.artifactDirectory, "changelog-section.md"), "utf8")
+      .includes("[Guide](" + prefix + "wiki/runtime.md)"),
+  );
+});
+
 test("packaging emits an id directory, exact-release URLs, identical manifests, and deterministic bytes", (t) => {
   const input = fixture(t);
   const original = fs.readFileSync(path.join(input.moduleDirectory, "module.json"));

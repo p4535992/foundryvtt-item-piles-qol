@@ -59,7 +59,9 @@
 				{/if}
 			</div>
 		{:else if showReserve && !showStartPrice}
-			{#if auction.reservePrice}
+			{#if auction.reserveHidden}
+				<div class="auction-entry-text item-prices" style="text-align: right;">Hidden</div>
+			{:else if auction.reservePrice}
 				<div class="item-prices"
 				     data-tooltip="Reserve price - if the auction does not meet this price, it will not succeed">
 					<div class="item-price">
