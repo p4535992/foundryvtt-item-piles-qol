@@ -12,7 +12,7 @@
 - Auction searches treat punctuation literally. The reserve column respects the seller's visibility choice when the house allows it.
 - Auctioneer QoL checks lot counts and quantities before charging the seller. Relisting records only the new deposit actually paid and rechecks that the lot is still available.
 - Banker QoL checks the current owner's vault limit and price on the active GM. Failed payments stop creation. A refused creation returns the charge.
-- Guides in the ZIP link to the matching release tag for source files. Screenshots and other bundled guides stay available offline.
+- The installation ZIP includes runtime files, compiled compendiums and license notices. Release notes link to the [guides and screenshots](wiki/README.md) for the matching version.
 
 ### Added
 

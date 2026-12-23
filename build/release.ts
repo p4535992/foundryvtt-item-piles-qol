@@ -23,7 +23,9 @@ export const CHANGELOG_SECTION_START = "<!-- foundry-module-template:changelog:s
 export const CHANGELOG_SECTION_END = "<!-- foundry-module-template:changelog:end -->";
 const ARTIFACT_NAMES = ["module.json", "module.zip", "install-section.md", "changelog-section.md"];
 
-function prepareArtifactDirectory(directory: string, moduleDirectory?: string) {
+function prepareArtifactDirectory(directory: string, projectRoot: string, tag: string, moduleDirectory?: string) {
+  // A missing or invalid entry must leave the previous release available for review.
+  extractChangelogEntry(fs.readFileSync(path.join(projectRoot, "CHANGELOG.md"), "utf8"), tag);
   const output = path.resolve(directory);
   if (moduleDirectory) {
     const relative = path.relative(path.resolve(moduleDirectory), output);
@@ -31,13 +33,15 @@ function prepareArtifactDirectory(directory: string, moduleDirectory?: string) {
       throw new Error("Release artifacts must be outside the module directory.");
     }
   }
-  if (output === PROJECT_ROOT || output === path.parse(output).root) {
-    throw new Error("Use a dedicated artifacts directory.");
-  }
-  for (const name of ["src", "build", "utils", "wiki", ".github", ".git"]) {
-    const relative = path.relative(path.join(PROJECT_ROOT, name), output);
-    if (relative === "" || (!relative.startsWith("..") && !path.isAbsolute(relative))) {
-      throw new Error("Artifacts must not replace project source files.");
+  for (const root of new Set([PROJECT_ROOT, path.resolve(projectRoot)])) {
+    if (output === root || output === path.parse(output).root) {
+      throw new Error("Use a dedicated artifacts directory.");
+    }
+    for (const name of ["src", "packs-src", "build", "utils", "wiki", "tests", ".github", ".git"]) {
+      const relative = path.relative(path.join(root, name), output);
+      if (relative === "" || (!relative.startsWith("..") && !path.isAbsolute(relative))) {
+        throw new Error("Artifacts must not replace project source files.");
+      }
     }
   }
   if (fs.existsSync(output) && fs.lstatSync(output).isSymbolicLink()) {
@@ -112,14 +116,10 @@ export function renderInstallationSection({
   return text.trimEnd();
 }
 
-/** Link files outside the reader's copy to the exact sources used for this release. */
-function releaseLinks(markdown: string, filename: string, repository: string, tag: string) {
+/** Point relative changelog links at the exact revision used for this release. */
+function releaseLinks(markdown: string, repository: string, tag: string) {
   const base = releaseUrls(repository, tag).repositoryUrl + "/blob/" + encodeURIComponent(tag) + "/";
-  return markdown.replace(/\]\(((?:\.\.\/)*(?:src|build|wiki)\/[^\s)]+)\)/gu, (link, relative: string) => {
-    const target = path.posix.join(path.posix.dirname(filename), relative);
-    const needsRepository = filename === "CHANGELOG.md" ? target.startsWith("wiki/") : /^(?:src|build)\//u.test(target);
-    return needsRepository ? "](" + base + target + ")" : link;
-  });
+  return markdown.replace(/\]\(((?:src|build|wiki)\/[^\s)]+)\)/gu, "](" + base + "$1)");
 }
 
 /**
@@ -135,7 +135,7 @@ export function renderChangelogSection(entry: ChangelogEntry, repository?: strin
     "",
     "Changelog date: " + entry.date + ".",
     "",
-    repository ? releaseLinks(entry.body, "CHANGELOG.md", repository, entry.version) : entry.body,
+    repository ? releaseLinks(entry.body, repository, entry.version) : entry.body,
     CHANGELOG_SECTION_END,
   ].join("\n");
 }
@@ -192,23 +192,19 @@ export function packageExistingDirectory({
   artifactDirectory,
   tag,
   repository,
+  projectRoot = PROJECT_ROOT,
 }: {
   moduleDirectory: string;
   artifactDirectory: string;
   tag: string;
   repository: string;
+  projectRoot?: string;
 }) {
   const { version } = parseReleaseTag(tag);
   const urls = releaseUrls(repository, tag);
-  const output = prepareArtifactDirectory(artifactDirectory, moduleDirectory);
+  const output = prepareArtifactDirectory(artifactDirectory, projectRoot, tag, moduleDirectory);
   const files = collectModuleFiles(moduleDirectory);
   if (!files.has("module.json")) throw new Error("Built module.json is missing.");
-  for (const [name, bytes] of files) {
-    if (!name.startsWith("wiki/") || !name.endsWith(".md")) continue;
-    const text = bytes.toString("utf8");
-    const linked = releaseLinks(text, name, repository, tag);
-    if (linked !== text) files.set(name, Buffer.from(linked));
-  }
   const manifest = JSON.parse(files.get("module.json")!.toString("utf8"));
   validateModuleId(manifest.id);
   Object.assign(manifest, {
@@ -219,7 +215,7 @@ export function packageExistingDirectory({
   });
   const manifestBytes = Buffer.from(JSON.stringify(manifest, null, 4) + "\n");
   files.set("module.json", manifestBytes);
-  const { changelog } = verifyModuleFiles(files, { tag, repository, release: true });
+  const { changelog } = verifyModuleFiles(files, { tag, repository, projectRoot, release: true });
   const archiveFiles = new Map([...files].map(([name, bytes]) => [manifest.id + "/" + name, bytes]));
   const zipBytes = encodeZip(archiveFiles);
   const manifestPath = path.join(output, "module.json");
@@ -227,7 +223,7 @@ export function packageExistingDirectory({
   try {
     writeAtomic(manifestPath, manifestBytes);
     writeAtomic(zipPath, zipBytes);
-    verifyPackage({ manifestPath, zipPath, tag, repository });
+    verifyPackage({ manifestPath, zipPath, tag, repository, projectRoot });
     const section = renderInstallationSection({ tag, repository, moduleId: manifest.id });
     writeAtomic(path.join(output, "install-section.md"), section + "\n");
     writeAtomic(path.join(output, "changelog-section.md"), renderChangelogSection(changelog, repository) + "\n");
@@ -235,7 +231,7 @@ export function packageExistingDirectory({
     for (const name of ARTIFACT_NAMES) fs.rmSync(path.join(output, name), { force: true });
     throw error;
   }
-  return { manifest, manifestPath, zipPath, fileCount: files.size };
+  return { manifest, manifestPath, zipPath, projectRoot, fileCount: files.size };
 }
 
 function runNodeScript(script: string, args: string[]) {
@@ -269,8 +265,7 @@ export function prepareRelease({
   releaseUrls(repository, tag);
   const manifest = readManifest();
   validateModuleId(manifest.id);
-  const output = prepareArtifactDirectory(artifactDirectory);
-  extractChangelogEntry(fs.readFileSync(path.join(PROJECT_ROOT, "CHANGELOG.md"), "utf8"), tag);
+  const output = prepareArtifactDirectory(artifactDirectory, PROJECT_ROOT, tag);
   const stageParent = path.join(PROJECT_ROOT, ".release-stage");
   if (fs.existsSync(stageParent) && fs.lstatSync(stageParent).isSymbolicLink()) {
     throw new Error("Release staging directory cannot be a symbolic link.");

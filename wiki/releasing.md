@@ -4,7 +4,7 @@ The single manual **Create Release** workflow creates the selected version tag a
 
 ## Prepare and verify locally
 
-Use the Node.js version recorded in .nvmrc and install the locked dependencies with `npm ci`.
+Use the Node.js version recorded in `.nvmrc` and the npm version pinned in `package.json` under `packageManager`. Both workflows run `npm ci` before the project checks.
 
 Keep src/module.json, package.json, and literal MODULE_VERSION in src/scripts/constants.ts synchronized for regular development builds. For a release, choose an explicit unprefixed semantic version in the workflow or CLI; this value need not match the source metadata. Curate the relevant changes from Unreleased into a dated section matching the chosen release version:
 
@@ -42,9 +42,9 @@ artifacts/
   changelog-section.md
 ```
 
-Only module.json and module.zip become release assets. install-section.md and changelog-section.md supply the two managed sections of the release description. The complete CHANGELOG.md is also included inside the module ZIP.
+Only `module.json` and `module.zip` become release assets. The two Markdown files preview the installation instructions and release notes. The publication job verifies the package and reads `CHANGELOG.md` from the same commit used for the build. Links to the [guides](README.md) in the published notes point to the release tag.
 
-The packaging step preserves the source manifest and stamps the requested version and release URLs only into generated artifacts. The separately attached manifest is byte-identical to the one in the ZIP. Existing generated artifacts with these names are removed before a new preparation, so a failed build does not leave an older module.zip ready for accidental upload.
+Packaging writes the requested version and release URLs only into generated artifacts. The attached manifest is byte-identical to the one in the ZIP. A missing or invalid changelog entry leaves all four previous artifacts intact. After validating the entry, the build clears those files so a later build failure cannot leave a stale ZIP ready for upload.
 
 ## Manifest URLs
 
@@ -106,8 +106,8 @@ Author-written text outside the markers is retained. An incomplete marker pair, 
 
 ## Package contents and limits
 
-The archive includes the module id directory, runtime JavaScript, compiled styles, translations, templates, assets, optional compiled compendiums, README, CHANGELOG, documentation, and license notices. The verifier checks manifest paths, the top-level directory, both manifest copies, release URLs, CRCs, and ZIP bounds. It rejects source files, source maps, dependency directories, hidden files, unsafe paths, and symbolic links.
+The ZIP contains a single `item-piles-qol/` directory with the manifest, runtime JavaScript, compiled styles, translations, templates, assets and compiled compendiums. The README, changelog, wiki and screenshots stay in the repository. The verifier checks manifest paths, both manifest copies, release URLs, CRCs and ZIP bounds. It rejects repository documents at the module root, source files, tests, source maps, dependency directories, hidden files, unsafe paths and symbolic links.
 
 The independent ZIP32 implementation uses Node.js and requires no system zip executable. It supports fewer than 65,535 file entries and up to 512 MiB of uncompressed module files. Identical built files produce identical archives under the same Node.js runtime.
 
-Include `LICENSE` and the [README license notices](../README.md#license) in every package. Do not mark a Foundry version as `compatibility.verified` until it has been tested in an actual Foundry world. That field is intentionally optional in the starter. Packaging tests do not replace Foundry runtime checks with GM and player clients.
+The build places the [module license](../LICENSE), [third-party notices](../THIRD_PARTY_NOTICES.md) and search library licenses under `assets/licenses/`. Before setting `compatibility.verified`, test the package in a Foundry world with GM and player clients.

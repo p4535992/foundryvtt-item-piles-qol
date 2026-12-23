@@ -131,8 +131,12 @@ test("static copying excludes source code and synchronizes additions and deletio
   });
 });
 
-test("resource mirroring preserves Vite-generated assets in their separate namespace", async (t) => {
+test("resource staging keeps Vite assets and license notices and excludes repository files", async (t) => {
   const root = await fixture(t);
+  await write(path.join(root, "LICENSE"), "Module license");
+  await write(path.join(root, "THIRD_PARTY_NOTICES.md"), "Library notices");
+  await write(path.join(root, "src/assets/tests/preview.png"), "Test data");
+  await write(path.join(root, "src/assets/wiki/image.png"), "Wiki image");
   const plugin = createResourcesPlugin({ projectRoot: root });
   await plugin.buildStart();
   const generated = path.join(root, "dist/old-module/scripts/generated-assets/imported-icon-hash.svg");
@@ -140,16 +144,25 @@ test("resource mirroring preserves Vite-generated assets in their separate names
   await plugin.writeBundle();
   assert.equal(await fs.readFile(generated, "utf8"), "<svg></svg>");
   assert.equal(await exists(path.join(root, "dist/old-module/assets/image.png")), true);
+  const output = path.join(root, "dist/old-module");
+  for (const name of [
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE",
+    "THIRD_PARTY_NOTICES.md",
+    "wiki",
+    "docs",
+    "build",
+    "assets/tests",
+    "assets/wiki",
+  ]) {
+    assert.equal(await exists(path.join(output, name)), false, name);
+  }
+  assert.equal(await fs.readFile(path.join(output, "assets/licenses/license.txt"), "utf8"), "Module license");
   assert.equal(
-    await fs.readFile(path.join(root, "dist/old-module/CHANGELOG.md"), "utf8"),
-    await fs.readFile(path.join(root, "CHANGELOG.md"), "utf8"),
+    await fs.readFile(path.join(output, "assets/licenses/third-party-notices.txt"), "utf8"),
+    "Library notices",
   );
-  assert.equal(
-    await fs.readFile(path.join(root, "dist/old-module/wiki/runtime.md"), "utf8"),
-    await fs.readFile(path.join(root, "wiki/runtime.md"), "utf8"),
-  );
-  assert.equal(await exists(path.join(root, "dist/old-module/docs")), false);
-  assert.equal(await exists(path.join(root, "dist/old-module/build")), false);
 });
 
 test("watcher copies newly created resources and removes deleted resources", async (t) => {
