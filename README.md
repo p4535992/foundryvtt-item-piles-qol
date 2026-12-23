@@ -8,6 +8,8 @@ Item Piles QoL is an independent **quality-of-life add-on** for Foundry VTT 14 b
 
 ## How QoL works with Item Piles
 
+**Every QoL feature is optional.** As GM, you can enable or disable the entire add-on at any time in **Manage Modules**. To turn individual features on or off, open [**Configure Settings → Item Piles QoL**](#world-settings). Reload the world when Foundry prompts you.
+
 **Item Piles QoL** adds a user interface and access checks on top of **Item Piles**. It calls the Item Piles API to carry out actions and listens to Item Piles hooks to check whether an action can proceed.
 
 ```text
