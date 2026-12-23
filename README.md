@@ -50,6 +50,35 @@ Choose a guide for your role.
 | Merchant view      | [Set customer prices](wiki/features/merchant.md)                                    | [Browse stock and buy an item](wiki/features/merchant-player.md)                      |
 | Container view     | [Manage the lid and lock](wiki/features/container.md)                               | [Take part of a stack](wiki/features/container-player.md)                             |
 
+## Module integrations and compatibility
+
+> [!IMPORTANT]
+> **Item Piles is the only module that QoL requires directly.** Enable its dependencies and the [Item Piles integration for your game system](https://foundryvtt.com/packages/item-piles). You can use **Banker QoL** and **Auctioneer QoL** without either standalone module.
+>
+> | Module                                                                                      | Version  | Requirement            | Feature                                                                                                   |
+> | ------------------------------------------------------------------------------------------- | -------- | ---------------------- | --------------------------------------------------------------------------------------------------------- |
+> | [Item Piles](https://github.com/fantasycalendar/FoundryVTT-ItemPiles)                       | 3.4.0+   | **Required**           | All QoL features use its inventory, trade or service APIs.                                                |
+> | [libWrapper](https://github.com/ruipin/fvtt-lib-wrapper)                                    | 1.13.5.1 | Required by Item Piles | Lets modules extend Foundry actions, including Closing Time access checks.                                |
+> | [socketlib](https://github.com/farling42/foundryvtt-socketlib)                              | 1.1.3    | Required by Item Piles | Handles Item Piles requests between players and the GM.                                                   |
+> | [Item Piles for D&D 5e](https://github.com/fantasycalendar/FoundryVTT-ItemPilesDnD5e)       | 1.2.0    | Required for D&D 5e    | Connects D&D 5e inventories and currencies to Item Piles and provides the sheet gift action.              |
+> | [Arms Reach](https://github.com/p4535992/foundryvtt-arms-reach)                             | 14.0.1   | Optional               | **Request Trade** can check token distance and elevation in addition to Item Piles range.                 |
+> | [Better Roll Tables](https://github.com/p4535992/foundryvtt-better-rolltables)              | 14.0.0   | Optional               | **Pile preparation** uses its item results and quantities. Without it, QoL draws from Foundry RollTables. |
+> | [Item Piles Bankers](https://github.com/fantasycalendar/FoundryVTT-ItemPiles-Bankers)       | 1.2.0    | Optional               | Opens standalone banks using the `banker` type.                                                           |
+> | [Item Piles Auctioneer](https://github.com/fantasycalendar/FoundryVTT-ItemPiles-Auctioneer) | 100.0.0  | Optional               | Opens standalone auction houses using the `auctioneer` type.                                              |
+>
+> **Closing Time** can use Foundry's built-in calendar for hours and date exceptions. Choose one calendar provider in [World settings](#world-settings). For rules triggered by public events, choose **Simple Calendar Reborn** or **Calendaria**.
+>
+> | Calendar module                                                                             | Version      | Requirement            | Feature                                                                 |
+> | ------------------------------------------------------------------------------------------- | ------------ | ---------------------- | ----------------------------------------------------------------------- |
+> | [Simple Calendar Reborn](https://foundryvtt.com/packages/foundryvtt-simple-calendar-reborn) | 2.6.1 exact  | Optional               | Hours, dates and public calendar notes, including recurring events.     |
+> | [Calendaria](https://foundryvtt.com/packages/calendaria)                                    | 1.4.14 exact | Optional               | Hours, dates, public notes and event categories.                        |
+> | [3DS:ATLAS](https://foundryvtt.com/packages/3ds-atlas)                                      | 1.8.0        | Required by Calendaria | Enables the Calendaria provider.                                        |
+> | [Simple Timekeeping & Calendar](https://foundryvtt.com/packages/simple-timekeeping)         | 3.1.0 exact  | Optional               | Hours and dates using the system calendar. Event rules are unavailable. |
+>
+> **Version guide.** `+` marks a minimum and `exact` means Closing Time checks for that specific version. Other table entries show the builds used in the [Foundry tests](wiki/verification.md#gm-and-player-walkthroughs-in-foundry-14371).
+>
+> **Foundry 14 limits.** Closing Time blocks the original [Simple Calendar](https://github.com/vigoren/foundryvtt-simple-calendar) 2.4.18. Keep it disabled when using Reborn. [Rarity Colors](https://foundryvtt.com/packages/rarity-colors) 12.0.2 targets Foundry 12. Its optional auction item colors are unverified on Foundry 14. [Calendar compatibility and access limits](wiki/features/closing-time-integrations.md)
+
 ## Set up
 
 Enable **Item Piles**, the Item Piles integration for your game system and **Item Piles QoL** in the world. For a local installation, see the [development guide](wiki/development.md#local-setup). [Item Piles and system integrations](https://foundryvtt.com/packages/item-piles)
