@@ -6,6 +6,33 @@ Item Piles QoL is an independent **quality-of-life add-on** for Foundry VTT 14 b
 >
 > _Generative AI tools were used to assist with software development, including code generation, refactoring, debugging, documentation, and testing. I have personally reviewed the submitted codebase and can understand, explain, modify, and maintain all included code. No generative AI is used at runtime, and the package does not include AI-generated prepared artwork, audio, rules, lore, or other media._
 
+## How QoL works with Item Piles
+
+**Item Piles QoL** adds a user interface and access checks on top of **Item Piles**. It calls the Item Piles API to carry out actions and listens to Item Piles hooks to check whether an action can proceed.
+
+```text
++---------------------------+   +---------------------------+
+|          Players          |   |       Game Masters        |
+| Find shops and move gear  |   | Set hours and share loot  |
++---------------------------+   +---------------------------+
+              |                               |
+              v                               v
++-----------------------------------------------------------+
+|                      Item Piles QoL                       |
+| Interface    Trade directory, item selection, loot review |
+| Checks       Permissions, opening hours, quantities       |
++-----------------------------------------------------------+
+                      |               ^
+                      | API     Hooks |
+                      v               |
++-----------------------------------------------------------+
+|                        Item Piles                         |
+|     Executes trades, moves items and updates balances     |
++-----------------------------------------------------------+
+```
+
+For example, a GM sets a shop's opening hours with **Closing Time**. A player sees **Closed** and the next opening time in **Request Trade**. Once the shop opens, the player can buy an item and Item Piles updates both inventories.
+
 ## Features
 
 Choose a guide for your role.
