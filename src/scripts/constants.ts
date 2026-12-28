@@ -1,6 +1,6 @@
 export const MODULE_ID = "item-piles-qol";
 export const MODULE_TITLE = "Item Piles QoL";
-export const MODULE_VERSION = "14.0.0";
+export const MODULE_VERSION = "14.0.1";
 export const MODULE_PATH = `modules/${MODULE_ID}`;
 
 /** Read the installed module version, falling back to the version bundled with this build. */

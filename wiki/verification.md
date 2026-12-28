@@ -23,6 +23,12 @@ Record the build from the installed manifest, the game system and any dependenci
 - **Closing Time** checks an exact calendar version. Review the [calendar requirements](features/closing-time.md#calendar-modules-and-recovery) and repeat the [service checks](features/closing-time-integrations.md#reproduction-and-limits) at opening, closing and after rewinding the clock. For event calendars, edit a public event while the clock is stopped.
 - **Workbench QoL** supports several active modules. Check the [tested builds and dependencies](features/workbench.md#what-players-can-use), compare the [shared recipe sheet and original windows](features/workbench-screenshots.md) and confirm a craft. Verify the selected character, ingredients, rolls and result. For modules that only open an external window, check the selected character there.
 
+### Local 14.0.1 release check
+
+On 2026-12-28 a GM and a player loaded the 14.0.1 client files directly from the verified release ZIP in Foundry 14.371 with D&D 5e 6.1.2 and Item Piles 3.4.0. The isolated server retained its installed 14.0.0 manifest. This check covered client behavior. The package verifier checked both copies of the 14.0.1 manifest separately.
+
+The GM opened bank management. The player visited the teller, switched to **Bids** at the auction house, found Beaver’s Crafting at the workbench and inspected a Silver Sword with Simple Sockets at the enchanter. All four services opened their biographies. The secret paragraph appeared only in GM management. The temporary player and five test actors were removed.
+
 ### Local 14.0.0 release check
 
 On 2026-12-23, GM and player sessions loaded the client assets directly from the release ZIP in the isolated D&D 5e 6.1.2 world with Item Piles 3.4.0. The installed server manifest stayed in place. The GM searched for `Sword [` and found **Sword [Silver]**. The reserve column displayed **Hidden** for another seller's private reserve.

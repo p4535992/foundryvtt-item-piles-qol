@@ -2,6 +2,21 @@
 
 ## [Unreleased]
 
+## [14.0.1] - 2026-12-28
+
+### Added
+
+- [Workbench QoL](wiki/features/workbench.md) brings recipes from multiple crafting modules into one searchable catalog. Players can see which recipes belong to their character, the station or both. The shared sheet previews materials, tools, results and checks, with a shortcut to the original module.
+- [Workbench](wiki/features/workbench-player.md) can group ingredients by exact name across stacks. This is on by default. GMs can turn it off when items with the same name must stay distinct. Recipe deposits and experiments depend on the station and crafting module.
+- [Enchanter QoL](wiki/features/enchanter.md) lets players select existing equipment and inspect enhancements from multiple modules together. Players can review slot contents, effects and known risks before confirming supported actions. The original module handles rolls and changes to equipment.
+- GMs can enable [material withdrawals](wiki/features/workbench.md#storage-tabs) at individual workbenches and enchanters. Players choose an accessible bank account or vault and confirm the transfer separately from crafting or enhancing.
+- The [trade directory](wiki/features/transfers.md) and [Closing Time](wiki/features/closing-time.md) now support workbenches and enchanters. GMs can publish each station across scenes and set its opening hours.
+- Bankers, auctioneers, workbenches and enchanters show an optional [biography](wiki/features/bankers-player.md#1-visit-the-teller) with a portrait, name and public Item Piles description.
+
+### Changed
+
+- Closing Time shows installed calendar versions and compatibility issues. An inactive calendar stays visible when it is the saved selection. Calendar, crafting and enhancement integrations check the game systems and versions declared by their modules.
+
 ## [14.0.0] - 2026-12-23
 
 ### Fixed
