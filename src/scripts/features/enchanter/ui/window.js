@@ -5,12 +5,14 @@ import { editableActor, ownedActors } from "../../common/documents.js";
 import { changeHook, serviceAllowed } from "../../common/service-access.js";
 import { isStation } from "../../common/station-access.js";
 import { providers, type } from "../integrations/registry.js";
-import { selection, session } from "../session.js";
-import { label, settingsChanged } from "../settings.js";
+import { selection, keyFor, permits, policyFor, operations } from "../operations.js";
+import { session } from "../session.js";
+import { label } from "../labels.js";
+import { settingsChanged } from "../settings.js";
 import Enchanter from "./enchanter.svelte";
 
 const available = (station) => isStation(station, type) && serviceAllowed(station, type, game.user, false);
-function manage(station) {
+function manage(station, token) {
   const ids = selection(station);
   const rows = providers.flatMap((p) => {
     const mod = game.modules.get(p.id);
@@ -23,6 +25,8 @@ function manage(station) {
         name: p.name,
         icon: p.icon,
         selected: ids == null || ids.includes(p.id),
+        operations: operations(p).map((name) => ({ name, key: keyFor(p, name), enabled: permits(station, p, name) })),
+        stationOption: result.ok ? p.stationOption?.(station, token) : undefined,
         version: mod.version,
         tested: p.version,
         status,
@@ -36,16 +40,21 @@ function manage(station) {
   });
   return {
     providers: rows,
-    async save(checked) {
+    async save(checked, actions, options) {
       if (!editableActor(station) || !available(station)) return;
       const allowed = providers.filter((p) =>
         rows.some((r) => r.id === p.id) ? checked.includes(p.id) : ids?.includes(p.id),
       );
-      await station.setFlag(
-        MODULE_ID,
-        "enchanterProviders",
-        allowed.map((p) => p.id),
-      );
+      const modules = providers.filter((p) => rows.some((r) => r.id === p.id));
+      const updates = {
+        ["flags." + MODULE_ID + ".enchanterProviders"]: allowed.map((p) => p.id),
+        ["flags." + MODULE_ID + ".enchanterOperations"]: policyFor(station, modules, actions),
+      };
+      for (const row of rows) {
+        const o = row.stationOption;
+        if (o && options.includes(o.key) !== o.checked) updates[o.path] = options.includes(o.key);
+      }
+      await station.update(updates);
     },
     configure: () => editableActor(station) && game.itempiles.API.showItemPileConfig(station),
   };
@@ -89,7 +98,7 @@ class EnchanterWindow extends SvelteApplication {
         return this.refresh();
       },
       refresh: () => this.refresh(),
-      manage: editableActor(station) ? manage(station) : undefined,
+      manage: editableActor(station) ? manage(station, token) : undefined,
     };
   }
 }
@@ -125,7 +134,14 @@ export async function open(station, source, token) {
   ]) {
     listen(hook, (doc, changes) => {
       const owner = doc.actor ?? doc.parent ?? doc;
-      if (doc === station || owner === station || owner?.uuid === app.source || doc === app.token || changes?.ownership)
+      if (
+        ["banker", "banker-qol", "vault"].includes(owner?.flags?.["item-piles"]?.data?.type) ||
+        doc === station ||
+        owner === station ||
+        owner?.uuid === app.source ||
+        doc === app.token ||
+        changes?.ownership
+      )
         update();
     });
   }

@@ -2,7 +2,7 @@
   {
     "status": "captured",
     "file": "wiki/images/screenshots/enchanter-gm.png",
-    "captured_at": "2026-12-28T22:08:16.105900+01:00",
+    "captured_at": "2026-12-28T22:45:16.485705+01:00",
     "source_url": "http://127.0.0.1:31088/game",
     "viewport": {
       "width": 1540,
@@ -11,14 +11,14 @@
     "device_scale_factor": 1,
     "full_page": false,
     "tool": "Playwright / Chromium Page.captureScreenshot",
-    "caption": "The GM sees Imbued Gear with its two dependencies and selects the services to offer.",
+    "caption": "The GM chooses which operations each module offers at this station.",
     "redacted": false,
-    "sha256": "27f03a2b255a044c43a847de2e08f3529f1e1cab74d8e0f985c71895fb01a0bd"
+    "sha256": "3435477e25171d2774d07826ab53b17969a4abf1908c0f40200381ae5d5f463d"
   },
   {
     "status": "captured",
     "file": "wiki/images/screenshots/enchanter-dnd.png",
-    "captured_at": "2026-12-28T22:08:30.075129+01:00",
+    "captured_at": "2026-12-28T22:45:30.153544+01:00",
     "source_url": "http://127.0.0.1:31088/game",
     "viewport": {
       "width": 1540,
@@ -27,14 +27,14 @@
     "device_scale_factor": 1,
     "full_page": false,
     "tool": "Playwright / Chromium Page.captureScreenshot",
-    "caption": "A player reviews three enhancement modules for a Silver Sword.",
+    "caption": "A player compares the slot contents and declared effects of an essence and a gem.",
     "redacted": false,
-    "sha256": "e447dd3b1fe86b9d6f2f4788356810db4dc3225cf5c8d10ee01149d5d24cb74d"
+    "sha256": "025091f8ef7b7d131bee6327628a7dbaebd302d9ad040390c27abb1a01c2f71b"
   },
   {
     "status": "captured",
     "file": "wiki/images/screenshots/enchanter-result.png",
-    "captured_at": "2026-12-28T22:08:36.792321+01:00",
+    "captured_at": "2026-12-28T22:45:36.574583+01:00",
     "source_url": "http://127.0.0.1:31088/game",
     "viewport": {
       "width": 1540,
@@ -45,12 +45,12 @@
     "tool": "Playwright / Chromium Page.captureScreenshot",
     "caption": "The same sword holds both an essence and a gem after two confirmed actions.",
     "redacted": false,
-    "sha256": "912303b41c4613562abc52de246fbd41b0e60cc5bf9b90c944c8a652c1f6c755"
+    "sha256": "fc65794ba04c63c8f1e84687ba5af71ad79c8024806a0db5aaa3134caa34a831"
   },
   {
     "status": "captured",
     "file": "wiki/images/screenshots/enchanter-pf2e.png",
-    "captured_at": "2026-12-28T22:14:33.204672+01:00",
+    "captured_at": "2026-12-28T22:55:07.897167+01:00",
     "source_url": "http://127.0.0.1:31088/game",
     "viewport": {
       "width": 1540,
@@ -59,8 +59,40 @@
     "device_scale_factor": 1,
     "full_page": false,
     "tool": "Playwright / Chromium Page.captureScreenshot",
-    "caption": "The player inspects a property rune and can open the Runesmith tools for Mira.",
+    "caption": "The player inspects a property rune and the separate counts for etched and traced runes.",
     "redacted": false,
-    "sha256": "36352c5b59c8926784830d62f81932a4c8ee79e2c69fb588dee9e4fcf334b9d2"
+    "sha256": "a727efd527f60cb6b5b6d8bd3ca90c0823c599208b06887016ef9fb5a58e671a"
+  },
+  {
+    "status": "captured",
+    "file": "wiki/images/screenshots/enchanter-check.png",
+    "captured_at": "2026-12-28T22:48:41.594183+01:00",
+    "source_url": "http://127.0.0.1:31088/game",
+    "viewport": {
+      "width": 1580,
+      "height": 1200
+    },
+    "device_scale_factor": 1,
+    "full_page": false,
+    "tool": "Playwright / Chromium Page.captureScreenshot",
+    "caption": "The player sees a DC 15 check, the failure outcome and the active Ember Surge combination.",
+    "redacted": false,
+    "sha256": "2c021aa23cc6455b1d9389efd8b1c47685dda2fa728d8544bd4b59276bdb8782"
+  },
+  {
+    "status": "captured",
+    "file": "wiki/images/screenshots/enchanter-bank.png",
+    "captured_at": "2026-12-28T22:48:43.309040+01:00",
+    "source_url": "http://127.0.0.1:31088/game",
+    "viewport": {
+      "width": 1580,
+      "height": 1200
+    },
+    "device_scale_factor": 1,
+    "full_page": false,
+    "tool": "Playwright / Chromium Page.captureScreenshot",
+    "caption": "A player reviews one essence in a linked vault before a separate withdrawal.",
+    "redacted": false,
+    "sha256": "cbcb06f64d4512e041a9406611d0374a39458abd09857cb6790344b93093041d"
   }
 ]

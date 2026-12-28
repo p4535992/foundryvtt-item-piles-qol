@@ -7,6 +7,8 @@ import { auctioneer } from "../src/scripts/features/auctioneer/module.js";
 import { pileBuilder } from "../src/scripts/features/pile-builder/index.js";
 import { workbench } from "../src/scripts/features/workbench/index.js";
 import { enchanter } from "../src/scripts/features/enchanter/index.js";
+import { registerReservations } from "../src/scripts/features/enchanter/coordination.js";
+import { policyFor, permits } from "../src/scripts/features/enchanter/operations.js";
 import {
   catalog as enhancements,
   providers as enchanters,
@@ -185,6 +187,70 @@ test("enchanters check nested installed requirements, systems and independent st
   assert.equal(hooks.get("render")[0](actor("enchanter")), undefined);
 });
 
+test("enchanter reads PF2e etching usage only from a visible pack and separates known runes", async (t) => {
+  fixture(t);
+  const { game } = globalThis;
+  const display = enchanters.find((p) => p.id === "n-pf2e-rune-display");
+  const assistant = enchanters.find((p) => p.id === "pf2e-runesmith-assistant");
+  const item = { type: "weapon", system: { runes: { property: ["flaming"] } } };
+  let requests = 0;
+  const pack = {
+    index: [{ name: "Flaming", type: "equipment", _id: "stone" }],
+    async getDocument(id) {
+      requests++;
+      assert.equal(id, "stone");
+      return {
+        img: "fire.webp",
+        system: {
+          usage: { value: "etched-onto-a-weapon" },
+          traits: { value: ["fire", "magical"] },
+          description: { value: "Fire damage" },
+        },
+      };
+    },
+  };
+  game.i18n.has = () => false;
+  game.packs = new Map([["pf2e.equipment-srd", pack]]);
+  assert.equal((await display.inspect({ item })).details[0].detail, undefined);
+  pack.visible = true;
+  await display.inspect({ item, summary: true });
+  assert.equal(requests, 0);
+  const { details } = await display.inspect({ item });
+  assert.deepEqual(details, [{ name: "Flaming", applied: true, img: "fire.webp", detail: "Fire damage" }]);
+  assert.equal(requests, 1);
+  const actor = {
+    items: new Map([
+      ["a", { name: "Fire", getFlag: () => undefined }],
+      ["b", { name: "Ward", getFlag: () => undefined }],
+      ["c", { name: "Secret", getFlag: () => ({ hidden: true }) }],
+    ]),
+    getFlag: () => ({ etched: [{ rune: { id: "b" } }], traced: [{ rune: { id: "a" } }, { rune: { id: "c" } }] }),
+  };
+  assert.deepEqual(assistant.benefits(actor), [
+    { label: "etched", names: ["Ward"] },
+    { label: "traced", names: ["Fire"] },
+  ]);
+});
+
+test("enchanter never reveals an unannounced Ascendant milestone to a player", async (t) => {
+  fixture(t);
+  const { game } = globalThis;
+  game.user.isGM = false;
+  const provider = enchanters.find((p) => p.id === "sc-ascendant-items");
+  const nextLevel = { requiredXP: 100, milestone: "Reach the summit" };
+  const levels = { getActiveLevel: () => ({ value: 2 }), getState: () => ({ currentXP: 80, nextLevel }) };
+  game.modules = new Map([[provider.id, { api: { levels } }]]);
+  const panel = await provider.inspect({ item: {} });
+  assert.equal(panel.facts.length, 2);
+  assert.deepEqual(panel.details, []);
+  nextLevel.visible = true;
+  const visible = await provider.inspect({ item: {} });
+  assert.equal(visible.facts.length, 3);
+  assert.equal(visible.details[0].detail, "Reach the summit");
+  nextLevel.hidden = true;
+  assert.deepEqual((await provider.inspect({ item: {} })).details, []);
+});
+
 test("enchanter binds an existing item and exact material to one confirmed provider call", async (t) => {
   const { actor, host, values } = fixture(t);
   const { game } = globalThis;
@@ -289,6 +355,86 @@ test("enchanter binds an existing item and exact material to one confirmed provi
   answer = () => true;
   assert.deepEqual(await Promise.all([visit.perform(request), visit.perform(request)]), ["success", "changed"]);
   assert.deepEqual(calls, [[sword.uuid, two.uuid, 1]]);
+  assert.deepEqual((await visit.states([sword.uuid]))[sword.uuid].sort(), ["enhanced", "ready"]);
+  const provider = enhancements()[0];
+  const sockets = enchanters.find((p) => p.id === "sc-simple-sockets");
+  assert.equal(permits(station, sockets, "repairGem"), false);
+  assert.equal(permits(station, provider, "withdraw"), false);
+  const read = station.getFlag;
+  let policy = policyFor(station, [provider], [id + ".sheet"]);
+  station.getFlag = (scope, key) => (key === "enchanterOperations" ? policy : read(scope, key));
+  assert.equal((await visit.inspect(sword.uuid))[0].actions.length, 0);
+  assert.equal(await visit.perform(request), "changed");
+  const stash = actor("vault");
+  stash.uuid = "Actor.vault";
+  stash.name = "Armory";
+  const stored = { ...part("stored"), parent: stash, uuid: stash.uuid + ".Item.stored" };
+  stash.items = [stored];
+  stash.items.get = (key) => (key === stored.id ? stored : undefined);
+  host.API.isItemPileVault = (a) => a === stash;
+  host.API.getActorItems = (a) => a.items;
+  policy = policyFor(station, [provider], [id + ".imbue", id + ".withdraw"]);
+  const [stock] = await visit.inspect(sword.uuid);
+  assert.equal(stock.sheet, false);
+  assert.equal(stock.actions[0].materials.at(-1).sourceName, stash.name);
+  const transfer = { ...request, material: stored.uuid, snapshot: JSON.stringify(stock) };
+  assert.equal(await visit.perform(transfer), "changed");
+  answer = () => {
+    stash.isOwner = false;
+    return true;
+  };
+  assert.equal(await visit.perform({ ...transfer, withdraw: true }), "changed");
+  assert.equal(calls.length, 1);
+  // A magical trophy uses the same item review and is excluded if a trophy is already installed.
+  const api = game.modules.get(id).api;
+  const trophy = { ...part("trophy"), getFlag: () => undefined };
+  hero.items.push(trophy);
+  api.trophyOf = (i) => (i === trophy ? { id: "claw", slot: "weapon", does: "A visible bonus" } : undefined);
+  api.trophyWorth = () => 1;
+  assert.equal((await visit.inspect(sword.uuid))[0].actions[0].materials.at(-1).detail, "A visible bonus");
+  api.socketsOf = () => [{ tier: "strong", essence: { trophy: "claw" } }, { tier: "faint" }];
+  assert.equal(
+    (await visit.inspect(sword.uuid))[0].actions[0].materials.some((m) => m.uuid === trophy.uuid),
+    false,
+  );
+});
+
+test("the active GM coordinates shared equipment and only the authenticated owner can release a reservation", async (t) => {
+  const { actor } = fixture(t);
+  const { game } = globalThis;
+  const gm = Object.assign(game.user, { id: "gm", active: true });
+  const users = ["one", "two", "visitor"].map((id) => ({ id, active: true, isGM: false }));
+  game.users = Object.assign(new Map([gm, ...users].map((u) => [u.id, u])), { activeGM: gm });
+  const hero = actor("smith");
+  hero.uuid = "Actor.smith";
+  hero.testUserPermission = (user, level) => users.slice(0, 2).includes(user) && level === "OWNER";
+  const original = globalThis.foundry;
+  let counter = 0;
+  globalThis.foundry = {
+    utils: { fromUuidSync: (id) => (id === hero.uuid ? hero : undefined), randomID: () => String(++counter) },
+  };
+  registerReservations();
+  moduleSocket.activate();
+  t.after(() => {
+    moduleSocket.unregister("enchanterReservation");
+    moduleSocket.deactivate();
+    globalThis.foundry = original;
+  });
+  const query = (user, operation, ticket = null) =>
+    globalThis.CONFIG.queries[MODULE_ID + ".enchanterReservation"](
+      { uuid: hero.uuid, operation, ticket, user: "one" },
+      { user },
+    );
+  assert.equal(await query("visitor", "acquire"), false);
+  const [ticket, second] = await Promise.all([query("one", "acquire"), query("two", "acquire")]);
+  assert.equal(typeof ticket, "string");
+  assert.equal(second, false);
+  assert.equal(await query("two", "release", ticket), false);
+  assert.equal(await query("one", "renew", ticket), true);
+  assert.equal(await query("one", "release", ticket), true);
+  const replacement = await query("two", "acquire");
+  assert.notEqual(replacement, ticket);
+  assert.equal(await query("two", "release", replacement), true);
 });
 
 test("workbench providers coexist and respect station choices, world modes, systems and dependencies", (t) => {

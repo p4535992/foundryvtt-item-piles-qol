@@ -1,9 +1,8 @@
-import { MODULE_ID, translationKey } from "../../constants.ts";
+import { MODULE_ID } from "../../constants.ts";
+import { key } from "./labels.js";
 import { registerSwitch } from "../common/feature-settings.js";
 import { preference, providers } from "./integrations/registry.js";
 
-export const key = (name) => translationKey("Enchanter." + name);
-export const label = (name) => game.i18n.localize(key(name));
 export const settingsChanged = MODULE_ID + ".enchanterSettingsChanged";
 export function registerSettings() {
   const notify = () => Hooks.callAll(settingsChanged);
