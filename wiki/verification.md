@@ -37,6 +37,10 @@ On two other lots, the player collected a 20 gp refund after another buyer's ins
 
 On the 90 gp sale the seller received 85 gp and 1 ep. The owner's balance increased by 4 gp and 1 ep at GM startup and stayed unchanged on a second load. After the GM disconnected, the player bought a 25 gp lot and collected it on the owned character. With the GM back online the player posted one item for 15 gp and paid a 5 cp deposit.
 
+### Service biographies
+
+On 2026-12-28 a GM and a player used Foundry 14.371 with D&D 5e 6.1.2 in the isolated lab at `http://127.0.0.1:31088/game`. The [teller and biography screenshots](features/bankers-player.md#1-visit-the-teller) are Chromium window captures at 1540 × 980 and 1×. The player opened a public story at the teller, auction house, workbench and enchanter. Updating the description refreshed each header. A secret section stayed out of the player’s preview and full story. The GM could read it in bank management.
+
 ### Service hours and feature controls
 
 On 2026-12-22 a GM and a player used the isolated D&D 5e 6.1.2 world at `http://127.0.0.1:31176/game` with Item Piles 3.4.0, its D&D 5e companion 1.2.0, QoL 14.0.0 and Simple Calendar Reborn 2.6.1. The updated screenshots in [the feature guides](../README.md#features) are Chromium window captures from a 1600 × 1080 viewport at 1×. The calendar module's floating window was closed for the captures. The GM checked the schedule editor in both light and dark application themes.

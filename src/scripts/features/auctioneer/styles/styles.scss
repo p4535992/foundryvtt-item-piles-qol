@@ -3,7 +3,20 @@
   --item-piles-auctioneer-border-radius: 5px;
   --item-piles-auctioneer-text-shadow-weak: 0 0 2px rgba(0, 0, 0, 1), 0 0 2px rgba(0, 0, 0, 1);
   --item-piles-auctioneer-text-shadow: 0 0 2px rgba(0, 0, 0, 1), 0 0 2px rgba(0, 0, 0, 1), 0 0 2px rgba(0, 0, 0, 1), 0 0 2px rgba(0, 0, 0, 1);
-  --item-piles-auctioneer-ui-height: 612px;
+  --auction-frame-height: 612px;
+  --auction-profile-height: 56px;
+  --item-piles-auctioneer-ui-height: var(--auction-frame-height);
+
+  // All auction tabs calculate their list height from this variable. Keep the footer in place.
+  .house-profile {
+    height: var(--auction-profile-height);
+    flex: none;
+    padding: 6px 8px;
+    border-bottom: 1px solid var(--color-border-light-2);
+  }
+  .house-profile + .main {
+    --item-piles-auctioneer-ui-height: calc(var(--auction-frame-height) - var(--auction-profile-height));
+  }
 }
 
 .item-piles-auctioneer-qol .sort-by-tabs, .item-piles-auctioneer-qol .item-list-entry .item-row {

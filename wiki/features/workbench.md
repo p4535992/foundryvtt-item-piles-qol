@@ -10,6 +10,8 @@ A forge is an Item Piles actor with the type **Workbench QoL** (`workbench-qol`)
 4. Use **Station inventory** to open the actor sheet and add native items. For example, on D&D 5e, open **D&D 2024 Tool Recipes** under Beaver’s Crafting and drag a recipe onto the station actor. A player can review its requirements and start it with their own character.
 5. Place a token on the scene or publish the actor on all scenes in the [trade directory](transfers.md). [Closing Time](closing-time.md) can restrict visits. A crafting window or project already opened in another module remains under that module’s control.
 
+Use **Main Settings → Edit Description** in the pile configuration to tell the forge’s story. The header shows a preview next to the actor’s portrait and name. The book button opens the full public text under **Biography**. **Workbench instructions** remain visible separately.
+
 **Manage** counts enabled and available modules at this station. Each card lists the integration’s capabilities and shows whether the installed version matches the tested build. A version warning is advisory. Individual recipes can still require the module’s own controls. Expand **Unavailable modules** to check dependencies, the game system and saved preferences. Use **Refresh** after changes to external recipes.
 
 ## Choose the crafting view

@@ -5,6 +5,7 @@
     import { logger, reportError } from "../../../logger.ts";
     import { describeRecipe, recipeStatuses, review } from "../catalog.ts";
     import { indexNames, pageSize } from "../../common/name-filter.ts";
+    import ServiceProfile from "../../common/service-profile.svelte";
     import Manage from "./manage.svelte";
     import CraftSheet from "./craft-sheet.svelte";
     import ExperimentSheet from "./experiment-sheet.svelte";
@@ -241,11 +242,7 @@
         />
     {:else}
         <header>
-            {#if $view.station.img}<img src={$view.station.img} alt="" />{/if}
-            <div class="identity">
-                <strong>{$view.station.name}</strong>
-                {#if $view.station.note}<small>{$view.station.note}</small>{/if}
-            </div>
+            <ServiceProfile profile={$view.station} />
             {#if source?.img}<img src={source.img} alt="" />{/if}
             <label
                 >{label("crafter")}
@@ -595,13 +592,6 @@
         flex: 1;
         min-width: 7rem;
         overflow-wrap: anywhere;
-    }
-    header strong {
-        font-size: 1.1rem;
-    }
-    header small {
-        max-height: 4rem;
-        overflow: auto;
     }
     small {
         display: block;

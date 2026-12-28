@@ -1,6 +1,7 @@
 import { MODULE_ID } from "../../../constants.ts";
 import { SvelteApplication } from "../../../applications/svelte-application.ts";
 import { confirmation as dialog } from "../../common/confirmation.js";
+import { serviceProfile } from "../../common/service-profile.js";
 import { logger, reportError } from "../../../logger.ts";
 import { hiddenPileItem, ownedActors, quantity } from "../../common/documents.js";
 import { changeHook, serviceAllowed } from "../../common/service-access.js";
@@ -24,7 +25,6 @@ import { itemPreview } from "../item-preview.js";
 import { matchesVersion } from "../../common/module-requirement.ts";
 import Workbench from "./workbench.svelte";
 
-const row = ({ id, name, img }) => ({ id, name, img });
 function changed() {
   ui.notifications.warn(label("changed"));
 }
@@ -163,7 +163,7 @@ class WorkbenchWindow extends SvelteApplication {
       }
     };
     return {
-      station: { ...row(station), note: station.getFlag("item-piles", "data").workbenchNote },
+      station: { ...serviceProfile(station), note: station.getFlag("item-piles", "data").workbenchNote },
       actors,
       source,
       usable,

@@ -1,5 +1,6 @@
 {
   "item-piles-qol": {
+    "Biography": "Biography",
     "Payments": {
       "Inspect": "An operation is unresolved. Ask the GM to check the inventory and receipt before retrying.",
       "Changed": "This transaction is no longer available. Check the service and your balance.",

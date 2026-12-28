@@ -2,6 +2,7 @@
     import type { Readable } from "svelte/store";
     import { reportError } from "../../../logger.ts";
     import { indexNames, pageSize } from "../../common/name-filter.ts";
+    import ServiceProfile from "../../common/service-profile.svelte";
     import { label } from "../labels.js";
     import type { Outcome, Panel, Request, View } from "../integrations/types.ts";
     import ModulePanel from "./panel.svelte";
@@ -124,11 +125,7 @@
 
 <div class="enchanter">
     <header>
-        {#if $view.img}<img src={$view.img} alt="" />{/if}
-        <div class="identity">
-            <strong>{$view.name}</strong>
-            {#if $view.note}<small>{$view.note}</small>{/if}
-        </div>
+        <ServiceProfile profile={$view.station} />
         {#if managing && $view.manage}
             <button type="button" disabled={busy} onclick={() => void run($view.manage!.configure)}
                 ><i class="fa-solid fa-sliders"></i>{label("configure")}</button
@@ -390,7 +387,6 @@
         min-width: 7rem;
         overflow-wrap: anywhere;
     }
-    header strong,
     .heading {
         font-size: 1.12rem;
     }

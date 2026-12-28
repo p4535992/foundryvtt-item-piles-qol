@@ -1,3 +1,28 @@
+.#{$module-id}-biography {
+    max-height: 60vh;
+    overflow: auto;
+    overflow-wrap: anywhere;
+    text-align: start;
+    line-height: 1.5;
+    padding: 0.35rem;
+    > img {
+        float: inline-start;
+        max-width: 36%;
+        max-height: 14rem;
+        margin: 0 1rem 0.5rem 0;
+        border: 0;
+        border-radius: 6px;
+    }
+    > strong {
+        display: block;
+        font-size: 1.3rem;
+        margin-bottom: 0.5rem;
+    }
+    .plain {
+        white-space: pre-line;
+    }
+}
+
 .#{$module-id}-service-controls {
     display: flex;
     flex: 0 0 auto;

@@ -10,6 +10,8 @@ An **Enchanter QoL** pile (`enchanter-qol`) lets visitors improve equipment they
 4. Open **Manage** at the station. Review the installed versions and availability, check the services to offer and choose **Save modules**. New stations offer all enabled compatible modules. Saving an empty selection disables all services here. The station keeps its selection across world setting changes.
 5. Place a token on the scene or [publish the station on all scenes](transfers.md). [Closing Time](closing-time.md) can restrict visits. To change the note or interaction distance, use **Manage → Configure pile**.
 
+Use **Main Settings → Edit Description** in the pile configuration to introduce the enchanter. Visitors see the actor’s portrait, name and a short preview. The book button opens the full public text under **Biography**. **Enchanter instructions** remain visible separately.
+
 ![Station settings with one entry for Beaver’s Imbued Gear and its dependencies](../images/screenshots/enchanter-gm.png)
 
 ## Choose the services at each station

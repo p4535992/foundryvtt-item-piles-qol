@@ -52,7 +52,7 @@ export type Management = {
   save(enabled: string[], deposits: boolean, withdrawals: boolean, experiments: string[]): Promise<boolean>;
 };
 export type WorkbenchView = {
-  station: { name: string; img?: string; note?: string };
+  station: { name: string; img?: string; description?: string; note?: string };
   actors: { uuid: string; name: string; img?: string }[];
   source: string;
   usable: boolean;

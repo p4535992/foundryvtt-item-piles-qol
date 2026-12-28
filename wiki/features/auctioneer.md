@@ -8,6 +8,8 @@ Create a house with its own rules and use its activity log to follow sales. For 
 
 Enable Item Piles on the house actor. In its Item Piles configuration open **Other Settings**, choose **Custom: Auctioneer QoL**, then set the fee, deposit formula and bid visibility. Use **Closed** to control access. Choose **Config Update** to save.
 
+To introduce the auctioneer, write a public story in **Main Settings → Edit Description**. Visitors with access see the actor’s portrait, name and a preview above the listings. The book button opens **Biography** without changing the current tab. Clear the description to hide the header.
+
 The house can let players buy and sell using their [linked bank vaults](bankers.md). Optional item colors from [Rarity Colors](https://foundryvtt.com/packages/rarity-colors) 12.0.2 remain unverified on Foundry 14. That release targets Foundry 12.
 
 ![Harbor Exchange’s configuration shows the Auctioneer QoL type, fee, deposit and visibility settings.](../images/screenshots/auctioneer-gm-config.png)

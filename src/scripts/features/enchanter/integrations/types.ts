@@ -100,9 +100,7 @@ export type Provider = {
 export type View = {
   source: string;
   actors: { uuid: string; name: string; img?: string }[];
-  name: string;
-  img?: string;
-  note?: string;
+  station: { name: string; img?: string; description?: string; note?: string };
   usable: boolean;
   methods: { id: string; name: string; icon: string; tools?: string[] }[];
   targets: Target[];

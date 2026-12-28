@@ -5,6 +5,8 @@
   import { MODULE_ID } from "../../../../constants.ts";
   import { serviceAllowed, changeHook } from "../../../common/service-access.js";
   import { onDestroy } from "svelte";
+  import ServiceProfile from "../../../common/service-profile.svelte";
+  import { serviceProfile } from "../../../common/service-profile.js";
 
   import { promptVaultName } from "../components/vault-name.js";
   import BankerSocket from "../../sockets.js";
@@ -18,6 +20,11 @@
     if (!available(false)) closeWindow();
   });
   onDestroy(() => Hooks.off(changeHook, hoursHook));
+  let profile = serviceProfile(bankerActor);
+  const profileHook = Hooks.on("updateActor", actor => {
+    if (actor === bankerActor) profile = serviceProfile(actor);
+  });
+  onDestroy(() => Hooks.off("updateActor", profileHook));
 
   const flags = bankerActor.getFlag("item-piles", 'data');
   const maxVaults = flags?.maxVaults ?? 1;
@@ -96,7 +103,11 @@
 <div class="pile-body">
 
   <div style="text-align: center;" class="item-piles-bottom-divider">
-    <p>Welcome to <strong>{bankerActor.name}</strong>, {playerActor.name}!</p>
+    {#if profile.description}
+      <ServiceProfile {profile}/>
+    {:else}
+      <p>Welcome to <strong>{profile.name}</strong>, {playerActor.name}!</p>
+    {/if}
     <p>
       {#if !currentVaults.length}
         <span>

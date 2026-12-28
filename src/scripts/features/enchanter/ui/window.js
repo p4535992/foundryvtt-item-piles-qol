@@ -4,6 +4,7 @@ import { reportError } from "../../../logger.ts";
 import { editableActor, ownedActors } from "../../common/documents.js";
 import { changeHook, serviceAllowed } from "../../common/service-access.js";
 import { isStation } from "../../common/station-access.js";
+import { serviceProfile } from "../../common/service-profile.js";
 import { providers, type } from "../integrations/registry.js";
 import { selection, keyFor, permits, policyFor, operations } from "../operations.js";
 import { session } from "../session.js";
@@ -87,9 +88,7 @@ class EnchanterWindow extends SvelteApplication {
     // Svelte mounts during the first Foundry render, before ApplicationV2 marks it rendered.
     const visiting = () => !this.disposed && this.source === source && this.token === token;
     return {
-      name: station.name,
-      img: station.img,
-      note: station.getFlag("item-piles", "data").enchanterNote,
+      station: { ...serviceProfile(station), note: station.getFlag("item-piles", "data").enchanterNote },
       actors,
       source,
       ...session(station, actor, token, visiting),

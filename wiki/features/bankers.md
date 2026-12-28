@@ -8,6 +8,8 @@ Use the bank actor to configure accounts, then manage customer vaults from the G
 
 Open the actor’s Item Piles configuration, enable Item Piles in **Main Settings**, then open **Other Settings**. Set **Item Pile Type** to **Custom: Banker QoL**. Choose the maximum vaults per user, cost formula, vault folder and dimensions. Click **Config Update**. Harbor Bank allows three vaults and charges zero for a new one.
 
+To introduce the banker, use **Main Settings → Edit Description** and save the pile. The teller and management windows show the bank actor’s portrait, name and a short preview. The book button opens **Biography**. Players see the public text. The GM can still read the formatted description in management. An empty description keeps the usual greeting.
+
 The default folder path is `Bank Vaults/@banker.name/@user.name`. Each vault uses the standard Item Piles permissions and [vault view](transfers-player.md#11-read-item-names-in-a-vault).
 
 ![Harbor Bank’s Other Settings show the Banker QoL type, a maximum of three vaults and a cost of zero.](../images/screenshots/banker-gm-config.png)

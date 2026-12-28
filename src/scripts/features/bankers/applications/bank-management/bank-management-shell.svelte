@@ -8,34 +8,27 @@
   import { localize } from "#runtime/util/i18n";
   import { getVaultLink } from "../../constants.js";
   import ProgressBar from "../components/ProgressBar.svelte";
+  import ServiceProfile from "../../../common/service-profile.svelte";
+  import { serviceProfile } from "../../../common/service-profile.js";
 
 
   let bankerActor;
   export { bankerActor as actor };
 
-  // Foundry enriches the bank description as it would on a document sheet.
-  function renderDescription(node, value) {
-    let generation = 0;
-    async function update(html) {
-      const current = ++generation;
-      const enriched = await foundry.applications.ux.TextEditor.implementation.enrichHTML(html, { secrets: game.user.isGM });
-      if (current === generation) node.innerHTML = enriched;
-    }
-    update(value);
-    return { update, destroy() { generation++; } };
-  }
-
   let showProgressBar = false;
   let progress = 0;
   let progressText = "";
   let vaultDescription;
+  let profile;
   let buttonHasBeenPressed = false;
 
   const doc = new TJSDocument(bankerActor);
   $: {
     $doc;
+    profile = serviceProfile(bankerActor);
     const flags = game.itempiles.API.getActorFlagData(bankerActor);
-    vaultDescription = (flags?.description === "<p></p>" ? "" : flags?.description) ?? "";
+    const description = flags?.description ?? "";
+    vaultDescription = description.replace(/<\/?(?:p|br)\s*\/?>|&nbsp;|\s/gi, "") ? description : "";
   }
 
   let bankVaults = [];
@@ -303,12 +296,12 @@
   <DropZone callback={onDropData} style="max-height: 100%; display: flex; flex-direction: column; overflow: hidden;">
 
     {#if vaultDescription}
-      <div class="item-piles-bottom-divider" style="padding-bottom:0;">
-        <div use:renderDescription={vaultDescription}></div>
+      <div class="item-piles-bottom-divider">
+        <ServiceProfile {profile} managementDescription={vaultDescription}/>
       </div>
     {:else}
       <div class="item-piles-bottom-divider" style="text-align: center;">
-        <p>Welcome to <strong>{bankerActor.name}</strong>, {game.user.name}! How may we help you today?</p>
+        <p>Welcome to <strong>{profile.name}</strong>, {game.user.name}! How may we help you today?</p>
         <p>Our customers have opened a total of <strong>{bankVaults.length}</strong> vaults.</p>
       </div>
     {/if}

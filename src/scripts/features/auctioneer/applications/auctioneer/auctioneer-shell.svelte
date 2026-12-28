@@ -5,6 +5,8 @@
 	import Tabs from "./Tabs.svelte";
 	import BottomBar from "~/applications/auctioneer/Components/BottomBar.svelte";
 	import NoAccess from "~/applications/auctioneer/Components/NoAccess.svelte";
+	import ServiceProfile from "../../../common/service-profile.svelte";
+	import { serviceProfile } from "../../../common/service-profile.js";
 
 	let auctioneer;
   export { auctioneer as actor };
@@ -12,6 +14,9 @@
 	export let playerActor = null;
 	export const store = createStore(auctioneer, playerActor);
 	setContext("store", store);
+	const doc = store.auctioneerDoc;
+	$: profile = $doc && serviceProfile($doc);
+	$: showProfile = $store.access && !$store.closed && !!profile?.description;
 
 	onDestroy(() => {
 		store.unsubscribe();
@@ -30,6 +35,10 @@
 <svelte:options accessors={true}/>
 
 <div class="pile-body">
+
+	{#if showProfile}
+		<div class="house-profile"><ServiceProfile {profile}/></div>
+	{/if}
 
 	<div class="main" on:drop={dropData}>
 
