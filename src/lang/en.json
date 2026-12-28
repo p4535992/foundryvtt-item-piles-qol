@@ -109,6 +109,8 @@
       "storageChanged": "Storage or requirements changed. Review the materials again.",
       "title": "Workbench QoL",
       "craftView": "Workbench · Crafting view",
+      "sourceRequired": "{count} with this name. Only matching sources count.",
+      "moreResults": "Show more",
       "craftViewHint": "Choose what happens when a player selects Craft. The shared sheet always offers a button to open the original module. Each module controls time, materials, checks and results.",
       "nativeView": "Original module workflow",
       "sharedView": "Shared workbench sheet",
@@ -453,6 +455,10 @@
       "enableWorkbench": {
         "Name": "Enable Workbench QoL",
         "Hint": "Enable crafting stations, shared recipes and optional crafting modules after reload."
+      },
+      "workbenchStackIngredientsByName": {
+        "Name": "Stack ingredients on workbench by name",
+        "Hint": "Count visible ingredients with exactly the same name together, even across different item UUIDs. The crafting module still validates and spends the materials. Disable to distinguish item sources."
       },
       "enableAuctioneer": {
         "Name": "Enable Auctioneer QoL",

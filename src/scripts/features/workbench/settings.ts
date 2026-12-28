@@ -18,6 +18,7 @@ export function registerSettings() {
     Hooks.callAll(settingsChanged);
   };
   registerSwitch("enableWorkbench", { requiresReload: true, onChange: notify });
+  registerSwitch("workbenchStackIngredientsByName", { onChange: notify });
   game.settings.register(MODULE_ID, craftView, {
     name: key("craftView"),
     hint: key("craftViewHint"),

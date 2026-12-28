@@ -1,6 +1,7 @@
 import type { CraftingDefinition, CraftPreview, Experiment, Recipe, RecipeItem } from "../types.ts";
 import type { CraftOutcome } from "../../outcomes.ts";
 import { hiddenPileItem } from "../../../common/documents.js";
+import { stackByName } from "../inventory.ts";
 
 type Summary = Pick<Recipe, "id" | "name" | "img"> & {
   redaction?: { redacted: boolean };
@@ -17,6 +18,7 @@ type Book = {
   };
 };
 type Selection = { actorId: string; recipeId: string; componentSourceActorIds: string[] };
+type Component = { id: string; name: string; registeredItemUuid?: string; originItemUuid?: string };
 type Detail = {
   id: string;
   modeToken: string;
@@ -34,6 +36,7 @@ type Detail = {
         need: number;
         have?: number;
         hasChoice?: boolean;
+        componentId?: string;
         itemUuid?: string;
         isCurrency?: boolean;
         costLabel?: string;
@@ -77,7 +80,9 @@ type Fabricate = {
     selectedActorId: string;
     summaries: Summary[];
   };
-  getCraftingSystemManager?(): { getSystem(id: string): { recipeItemDefinitions?: Book[] } | undefined };
+  getCraftingSystemManager?(): {
+    getSystem(id: string): { recipeItemDefinitions?: Book[]; components?: Component[] } | undefined;
+  };
   hydrateCraftingRecipe?(options: Selection): Detail | null;
   craftRecipe?(options: Selection & { ingredientSetId: string; interactive: true }): Promise<Resolution>;
   listAlchemyForActor?(options: AlchemySelection): Listing | null;
@@ -136,7 +141,26 @@ function experiments(engine: Fabricate, actor: Actor, open: () => unknown): Expe
     return [mode];
   });
 }
-function preview(engine: Fabricate, actor: Actor, recipeId: string): CraftPreview {
+// Hydrated ingredients can omit itemUuid. Resolve only inside the recipe's own system.
+function componentLookup(components: Component[] = []) {
+  const byId = new Map<string, Component>();
+  const byName = new Map<string, Component | undefined>();
+  for (const component of components) {
+    byId.set(component.id, component);
+    byName.set(component.name, byName.has(component.name) ? undefined : component);
+  }
+  return (item: { componentId?: string; itemUuid?: string; name: string }) => {
+    if (item.itemUuid) return item.itemUuid;
+    const component = item.componentId ? byId.get(item.componentId) : stackByName() && byName.get(item.name);
+    if (component && component.name === item.name) return component.registeredItemUuid || component.originItemUuid;
+  };
+}
+function preview(
+  engine: Fabricate,
+  actor: Actor,
+  recipeId: string,
+  resolve: ReturnType<typeof componentLookup>,
+): CraftPreview {
   const selection = { actorId: actor.id, recipeId, componentSourceActorIds: [actor.id] };
   const detail = engine.hydrateCraftingRecipe?.(selection);
   if (
@@ -179,7 +203,7 @@ function preview(engine: Fabricate, actor: Actor, recipeId: string): CraftPrevie
     .filter((item) => !item.isCurrency)
     .map((item) => ({
       name: item.name,
-      itemUuid: item.itemUuid,
+      itemUuid: resolve(item),
       img: item.img,
       quantity: item.need,
       available: item.have,
@@ -264,8 +288,10 @@ const definition: CraftingDefinition = {
           });
           if (list?.selectedActorId !== actor.id) return [];
           const index = (systemId: string) => {
-            const definitions = engine.getCraftingSystemManager?.().getSystem(systemId)?.recipeItemDefinitions ?? [];
+            const system = engine.getCraftingSystemManager?.().getSystem(systemId);
+            const definitions = system?.recipeItemDefinitions ?? [];
             return {
+              resolve: componentLookup(system?.components),
               local: bookRecipes(definitions, station, systemId),
               personal: bookRecipes(definitions, actor, systemId),
             };
@@ -284,7 +310,7 @@ const definition: CraftingDefinition = {
                 station: found.local.has(r.id),
                 items: found.personal.get(r.id),
                 detail: [r.systemName, r.categoryLabel].filter(Boolean).join(" · "),
-                preview: () => preview(engine, actor, r.id),
+                preview: () => preview(engine, actor, r.id, found.resolve),
               };
             });
         }),

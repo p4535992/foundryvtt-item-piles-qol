@@ -1,5 +1,6 @@
 import { logger } from "../../../../logger.ts";
 import { withInventory } from "../inventory.ts";
+import { stackedInventory } from "./inventory.js";
 import { observeCraft } from "./outcome.ts";
 import type { CraftingDefinition, CraftPart, CraftPreview, Recipe } from "../types.ts";
 
@@ -114,14 +115,15 @@ function preview(
       if (!view.ingredients || !group.id || group.components?.length !== 1 || !group.components[0].id) return view;
       choice.ingredients[group.id] = group.components[0].id;
     }
-    const max = recipe.maxCraftable?.(actor);
+    const inventory = stackedInventory(actor, view.ingredients, result);
+    const max = recipe.maxCraftable?.(inventory);
     if (max != null && Number.isSafeInteger(max) && max >= 0 && view.ingredients?.length) {
       view.maxCrafts = max;
       view.blocked = max === 0;
     }
     if (recipe.craft && !view.blocked) {
       view.hint = "batchHint";
-      view.start = () => observeCraft(recipe, actor, () => recipe.craft!(actor, actor, choice, false));
+      view.start = () => observeCraft(recipe, actor, () => recipe.craft!(actor, inventory, choice, false));
     }
   } catch (error) {
     logger.debug("Reading Mastercrafted recipe", page.uuid, error);

@@ -316,6 +316,7 @@ test("lifecycle exposes the public API and active socket after services are read
       "enableBankers",
       "enableAuctioneer",
       "enableWorkbench",
+      "workbenchStackIngredientsByName",
       "workbenchCraftView",
       "workbench-fabricate",
       "workbench-hide-fabricate",

@@ -420,7 +420,7 @@ test("the production bundle runs its Svelte interfaces in simulated Foundry wind
       };
       for (const id of rows()) assert.equal(book(id).querySelector(".count").textContent, "1");
       const filter = app.content.querySelector('.forge input[type="search"]');
-      for (const term of ["moonstone", "SHIELD"]) {
+      for (const term of ["moonstone", "SHIELD", "Moónstne", "manual field"]) {
         filter.value = term;
         filter.dispatchEvent(new dom.window.Event("input"));
         await setImmediate();
@@ -571,7 +571,10 @@ test("the production bundle runs its Svelte interfaces in simulated Foundry wind
         selectedActorId: hero.id,
         activeSystemId: craftingSystemId,
         systems,
-        components: [{ componentId: "leaf", name: "Moonleaf", held }],
+        components: [
+          ...Array.from({ length: 100 }, (_, i) => ({ componentId: "gem" + i, name: "Gem " + i, held: 1 })),
+          { componentId: "leaf", name: "Moonleaf", held },
+        ],
         recipes: experiments.length ? [{ id: "potion", name: "New potion" }] : [],
       });
       game.fabricate.submitAlchemyAttempt = async (input) => {
@@ -587,6 +590,16 @@ test("the production bundle runs its Svelte interfaces in simulated Foundry wind
       await sheetClick(".book.experiment");
       assert.equal(app.content.querySelectorAll(".experiment-sheet option").length, 2);
       assert.doesNotMatch(app.content.textContent, /New potion/);
+      const componentSearch = app.content.querySelector('.experiment-sheet input[type="search"]');
+      assert.equal(app.content.querySelectorAll(".ingredient").length, 100);
+      assert.doesNotMatch(app.content.querySelector(".experiment-sheet .list").textContent, /Moonleaf/);
+      await sheetClick(".experiment-sheet .more");
+      assert.equal(app.content.querySelectorAll(".ingredient").length, 101);
+      componentSearch.value = "moonlef";
+      componentSearch.dispatchEvent(new dom.window.Event("input"));
+      await setImmediate();
+      assert.match(app.content.querySelector(".ingredient").textContent, /Moonleaf/);
+      assert.equal(app.content.querySelectorAll(".ingredient").length, 1);
       await sheetClick(".ingredient");
       await sheetClick(".ingredient");
       assert.equal(app.content.querySelector(".ingredient").disabled, true);
@@ -745,7 +758,7 @@ test("the production bundle runs its Svelte interfaces in simulated Foundry wind
       delete foundry.applications.api.DialogV2.confirm;
       await sheetClick('.sources [role="tab"]:last-child');
       const materialSearch = inputs().querySelector('input[type="search"]');
-      materialSearch.value = "dust";
+      materialSearch.value = "Dúst";
       materialSearch.dispatchEvent(new dom.window.Event("input", { bubbles: true }));
       await setImmediate();
       assert.deepEqual(materialNames(), []);

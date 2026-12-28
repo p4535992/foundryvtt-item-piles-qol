@@ -112,6 +112,8 @@
       "noDescription": "Descrizione non disponibile.",
       "closePreview": "Chiudi anteprima",
       "craftView": "Forgia · Vista di creazione",
+      "sourceRequired": "{count} con questo nome. Contano solo le origini accettate.",
+      "moreResults": "Mostra altri risultati",
       "craftViewHint": "Scegli cosa mostrare quando si seleziona Crea. Dalla scheda comune si può sempre aprire il modulo originale. Il modulo gestisce tempi, materiali, tiri e risultati.",
       "nativeView": "Flusso originale del modulo",
       "sharedView": "Scheda comune della forgia",
@@ -453,6 +455,10 @@
       "enableWorkbench": {
         "Name": "Abilita Forgia QoL",
         "Hint": "Abilita forge, ricette condivise e moduli di creazione opzionali dopo il riavvio."
+      },
+      "workbenchStackIngredientsByName": {
+        "Name": "Raggruppa gli ingredienti della Forgia per nome",
+        "Hint": "Somma gli ingredienti visibili con nome identico anche se hanno UUID diversi. Il modulo di creazione verifica e consuma i materiali. Disattiva per distinguere le origini degli oggetti."
       },
       "enableAuctioneer": {
         "Name": "Attiva Auctioneer QoL",

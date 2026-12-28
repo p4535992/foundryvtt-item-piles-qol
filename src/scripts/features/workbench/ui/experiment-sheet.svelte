@@ -2,6 +2,7 @@
     import type { ExperimentOption, WorkbenchView } from "./types.ts";
     import type { CraftOutcome } from "../outcomes.ts";
     import { key, label } from "../settings.ts";
+    import { indexNames, pageSize } from "../search.ts";
     import { reportError } from "../../../logger.ts";
     import Outcome from "./craft-outcome.svelte";
     let { model, busy = $bindable(), back }: { model: WorkbenchView; busy: boolean; back(): void } = $props();
@@ -10,15 +11,15 @@
     let choice = $state("");
     const current = $derived(model.experiments.find((s) => identity(s) === choice) ?? model.experiments[0]);
     let query = $state("");
+    let limit = $state(pageSize);
     let ingredients = $state<string[]>([]);
     let outcome = $state.raw<CraftOutcome>();
     let review = $state.raw<ExperimentOption>();
     const available = $derived(current?.components ?? []);
     const selected = $derived(available.filter((c) => ingredients.includes(c.id)));
     const amount = (id: string) => ingredients.filter((i) => i === id).length;
-    const visible = $derived(
-        available.filter((c) => c.name.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase())),
-    );
+    const findComponents = $derived(indexNames(available, (c) => [c.name]));
+    const visible = $derived(findComponents(query));
     const dragType = "application/x-workbench-component";
     let dragging = $state<string>();
     function clear() {
@@ -30,6 +31,7 @@
         if (!current || busy) return;
         if (choice !== identity(current)) {
             choice = identity(current);
+            limit = pageSize;
             clear();
             query = "";
         } else if (ingredients.some((id) => !available.some((c) => c.id === id && amount(id) <= c.held))) {
@@ -111,10 +113,11 @@
                             type="search"
                             placeholder={label("searchComponents")}
                             aria-label={label("searchComponents")}
+                            oninput={() => (limit = pageSize)}
                             bind:value={query}
                         />
                         <div class="list">
-                            {#each visible as c (c.id)}
+                            {#each visible.slice(0, limit) as c (c.id)}
                                 <button
                                     type="button"
                                     class="ingredient"
@@ -133,6 +136,11 @@
                             {:else}
                                 <p>{label(query ? "noMatches" : "emptyComponents")}</p>
                             {/each}
+                            {#if visible.length > limit}
+                                <button type="button" class="more" onclick={() => (limit += pageSize)}>
+                                    {label("moreResults")} ({limit} / {visible.length})
+                                </button>
+                            {/if}
                         </div>
                     </section>
                     <i class="fa-solid fa-arrow-right arrow"></i>
@@ -309,6 +317,9 @@
         min-height: 0;
         overflow: auto;
         flex: 1;
+    }
+    .more {
+        width: 100%;
     }
     .list p {
         padding: 0.75rem;

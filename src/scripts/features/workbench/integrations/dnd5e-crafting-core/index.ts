@@ -1,5 +1,6 @@
 import type { CraftingDefinition, CraftPreview, Recipe } from "../types.ts";
 import { sheetControl } from "../sheet.ts";
+import { nativeRequirements } from "../inventory.ts";
 
 type Known = Pick<Recipe, "id" | "name" | "img">;
 type Source = { sourceUuid?: string; uuid?: string; fallbackUuid?: string };
@@ -43,13 +44,17 @@ function preview(api: Core["crafting"], actor: Actor, recipe: Known): CraftPrevi
   if (show.craftingTime) view.duration = data.craftingSeconds + " s";
   if (data.hasFlexibleIngredients !== false) return view;
   if (show.ingredients)
-    view.ingredients = data.ingredientRows.map((item) => ({
-      name: item.name,
-      itemUuid: itemUuid(item.options?.[0]),
-      img: item.img,
-      quantity: show.ingredientQuantities ? item.quantity : undefined,
-      available: show.ingredientQuantities ? item.available : undefined,
-    }));
+    view.ingredients = nativeRequirements(
+      actor,
+      data.ingredientRows.map((item) => ({
+        name: item.name,
+        itemUuid: itemUuid(item.options?.[0]),
+        sourceRequired: true,
+        img: item.img,
+        quantity: show.ingredientQuantities ? item.quantity : undefined,
+        available: show.ingredientQuantities ? item.available : undefined,
+      })),
+    );
   view.blocked = !data.canCraft || busy;
   if (api.requestCraft && !data.artisanSignature?.enabled && !view.blocked && game.users.activeGM) {
     view.start = async () => {

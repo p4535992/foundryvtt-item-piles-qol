@@ -4,6 +4,7 @@
     import { label } from "../settings.ts";
     import { logger, reportError } from "../../../logger.ts";
     import { describeRecipe, recipeStatuses, review } from "../catalog.ts";
+    import { indexNames, pageSize } from "../search.ts";
     import Manage from "./manage.svelte";
     import CraftSheet from "./craft-sheet.svelte";
     import ExperimentSheet from "./experiment-sheet.svelte";
@@ -11,7 +12,7 @@
     import type { CraftOutcome } from "../outcomes.ts";
     import type { CraftAction, Deposit, Entry, Method, Row, WorkbenchView } from "./types.ts";
 
-    const emptyFilters = () => ({ query: "", localOnly: false, status: "" });
+    const emptyFilters = () => ({ query: "", localOnly: false, status: "", limit: pageSize });
     type Book = ReturnType<typeof emptyFilters> & { id: string; source: string };
     let { view }: { view: Readable<WorkbenchView> } = $props();
     let managing = $state(false);
@@ -50,17 +51,19 @@
             ? entries.find((entry) => entry.key === selection?.key)
             : undefined,
     );
-    const search = $derived(filters.query.trim().toLocaleLowerCase());
+    const search = $derived(filters.query.trim());
+    const findEntries = $derived(indexNames(entries, (e) => [e.method.name, ...e.terms]));
     const filtered = $derived(
-        entries.filter(
-            (e) =>
-                (!filters.localOnly || e.station) &&
-                (!filters.status || filters.status === e.status) &&
-                (!search ||
-                    e.method.name.toLocaleLowerCase().includes(search) ||
-                    e.terms.some((term) => term.includes(search))),
+        findEntries(search).filter(
+            (e) => (!filters.localOnly || e.station) && (!filters.status || filters.status === e.status),
         ),
     );
+
+    function filterChanged() {
+        filters.limit = pageSize;
+        pending = undefined;
+        layout?.querySelector(".results")?.scrollTo?.(0, 0);
+    }
 
     function emptyLabel() {
         if (!methods.some((m) => m.eligible)) return label("ineligible");
@@ -341,7 +344,7 @@
                                     aria-pressed={!filters.localOnly}
                                     onclick={() => {
                                         filters.localOnly = false;
-                                        pending = undefined;
+                                        filterChanged();
                                     }}
                                 >
                                     {label("recipes")} <span>{entries.length}</span>
@@ -351,7 +354,7 @@
                                     aria-pressed={filters.localOnly}
                                     onclick={() => {
                                         filters.localOnly = true;
-                                        pending = undefined;
+                                        filterChanged();
                                     }}
                                 >
                                     <i class="fa-solid fa-hammer"></i>{label("local")} <span>{localCount}</span>
@@ -363,12 +366,12 @@
                                     placeholder={label("filter")}
                                     aria-label={label("filter")}
                                     bind:value={filters.query}
-                                    oninput={() => (pending = undefined)}
+                                    oninput={filterChanged}
                                 />
                                 <select
                                     aria-label={label("statusFilter")}
                                     bind:value={filters.status}
-                                    onchange={() => (pending = undefined)}
+                                    onchange={filterChanged}
                                 >
                                     <option value="">{label("allStatuses")}</option>
                                     {#each recipeStatuses as status (status)}
@@ -378,7 +381,7 @@
                             </div>
                         </div>
                         <div class="results" aria-busy={loading}>
-                            {#each filtered as entry (entry.key)}
+                            {#each filtered.slice(0, filters.limit) as entry (entry.key)}
                                 {@const from = origin(entry)}
                                 <article data-key={entry.key} data-provider={entry.method.id} data-origin={from}>
                                     {#if entry.img}
@@ -469,6 +472,11 @@
                                     </div>
                                 </article>
                             {/each}
+                            {#if filtered.length > filters.limit}
+                                <button type="button" class="more" onclick={() => (filters.limit += pageSize)}>
+                                    {label("moreResults")} ({filters.limit} / {filtered.length})
+                                </button>
+                            {/if}
                             {#if loading}
                                 <p role="status">{label("loading")}</p>
                             {:else if !filtered.length}
@@ -660,6 +668,9 @@
     .search input {
         flex: 1 1 13rem;
         min-width: 0;
+        width: 100%;
+    }
+    .more {
         width: 100%;
     }
     .search select {

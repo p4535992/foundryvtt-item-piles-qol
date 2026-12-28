@@ -6,6 +6,8 @@ Read an embedded recipe via `recipeOf` and display its native requirements and c
 
 When both inventories contain the recipe, show a single card and use the character’s copy. Match Beaver’s learning rule by comparing document sources and falling back to names if a source is missing. A visible station copy can be used after the personal item is gone. Only ordinary inventory recipes can be deposited. The failure warning describes the module’s ingredient policy. Beaver handles each roll and the fate of each ingredient.
 
+With grouping enabled, the shared sheet pools exact-name ingredient stacks and keeps tool requirements separate. Beaver’s System Interface handles real stack changes through the native recipe UUID. On D&D 5e a failed check can already have spent the required amount before the player continues. Workbench reports the ledger without applying a second debit.
+
 The full window uses the crafting button on the actor tab. The hide option covers that button. Custom sheets must provide the tab for this shortcut to work.
 
 On 5.6.0 the adapter reads the native crafting status, check log and completed item movements for this actor. A failed check can leave a job running. **Continue crafting** uses `craftingsOf` and `rollCheck` for one running job with the matching actor and recipe UUID. It rechecks the job ID and number of checks before rolling. Several matching jobs require the native window. This release offers no public free-form mixing API.

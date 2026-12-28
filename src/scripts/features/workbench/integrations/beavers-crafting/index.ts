@@ -8,7 +8,7 @@ type Action = { recipeUuid: string; name: string; img?: string; atOnce: boolean;
 type Slots = {
   options: { name: string; qty: number; img?: string; ref?: string; kind?: string; data?: { actor?: string } }[];
 }[];
-function parts(slots?: Slots, actor?: Actor) {
+function parts(slots?: Slots, actor?: Actor, byName?: boolean) {
   const rows = slots?.flatMap((slot) =>
     slot.options.map((o, index) => ({
       name: o.name,
@@ -18,7 +18,7 @@ function parts(slots?: Slots, actor?: Actor) {
       alternative: index > 0,
     })),
   );
-  return actor && rows ? withInventory(actor, rows) : rows;
+  return actor && rows ? withInventory(actor, rows, byName) : rows;
 }
 const describe = (slots?: Slots) =>
   slots?.map((slot) => slot.options.map((o) => o.qty + " × " + o.name).join(" / ")).join(", ");
@@ -194,7 +194,7 @@ const definition: CraftingDefinition = {
                 continuation,
                 blocked: !!active && !continuation,
                 hint: continuation ? "continueHint" : undefined,
-                tools: parts(data.requires, actor),
+                tools: parts(data.requires, actor, false),
                 ingredients: parts(data.costs, actor),
                 result: parts(data.results),
                 checks: data.checks?.steps?.flatMap(({ options = [] }) =>

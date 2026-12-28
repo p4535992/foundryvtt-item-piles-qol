@@ -9,7 +9,8 @@ import { workbench } from "../src/scripts/features/workbench/index.js";
 import { registerLinks, linksOf } from "../src/scripts/features/workbench/links.js";
 import { storedMaterials } from "../src/scripts/features/workbench/storage.js";
 import { describeRecipe, materialGroups } from "../src/scripts/features/workbench/catalog.ts";
-import { withInventory } from "../src/scripts/features/workbench/integrations/inventory.ts";
+import { nativeRequirements, withInventory } from "../src/scripts/features/workbench/integrations/inventory.ts";
+import { stackedInventory } from "../src/scripts/features/workbench/integrations/mastercrafted/inventory.js";
 import { moduleSocket } from "../src/scripts/socket/module-socket.ts";
 import { providers, catalog } from "../src/scripts/features/workbench/integrations/registry.ts";
 import { applyShortcuts } from "../src/scripts/features/workbench/settings.ts";
@@ -124,6 +125,11 @@ test("workbench providers coexist and respect station choices, world modes, syst
   const { game } = globalThis;
   workbench.registerSettings();
   assert.equal(settings.get("enableWorkbench").requiresReload, true);
+  const stack = settings.get("workbenchStackIngredientsByName");
+  assert.equal(stack.scope, "world");
+  assert.equal(stack.type, Boolean);
+  assert.equal(stack.default, true);
+  assert.equal(stack.config, true);
   const view = settings.get("workbenchCraftView");
   assert.equal(view.scope, "world");
   assert.equal(view.default, "workbench");
@@ -288,6 +294,75 @@ test("workbench previews respect module visibility, fixed ingredients and origin
   ]);
 });
 
+test("workbench translates only native ingredient debits to fresh, physical stacks", async (t) => {
+  const { host, values } = fixture(t);
+  const old = globalThis.foundry;
+  t.after(() => {
+    if (old) globalThis.foundry = old;
+    else delete globalThis.foundry;
+  });
+  const writes = [];
+  globalThis.foundry = {
+    utils: { Collection: Map, hasProperty: () => true },
+    documents: {
+      modifyBatch: async (ops) => {
+        writes.push(ops);
+        return ops.map((op) => op.ids ?? op.updates);
+      },
+    },
+  };
+  host.API.ITEM_QUANTITY_ATTRIBUTE = "system.quantity";
+  host.API.getItemQuantity = (item) => item.system.quantity;
+  const part = { name: "Ore", itemUuid: "Item.Base", quantity: 3 };
+  const ore = (id, name, source) => ({
+    id,
+    uuid: "Actor.Hero.Item." + id,
+    name,
+    system: { quantity: 2 },
+    _stats: { duplicateSource: source },
+    getFlag: (_key, field) => field === "pending" && id === "pending",
+    clone(changes) {
+      return { ...this, ref: changes["flags.core.sourceId"], system: { quantity: changes["system.quantity"] ?? 2 } };
+    },
+  });
+  const items = [
+    ore("copy", "Ore", "Item.Other"),
+    ore("base", "Ore", part.itemUuid),
+    ore("near", "Oré"),
+    ore("pending", "Ore"),
+  ];
+  items.get = (id) => items.find((item) => item.id === id);
+  const actor = Object.defineProperty({ isOwner: true }, "items", { value: items });
+  const view = stackedInventory(actor, [part]);
+  assert.equal(view.items.get("base").system.quantity, 4);
+  assert.equal(view.items.get("base").ref, part.itemUuid);
+  assert.equal(view.items.has("copy"), false);
+  assert.equal(view.items.get("near"), items[2]);
+  assert.equal(view.items.has("pending"), false);
+  const strict = { ...part, available: 2, sourceRequired: true };
+  assert.deepEqual(nativeRequirements(actor, [strict]), [{ ...strict, namedStock: 4 }]);
+  assert.equal(withInventory(actor, [strict])[0].available, 2);
+  assert.equal(items[0].ref, undefined);
+  assert.equal(items[1].system.quantity, 2);
+  assert.deepEqual(writes, []);
+  await view.updateEmbeddedDocuments("Item", [{ _id: "base", "system.quantity": 1 }]);
+  assert.deepEqual(
+    writes[0].map((op) => op.updates ?? op.ids),
+    [[{ _id: "copy", "system.quantity": 1 }], ["base"]],
+  );
+  await assert.rejects(view.deleteEmbeddedDocuments("Item", ["base"]));
+  const depleted = stackedInventory(actor, [part]);
+  await depleted.deleteEmbeddedDocuments("Item", ["base"]);
+  assert.deepEqual(writes[1][0].ids, ["base", "copy"]);
+  const stale = stackedInventory(actor, [part]);
+  items[0].system.quantity = 1;
+  await assert.rejects(stale.deleteEmbeddedDocuments("Item", ["base"]));
+  assert.equal(writes.length, 2);
+  values.set("workbenchStackIngredientsByName", false);
+  assert.equal(stackedInventory(actor, [part]), actor);
+  assert.deepEqual(nativeRequirements(actor, [strict]), [strict]);
+});
+
 test("workbench storage respects the selected actor, withdrawal grants, bank ownership and hours", (t) => {
   const { host, actor, values } = fixture(t);
   const { game } = globalThis;
@@ -347,6 +422,18 @@ test("workbench storage respects the selected actor, withdrawal grants, bank own
   const glass = { ...genuine, itemUuid: "Item.Glass" };
   stash.items[0]._stats = { duplicateSource: glass.itemUuid };
   stash.items[1]._stats = { compendiumSource: genuine.itemUuid };
+  assert.deepEqual(materialGroups([genuine, glass])[0].parts, [{ ...genuine, quantity: 2 }]);
+  assert.deepEqual(plan([genuine, glass]).totals, [["Gem", 2]]);
+  assert.deepEqual(
+    plan([{ ...genuine, quantity: 2 }]).lines.map((l) => l._id),
+    ["gem1", "gem0"],
+  );
+  assert.equal(plan([{ ...genuine, name: "gem", itemUuid: "Item.Other" }]), undefined);
+  assert.equal(plan([{ ...genuine, itemUuid: false }]), undefined);
+  const stock = { ...hero, items: stash.items };
+  assert.equal(withInventory(stock, [genuine])[0].available, 2);
+  assert.equal(withInventory(stock, [genuine], false)[0].available, 1);
+  values.set("workbenchStackIngredientsByName", false);
   assert.equal(materialGroups([genuine, glass]).length, 2);
   assert.deepEqual(
     plan([genuine]).lines.map((l) => l._id),
@@ -604,6 +691,11 @@ test("station recipes are projections of external data and Beaver receives the c
   });
   game.fabricate.getCraftingSystemManager = () => ({
     getSystem: () => ({
+      components: [
+        { id: "silver", name: "Silver", registeredItemUuid: "Item.Silver" },
+        { id: "ore", name: "Ore", registeredItemUuid: "Item.A" },
+        { id: "other", name: "Ore", registeredItemUuid: "Item.B" },
+      ],
       recipeItemDefinitions: [
         {
           id: "book",
@@ -626,19 +718,26 @@ test("station recipes are projections of external data and Beaver receives the c
   ]);
   assert.equal(visible.personal, true);
   const fee = { name: "Gold", isCurrency: true, need: 5, have: 0, affordable: true, satisfied: true };
+  const ingredients = [fee];
   game.fabricate.hydrateCraftingRecipe = () => ({
     id: "sword",
     modeToken: "simple",
     stepCount: 1,
     redaction: { redacted: false },
     browseStatus: "available",
-    ingredientSets: [{ id: "forge", craftability: { canCraft: true, ingredientStates: [fee] } }],
+    ingredientSets: [{ id: "forge", craftability: { canCraft: true, ingredientStates: ingredients } }],
   });
   game.fabricate.craftRecipe = () => assert.fail("A preview must never pay a fee");
   const paid = visible.preview();
   assert.deepEqual(paid.ingredients, []);
   assert.equal(paid.currencies[0].affordable, true);
   assert.equal(describeRecipe(visible, paid, false).status, "craftable");
+  ingredients.push({ name: "Silver" }, { name: "Ore" }, { name: "Ore", componentId: "other" }, { name: "silver" });
+  assert.deepEqual(
+    visible.preview().ingredients.map((part) => part.itemUuid),
+    ["Item.Silver", undefined, "Item.B", undefined],
+  );
+  ingredients.length = 1;
   fee.affordable = false;
   const unpaid = visible.preview();
   assert.equal(unpaid.start, undefined);

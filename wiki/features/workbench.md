@@ -39,13 +39,21 @@ Experiments start off at each station. Open **Manage**, turn on **Allow experime
 
 Workbench saves which modules can offer experiments at this station. Each provider controls discoveries, ingredients and costs. Disabling experiments here leaves the module’s own controls unchanged.
 
+## Stack ingredients by name
+
+**Configure Settings → Item Piles QoL → Stack ingredients on workbench by name** (`workbenchStackIngredientsByName`) starts on for the world. The shared sheet adds up visible stacks with exactly the same name within each inventory, even when they came from different compendiums. Case, accents and numbers matter. A character with two stacks of two Moonstones can supply three Moonstones for a single craft.
+
+Turn this off when two items with the same name should stay distinct, such as genuine and imitation gems. Workbench then checks UUIDs and recorded sources first. It uses a name alone only for an unambiguous match without a conflicting source. The setting leaves each module’s own interface and matching rules unchanged.
+
+**Confirm craft** rechecks the selected recipe in its original module. Beaver’s Crafting and Fabricate handle their own inventory deductions. For fixed Mastercrafted ingredients, Workbench presents a combined stack in memory and applies the module’s requested consumption to the original items, starting with matching sources. Crafting Table and Crafting Core can require a particular source on the GM client. The sheet shows how many items the module accepts and flags extra items with the same name.
+
 ## Storage tabs
 
 The forge lists matching materials from world Item Piles vaults, including shared stashes and accounts linked to a banker. It uses the current user's access or the selected character's grant to view and withdraw items. The GM's administrative privileges alone do not add every player's vault. A bank account must belong to the current user and its bank must be available. The list excludes hidden items, vault expanders in use, pending transfers and currencies.
 
 By default the tabs show quantities and mark vaults that cover all or part of the missing fixed materials. To let visitors retrieve materials remotely, select **Manage → Allow material withdrawals → Save station** at each forge where you want this option. It requires the shared sheet and an online GM. Enable it only where visitors should be able to withdraw items without travelling to the vault.
 
-Workbench matches the recipe’s item UUID against each visible item and its recorded sources. It falls back to an exact name only when the match is unambiguous and no known source conflicts. Two stacks with different UUIDs and no common source may need manual collection.
+Each vault uses the [world’s ingredient setting](#stack-ingredients-by-name). Withdrawal proposals use matching sources first, then eligible stacks with the same name. The transfer uses the original item IDs.
 
 The player chooses one vault and confirms a transfer to the selected character for one craft. With withdrawals enabled, the tab symbols count only transferable units. The proposal skips tools, alternative ingredients, currency, unknown or fractional amounts, containers and their contents. The crafting module still decides which items qualify and when to consume them. [See the player example](workbench-screenshots.md#withdraw-missing-materials).
 

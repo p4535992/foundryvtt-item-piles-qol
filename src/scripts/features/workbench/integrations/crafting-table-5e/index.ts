@@ -1,6 +1,7 @@
 import type { CraftingDefinition, CraftPreview } from "../types.ts";
 import type { CraftOutcome } from "../../outcomes.ts";
 import { hiddenPileItem } from "../../../common/documents.js";
+import { nativeRequirements } from "../inventory.ts";
 
 type Product = { name: string; img?: string; quantity: number; uuid?: string; sourceUuid?: string };
 const product = ({ name, img, quantity, sourceUuid, uuid }: Product) => ({
@@ -47,7 +48,7 @@ type Selection = {
   hasTool: boolean;
   dc: number;
   costGp: number;
-  requiredIngredients: (Product & { owned: number })[];
+  requiredIngredients: (Product & { owned: number; matchMode?: string })[];
 };
 type Bench = {
   selectedUuid: string;
@@ -104,10 +105,15 @@ async function prepare(
   const work = step === "work-craft";
   const disabled = row.primaryActionDisabled !== false;
   return {
-    ingredients: row.requiredIngredients.map((item) => ({
-      ...product(item),
-      available: item.owned,
-    })),
+    ingredients: nativeRequirements(
+      actor,
+      row.requiredIngredients.map((item) => ({
+        ...product(item),
+        itemUuid: item.matchMode === "tag" ? false : item.sourceUuid || item.uuid,
+        sourceRequired: item.matchMode === "uuid",
+        available: item.owned,
+      })),
+    ),
     tools: data.toolName ? [{ name: row.toolName, img: row.toolImg, quantity: 1, available: row.hasTool ? 1 : 0 }] : [],
     result: row.results.map(product),
     dc: row.dc,

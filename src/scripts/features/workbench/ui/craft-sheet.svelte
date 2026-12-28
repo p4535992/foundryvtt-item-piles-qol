@@ -6,6 +6,7 @@
     import { key, label } from "../settings.ts";
     import { materialGroups, review } from "../catalog.ts";
     import { materialKey } from "../integrations/inventory.ts";
+    import { indexNames } from "../search.ts";
     import type { CraftPart, CraftPreview } from "../integrations/types.ts";
     import type { CraftAction, Entry, StorageLookup, WorkbenchView } from "./types.ts";
 
@@ -123,15 +124,11 @@
     });
     const groups = $derived(materialGroups(materials));
     const missing = $derived(groups.filter((group) => group.missing).length);
-    const long = $derived(materials.length > 3);
+    const long = $derived(groups.reduce((count, group) => count + group.parts.length, 0) > 3);
+    const findMaterials = $derived(indexNames(groups, (group) => group.parts.map((p) => p.name)));
     const listed = $derived(
-        groups
-            .filter(
-                (group) =>
-                    !long ||
-                    ((!shortages || !missing || group.missing) &&
-                        group.parts.some((p) => p.name.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()))),
-            )
+        findMaterials(long ? query : "")
+            .filter((group) => !long || !shortages || !missing || group.missing)
             .flatMap((group) => group.parts),
     );
     const display = $derived(
@@ -182,7 +179,12 @@
     >
         {@render picture(part, icon)}
     </button>
-    <span>{part.name}</span>
+    <div class="item-name">
+        <span>{part.name}</span>
+        {#if !stored && part.namedStock}
+            <small>{game.i18n.format(key("sourceRequired"), { count: String(part.namedStock) })}</small>
+        {/if}
+    </div>
     {#if part.quantity != null}
         {#if part.available != null}
             {@const enough = part.available >= part.quantity}
@@ -573,8 +575,14 @@
     .item-row + .item-row {
         border-top: 1px solid var(--color-border-light-2);
     }
-    .item-row span {
+    .item-name {
         flex: 1;
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+    .item-row small {
+        display: block;
+        color: var(--color-text-secondary);
     }
     button.inspect {
         flex: none;

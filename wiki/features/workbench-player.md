@@ -37,6 +37,10 @@ The panel shows the name, icon and any public description the forge can read. Fo
 
 ## Find materials
 
+Search accepts typos, accents and words in a different order in the recipe list, material filter and experiment picker. Choosing a suggestion keeps the original recipe and module. Long recipe and experiment lists show 100 results at a time. Use **Show more** to keep browsing or search the whole list straight away.
+
+By default, two stacks named **Silver ingot** count together even if they came from different books. **Silver ingot +1** stays separate. Your GM can [turn off grouping by name](workbench.md#stack-ingredients-by-name). If a module requires a specific source, the fraction shows how many items qualify. A note below the name shows the total you carry with that name.
+
 The materials list reserves three rows. Scroll inside the list for longer recipes. With four or more entries, type a material name or choose **Missing** to see what the character lacks. The number counts known shortages. A choice counts as missing only when every option is short.
 
 The first tab shows your character. Other tabs show accessible Item Piles vaults that contain matching materials. Each bank tab includes the bank and vault names. With several vaults, use the arrow menu to jump to one. The search and **Missing** filter follow you between tabs.

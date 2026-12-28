@@ -118,7 +118,7 @@ This simpler version of Silver sigil requires three silver ingots. Mira carries 
 
 ![Strongbox with one ingot and a partial coverage symbol](../images/screenshots/workbench-withdraw-partial.png)
 
-The check mark beside **Guild stash** means it covers both missing ingots. The stash contains five matching ingots and eight imitations with the same name. Only the five with the right source appear in the count.
+The check mark beside **Guild stash** means it covers both missing ingots. This example shows source matching with [grouping by name](workbench.md#stack-ingredients-by-name) off. Only the five matching ingots count. With the default setting, the eight imitations with the exact same name also count, for a total of thirteen.
 
 ![Guild stash showing five matching ingots and the Withdraw 2 items button](../images/screenshots/workbench-withdraw.png)
 

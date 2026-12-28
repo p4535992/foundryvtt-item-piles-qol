@@ -23,6 +23,10 @@ export type CraftPart = {
   img?: string;
   /** Native item reference, when available. False marks a non-item requirement. */
   itemUuid?: string | false;
+  /** GM-side recipes can require the original source even when the name matches. */
+  sourceRequired?: boolean;
+  /** Visible same-name stock when the provider accepts fewer units. */
+  namedStock?: number;
   quantity?: number;
   available?: number;
   alternative?: boolean;
