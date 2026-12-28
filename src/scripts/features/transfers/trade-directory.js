@@ -10,8 +10,8 @@ import { sceneAccess } from "./scene-access.js";
 import { published } from "./directory-availability.js";
 import { openDirectoryService } from "./directory-service.js";
 import { allow, tileStatus } from "../closing-time/runtime/access.js";
-import { isPileWindowOpening } from "../pile-windows/open.js";
-import { directoryPanels, serviceFamily } from "../common/native-service.js";
+import { isPileWindowOpening } from "../common/service-access.js";
+import { directoryPanel, directoryPanels, serviceFamily } from "../common/native-service.js";
 
 // Keep Item Piles' own actor picker and decision buttons connected to the native trade.
 function showParticipant(app, user, caption) {
@@ -41,8 +41,7 @@ function sceneGroups(source) {
   const publishedIds = new Set();
   for (const actor of game.actors) {
     if (!published(actor)) continue;
-    const type = serviceFamily(game.itempiles.API.getActorFlagData(actor).type);
-    const section = sections.get(directoryPanels.get(type));
+    const section = sections.get(directoryPanel(game.itempiles.API.getActorFlagData(actor).type));
     section.tiles.push({
       id: actor.uuid,
       actorId: actor.id,
@@ -60,7 +59,7 @@ function sceneGroups(source) {
     const variant = game.itempiles.API.getActorFlagData(token.document).type;
     if (!serviceEnabled(variant)) continue;
     const type = serviceFamily(variant);
-    const section = sections.get(directoryPanels.get(type));
+    const section = sections.get(directoryPanel(variant));
     if (!section) continue;
     const src = token.document.texture.src;
     const modes = CONST.TOKEN_DISPLAY_MODES;
@@ -72,9 +71,11 @@ function sceneGroups(source) {
       actorId: token.document.actorId,
       name: showName
         ? token.name
-        : ["banker", "auctioneer"].includes(type)
-          ? label("PileTypes." + type)
-          : game.i18n.localize("ITEM-PILES.Types." + type),
+        : type === "workbench"
+          ? label("PileTypes." + variant)
+          : ["banker", "auctioneer"].includes(type)
+            ? label("PileTypes." + type)
+            : game.i18n.localize("ITEM-PILES.Types." + type),
       img: src || token.actor.img,
       ...tileStatus(token.document),
       ...(!state.reachable && { blocked: true, distant: true }),
@@ -115,7 +116,9 @@ function isServiceWindow(app) {
   return (
     app.options?.bankerActor ||
     app.options?.auctioneer ||
-    /^(?:item-pile-(?:merchant|inventory|vault)|bank-(?:teller|management)-qol|auctioneer-qol)-/.test(app.id)
+    /^(?:item-pile-(?:merchant|inventory|vault)|bank-(?:teller|management)-qol|auctioneer-qol|workbench-qol)-/.test(
+      app.id,
+    )
   );
 }
 

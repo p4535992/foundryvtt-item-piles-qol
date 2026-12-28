@@ -2,7 +2,7 @@
 
 The GM can turn an existing actor into a merchant, an Auctioneer QoL house or a loot pile. The actor keeps its inventory and ownership. You can also use the tool on an existing service to add fresh stock. [Player guide](pile-builder-player.md)
 
-To hide the preparation tools, clear **Enable pile preparation** in **Configure Settings → Item Piles QoL**. The auction house option is available only when **Enable Auctioneer QoL** is on.
+**Enable pile preparation** (`enablePileBuilder`) starts on. To hide the preparation tools, clear it in **Configure Settings → Item Piles QoL**. The auction house option is available only when **Enable Auctioneer QoL** is on.
 
 ### 1. Convert an actor without drawing stock
 
@@ -20,7 +20,7 @@ For a stocked actor, select **Draw stock from RollTables**. Search by name and c
 
 ### 3. Preview and deliver the results
 
-Click **Draw and preview**. When Better Rolltables is active, the button reads **Draw with Better Rolltables** and uses its item results and quantities. A preview is an actual draw. A world table configured without replacement can mark results as drawn even if you close the window. Applying the preview uses those same results.
+Click **Draw and preview** to use Foundry RollTables. When [Better Roll Tables](https://github.com/p4535992/foundryvtt-better-rolltables) is active, the button reads **Draw with Better Rolltables** and uses its item results and quantities. The [Foundry walkthrough](../verification.md#rolltable-stock) used version 14.0.0. A preview is an actual draw. A world table configured without replacement can mark results as drawn even if you close the window. Applying the preview uses those same results.
 
 Here the preview contains four ropes and two lanterns. Click **Loot pile** to add them to Dockside Cache. With native Foundry tables, linked Item results resolve by UUID. A plain item name resolves when its normalized name matches exactly one world or compendium item. The preview identifies skipped results and tables that produced no items.
 

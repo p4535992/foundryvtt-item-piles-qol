@@ -30,6 +30,7 @@ export function directoryEnabled() {
 export function serviceEnabled(type) {
   if (type === "banker-qol") return enabled("enableBankers");
   if (type === "auctioneer-qol") return enabled("enableAuctioneer");
+  if (type === "workbench-qol") return enabled("enableWorkbench");
   return true;
 }
 

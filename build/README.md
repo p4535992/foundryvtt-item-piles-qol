@@ -38,4 +38,4 @@ Pack sources live in packs-src/&lt;pack-name&gt;/ and compiled databases live in
 
 The commands use `config.ts` for project paths and module metadata. The build reuses `clean.ts` to preserve development compendiums. Release preparation runs `packs.ts` against its own staging directory.
 
-The [project documentation](../wiki/README.md) covers setup, configuration, and use in Foundry. Build scripts are excluded from the installed module and its release ZIP.
+The [project README](../README.md#features) links to the GM and player guides. The [developer guides](../wiki/development.md#developer-guides) cover setup, configuration and verification. Build scripts are excluded from the installed module and its release ZIP.

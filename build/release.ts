@@ -119,7 +119,7 @@ export function renderInstallationSection({
 /** Point relative changelog links at the exact revision used for this release. */
 function releaseLinks(markdown: string, repository: string, tag: string) {
   const base = releaseUrls(repository, tag).repositoryUrl + "/blob/" + encodeURIComponent(tag) + "/";
-  return markdown.replace(/\]\(((?:src|build|wiki)\/[^\s)]+)\)/gu, "](" + base + "$1)");
+  return markdown.replace(/\]\((README\.md(?:#[^\s)]+)?|(?:src|build|wiki)\/[^\s)]+)\)/gu, "](" + base + "$1)");
 }
 
 /**

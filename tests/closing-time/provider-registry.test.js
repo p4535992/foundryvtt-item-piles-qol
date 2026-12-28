@@ -129,6 +129,17 @@ test("P02 P03 P04 mandatory alternatives, optional feature, recovery without fal
     assert.equal(c.current, null);
   }
   modules.set("b", { active: true });
+  globalThis.game.system = { id: "pf2e", version: "6.0" };
+  modules.get("b").relationships = {
+    systems: new Set([{ id: "dnd5e", compatibility: { minimum: "5", maximum: "6.2" } }]),
+  };
+  assert.equal(c.status("a").isActivable(), false);
+  assert.equal(diagnose(a).reason, "unsupported-system");
+  globalThis.game.system.id = "dnd5e";
+  assert.equal(c.status("a").isActivable(), true);
+  globalThis.game.system.version = "6.3";
+  assert.equal(diagnose(a).reason, "incompatible");
+  modules.get("b").relationships.systems.clear();
   a.check = () => ({ ok: false, reason: "api-unavailable" });
   assert.equal(diagnose(a).reason, "api-unavailable");
 });

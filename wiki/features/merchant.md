@@ -4,7 +4,7 @@ Start with a world actor configured as an Item Piles **Merchant**. Its inventory
 
 ### 1. Choose the world default
 
-In **Configure Settings → Item Piles QoL**, choose **Default merchant view** and save. **Item Piles** lets players switch to QoL in the window. **Disable QoL view** removes the picker and its controls for everyone. You can set different defaults for containers, loot piles and vaults. [Closing Time](closing-time.md) works with any of these choices.
+In **Configure Settings → Item Piles QoL**, choose **Default merchant view** (`merchantDefaultView`) and save. The initial setting is **QoL**. Choose **Item Piles** to start with the standard window and let players switch to the compact list. **Disable QoL view** removes the picker and extra controls for everyone.
 
 ![The GM can set the initial view separately for each native service.](../images/screenshots/merchant-gm-transition.png)
 
@@ -14,4 +14,10 @@ Open the merchant and click **Edit prices**. The first percentage applies when a
 
 ![The GM sets customer purchases to 125 percent and sales to 50 percent at Harbor Forge.](../images/screenshots/merchant-gm-prices.png)
 
-Changing the view applies only to the open window. The next time you open it, it follows the GM’s world default.
+## Native service views
+
+The GM chooses a separate default for merchants, [containers](container.md), [loot piles](transfers.md#8-choose-a-loot-pile-view) and [vaults](transfers-player.md#11-read-item-names-in-a-vault). All four start with **QoL**. Merchants, containers and piles offer a compact list. Vaults can show item names in the grid.
+
+Choose **Item Piles**, **QoL** or **Default** at the top of an open window. When a service displays hours, the picker sits beside them below the title. **Default** restores the GM’s choice. Closing the window clears your temporary selection.
+
+The actor keeps its native type and opens normally if QoL is disabled. Item Piles handles stock, prices, locks, permissions and sharing. [Closing Time](closing-time.md) works with any view.

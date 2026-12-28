@@ -42,7 +42,7 @@ artifacts/
   changelog-section.md
 ```
 
-Only `module.json` and `module.zip` become release assets. The two Markdown files preview the installation instructions and release notes. The publication job verifies the package and reads `CHANGELOG.md` from the same commit used for the build. Links to the [guides](README.md) in the published notes point to the release tag.
+Only `module.json` and `module.zip` become release assets. The two Markdown files preview the installation instructions and release notes. The publication job verifies the package and reads `CHANGELOG.md` from the same commit used for the build. Links to the [feature index](../README.md#features) and individual guides in the published notes point to the release tag.
 
 Packaging writes the requested version and release URLs only into generated artifacts. The attached manifest is byte-identical to the one in the ZIP. A missing or invalid changelog entry leaves all four previous artifacts intact. After validating the entry, the build clears those files so a later build failure cannot leave a stale ZIP ready for upload.
 

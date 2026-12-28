@@ -1,13 +1,13 @@
 import { MODULE_ID, translationKey } from "../../constants.ts";
 import { directoryEnabled, serviceEnabled } from "../common/feature-settings.js";
-import { directoryPanels, serviceFamily } from "../common/native-service.js";
+import { directoryPanel } from "../common/native-service.js";
 
 const flag = "availableOnAllScenes";
 
 function eligible(actor) {
   if (!actor || game.actors.get(actor.id) !== actor || !game.itempiles?.API?.isValidItemPile(actor)) return false;
   const type = game.itempiles.API.getActorFlagData(actor).type;
-  return serviceEnabled(type) && directoryPanels.has(serviceFamily(type));
+  return serviceEnabled(type) && !!directoryPanel(type);
 }
 
 export function published(actor) {

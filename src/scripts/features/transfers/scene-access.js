@@ -1,12 +1,5 @@
 import { getSetting } from "../../settings.ts";
-
-/** Match Item Piles' edge-to-edge measurement in grid spaces, including large tokens. */
-function withinPileRange(a, b, limit) {
-  if (!limit) return true;
-  const dx = Math.max(0, a.x - b.x - b.w, b.x - a.x - a.w);
-  const dy = Math.max(0, a.y - b.y - b.h, b.y - a.y - a.h);
-  return Math.floor(Math.hypot(dx, dy) / canvas.grid.size) + 1 <= limit;
-}
+import { withinPileRange } from "../common/service-access.js";
 
 /** Evaluate sight using the selected actor's own vision sources, even when the user owns several actors. */
 function sees(source, config) {

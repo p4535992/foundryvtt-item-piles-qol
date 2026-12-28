@@ -96,6 +96,7 @@
         Merchants: "VisitMerchant",
         Banks: "OpenBank",
         Auctions: "OpenAuction",
+        Workbenches: "OpenWorkbench",
         Loot: "OpenInventory",
         Vaults: "OpenVault",
     };

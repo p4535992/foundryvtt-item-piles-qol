@@ -1,8 +1,8 @@
 import { reportError } from "../../logger.ts";
 import { allow } from "../closing-time/runtime/access.js";
-import { serviceAllowed } from "../common/service-access.js";
+import { serviceAllowed, trackOpening, isPileWindowOpening } from "../common/service-access.js";
+export { isPileWindowOpening };
 
-const opening = new Set();
 let directoryVisit;
 
 /** Item Piles calls preRenderInterface synchronously, before running a service macro or opening a window. */
@@ -20,9 +20,6 @@ export function renderDirectoryInterface(doc, source) {
 export function directoryVisitor(service) {
   return directoryVisit?.service === service ? directoryVisit.source : undefined;
 }
-export function isPileWindowOpening() {
-  return opening.size > 0;
-}
 
 /** Item Piles needs a synchronous hook result. Load the Svelte window after claiming the interaction. */
 export function openPileWindow(name, options) {
@@ -38,7 +35,6 @@ export function openPileWindow(name, options) {
         return;
       return showPileWindow(name, options);
     })
-    .catch((error) => reportError(`Opening ${name}`, error))
-    .finally(() => opening.delete(ready));
-  opening.add(ready);
+    .catch((error) => reportError(`Opening ${name}`, error));
+  void trackOpening(ready);
 }

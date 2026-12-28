@@ -89,7 +89,8 @@ test("native view defaults belong to the GM and temporary choices belong to one 
   assert.ok(pinned.element.querySelector("[data-qol-service]"));
 });
 
-test("only banks and auction houses have a QoL actor type in the trade directory", () => {
+test("the trade directory groups QoL services including workbenches", () => {
+  assert.equal(directoryPanels.get(serviceFamily("workbench-qol")), "Workbenches");
   for (const [type, panel] of Object.entries({
     merchant: "Merchants",
     banker: "Banks",

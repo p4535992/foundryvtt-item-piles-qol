@@ -4,7 +4,7 @@ On the active scene, use **Token Controls** to collect several piles into one or
 
 ### 1. Enable the scene tools
 
-Open **Configure Settings**, select **Item Piles QoL**, enable **Enable Scene Loot**, save and reload the world.
+Open **Configure Settings → Item Piles QoL**, check **Enable Scene Loot** (`enableSceneLoot`), save and reload the world. The tools start off. You can use them with Transfers disabled and keep the standard Item Piles controls.
 
 ![The GM’s module settings show the Enable Scene Loot world setting.](../images/screenshots/scene-loot-gm-settings.png)
 
@@ -16,7 +16,7 @@ Select the nonempty pile or container tokens you want to collect. Here the GM ha
 
 ### 3. Review the sources
 
-Choose **Expedition Chest** as the destination to see **Dockside Cache** and **Travel Satchel** listed as the two sources.
+Choose **Expedition Chest** as the destination to see **Dockside Cache** and **Travel Satchel** listed as the two sources. Linked tokens sharing an inventory count once. Unlinked tokens keep their individual inventories.
 
 ![The collection preview lists both source piles under the Expedition Chest destination.](../images/screenshots/scene-loot.png)
 
@@ -32,7 +32,7 @@ Select the recipient tokens on the canvas, then click **Distribute scene loot**.
 
 ![The GM selects Travel Satchel and includes Mira and Rowan before opening public preferences.](../images/screenshots/scene-loot-split.png)
 
-Choose **Ask for public preferences** to publish the contents and invited characters in chat. Choose **Split evenly now** to give the selected characters their shares immediately under the pile’s Item Piles sharing rules. The source must allow splitting. Its item-sharing setting determines whether items or only currencies are available. Linked tokens sharing an inventory count once.
+Choose **Ask for public preferences** to publish the contents and invited characters in chat. Everyone can read the replies. Choose **Split evenly now** to give the selected characters their shares immediately under the pile’s Item Piles sharing rules. The source must allow splitting. Its item-sharing setting determines whether items or only currencies are available.
 
 ### 6. Assign loot after reading the preferences
 

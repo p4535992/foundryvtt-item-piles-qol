@@ -5,6 +5,12 @@ import { MODULE_ID } from "../src/scripts/constants.ts";
 import { bankers } from "../src/scripts/features/bankers/module.js";
 import { auctioneer } from "../src/scripts/features/auctioneer/module.js";
 import { pileBuilder } from "../src/scripts/features/pile-builder/index.js";
+import { workbench } from "../src/scripts/features/workbench/index.js";
+import { registerLinks, linksOf } from "../src/scripts/features/workbench/links.js";
+import { storedMaterials } from "../src/scripts/features/workbench/storage.js";
+import { moduleSocket } from "../src/scripts/socket/module-socket.ts";
+import { providers, catalog } from "../src/scripts/features/workbench/integrations/registry.ts";
+import { applyShortcuts } from "../src/scripts/features/workbench/settings.ts";
 import { editableActor } from "../src/scripts/features/common/documents.js";
 import { directoryEnabled, serviceEnabled } from "../src/scripts/features/common/feature-settings.js";
 import { serviceAllowed } from "../src/scripts/features/common/service-access.js";
@@ -109,6 +115,454 @@ test("disabled financial services skip type, vault and archive setup, keep offic
   assert.equal(serviceEnabled("banker-qol"), true);
   assert.equal(serviceEnabled("auctioneer-qol"), false);
   assert.equal(serviceEnabled("vault"), true);
+});
+
+test("workbench providers coexist and respect station choices, world modes, systems and dependencies", (t) => {
+  const { settings, values, host, actor, hooks } = fixture(t);
+  const { game } = globalThis;
+  workbench.registerSettings();
+  assert.equal(settings.get("enableWorkbench").requiresReload, true);
+  const view = settings.get("workbenchCraftView");
+  assert.equal(view.scope, "world");
+  assert.equal(view.default, "workbench");
+  assert.deepEqual(Object.keys(view.choices), ["native", "workbench"]);
+  assert.equal(settings.has("workbench-hide-crafting-system"), false);
+  assert.equal(settings.has("workbench-hide-gm-crafting-system"), false);
+  assert.equal(settings.get("workbench-hide-gm-fabricate").default, false);
+  assert.equal(settings.get("workbench-hide-fabricate").default, false);
+  assert.equal(providers.length, 7);
+  game.system = { id: "pf2e", version: "7.0" };
+  const opened = [];
+  game.modules = new Map([
+    ["mastercrafted", { active: true, API: { RecipeBookApplication: { open: (...args) => opened.push(args) } } }],
+    ["ripper-system-abstraction", { active: true }],
+    ["fabricate", { active: true }],
+    ["beavers-crafting", { active: true }],
+    ["beavers-system-interface", { active: true }],
+    ["crafting-table", { active: true, api: { open() {} } }],
+  ]);
+  game["beavers-crafting"] = { craft() {} };
+  game.fabricate = { api: { getFabricateAppClass: () => ({ show() {} }) } };
+  const ids = (selection) => catalog(selection).map((p) => p.id);
+  assert.deepEqual(ids(), ["fabricate", "beavers-crafting", "mastercrafted"]);
+  assert.equal(catalog(["fabricate"])[0].connect().recipes, undefined);
+  assert.deepEqual(catalog(["fabricate"])[0].diagnose().capabilities, ["external"]);
+  assert.equal(catalog(["mastercrafted"])[0].diagnose().capabilities.includes("batch"), false);
+  assert.equal(catalog(["mastercrafted"])[0].testedVersion, "7.0.5");
+  game.fabricate.ready = false;
+  assert.deepEqual(ids(), ["beavers-crafting", "mastercrafted"]);
+  game.fabricate.ready = true;
+  assert.deepEqual(ids([]), []);
+  assert.deepEqual(ids(["mastercrafted", "fabricate"]), ["fabricate", "mastercrafted"]);
+  assert.deepEqual(opened, []);
+  const hero = actor("owner");
+  catalog(["mastercrafted"])[0].connect().open({ actor: hero }, undefined, "potion");
+  assert.deepEqual(opened, [[hero, "general", "potion"]]);
+  game.system.id = "dnd5e";
+  game.modules.get("beavers-system-interface").active = false;
+  assert.equal(settings.get("workbench-mastercrafted").config, true);
+  assert.equal(settings.get("workbench-hide-gm-fabricate").config, true);
+  assert.equal(settings.get("workbench-morelord-craftworks").config, false);
+  values.set("workbench-mastercrafted", false);
+  values.set("workbench-hide-fabricate", true);
+  assert.deepEqual(ids(), ["fabricate", "crafting-table"]);
+  const dom = new JSDOM();
+  globalThis.document = dom.window.document;
+  t.after(() => {
+    dom.window.close();
+    delete globalThis.document;
+  });
+  applyShortcuts();
+  assert.equal(dom.window.document.head.textContent, "");
+  values.set("workbench-hide-gm-crafting-table", true);
+  applyShortcuts();
+  assert.match(dom.window.document.head.textContent, /crafting-table/);
+  assert.doesNotMatch(dom.window.document.head.textContent, /data-fabricate-action/);
+  game.user.isGM = false;
+  assert.equal(settings.get("workbench-fabricate").config, false);
+  applyShortcuts();
+  assert.match(dom.window.document.head.textContent, /data-fabricate-action/);
+  assert.doesNotMatch(dom.window.document.head.textContent, /crafting-table/);
+  values.set("workbench-fabricate", false);
+  applyShortcuts();
+  assert.equal(dom.window.document.head.textContent, "");
+  values.set("workbench-fabricate", true);
+  game.fabricate.api.getFabricateAppClass = () => {
+    throw Error("unavailable");
+  };
+  assert.deepEqual(ids(), ["crafting-table"]);
+  values.set("enableWorkbench", false);
+  workbench.activate(host);
+  assert.deepEqual(ids(), []);
+  assert.equal(hooks.get("render")[0](actor("workbench-qol")), false);
+  assert.equal(published(actor("workbench-qol")), false);
+  values.set("enableWorkbench", true);
+  assert.equal(published(actor("workbench")), false);
+  assert.equal(published(actor("workbench-qol")), true);
+});
+
+test("workbench previews respect module visibility, fixed ingredients and original recipe durations", async (t) => {
+  fixture(t);
+  const { game } = globalThis;
+  workbench.registerSettings();
+  game.system = { id: "dnd5e" };
+  game.users = { activeGM: game.user };
+  const hero = { type: "character", id: "hero", items: [] };
+  const station = { items: [] };
+  const recipe = { id: "r", name: "Tonic" };
+  const calls = [];
+  const prepared = {
+    craftingMode: "timed",
+    craftingSeconds: 30,
+    canCraft: true,
+    hasFlexibleIngredients: false,
+    result: { name: "Secret product", quantity: 2 },
+    playerVisibility: { ingredients: true, craftingCheck: true },
+    resolution: { rollRequired: true, checkLabel: "Arcana", check: { dc: 15 } },
+    ingredientRows: [{ name: "Quartz", quantity: 6 }],
+  };
+  const api = {
+    knowledge: { knownRecipes: (actor) => (actor === hero ? [recipe] : []) },
+    crafting: {
+      prepareRecipeForActor: () => prepared,
+      requestCraft: async (...args) => {
+        calls.push(args);
+        return { outcome: "success" };
+      },
+    },
+  };
+  game.modules = new Map([
+    ["dnd5e-crafting-core", { active: true, api }],
+    ["crafting-table", { active: true, api: { open() {} } }],
+  ]);
+  const read = (id) => catalog([id])[0].connect().recipes({ actor: hero, station })[0].preview();
+  const core = () => read("dnd5e-crafting-core");
+  assert.equal(core().check, "Arcana");
+  assert.equal(core().ingredients[0].name, "Quartz");
+  assert.equal(core().ingredients[0].quantity, undefined);
+  assert.equal(core().ingredients[0].available, undefined);
+  assert.equal(core().dc, undefined);
+  assert.equal(core().result, undefined);
+  assert.equal(core().duration, undefined);
+  prepared.playerVisibility.craftingDC = true;
+  prepared.playerVisibility.craftingTime = true;
+  prepared.playerVisibility.ingredients = false;
+  assert.equal(core().dc, 15);
+  assert.equal(core().duration, "30 s");
+  assert.equal(core().ingredients, undefined);
+  assert.deepEqual(calls, []);
+  assert.equal(await core().start(), "started");
+  assert.deepEqual(calls, [[hero, "r"]]);
+  api.crafting.isBusy = () => true;
+  api.crafting.job = () => ({ recipeId: "other" });
+  assert.equal(core().inProgress, false);
+  api.crafting.job = () => ({ recipeId: recipe.id });
+  assert.equal(core().inProgress, true);
+  assert.equal(core().start, undefined);
+  api.crafting.isBusy = () => false;
+  prepared.hasFlexibleIngredients = true;
+  assert.equal(core().start, undefined);
+  prepared.craftingMode = "project";
+  assert.equal(core().duration, undefined);
+  assert.equal(core().start, undefined);
+  const data = { isRecipe: true, time: "7 hours", craftingMethods: [{ toolName: "Tools", dc: 14 }] };
+  hero.items.push({ uuid: "item", name: "Tonic", getFlag: (scope) => (scope === "crafting-table" ? data : undefined) });
+  const table = read("crafting-table");
+  assert.equal(table.duration, "7 hours");
+  assert.equal(table.dc, 14);
+  assert.equal(table.start, undefined);
+  data.recipeId = "r";
+  data.craftingMethods.push({ toolName: "Hammer", dc: 17 });
+  hero.getFlag = () => [
+    { recipeId: "other", workedHours: 3 },
+    { recipeId: "r", workedHours: 0 },
+  ];
+  assert.equal(read("crafting-table").inProgress, false);
+  hero.getFlag = () => [{ recipeId: "r", workedHours: 1 }];
+  assert.equal(read("crafting-table").inProgress, true);
+  assert.deepEqual(read("crafting-table").checks, [
+    { name: "Tools", dc: 14, alternative: false },
+    { name: "Hammer", dc: 17, alternative: true },
+  ]);
+});
+
+test("workbench storage respects the selected actor, withdrawal grants, bank ownership and hours", (t) => {
+  const { host, actor, values } = fixture(t);
+  const { game } = globalThis;
+  Object.assign(game.user, { id: "p", uuid: "User.p", isGM: false });
+  const hero = { uuid: "Actor.smith", isOwner: true };
+  const other = { uuid: "Actor.mage", isOwner: true };
+  const bank = Object.assign(actor("banker-qol"), { name: "Harbor Bank" });
+  const link = { bankerActorId: bank.id, vaultUserId: game.user.id };
+  let closed = false;
+  globalThis.Hooks.call = (_hook, service) => service !== bank || !closed;
+  const reads = [];
+  host.API.isItemPileVault = (v) => v.data.enabled;
+  host.API.getActorItems = (v) => {
+    reads.push(v.id);
+    return v.items;
+  };
+  const gem = (hidden = false) => ({ name: "Gem", getFlag: (_s, key) => (key === "item" ? { hidden } : undefined) });
+  const vault = (name, uuid, flags = {}) => {
+    const data = {
+      enabled: true,
+      type: "vault",
+      restrictVaultAccess: true,
+      vaultAccess: [{ uuid, items: { withdraw: true } }],
+    };
+    return Object.assign(actor(name), {
+      name,
+      uuid: "Actor." + name,
+      flags,
+      data,
+      isOwner: false,
+      items: [gem()],
+      getFlag: () => data,
+    });
+  };
+  const stash = vault("Shared", hero.uuid);
+  stash.items.push(gem(), gem(true), { ...gem(), name: "Dust" });
+  vault("Mage", other.uuid);
+  vault("Deposit only", hero.uuid).data.vaultAccess[0].items.withdraw = false;
+  vault("Invisible", hero.uuid).data.vaultAccess[0].view = false;
+  vault("Box", game.user.uuid, { [MODULE_ID]: { bankVault: link } });
+  vault("Old", game.user.uuid, { item_piles_bankers: link });
+  vault("Foreign", game.user.uuid, { [MODULE_ID]: { bankVault: { ...link, vaultUserId: "other" } } });
+  const materials = [{ name: "Gem", available: 1, quantity: 4 }, { name: "Dust" }];
+  const read = (who = hero) =>
+    storedMaterials(who, materials)?.map(({ name, counts }) => ({ name, amount: counts.get("Gem") }));
+  assert.deepEqual(read(), [
+    { name: "Harbor Bank · Box", amount: 1 },
+    { name: "Harbor Bank · Old", amount: 1 },
+    { name: "Shared", amount: 2 },
+  ]);
+  assert.deepEqual(reads, ["Shared", "Box", "Old"]);
+  stash.items.forEach((item, index) => Object.assign(item, { id: "gem" + index, parent: stash }));
+  stash.items.get = (id) => stash.items.find((item) => item.id === id);
+  const plan = (parts) => storedMaterials(hero, parts, true, stash.uuid)?.[0]?.plan;
+  assert.deepEqual(plan(materials).outstanding, [["Gem", 1]]);
+  const cost = { name: "Gem", available: 2, quantity: 2 };
+  assert.deepEqual(plan([cost, cost]).totals, [["Gem", 2]]);
+  assert.equal(cost.quantity, 2);
+  assert.equal(plan([materials[0], { name: "Dust", quantity: 2, available: 0, alternative: true }]), undefined);
+  assert.equal(plan([{ ...materials[0], quantity: 1.5 }]), undefined);
+  stash.items[0].system = { container: "bag" };
+  stash.items[1].getFlag = (scope, key) => scope === MODULE_ID && key === "pending";
+  assert.equal(plan(materials), undefined);
+  stash.items[1].getFlag = gem().getFlag;
+  delete stash.items[0].system;
+  assert.equal(
+    storedMaterials(hero, materials).some((v) => v.counts.has("Dust")),
+    false,
+  );
+  closed = true;
+  assert.deepEqual(read(), [{ name: "Shared", amount: 2 }]);
+  assert.deepEqual(read(other), [{ name: "Mage", amount: 1 }]);
+  closed = false;
+  values.set("enableBankers", false);
+  stash.data.vaultAccess = [];
+  assert.equal(read(), undefined);
+  assert.equal(storedMaterials(other, []), undefined);
+  assert.equal(read({ ...other, isOwner: false }), undefined);
+});
+
+test("the active GM validates journal links for the caller and serializes repeated requests", async (t) => {
+  const { host, actor } = fixture(t);
+  const { game } = globalThis;
+  workbench.registerSettings();
+  game.system = { id: "dnd5e" };
+  game.modules = new Map([
+    ["mastercrafted", { active: true, API: { RecipeBookApplication: { open: () => assert.fail() } } }],
+    ["ripper-system-abstraction", { active: true }],
+  ]);
+  const gm = Object.assign(game.user, { id: "gm", active: true });
+  const player = { id: "player", active: true, isGM: false };
+  game.users = Object.assign(
+    new Map([
+      [gm.id, gm],
+      [player.id, player],
+    ]),
+    { activeGM: gm },
+  );
+  const observer = (user, level) => (user === gm || user === player) && level === "OBSERVER";
+  const page = {
+    uuid: "JournalEntry.Book.JournalEntryPage.P1",
+    name: "Runic shield",
+    type: "mastercrafted.mastercrafted",
+    testUserPermission: observer,
+  };
+  const book = { name: "Armorer", pages: [page], testUserPermission: observer };
+  game.journal = [book];
+  const station = actor("workbench-qol");
+  const hero = actor("Mira");
+  for (const doc of [station, hero]) doc.uuid = "Actor." + doc.id;
+  hero.testUserPermission = (user, level) => user === player && level === "OWNER";
+  host.API.isValidItemPile = (doc) => doc === station;
+  const flags = { workbenchDeposits: false, availableOnAllScenes: true };
+  const getFlag = station.getFlag;
+  station.getFlag = (scope, key) => (scope === MODULE_ID ? flags[key] : getFlag(scope, key));
+  station.setFlag = async (scope, key, value) => {
+    assert.equal(scope, MODULE_ID);
+    assert.equal(key, "workbenchLinks");
+    flags[key] = value;
+    return station;
+  };
+  const original = globalThis.foundry;
+  globalThis.foundry = { utils: { fromUuidSync: (id) => game.actors.get(id.slice(6)) } };
+  registerLinks();
+  moduleSocket.activate();
+  t.after(() => {
+    moduleSocket.unregister("workbenchLink");
+    moduleSocket.deactivate();
+    if (original) globalThis.foundry = original;
+    else delete globalThis.foundry;
+  });
+  const request = (changes = {}, user = player) =>
+    globalThis.CONFIG.queries[MODULE_ID + ".workbenchLink"](
+      {
+        stationId: station.uuid,
+        actorId: hero.uuid,
+        provider: "mastercrafted",
+        recipeId: page.uuid,
+        remove: false,
+        ...changes,
+      },
+      { user: user.id },
+    );
+  assert.equal(await request(), false);
+  flags.workbenchDeposits = true;
+  assert.equal(await request({ actorId: station.uuid }), false);
+  assert.equal(await request({ recipeId: "missing" }), false);
+  book.testUserPermission = (user) => user === gm;
+  assert.equal(await request(), false);
+  book.testUserPermission = observer;
+  page.testUserPermission = (user) => user === gm;
+  assert.equal(await request(), false);
+  page.testUserPermission = observer;
+  flags.workbenchProviders = [];
+  assert.equal(await request(), false);
+  flags.workbenchProviders = ["mastercrafted"];
+  assert.deepEqual(await Promise.all([request(), request()]), [true, false]);
+  assert.deepEqual(linksOf(station), [{ provider: "mastercrafted", recipeId: page.uuid }]);
+  assert.equal(await request({ remove: true }), false);
+  flags.workbenchDeposits = false;
+  assert.equal(await request({ remove: true }, gm), true);
+  assert.deepEqual(linksOf(station), []);
+});
+
+test("station recipes are projections of external data and Beaver receives the crafter and native UUID only on dispatch", async (t) => {
+  fixture(t);
+  const { game } = globalThis;
+  workbench.registerSettings();
+  game.modules = new Map(
+    ["beavers-crafting", "beavers-system-interface", "fabricate"].map((id) => [id, { active: true }]),
+  );
+  const calls = [];
+  const definitions = {
+    share: {
+      kind: "recipe",
+      requires: [{ options: [{ qty: 1, name: "Kit" }] }],
+      costs: [{ options: [{ qty: 2, name: "Iron" }] }],
+    },
+    learned: { kind: "blueprint" },
+    hidden: { kind: "recipe" },
+    other: { kind: "recipe", activation: ["token"] },
+  };
+  game["beavers-crafting"] = { recipeOf: (id) => definitions[id], craft: (...args) => calls.push(args) };
+  const station = {
+    items: Object.keys(definitions).map((uuid) =>
+      Object.freeze({
+        uuid,
+        name: uuid,
+        getFlag: (scope, key) => {
+          if (scope === "item-piles") return { hidden: uuid === "hidden" };
+          if (scope === "beavers-crafting" && key === "subtype") return "Recipe";
+          if (scope === "fabricate" && key === "roles") return { smithing: { recipeItemDefinitionId: "book" } };
+        },
+      }),
+    ),
+  };
+  const actor = { uuid: "Actor.hero", id: "hero", items: [] };
+  const original = JSON.stringify(definitions);
+  const beaver = catalog(["beavers-crafting"])[0].connect();
+  const entries = await beaver.recipes({ station, actor });
+  assert.deepEqual(
+    entries.map((r) => [r.id, r.station, r.requires, r.costs]),
+    [["share", true, "1 × Kit", "2 × Iron"]],
+  );
+  assert.equal(JSON.stringify(definitions), original);
+  assert.deepEqual(calls, []);
+  await beaver.craft({ station, actor }, entries[0].id);
+  assert.deepEqual(calls, [["Actor.hero", "share"]]);
+  game.fabricate = {
+    api: { getFabricateAppClass: () => ({ show() {} }) },
+    listCraftingForActor: (options) => {
+      assert.deepEqual(options, { rememberedActorId: "hero", componentSourceActorIds: ["hero"] });
+      return {
+        selectedActorId: "hero",
+        summaries: [
+          { id: "sword", systemId: "smithing" },
+          { id: "secret", redaction: { redacted: true } },
+        ],
+      };
+    },
+    getCraftingSystemManager: () => ({
+      getSystem: () => ({ recipeItemDefinitions: [{ id: "book", recipeIds: ["sword", "secret"] }] }),
+    }),
+  };
+  const fabricate = catalog(["fabricate"])[0].connect();
+  assert.deepEqual(
+    fabricate.recipes({ station, actor }).map((r) => [r.id, r.station]),
+    [["sword", true]],
+  );
+  station.items = [];
+  assert.deepEqual(await beaver.recipes({ station, actor }), []);
+  assert.equal(fabricate.recipes({ station, actor })[0].station, false);
+  actor.items.push({
+    uuid: "Actor.hero.Item.book",
+    name: "Smithing manual",
+    getFlag: (scope, key) => {
+      if (scope !== "fabricate") return;
+      if (key === "recipeItemUsage") return { timesUsed: 2 };
+      if (key === "recipeItemDefinitionId") return "book";
+    },
+  });
+  game.fabricate.getCraftingSystemManager = () => ({
+    getSystem: () => ({
+      recipeItemDefinitions: [
+        {
+          id: "book",
+          recipeIds: ["sword", "secret"],
+          caps: { item: { limitUses: true, maxUses: 3, whenSpent: "destroyed" }, learn: { consumeOnLearn: true } },
+        },
+      ],
+    }),
+  });
+  const [visible] = fabricate.recipes({ station, actor });
+  assert.deepEqual(visible.items, [
+    {
+      uuid: "Actor.hero.Item.book",
+      name: "Smithing manual",
+      book: true,
+      remaining: 1,
+      destroyedWhenSpent: true,
+      consumedOnLearn: true,
+    },
+  ]);
+  assert.equal(visible.personal, true);
+  actor.items = [
+    { uuid: "personal", name: "share", getFlag: (scope) => (scope === "beavers-crafting" ? "Recipe" : undefined) },
+  ];
+  station.items = [{ ...actor.items[0], uuid: "share" }];
+  definitions.personal = { ...definitions.share, consumeOnFail: true };
+  const [both] = await beaver.recipes({ station, actor });
+  assert.equal(both.station && both.personal, true);
+  assert.equal(both.costsOnFailure, true);
+  assert.equal(both.id, "personal");
+  assert.equal(both.items, undefined);
+  station.items[0]._stats = { compendiumSource: "A" };
+  actor.items[0]._stats = { compendiumSource: "B" };
+  assert.equal((await beaver.recipes({ station, actor })).length, 2);
 });
 
 test("disabling the directory restores Item Piles controls and leaves inventory transfers on", (t) => {

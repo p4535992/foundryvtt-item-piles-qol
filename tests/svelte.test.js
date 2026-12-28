@@ -42,6 +42,7 @@ test("the production bundle runs its Svelte interfaces in simulated Foundry wind
     "document",
     "Element",
     "HTMLElement",
+    "HTMLMediaElement",
     "MutationObserver",
     "HTMLSelectElement",
     "HTMLInputElement",
@@ -120,6 +121,7 @@ test("the production bundle runs its Svelte interfaces in simulated Foundry wind
     toJSON: () => ({ socket: true }),
   };
   let debug = false;
+  let craftView = "native";
   let changed;
   const writes = [];
   install("game", {
@@ -154,6 +156,7 @@ test("the production bundle runs its Svelte interfaces in simulated Foundry wind
       },
       get: (_id, key) => {
         if (key === "debug") return debug;
+        if (key === "workbenchCraftView") return craftView;
         if (key === "closingTimeProvider") return "off";
         if (key === "excludedItemTypes") return "";
         return true;
@@ -177,7 +180,7 @@ test("the production bundle runs its Svelte interfaces in simulated Foundry wind
   assert.equal(record.api.ready, true);
   // Closing Time runs first. The host stops dispatch at the first literal false.
   const renderPile = (actor) => (pileRenderers.some((handler) => handler(actor) === false) ? false : undefined);
-  assert.deepEqual([...pileTypes.values()], ["Banker QoL", "Auctioneer QoL"]);
+  assert.deepEqual([...pileTypes.values()], ["Banker QoL", "Auctioneer QoL", "Workbench QoL"]);
   for (const type of ["banker", "auctioneer", "vault"]) {
     assert.ok(pileRenderers.every((handler) => handler({ getFlag: () => ({ type }) }) === undefined));
   }
@@ -317,6 +320,659 @@ test("the production bundle runs its Svelte interfaces in simulated Foundry wind
     assert.equal(handlers.get(change)?.size ?? 0, subscribed - 1);
     assert.equal(handlers.has("updateUser"), false);
   });
+  await t.test(
+    "the forge combines visible books, dispatches identical names to their own modules and rechecks access",
+    async () => {
+      const hero = { id: "Smith", uuid: "Actor.Smith", name: "Smith", isOwner: true, items: [] };
+      const formula = {
+        uuid: "Actor.Forge.Item.Native",
+        name: "Tools",
+        getFlag: (scope) => (scope === "beavers-crafting" ? "Recipe" : undefined),
+      };
+      const station = {
+        documentName: "Actor",
+        uuid: "Actor.Forge",
+        name: "Forge",
+        items: [formula],
+        getFlag: (scope) => (scope === "item-piles" ? { type: "workbench-qol", enabled: true } : undefined),
+      };
+      const calls = [];
+      game.modules.set("beavers-crafting", { active: true });
+      game.modules.set("beavers-system-interface", { active: true });
+      game["beavers-crafting"] = { recipeOf: async () => ({ kind: "recipe" }), craft: (...args) => calls.push(args) };
+      const opened = [];
+      game.modules.set("fabricate", { active: true });
+      const summaries = [{ id: formula.uuid, name: "Tools", systemId: "smithing", categoryLabel: "Equipment" }];
+      summaries.push({ ...summaries[0] }, { ...summaries[0], id: "redacted", redaction: { redacted: true } });
+      game.fabricate = {
+        ready: false,
+        api: { getFabricateAppClass: () => ({ show: (...args) => opened.push(args) }) },
+        listCraftingForActor: () => ({ selectedActorId: hero.id, summaries }),
+      };
+      game.modules.set("ripper-system-abstraction", { active: true });
+      game.modules.set("mastercrafted", {
+        active: true,
+        API: { RecipeBookApplication: { open: (...args) => opened.push(args) } },
+      });
+      const observer = (user, level) => user === game.user && level === "OBSERVER";
+      const page = {
+        type: "mastercrafted.mastercrafted",
+        uuid: "JournalEntry.Book.JournalEntryPage.P1",
+        name: "Tools",
+        img: "secret.webp",
+        flags: {
+          mastercrafted: {
+            ingredients: [{ components: [{ name: "Moonstone", quantity: 1, visibility: "visible" }] }],
+            products: [{ components: [{ name: "Shield", quantity: 1, img: "shield.webp", visibility: "visible" }] }],
+          },
+        },
+        toEmbed: () => assert.fail("The workbench must not mount a native recipe page"),
+        testUserPermission: observer,
+      };
+      game.journal = [
+        {
+          name: "Field manual",
+          testUserPermission: observer,
+          pages: [
+            page,
+            { ...page, uuid: "P2", name: "Secret recipe", testUserPermission: () => false },
+            { ...page, uuid: "P3", type: "text", name: "Other page" },
+          ],
+        },
+        { name: "Hidden book", testUserPermission: () => false, pages: [{ ...page, uuid: "P4" }] },
+      ];
+      game.actors = [hero, station];
+      game.user.isGM = false;
+      foundry.applications.instances = liveWindows;
+      foundry.utils.fromUuidSync = (uuid) => game.actors.find((a) => a.uuid === uuid);
+      const change = MODULE_ID + ".workbenchSettingsChanged";
+      const before = handlers.get(change).size;
+      assert.equal(renderPile(station), false);
+      const app = await openedWindow("workbench-qol-Actor-Forge");
+      app.rendered = true;
+      await setImmediate();
+      const action = async () => {
+        app.content.querySelector(".forge article button:last-child").click();
+        await setImmediate();
+      };
+      const rows = () => Array.from(app.content.querySelectorAll(".forge article"), (el) => el.dataset.provider);
+      assert.deepEqual(rows(), ["beavers-crafting", "mastercrafted"]);
+      game.fabricate.ready = true;
+      await globalThis.Hooks.callAll("fabricate.ready");
+      await setImmediate();
+      assert.deepEqual(rows(), ["beavers-crafting", "fabricate", "mastercrafted"]);
+      assert.deepEqual(
+        Array.from(app.content.querySelectorAll(".forge article"), (el) => el.dataset.origin),
+        ["station", "character", "journal"],
+      );
+      assert.doesNotMatch(app.content.innerHTML, /secret.webp|Secret recipe|Other page|Hidden book/);
+      assert.equal(
+        app.content.querySelector('article[data-provider="mastercrafted"] img')?.getAttribute("src"),
+        "shield.webp",
+      );
+      assert.equal(document.body.querySelector('button[data-action="craft"]'), null);
+      assert.deepEqual(opened, []);
+      const book = (id) => app.content.querySelector(`.books button[data-provider="${id}"]`);
+      const back = async () => {
+        app.content.querySelector(".book-heading .back").click();
+        await setImmediate();
+      };
+      for (const id of rows()) assert.equal(book(id).querySelector(".count").textContent, "1");
+      const filter = app.content.querySelector('.forge input[type="search"]');
+      for (const term of ["moonstone", "SHIELD"]) {
+        filter.value = term;
+        filter.dispatchEvent(new dom.window.Event("input"));
+        await setImmediate();
+        assert.deepEqual(rows(), ["mastercrafted"]);
+      }
+      filter.value = "";
+      filter.dispatchEvent(new dom.window.Event("input"));
+      const state = app.content.querySelector(".forge .search select");
+      state.value = "materials";
+      state.dispatchEvent(new dom.window.Event("change"));
+      await setImmediate();
+      assert.deepEqual(rows(), ["mastercrafted"]);
+      state.value = "";
+      state.dispatchEvent(new dom.window.Event("change"));
+      filter.value = "FIELD MANUAL";
+      filter.dispatchEvent(new dom.window.Event("input"));
+      await setImmediate();
+      assert.deepEqual(rows(), ["mastercrafted"]);
+      book("fabricate").click();
+      await setImmediate();
+      assert.deepEqual(rows(), ["fabricate"]);
+      assert.equal(filter.value, "");
+      assert.equal(app.content.querySelector(".forge nav"), null);
+      assert.deepEqual(opened, []);
+      filter.value = "field manual";
+      filter.dispatchEvent(new dom.window.Event("input"));
+      await setImmediate();
+      assert.deepEqual(rows(), []);
+      app.content.querySelector(".forge .message button").click();
+      await setImmediate();
+      assert.deepEqual(rows(), ["fabricate"]);
+      await back();
+      assert.equal(filter.value, "FIELD MANUAL");
+      assert.deepEqual(rows(), ["mastercrafted"]);
+      assert.deepEqual(opened, []);
+      assert.equal(app.content.querySelector(".forge article .action button").textContent.trim(), "Craft");
+      await action();
+      assert.deepEqual(opened.pop(), [hero, "general", "Tools"]);
+      const directory = document.createElement("section");
+      directory.innerHTML = `
+        <button data-action="activateEntry" data-book-id="JournalEntry.Other" data-page-id="P1"></button>
+        <button data-action="activateEntry" data-book-id="JournalEntry.Book" data-page-id="P1"></button>
+        <button data-action="craft"></button>`;
+      const selected = [];
+      directory.addEventListener("click", (event) => selected.push(event.target.dataset.bookId));
+      await globalThis.Hooks.callAll("renderApplicationV2", { id: "mastercrafted" }, document.createElement("section"));
+      await globalThis.Hooks.callAll("renderApplicationV2", { id: "mastercrafted" }, directory);
+      await globalThis.Hooks.callAll("renderApplicationV2", { id: "mastercrafted" }, directory);
+      assert.deepEqual(selected, ["JournalEntry.Book"]);
+      const originalFlag = station.getFlag;
+      const flags = { workbenchDeposits: true };
+      station.getFlag = (scope, key) => (scope === MODULE_ID ? flags[key] : originalFlag(scope));
+      await app.render();
+      await setImmediate();
+      const mastercrafted = () => app.content.querySelector('article[data-provider="mastercrafted"]');
+      assert.equal(mastercrafted().querySelector(".deposit").textContent.trim(), "Deposit");
+      flags.workbenchLinks = [{ provider: "mastercrafted", recipeId: page.uuid }];
+      await app.render();
+      await setImmediate();
+      assert.equal(mastercrafted().dataset.origin, "station");
+      assert.equal(mastercrafted().querySelector(".deposit"), null);
+      station.getFlag = originalFlag;
+      await app.render();
+      await setImmediate();
+      filter.value = "";
+      filter.dispatchEvent(new dom.window.Event("input"));
+      await setImmediate();
+      app.content.querySelector('article[data-provider="fabricate"] button').click();
+      await setImmediate();
+      assert.deepEqual(opened.pop(), ["crafting", { actorId: hero.id, recipeId: formula.uuid }]);
+      assert.deepEqual(calls, []);
+      craftView = "workbench";
+      await globalThis.Hooks.callAll(change);
+      await setImmediate();
+      const sheetClick = async (selector) => {
+        app.content.querySelector(selector).click();
+        await setImmediate();
+      };
+      await sheetClick('article[data-provider="fabricate"] button');
+      assert.deepEqual(opened, []);
+      assert.ok(app.content.querySelector(".craft-sheet .native"));
+      assert.ok(app.content.querySelector(".craft-sheet .tools"));
+      assert.match(app.content.querySelector(".craft-sheet .indicators").textContent, /0 s.*DC 0/s);
+      assert.equal(app.content.querySelector(".craft-sheet .confirm").disabled, true);
+      await sheetClick(".craft-sheet .native");
+      assert.deepEqual(opened.pop(), ["crafting", { actorId: hero.id, recipeId: formula.uuid }]);
+      assert.equal(app.content.querySelector(".craft-sheet"), null);
+      await sheetClick('article[data-provider="fabricate"] button');
+      let needed = 1;
+      const made = [];
+      game.fabricate.hydrateCraftingRecipe = () => ({
+        id: formula.uuid,
+        redaction: { redacted: false },
+        modeToken: "simple",
+        stepCount: 1,
+        browseStatus: "available",
+        ingredientSets: [
+          { id: "set", craftability: { canCraft: true, ingredientStates: [{ name: "Iron", need: needed }] } },
+        ],
+      });
+      game.fabricate.craftRecipe = async (options) => {
+        made.push(options);
+        return { success: true, terminal: true };
+      };
+      await app.render();
+      await setImmediate();
+      assert.match(app.content.querySelector(".craft-sheet .inputs").textContent, /Iron\s*× 1/);
+      needed = 2;
+      await sheetClick(".craft-sheet .confirm");
+      assert.deepEqual(made, []);
+      assert.deepEqual(notices.splice(0), [translations[MODULE_ID].Workbench.changed]);
+      assert.match(app.content.querySelector(".craft-sheet .inputs").textContent, /Iron\s*× 2/);
+      await sheetClick(".craft-sheet .confirm");
+      assert.deepEqual(made, [
+        {
+          actorId: hero.id,
+          recipeId: formula.uuid,
+          componentSourceActorIds: [hero.id],
+          ingredientSetId: "set",
+          interactive: true,
+        },
+      ]);
+      assert.deepEqual(notices.splice(0), [translations[MODULE_ID].Workbench.success]);
+      await sheetClick(".craft-sheet .back");
+      const byIngredient = app.content.querySelector(".forge .search input");
+      byIngredient.value = "iron";
+      byIngredient.dispatchEvent(new dom.window.Event("input"));
+      await setImmediate();
+      assert.deepEqual(rows(), ["fabricate"]);
+      assert.equal(app.content.querySelector(".state").dataset.status, "craftable");
+      byIngredient.value = "";
+      byIngredient.dispatchEvent(new dom.window.Event("input"));
+      await setImmediate();
+      await sheetClick('article[data-provider="fabricate"] button');
+      const originalHost = game.itempiles.API;
+      const vaults = ["Amber", "Bronze", "Crystal"].map((name) => ({
+        name,
+        uuid: "Actor." + name,
+        isOwner: false,
+        documentName: "Actor",
+        flags: { "item-piles": { data: { type: "vault" } } },
+        getFlag: () => ({ type: "vault" }),
+        items: Array.from({ length: 3 }, () => ({ name: "Iron", getFlag: () => undefined })),
+      }));
+      game.actors.push(...vaults);
+      game.itempiles.API = {
+        ...originalHost,
+        isItemPileVault: (doc) => vaults.includes(doc),
+        getActorFlagData: (doc) =>
+          vaults.includes(doc)
+            ? { vaultAccess: [{ uuid: hero.uuid, items: { withdraw: true } }] }
+            : originalHost.getActorFlagData(doc),
+        getActorItems: (doc) => doc.items,
+      };
+      game.fabricate.hydrateCraftingRecipe = () => ({
+        id: formula.uuid,
+        redaction: { redacted: false },
+        modeToken: "simple",
+        stepCount: 1,
+        ingredientSets: [
+          {
+            id: "set",
+            craftability: {
+              canCraft: false,
+              ingredientStates: [
+                { name: "Iron", have: 1, need: 2 },
+                { name: "Steel", have: 1, need: 1 },
+                { name: "Dust", have: 0, need: 1 },
+                { name: "Ruby", have: 2, need: 1 },
+              ],
+            },
+          },
+        ],
+      });
+      await app.render();
+      await setImmediate();
+      const inputs = () => app.content.querySelector(".craft-sheet .inputs");
+      const materialNames = () => [...inputs().querySelectorAll(".item-row span")].map((e) => e.textContent);
+      assert.equal(inputs().querySelectorAll('[role="tab"]').length, 4);
+      assert.equal(inputs().querySelector('[aria-selected="true"]').textContent.trim(), hero.name);
+      assert.match(inputs().querySelector(".shortages").textContent, /Missing \(2\)/);
+      await sheetClick(".shortages");
+      assert.deepEqual(materialNames(), ["Iron", "Dust"]);
+      const chooser = inputs().querySelector(".picker select");
+      chooser.selectedIndex = 3;
+      chooser.dispatchEvent(new dom.window.Event("change", { bubbles: true }));
+      await setImmediate();
+      assert.equal(inputs().querySelector('[aria-selected="true"]').textContent.trim(), "Crystal");
+      assert.doesNotMatch(inputs().querySelector('[role="tabpanel"]').textContent, /Crystal/);
+      assert.doesNotMatch(app.content.querySelector(".storage-hint").textContent, /Crystal/);
+      assert.deepEqual(materialNames(), ["Iron"]);
+      assert.match(inputs().textContent, /3 \/ 2/);
+      assert.equal(app.content.querySelector(".craft-sheet .confirm").disabled, true);
+      assert.equal(app.content.querySelector(".withdraw"), null);
+      const chosen = vaults[2];
+      chosen.items.forEach((item, index) => Object.assign(item, { id: "iron" + index, parent: chosen }));
+      chosen.items.get = (id) => chosen.items.find((item) => item.id === id);
+      station.getFlag = (scope, key) => (key === "workbenchWithdrawals" ? true : originalFlag(scope));
+      const withdrawals = [];
+      game.itempiles.API.transferItems = async (...args) => {
+        withdrawals.push(args);
+        return [{ item: { name: "Iron" }, quantity: 1 }];
+      };
+      let approve;
+      foundry.applications.api.DialogV2.confirm = (options) =>
+        new Promise((resolve) => {
+          assert.equal(options.no.default, true);
+          assert.match(options.content, /Crystal → Smith/);
+          assert.match(options.content, /1 × Iron/);
+          assert.match(options.content, /1 × Dust/);
+          approve = resolve;
+        });
+      await app.render();
+      await setImmediate();
+      await sheetClick(".withdraw");
+      approve(false);
+      await setImmediate();
+      assert.deepEqual(withdrawals, []);
+      await sheetClick(".withdraw");
+      chosen.items[0]._stats = { modifiedTime: 9 };
+      approve(true);
+      await setImmediate();
+      assert.deepEqual(withdrawals, []);
+      assert.deepEqual(notices.splice(0), [translations[MODULE_ID].Workbench.storageChanged]);
+      await sheetClick(".withdraw");
+      const getFlags = game.itempiles.API.getActorFlagData;
+      game.itempiles.API.getActorFlagData = (doc) => (doc === chosen ? { vaultAccess: [] } : getFlags(doc));
+      approve(true);
+      await setImmediate();
+      assert.deepEqual(withdrawals, []);
+      assert.deepEqual(notices.splice(0), [translations[MODULE_ID].Workbench.storageChanged]);
+      game.itempiles.API.getActorFlagData = getFlags;
+      await app.render();
+      await setImmediate();
+      await sheetClick('.sources [role="tab"]:last-child');
+      await sheetClick(".withdraw");
+      await sheetClick(".withdraw");
+      approve(true);
+      await setImmediate();
+      assert.deepEqual(withdrawals, [[chosen, hero, [{ _id: "iron0", quantity: 1 }]]]);
+      assert.deepEqual(notices.splice(0), [translations[MODULE_ID].Workbench.withdrawn]);
+      assert.equal(inputs().querySelector('[aria-selected="true"]').textContent.trim(), hero.name);
+      assert.equal(made.length, 1);
+      station.getFlag = originalFlag;
+      delete foundry.applications.api.DialogV2.confirm;
+      await sheetClick('.sources [role="tab"]:last-child');
+      const materialSearch = inputs().querySelector('input[type="search"]');
+      materialSearch.value = "dust";
+      materialSearch.dispatchEvent(new dom.window.Event("input", { bubbles: true }));
+      await setImmediate();
+      assert.deepEqual(materialNames(), []);
+      const removed = game.actors.pop();
+      await globalThis.Hooks.callAll("deleteActor", removed);
+      await setImmediate();
+      assert.deepEqual(materialNames(), ["Dust"]);
+      assert.equal(inputs().querySelector('[aria-selected="true"]').textContent.trim(), hero.name);
+      assert.equal(made.length, 1);
+      game.actors = [hero, station];
+      game.itempiles.API = originalHost;
+      game.fabricate.hydrateCraftingRecipe = () => ({
+        id: formula.uuid,
+        redaction: { redacted: true },
+        result: { items: [{ name: "Secret", qty: 1 }] },
+      });
+      await app.render();
+      await setImmediate();
+      assert.doesNotMatch(app.content.querySelector(".craft-sheet").textContent, /Secret/);
+      assert.equal(app.content.querySelector(".craft-sheet .confirm").disabled, true);
+      await sheetClick(".craft-sheet .back");
+      const readBeaver = game["beavers-crafting"].recipeOf;
+      let dc = 15;
+      game.system = { id: "demo" };
+      game["beavers-crafting"].recipeOf = async () => ({
+        kind: "recipe",
+        checks: {
+          steps: [
+            {
+              options: [
+                { type: "skill", data: { skill: "Arcana", dc: 12 } },
+                { type: "skill", data: { skill: "Nature", dc } },
+                { type: "IncrementStep" },
+              ],
+            },
+          ],
+        },
+      });
+      await app.render();
+      await setImmediate();
+      await sheetClick('article[data-provider="beavers-crafting"] button');
+      assert.deepEqual(calls, []);
+      assert.match(app.content.querySelector(".indicators").textContent, /Arcana DC 12.*or Nature DC 15/s);
+      assert.doesNotMatch(app.content.querySelector(".indicators").textContent, /IncrementStep/);
+      dc = 17;
+      await sheetClick(".craft-sheet .confirm");
+      assert.deepEqual(calls, []);
+      assert.deepEqual(notices.splice(0), [translations[MODULE_ID].Workbench.changed]);
+      assert.match(app.content.querySelector(".indicators").textContent, /Nature DC 17/);
+      await sheetClick(".craft-sheet .confirm");
+      assert.deepEqual(calls.splice(0), [[hero.uuid, formula.uuid]]);
+      game["beavers-crafting"].recipeOf = readBeaver;
+      delete game.system;
+      await sheetClick(".craft-sheet .back");
+      await sheetClick('article[data-provider="mastercrafted"] button');
+      assert.match(app.content.querySelector(".craft-sheet .inputs").textContent, /Moonstone/);
+      assert.match(app.content.querySelector(".craft-sheet .outputs").textContent, /Shield/);
+      assert.equal(app.content.querySelector(".recipe-name strong").textContent, "Tools");
+      const description = () => app.content.querySelector(".item-info p").textContent.trim();
+      const component = page.flags.mastercrafted.products[0].components[0];
+      const product = {
+        documentName: "Item",
+        name: component.name,
+        uuid: "Item.shield",
+        getFlag: () => undefined,
+        testUserPermission: observer,
+        system: {
+          description: {
+            value: '<p>Forged <b>shield</b>.</p><section class="secret">Secret ward</section><script>hidden()</script>',
+          },
+        },
+        sheet: { render: () => assert.fail("A preview must not open the item sheet") },
+      };
+      const originalItems = game.items;
+      const resolveItem = foundry.utils.fromUuid;
+      const lookups = [];
+      foundry.utils.fromUuid = async (id) => {
+        lookups.push(id);
+        return id === product.uuid ? product : undefined;
+      };
+      game.items = [{ ...product, name: "Moonstone", system: { description: "Silver gem" } }];
+      component.uuid = product.uuid;
+      component.name = page.name;
+      await app.render();
+      await setImmediate();
+      assert.equal(app.content.querySelector(".recipe-name strong"), null);
+      assert.match(app.content.querySelector(".recipe-name").textContent, /Field manual/);
+      component.name = product.name;
+      await app.render();
+      await setImmediate();
+      assert.deepEqual(lookups, []);
+      await sheetClick(".inputs .inspect");
+      assert.equal(description(), "Silver gem");
+      await sheetClick(".outputs .inspect");
+      assert.equal(description(), "Forged shield.");
+      assert.deepEqual(lookups, [product.uuid]);
+      assert.equal(app.content.querySelector(".item-info script, .item-info a, .item-info input"), null);
+      assert.doesNotMatch(app.content.innerHTML, /Secret ward|hidden\(\)/);
+      product.testUserPermission = () => false;
+      await sheetClick(".outputs .inspect");
+      assert.equal(description(), translations[MODULE_ID].Workbench.noDescription);
+      product.testUserPermission = observer;
+      product.system.identified = false;
+      await sheetClick(".outputs .inspect");
+      assert.equal(description(), translations[MODULE_ID].Workbench.noDescription);
+      game.items.push({ ...game.items[0] });
+      await sheetClick(".inputs .inspect");
+      assert.equal(description(), translations[MODULE_ID].Workbench.noDescription);
+      assert.deepEqual(calls, []);
+      game.items = originalItems;
+      foundry.utils.fromUuid = resolveItem;
+      delete component.uuid;
+      assert.equal(app.content.querySelector(".craft-sheet .confirm").disabled, true);
+      assert.deepEqual(opened, []);
+      const books = game.modules.get("mastercrafted").API.RecipeBookApplication;
+      const openBook = books.open;
+      books.open = () => false;
+      await sheetClick(".craft-sheet .native");
+      assert.deepEqual(notices.splice(0), [translations[MODULE_ID].Workbench.changed]);
+      assert.ok(app.content.querySelector(".craft-sheet .native"));
+      books.open = openBook;
+      const mc = page.flags.mastercrafted;
+      mc.ingredients[0].id = "gem";
+      mc.ingredients[0].components[0].id = "stone";
+      mc.products[0].id = "shield";
+      mc.checks = ["check=check.int|dc=12", "check=skill.arc|dc=16"];
+      game.modules.get("ripper-system-abstraction").API = {
+        tests: {
+          parse: (value) => (value === mc.checks[0] ? { check: "check.int", dc: 12 } : { check: "skill.arc", dc: 16 }),
+          getCheckChoices: () => [
+            { key: "check.int", label: "Intelligence" },
+            { key: "skill.arc", label: "Arcana" },
+          ],
+        },
+      };
+      books.prototype = {
+        toRecipe: (selected) => ({
+          pageUuid: selected.uuid,
+          time: 10,
+          maxCraftable: () => 3,
+          craft: async (...args) => {
+            calls.push(args);
+          },
+        }),
+      };
+      await app.render();
+      await setImmediate();
+      assert.match(
+        app.content.querySelector(".craft-sheet .indicators").textContent,
+        /10 min.*Intelligence DC 12.*Arcana DC 16/s,
+      );
+      assert.match(app.content.querySelector(".craft-sheet .max").textContent, /3/);
+      assert.equal(app.content.querySelector(".craft-sheet .confirm").disabled, false);
+      assert.deepEqual(calls, []);
+      await sheetClick(".craft-sheet .confirm");
+      assert.deepEqual(calls.splice(0), [[hero, hero, { ingredients: { gem: "stone" }, productId: "shield" }, false]]);
+      assert.deepEqual(opened, []);
+      page.flags.mastercrafted.products[0].components[0].visibility = "hidden";
+      await globalThis.Hooks.callAll("updateJournalEntryPage", page);
+      await setImmediate();
+      assert.doesNotMatch(app.content.innerHTML, /Shield|shield.webp|secret.webp/);
+      assert.equal(app.content.querySelector(".craft-sheet .confirm").disabled, true);
+      page.testUserPermission = () => false;
+      await globalThis.Hooks.callAll("updateJournalEntryPage", page);
+      await setImmediate();
+      assert.equal(app.content.querySelector(".craft-sheet"), null);
+      page.testUserPermission = observer;
+      page.flags.mastercrafted.products[0].components[0].visibility = "visible";
+      craftView = "native";
+      await globalThis.Hooks.callAll(change);
+      await setImmediate();
+      app.content.querySelector(".filters button:last-child").click();
+      await setImmediate();
+      assert.deepEqual(rows(), ["beavers-crafting"]);
+      app.content.querySelector(".filters button:first-child").click();
+      page.testUserPermission = () => false;
+      game.fabricate.listCraftingForActor = () => {
+        throw Error("listing failed");
+      };
+      await globalThis.Hooks.callAll("updateJournalEntryPage", page);
+      await setImmediate();
+      assert.deepEqual(rows(), ["beavers-crafting"]);
+      assert.ok(app.content.querySelector('button[data-provider="fabricate"] .error'));
+      assert.equal(book("mastercrafted").querySelector(".count").textContent, "0");
+      assert.equal(book("fabricate").querySelector(".count"), null);
+      book("fabricate").click();
+      await setImmediate();
+      assert.deepEqual(rows(), []);
+      assert.deepEqual(opened, []);
+      app.content.querySelector(".book-heading .native").click();
+      await setImmediate();
+      assert.deepEqual(opened.pop(), ["crafting", { actorId: hero.id, recipeId: undefined }]);
+      await back();
+      delete game.fabricate.listCraftingForActor;
+      await app.render();
+      await setImmediate();
+      assert.equal(book("fabricate").querySelector(".count"), null);
+      book("fabricate").click();
+      await setImmediate();
+      assert.equal(app.content.querySelector(".forge input[type=search]"), null);
+      assert.ok(app.content.querySelector(".book-heading .native"));
+      assert.deepEqual(opened, []);
+      await back();
+      book("beavers-crafting").click();
+      await setImmediate();
+      await action();
+      assert.deepEqual(calls, []);
+      station.items = [];
+      await action();
+      assert.deepEqual(calls, []);
+      assert.deepEqual(notices.splice(0), [translations[MODULE_ID].Workbench.changed]);
+      station.items = [formula];
+      await app.render();
+      await setImmediate();
+      await action();
+      await action();
+      assert.deepEqual(calls, [[hero.uuid, formula.uuid]]);
+      const personal = {
+        ...formula,
+        id: "mine",
+        uuid: "Actor.Smith.Item.mine",
+        name: "Own recipe",
+        parent: hero,
+        _stats: { modifiedTime: 1 },
+      };
+      hero.items = Object.assign([personal], { get: (id) => (id === personal.id ? personal : undefined) });
+      station.items = Object.assign([formula], { has: () => false });
+      const originalAPI = game.itempiles.API;
+      const moves = [];
+      game.itempiles.API = {
+        ...originalAPI,
+        getActorItems: () => hero.items,
+        findSimilarItem: () => undefined,
+        transferItems: async (...args) => {
+          moves.push(args);
+          return [{}];
+        },
+      };
+      const flag = station.getFlag;
+      let deposits = false;
+      station.getFlag = (scope, key) => (key === "workbenchDeposits" ? deposits : flag(scope));
+      const refresh = async () => {
+        await app.render();
+        await setImmediate();
+      };
+      const press = async (selector) => {
+        app.content.querySelector(selector).click();
+        await setImmediate();
+      };
+      await refresh();
+      assert.equal(app.content.querySelector(".forge .deposit"), null);
+      deposits = true;
+      await refresh();
+      const { DialogV2 } = foundry.applications.api;
+      let respond;
+      DialogV2.confirm = (options) =>
+        new Promise((resolve) => {
+          assert.ok(options.modal);
+          assert.equal(options.rejectClose, false);
+          assert.equal(options.no.default, true);
+          assert.match(options.content, /Own recipe/);
+          assert.match(options.content, /Smith → Forge/);
+          respond = resolve;
+        });
+      const answer = async (choice) => {
+        respond(choice);
+        await setImmediate();
+      };
+      await press(".forge .deposit");
+      assert.deepEqual(moves, []);
+      assert.equal(app.content.querySelector(".forge .deposit-review"), null);
+      await answer(false);
+      await press(".forge .deposit");
+      await answer(null);
+      assert.deepEqual(moves, []);
+      await press(".forge .deposit");
+      personal._stats.modifiedTime++;
+      await answer(true);
+      assert.deepEqual(moves, []);
+      assert.deepEqual(notices.splice(0), [translations[MODULE_ID].Workbench.changed]);
+      await press(".forge .deposit");
+      deposits = false;
+      await answer(true);
+      assert.deepEqual(moves, []);
+      assert.deepEqual(notices.splice(0), [translations[MODULE_ID].Workbench.changed]);
+      deposits = true;
+      await refresh();
+      await press(".forge .deposit");
+      await answer(true);
+      assert.deepEqual(moves, [[hero, station, [{ _id: "mine", quantity: 1 }]]]);
+      assert.deepEqual(notices.splice(0), [translations[MODULE_ID].Workbench.deposited]);
+      game.itempiles.API = originalAPI;
+      delete DialogV2.confirm;
+      app._tearDown({});
+      assert.equal(handlers.get(change).size, before);
+      game.user.isGM = true;
+      game.modules.delete("beavers-crafting");
+      game.modules.delete("beavers-system-interface");
+      delete game["beavers-crafting"];
+      for (const id of ["mastercrafted", "ripper-system-abstraction", "fabricate"]) game.modules.delete(id);
+      delete game.fabricate;
+      delete game.journal;
+      game.actors = [];
+    },
+  );
   await t.test("owned selection validates amounts and submits each direction once", async () => {
     await testTransfers(dom.window);
     const completed = translations[MODULE_ID].Transfer.Completed;
@@ -329,8 +985,27 @@ test("the production bundle runs its Svelte interfaces in simulated Foundry wind
   const event = `${MODULE_ID}.debugChanged`;
   assert.equal(handlers.has(event), false);
   const panel = document.createElement("form");
-  panel.innerHTML = `<div class="form-group"><input name="${MODULE_ID}.debug"></div>`;
+  panel.innerHTML = `<div class="form-group"><input name="${MODULE_ID}.debug"></div>
+    <div class="form-group"><select name="${MODULE_ID}.closingTimeProvider">
+    <option value="off">Off</option><option value="foundry-native"></option>
+    <option value="simple-calendar"></option><option value="calendaria" selected></option>
+    <option value="simple-timekeeping"></option></select></div>`;
+  game.modules.set("simple-timekeeping", { active: true, version: "3.1.0" });
   for (let i = 0; i < 2; i++) await globalThis.Hooks.callAll("renderSettingsConfig", {}, panel);
+  const calendars = panel.querySelector("select");
+  assert.equal(calendars.multiple, false);
+  assert.deepEqual(
+    Array.from(calendars.options, (o) => o.value),
+    ["off", "foundry-native", "calendaria", "simple-timekeeping"],
+  );
+  assert.equal(calendars.value, "calendaria");
+  assert.match(calendars.selectedOptions[0].textContent, /1\.4\.14/);
+  assert.match(calendars.options[3].textContent, /3\.1\.0/);
+  game.modules.get("simple-timekeeping").version = "3.1.1";
+  await globalThis.Hooks.callAll("renderSettingsConfig", {}, panel);
+  assert.match(calendars.options[3].textContent, /3\.1\.1.*3\.1\.0/);
+  assert.equal(panel.querySelectorAll("[data-closing-status]").length, 1);
+  game.modules.delete("simple-timekeeping");
   assert.equal(panel.querySelectorAll("button").length, 1);
   panel.querySelector("button").click();
   const app = await record.api.openSettings();

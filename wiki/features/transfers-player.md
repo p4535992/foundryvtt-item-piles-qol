@@ -36,7 +36,9 @@ Close the review and open Rowan’s **Inventory** tab. He started with one rope 
 
 ### 6. Start a move from a character sheet
 
-You can also open an owned character’s header menu and choose **Move selection**. That character becomes the left inventory. Choose the other inventory in the review.
+You can also open an owned character’s header menu and choose **Move selection**. That character becomes the left inventory. Choose the other inventory in the review. The destination can be empty. Use your system’s own sheet for bags and their contents.
+
+For one item, drag it from your character’s inventory onto the other sheet. PF2e and SF2e handle these drops themselves. Your GM can also leave drops to the system and keep **Move selection** available.
 
 ![The player’s character sheet menu includes Move selection.](../images/screenshots/transfers-player-menu.png)
 
@@ -82,6 +84,8 @@ The character selected in **Owned inventories** pays and receives the goods. Her
 
 ### Giving to a different owner
 
-Drop an item onto the other character’s token to start Item Piles’ gift workflow. The D&D 5e companion also supplies an inventory gift action. On supported sheets, QoL provides **Give to…** in the item menu or sheet header.
+Drop an item onto the other character’s token to start Item Piles’ gift workflow. The [D&D 5e companion](https://github.com/fantasycalendar/FoundryVTT-ItemPilesDnD5e) also supplies an inventory gift action. On supported sheets without a native action, choose **Give to…** in the item menu or item sheet header, or press **Shift + right-click** on the item. These actions follow Item Piles’ gift settings.
 
-If a confirmed QoL gift is interrupted, reconnect both owners and open the original item’s sheet. Choose **Resume transfer** in the header menu to finish delivery to the original recipient.
+For a QoL gift between sheets, the recipient needs Foundry’s **Query Other Users** permission. If the GM allows it, you can complete the gift while the GM is offline.
+
+If a confirmed gift is interrupted, reconnect both owners and open the original item’s sheet. Choose **Resume transfer** in the header menu or a supported item context menu. QoL uses the original recipient and receipt, even if the GM has since disabled Transfers.

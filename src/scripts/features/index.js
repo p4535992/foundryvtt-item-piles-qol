@@ -5,8 +5,9 @@ import { closingTime } from "./closing-time/index.ts";
 export { closingTime };
 import { bankers } from "./bankers/module.js";
 import { auctioneer } from "./auctioneer/module.js";
+import { workbench } from "./workbench/index.js";
 import { nativeViews } from "./pile-windows/native-controls.js";
 import { pileBuilder } from "./pile-builder/index.js";
 
 /** @type {ReadonlyArray<{registerSettings?(): void, activate?(host: import("../integrations/index.ts").ItemPilesHost): void | Promise<void>}>} */
-export const features = [transfers, sceneLoot, closingTime, bankers, auctioneer, nativeViews, pileBuilder];
+export const features = [transfers, sceneLoot, closingTime, bankers, auctioneer, workbench, nativeViews, pileBuilder];

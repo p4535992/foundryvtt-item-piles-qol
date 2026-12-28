@@ -1,6 +1,7 @@
 import { MODULE_ID } from "../../../constants.ts";
 import { getVaultLink } from "../../common/vault-link.js";
 import { serviceFamily } from "../../common/native-service.js";
+import { families } from "../core/types.ts";
 
 export function actorOf(doc) {
   if (typeof doc === "string") doc = globalThis.fromUuidSync?.(doc);
@@ -25,7 +26,7 @@ export function resolve(doc, followVault = true) {
     if (!data?.enabled || serviceFamily(data.type) !== "banker") return;
   }
   const family = serviceFamily(data.type);
-  if (!["merchant", "container", "banker", "auctioneer"].includes(family)) return;
+  if (!families.includes(family) || (family === "workbench" && data.type !== "workbench-qol")) return;
   return { actor, family, type: data.type, uuid: identity(actor), data };
 }
 export function merchantPolicy(target) {

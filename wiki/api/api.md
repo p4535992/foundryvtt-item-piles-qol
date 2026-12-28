@@ -51,7 +51,7 @@ if (item && target) await api.transferItem(item, target);
 
 Call `await api.convertService(kind, toQoL)` as GM to open a world actor UUID prompt for `"banker"` or `"auctioneer"`. Pass `true` for the QoL type and `false` for the official type. The prompt shows the matched actor’s name. A completed conversion returns `true`. Cancelling or providing an invalid target returns `false`. Each provider keeps its own records.
 
-Previously imported merchant and container macros still calling this API show a notice pointing to the window’s **View** selector and return `false`. Old actor flags at `flags.item-piles-qol.serviceInterface` are ignored. The GM configures the initial presentation for the four native types in world settings. [Native service views](../../README.md#native-service-views)
+Previously imported merchant and container macros still calling this API show a notice pointing to the window’s **View** selector and return `false`. Old actor flags at `flags.item-piles-qol.serviceInterface` are ignored. The GM configures the initial presentation for the four native types in world settings. [Native service views](../features/merchant.md#native-service-views)
 
 ## Remote calls
 

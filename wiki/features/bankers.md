@@ -1,12 +1,14 @@
 # Banker QoL for the GM
 
-Use the bank actor to configure accounts, then manage customer vaults from the GM view. The [player guide](bankers-player.md) covers opening and naming a vault.
+Use the bank actor to configure accounts, then manage customer vaults from the GM view. Players can visit the teller or open an existing vault. The [player guide](bankers-player.md) covers opening and naming a vault.
 
-To suspend QoL tellers and bank management, clear **Enable Banker QoL** in **Configure Settings → Item Piles QoL** and reload the world. The bank actor and its vault links are preserved. Linked vaults remain Item Piles vaults and continue to follow the bank's [Closing Time](closing-time.md) schedule.
+**Enable Banker QoL** (`enableBankers`) starts on. To suspend QoL tellers and bank management, clear it in **Configure Settings → Item Piles QoL** and reload the world. The bank actor and its vault links are preserved. Linked vaults remain Item Piles vaults and continue to follow the bank’s [Closing Time](closing-time.md) schedule.
 
 ### 1. Configure the bank actor
 
 Open the actor’s Item Piles configuration, enable Item Piles in **Main Settings**, then open **Other Settings**. Set **Item Pile Type** to **Custom: Banker QoL**. Choose the maximum vaults per user, cost formula, vault folder and dimensions. Click **Config Update**. Harbor Bank allows three vaults and charges zero for a new one.
+
+The default folder path is `Bank Vaults/@banker.name/@user.name`. Each vault uses the standard Item Piles permissions and [vault view](transfers-player.md#11-read-item-names-in-a-vault).
 
 ![Harbor Bank’s Other Settings show the Banker QoL type, a maximum of three vaults and a cost of zero.](../images/screenshots/banker-gm-config.png)
 
@@ -36,7 +38,9 @@ Open **Logs**. The deposit and confiscation of **Harbor Signet** appear as separ
 
 ### 6. Switch between Bankers and Banker QoL
 
-As GM, open **Compendium Packs → Item Piles QoL — Service Transitions**. Run **Banker QoL to Banker**, paste its world actor UUID (`Actor.ID`), check the displayed bank name and click **Convert**. **Banker to Banker QoL** reverses the change. The actor keeps its inventory and bank configuration. Each vault keeps its Item Piles permissions, contents and logs.
+Item Piles QoL opens `banker-qol` actors. The optional [Item Piles Bankers](https://github.com/fantasycalendar/FoundryVTT-ItemPiles-Bankers) module opens `banker` actors. Both types can coexist. Enabling or disabling a module leaves the saved type intact. To keep using the official teller after disabling QoL, enable Bankers and convert the bank first. The [Foundry walkthrough](../verification.md#other-feature-walkthroughs) used Bankers 1.2.0.
+
+As GM, open **Compendium Packs → Item Piles QoL — Service Transitions**. Run **Banker QoL to Banker**, paste its world actor UUID (`Actor.ID`), check the displayed bank name and click **Convert**. **Banker to Banker QoL** reverses the change. The actor keeps its inventory, currency, permissions and bank configuration. Each vault keeps its Item Piles permissions, contents and logs.
 
 ![The GM enters the world UUID of Harbor Bank in the macro that converts a QoL bank to an official banker.](../images/screenshots/banker-gm-transition.png)
 

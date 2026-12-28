@@ -1,8 +1,10 @@
 # Closing Time for GMs
 
-Closing Time is off by default. It controls access to merchants, containers, bank accounts and auctions using one calendar for the world. You can apply different schedules to each service.
+Closing Time controls access to merchants, containers, bank accounts, auctions and [workbenches](workbench.md). The world setting `closingTimeProvider` starts at **Off**. Choose one calendar for the world, then set a separate schedule for each service.
 
 ### 1. Choose the world calendar
+
+The selector offers **Off**, Foundry’s calendar and active [calendar modules](#calendar-modules-and-recovery). If a previously selected module is unavailable, the saved choice stays visible with its status.
 
 Enable Item Piles, its system integration and QoL. Open **Configure Settings → Item Piles QoL → Closing Time · Active calendar**. Select **Native Foundry calendar** to use the world clock without any additional modules. For the public festival example below, enable **Simple Calendar Reborn** and select it here. Save and reopen settings to check the connected calendar, date and supported rules.
 
@@ -15,6 +17,8 @@ Right-click the merchant in Actors and choose **Closing Time**, or use the clock
 Select **Enforce schedule**, **Closed** as the default and **Follow rules**. Add **Weekly shifts** with the **Open** effect. Leave all days checked and enter 09:00 and 18:00. For a lunch break, set the first shift to end at noon and add an afternoon shift.
 
 ![Harbor Forge opens every day from 09:00 to 18:00. The preview shows the next change.](../images/screenshots/closing-time-gm-hours.png)
+
+In [Request Trade QoL](transfers-player.md#9-visit-a-place-on-the-scene), a player visiting before 09:00 sees **Closed** and **Opens at 09:00 (Outside hours)**. Once the shop opens, the player can buy an item and Item Piles updates both inventories.
 
 ### 3. Check both ends of a shift
 
@@ -42,7 +46,17 @@ Players see the current status on scheduled service cards and in **Actions** in 
 
 ## Calendar modules and recovery
 
-Enable a supported module first, configure its active calendar, then select its entry in the world setting. For Fireblight Studios select **Simple Calendar Reborn**. The original Simple Calendar 2.4.18 failed in the V14 lab. Avoid loading both implementations of the shared global. For Calendaria, install 3DS Atlas and choose a calendar in Calendaria. Simple Timekeeping supplies the world calendar. Enable only one of Calendaria and Simple Timekeeping, since the tested versions both replace that calendar. When a module is still initializing, wait for its ready signal or use **Reconnect and refresh**. Native and Simple Timekeeping schedules use explicit dates for holidays.
+> [!IMPORTANT]
+> Closing Time requires the **exact calendar module version** listed below. The calendar selector shows the installed version and identifies the required build when they differ. A different version can suspend access to scheduled services. Before updating, review the [Foundry checks and service limits](closing-time-integrations.md#provider-and-service-results). The built-in calendar has no module dependency.
+
+| Calendar                                                                                    | Required version      | Rules and dependencies                                                                                                             |
+| ------------------------------------------------------------------------------------------- | --------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Native Foundry calendar                                                                     | Built into Foundry 14 | Hours and dates. Use a date exception for holidays.                                                                                |
+| [Simple Calendar Reborn](https://foundryvtt.com/packages/foundryvtt-simple-calendar-reborn) | 2.6.1                 | Hours, dates and public notes, including repeating events.                                                                         |
+| [Calendaria](https://foundryvtt.com/packages/calendaria)                                    | 1.4.14                | Hours, dates, public notes and event categories. Requires [3DS:ATLAS](https://foundryvtt.com/packages/3ds-atlas), tested at 1.8.0. |
+| [Simple Timekeeping & Calendar](https://foundryvtt.com/packages/simple-timekeeping)         | 3.1.0                 | Hours and dates from the system calendar. Use a date exception for holidays.                                                       |
+
+Enable the module, set its active calendar and select it in the world setting. QoL checks the game system and any version limits declared by the installed modules. Keep the original [Simple Calendar](https://github.com/vigoren/foundryvtt-simple-calendar) 2.4.18 disabled. Closing Time blocks it on Foundry 14 and it shares a global with Reborn. Enable only one of Calendaria and Simple Timekeeping because both replace the world calendar. If the module is still starting, wait for its ready signal or use **Reconnect and refresh**.
 
 The editor shows dependencies and connection status. An unavailable source suspends managed services without selecting a replacement. Reconnect after resolving a dependency. Changing a calendar or service family preserves old data. Review weekday keys, dates and events, reselect invalid entries and confirm the mapping. Matching titles never replace an ID. Only public, representable events are offered. Use a date exception for a single replica when the provider supplies no stable replica ID. See [integration limits](closing-time-integrations.md).
 

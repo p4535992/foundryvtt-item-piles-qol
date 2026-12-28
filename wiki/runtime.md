@@ -28,7 +28,7 @@ Foundry VTT 14 loads `module.js` from the built package. The Svelte template pro
 | `src/scripts/integrations/index.ts`                          | Required Item Piles host checks and ready event                                               |
 | `src/styles/module.scss`                                     | Styles scoped using injected `$module-id`                                                     |
 | `src/assets/`                                                | Static assets, including the reusable module icon                                             |
-| `src/scripts/features/index.js`                              | Registers Closing Time, Transfers, Scene Loot, Bankers and Auctioneer                         |
+| `src/scripts/features/index.js`                              | Registers the optional features, including Workbench and Closing Time                         |
 | `src/scripts/features/common/`                               | Shared document checks, quantities, service types, settings, GM queries and payment helpers   |
 | `src/scripts/features/closing-time/`                         | Calendar registry, civil date rules, access checks, service editor and token visibility       |
 | `src/scripts/features/transfers/`                            | Ownership checks, sheet actions, transfer limits and gift recovery                            |
@@ -244,6 +244,24 @@ Use a licensed Foundry installation and a disposable world. Record the exact Fou
 10. If using `.compat`, check the same proxy through both public paths, result-returning `getStatus` calls, current-GM selection, and broadcasts with a GM and player. Confirm that awaiting a broadcast does not await any recipient, that failed recipients reach the error reporter, and that canonical caller authorization also applies to self-targets. Follow the migration guide's [runtime checklist](socketlib-migration.md#runtime-validation).
 
 Controlled Node tests do not establish real Foundry socket delivery, caller context, rendering, browser timeouts, multiplayer behavior, or runtime alias compatibility. Complete those checks on the installed package.
+
+## Workbench pile type
+
+`features/workbench` handles `workbench-qol` through the Item Piles pre-render hook. A Svelte 5 window keeps the station, visitor and local token separate. It rechecks access and the selected module before dispatch and reads recipes again before acting on a selection. The window combines independent recipe lists and keys each row by module and native recipe ID. A failed or delayed list leaves other providers available. The display model lives only in the open window. The GM saves `workbenchProviders`, `workbenchDeposits` and `workbenchWithdrawals` under `flags.item-piles-qol`. Item Piles stores the optional `workbenchNote` in its own pile configuration.
+
+Remote material withdrawal defaults to off. The shared sheet calculates a shortfall for one craft from visible, fixed quantities. It proposes stacks from a single accessible vault. After confirmation, recheck the visit, recipe, GM availability, station setting, vault grants, bank access, stack IDs, revisions and quantities. A single Item Piles `transferItems` call moves the approved quantities. If the returned quantities differ, the player should inspect both inventories. Workbench never retries a transfer automatically.
+
+For a confirmed deposit, resolve the native recipe again and compare the selected physical item’s UUID, revision and usage details. Recheck visit permissions, the station’s deposit setting and compatibility with Item Piles. A single call to `transferItems` moves the document. Item and journal hooks refresh the cards after native changes.
+
+For providers with `canLink`, the active GM processes `workbenchLink` requests in order per station. The handler checks the authenticated sender, character, station settings and native permissions. Each entry in `flags.item-piles-qol.workbenchLinks` holds a provider ID and recipe UUID. Only recipes in the visitor’s own visible list can receive the station badge. Only GMs can unlink entries.
+
+Every [crafting integration](../src/scripts/features/workbench/integrations/types.ts) owns its API checks, player controls and optional read-only recipe projection. Register it in `workbench/integrations/registry.ts`. Declare `capabilities` and record `testedVersion` after verification in Foundry. A client may narrow its capabilities when optional APIs are absent. Version warnings for Workbench are advisory. Keep calls to the external module inside its adapter. [GM and integration guide](features/workbench.md)
+
+The catalog indexes visible names, books, materials, tools and results from each adapter’s synchronous `preview()`. It leaves asynchronous `prepare()` calls for the selected sheet. Only a positive provider response with a start action qualifies for **Craftable**. When only item names are available, a count can reveal a shortage but cannot establish eligibility.
+
+The world setting `workbenchCraftView` selects `workbench` (default) or `native`. The shared Svelte sheet reads an optional `preview()` from the selected row and can await `prepare()` for the current crafting step. Adapters supply visible materials, tools, products, duration and checks as data. For a preview with a `start` action, the window re-reads the recipe, verifies access and compares the current details with the displayed ones before dispatch. **Open in** calls the adapter’s `open` method. On success the sheet closes and the previous catalog filters remain in place.
+
+Workbench and Closing Time have independent registries. Both use `common/module-requirement.ts` to check active dependencies and each installed manifest’s `relationships.systems` during `isActivable()`. The current system must match one declared ID and its minimum and maximum versions. A verified version is informational. An empty list adds no restriction. An adapter can further limit supported system IDs. Closing Time selects one calendar. Workbench keeps all active providers allowed at that station.
 
 ## Banker and auctioneer pile types
 

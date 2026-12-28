@@ -13,6 +13,7 @@ const icons = new Map([
   ["vault", "fa-vault"],
   ["banker", "fa-building-columns"],
   ["auctioneer", "fa-gavel"],
+  ["workbench", "fa-hammer"],
 ]);
 
 /** Keep the native conditions and player chooser. Foundry caches the options, so test the preference at menu open. */
@@ -80,7 +81,7 @@ function updateBadge(row, actor) {
   const family = serviceFamily(variant);
   const isQoL = family !== variant;
   let name;
-  if (family === "banker" || family === "auctioneer") name = label("PileTypes." + variant);
+  if (isQoL || family === "banker" || family === "auctioneer") name = label("PileTypes." + variant);
   else {
     const key = "ITEM-PILES.Types." + family;
     const translated = game.i18n.localize(key);

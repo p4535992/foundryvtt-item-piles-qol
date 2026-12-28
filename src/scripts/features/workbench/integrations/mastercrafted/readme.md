@@ -1,0 +1,15 @@
+# Mastercrafted
+
+Mastercrafted 7.0.5 requires Ripper System Abstraction. The [module manifest](https://r2.foundryvtt.com/packages-public/mastercrafted/module-7.0.5.json) defines a recipe [page type](https://foundryvtt.com/article/module-sub-types/) called `mastercrafted.mastercrafted`. Recipe books live in world journals. Access follows the visiting user’s permissions on the book and the page. The selected character supplies the crafting context.
+
+List pages with at least Observer access on both documents. The workbench reads ingredient and product groups from the journal page. A side is shown only when every component on that side is explicitly visible. The first public product supplies the card image. Otherwise the book icon keeps a hidden product’s image private. Journal updates refresh the list.
+
+**Craft** shows the shared workbench layout. For ordinary ingredients it counts visible items with the same name on the selected character. Ripper System Abstraction supplies the ordered check labels and DCs. The recipe model supplies duration and maximum crafts.
+
+**Confirm craft** uses the recipe model returned by `RecipeBookApplication.prototype.toRecipe(page)`. It calls `craft` with the selected character as crafter and inventory, the sole ingredient selections and the product ID. Mastercrafted prompts for the batch, checks eligibility, rolls and applies the outcome. The adapter does not render a journal page or instantiate a book. The model methods were verified on 7.0.5 and are outside the documented macro API. If the methods are missing, components are hidden or a choice is ambiguous, use **Open in Mastercrafted**.
+
+**Open in Mastercrafted** rechecks the page UUID and opens [the native recipe manager](https://wiki.theripper93.com/premium/mastercrafted) with the selected actor and the recipe name as a search filter. The adapter selects the directory entry matching both book and page IDs when available. If the interface changes or the entry is missing, use the book name to identify the right match. The player confirms quantities and rolls in the native interface.
+
+**Deposit** links a visible page to a station that accepts deposits. The active GM checks the caller’s access to the book and page. The forge stores only the module ID and page UUID. Linked pages appear under **At this station** for visitors with access. A GM can choose **Unlink**. Both operations preserve native permissions, recipe data and character inventory.
+
+The hide option covers the Items sidebar and recognized actor header controls. A player test on Foundry 14.371 with Mastercrafted 7.0.5 and Ripper System Abstraction 1.1.2 verified that a restricted page stayed hidden and the player could link a visible page.

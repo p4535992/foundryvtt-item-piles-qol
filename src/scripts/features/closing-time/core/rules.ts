@@ -1,4 +1,5 @@
 import type { CalendarProvider, Schedule, Choice, Pair, Snapshot, EventSelector } from "./types.ts";
+import { families } from "./types.ts";
 /** Match provider IDs and, for individual replicas, the occurrence identity. */
 export function sameSelector(a: EventSelector, b: EventSelector) {
   return (
@@ -30,7 +31,7 @@ export function validate(data: Schedule, p: CalendarProvider, now: Snapshot, cat
   if (
     !Number.isSafeInteger(data.revision) ||
     data.revision < 0 ||
-    !["merchant", "container", "banker", "auctioneer"].includes(data.family) ||
+    !families.includes(data.family) ||
     typeof data.enabled !== "boolean" ||
     typeof data.hideTokenWhenClosed !== "boolean" ||
     !state(data.defaultState) ||

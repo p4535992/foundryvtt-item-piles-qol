@@ -145,18 +145,18 @@ test("source versions reject prefixes, whitespace, and invalid SemVer even when 
 test("release notes link to the tagged guide without bundling or changing the checkout changelog", (t) => {
   const input = fixture(t, "1.2.3+build.7");
   const changelog = path.join(input.projectRoot, "CHANGELOG.md");
-  const original = fs.readFileSync(changelog, "utf8").replace("Add the example module.", "[Guide](wiki/runtime.md)");
+  const original = fs
+    .readFileSync(changelog, "utf8")
+    .replace("Add the example module.", "[Features](README.md#features) and [Guide](wiki/runtime.md)");
   fs.writeFileSync(changelog, original);
   const result = packageExistingDirectory(input);
   const zip = decodeZip(fs.readFileSync(result.zipPath));
   const prefix = "https://github.com/" + REPOSITORY + "/blob/1.2.3%2Bbuild.7/";
   assert.equal(fs.readFileSync(changelog, "utf8"), original);
   assert.equal(zip.has("example-module/CHANGELOG.md"), false);
-  assert.ok(
-    fs
-      .readFileSync(path.join(input.artifactDirectory, "changelog-section.md"), "utf8")
-      .includes("[Guide](" + prefix + "wiki/runtime.md)"),
-  );
+  const notes = fs.readFileSync(path.join(input.artifactDirectory, "changelog-section.md"), "utf8");
+  assert.ok(notes.includes("[Features](" + prefix + "README.md#features)"));
+  assert.ok(notes.includes("[Guide](" + prefix + "wiki/runtime.md)"));
 });
 
 test("packaging emits an id directory, exact-release URLs, identical manifests, and deterministic bytes", (t) => {

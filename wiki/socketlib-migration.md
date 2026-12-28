@@ -128,7 +128,7 @@ The extension `unregister(name)` removes only a registration still owned by that
 
 ## Runtime validation
 
-The [verification record](verification.md#foundry-runtime-validation) covers automated testing. Use two clients to verify behavior in a running world.
+The [verification record](verification.md#svelte-migration) covers automated testing. Use two clients to verify behavior in a running world.
 
 1. Use a supported Foundry 14 build with GM and player clients. Confirm readiness and that both public `.compat` paths return the same active proxy.
 2. Exercise the built-in `getStatus` and a feature handler by name and callback reference. Confirm results, void results, and canonical caller identity on self and remote targets.

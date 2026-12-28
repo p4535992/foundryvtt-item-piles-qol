@@ -1,6 +1,7 @@
 import { MODULE_ID, translationKey } from "../../constants.ts";
 import { providerRegistry } from "./integrations/registry.ts";
 import { controller, label, reconnect } from "./runtime/access.js";
+import { matchesVersion } from "../common/module-requirement.ts";
 
 /** Register the off-by-default calendar choice and append diagnostics to GM settings. */
 export function registerSelection() {
@@ -29,9 +30,21 @@ export function registerSelection() {
     for (const entry of controller.catalog()) {
       const option = Array.from(select.options).find((o) => o.value === entry.id);
       if (!option) continue;
+      // Keep a saved calendar visible for diagnosis, even after its module was disabled.
+      const primary = entry.definition.requires[0];
+      if (primary && !option.selected && !primary.anyOf.some(({ moduleId }) => game.modules.get(moduleId)?.active)) {
+        option.remove();
+        continue;
+      }
       const diagnosis = entry.diagnose();
       const reason = diagnosis.ok ? "" : label(diagnosis.reason === "conflict" ? "calendarConflict" : diagnosis.reason);
-      option.textContent = [label(entry.definition.labelKey), reason].filter(Boolean).join(" · ");
+      const rule = primary?.anyOf[0];
+      const version = rule && game.modules.get(rule.moduleId)?.version;
+      const required =
+        rule?.minimum && rule.minimum === rule.maximum && !matchesVersion(version ?? undefined, rule)
+          ? label("requiredVersion") + " " + rule.minimum
+          : "";
+      option.textContent = [label(entry.definition.labelKey), version, reason, required].filter(Boolean).join(" · ");
     }
     const group = select.closest(".form-group");
     if (!group || group.querySelector("[data-closing-status]")) return;

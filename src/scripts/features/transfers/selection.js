@@ -1,22 +1,14 @@
 /** Review an owned inventory and move selected quantities to one destination. @module */
 import { reviews } from "../../applications/reviews.ts";
 import { getSetting } from "../../settings.ts";
-import { quantity } from "../common/documents.js";
+import { ownedActors, quantity } from "../common/documents.js";
 import { resolveDocument, selectableItems } from "./inventory.js";
 import { notify } from "./dialogs.js";
 import { moveOwnedSelection } from "./service.js";
 
 const openSources = new Set();
 
-export function ownedActors() {
-  const tokens = globalThis.canvas?.tokens?.placeables ?? [];
-  const choices = new Map();
-  for (const actor of [...game.actors, ...tokens.filter((token) => token.visible).map((token) => token.actor)]) {
-    if (actor?.isOwner && !actor.pack && !game.itempiles.API.isValidItemPile(actor))
-      choices.set(actor.uuid, { uuid: actor.uuid, name: actor.token?.name ?? actor.name, img: actor.img });
-  }
-  return Array.from(choices.values()).sort((a, b) => a.name.localeCompare(b.name));
-}
+export { ownedActors };
 
 function inventoryRows(actor) {
   return selectableItems(actor).map((item) => ({

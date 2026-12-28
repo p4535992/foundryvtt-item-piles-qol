@@ -1,0 +1,514 @@
+[
+  {
+    "status": "captured",
+    "file": "wiki/images/screenshots/workbench-at-station.png",
+    "captured_at": "2026-12-28T15:48:24+01:00",
+    "source_url": "http://127.0.0.1:31087/game",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "device_scale_factor": 1,
+    "full_page": false,
+    "tool": "Playwright / Chromium Page.captureScreenshot",
+    "caption": "After deposit, the station filter includes both Silver sigil and Runic shield.",
+    "redacted": false,
+    "sha256": "15d4c5c5d3f8ff2944d468afdc5754373edd1b76fdc8f73019f10d74f47a6151"
+  },
+  {
+    "status": "captured",
+    "file": "wiki/images/screenshots/workbench-beaver-arcana.png",
+    "captured_at": "2026-12-28T15:32:13+01:00",
+    "source_url": "http://127.0.0.1:31087/game",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "device_scale_factor": 1,
+    "full_page": false,
+    "tool": "Playwright / Chromium Page.captureScreenshot",
+    "caption": "Beaver's Crafting requests an Arcana check for Silver sigil from D&D 5e.",
+    "redacted": false,
+    "sha256": "9706577472cd43f9434b059ddee654b713b187eaa6684442d4cf9aaf6a8ba6a6"
+  },
+  {
+    "status": "captured",
+    "file": "wiki/images/screenshots/workbench-beaver-result.png",
+    "captured_at": "2026-12-28T15:46:17+01:00",
+    "source_url": "http://127.0.0.1:31087/game",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "device_scale_factor": 1,
+    "full_page": false,
+    "tool": "Playwright / Chromium Page.captureScreenshot",
+    "caption": "The check and the native result in the chat log for Mira.",
+    "redacted": false,
+    "sha256": "feebc6a8ab1252714a771c2f503fd65af74c9e7150d16b41c6b679ec9b8e1787"
+  },
+  {
+    "status": "captured",
+    "file": "wiki/images/screenshots/workbench-catalog.png",
+    "captured_at": "2026-12-28T15:40:52+01:00",
+    "source_url": "http://127.0.0.1:31087/game",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "device_scale_factor": 1,
+    "full_page": false,
+    "tool": "Playwright / Chromium Page.captureScreenshot",
+    "caption": "The workbench lists five modules and shows Deposit and Craft for Runic shield.",
+    "redacted": false,
+    "sha256": "1094eb26bdce6fd29e7285c4e462438b00713d1764aa995b2c4a49ee85a28a5f"
+  },
+  {
+    "status": "captured",
+    "file": "wiki/images/screenshots/workbench-core-chat.png",
+    "captured_at": "2026-12-28T15:52:19+01:00",
+    "source_url": "http://127.0.0.1:31087/game",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "device_scale_factor": 1,
+    "full_page": false,
+    "tool": "Playwright / Chromium Page.captureScreenshot",
+    "caption": "Crafting Core posts the final Arcana check for Ember tonic.",
+    "redacted": false,
+    "sha256": "5aa7a5405f99985dde8f503b785341999470bb569f0bca54552e1a67bdd3d4e0"
+  },
+  {
+    "status": "captured",
+    "file": "wiki/images/screenshots/workbench-core-roll.png",
+    "captured_at": "2026-12-28T15:49:48+01:00",
+    "source_url": "http://127.0.0.1:31087/game",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "device_scale_factor": 1,
+    "full_page": false,
+    "tool": "Playwright / Chromium Page.captureScreenshot",
+    "caption": "D&D 5e asks Mira to roll for Crafting Core.",
+    "redacted": false,
+    "sha256": "02f0ef1556abbb5ca703337ca39efb121ef6ff7cb59f654880389fb07cc24444"
+  },
+  {
+    "status": "captured",
+    "file": "wiki/images/screenshots/workbench-crafting-core.png",
+    "captured_at": "2026-12-28T15:49:47+01:00",
+    "source_url": "http://127.0.0.1:31087/game",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "device_scale_factor": 1,
+    "full_page": false,
+    "tool": "Playwright / Chromium Page.captureScreenshot",
+    "caption": "Crafting Core shows the active recipe, requirements and final check on the character sheet.",
+    "redacted": false,
+    "sha256": "adc06f304d6280b00e335c2a701486b64abc22c53a7debe3174af7ff104dc8ce"
+  },
+  {
+    "status": "captured",
+    "file": "wiki/images/screenshots/workbench-crafting-table.png",
+    "captured_at": "2026-12-28T15:35:38+01:00",
+    "source_url": "http://127.0.0.1:31087/game",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "device_scale_factor": 1,
+    "full_page": false,
+    "tool": "Playwright / Chromium Page.captureScreenshot",
+    "caption": "Crafting Table opens Ember tonic with the required tool, time and result.",
+    "redacted": false,
+    "sha256": "b5c38ad0201e70250debfce8ad0d58c8f09c3bdb590813c9be57a6b8834c258c"
+  },
+  {
+    "status": "captured",
+    "file": "wiki/images/screenshots/workbench-fabricate.png",
+    "captured_at": "2026-12-28T15:46:28+01:00",
+    "source_url": "http://127.0.0.1:31087/game",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "device_scale_factor": 1,
+    "full_page": false,
+    "tool": "Playwright / Chromium Page.captureScreenshot",
+    "caption": "Fabricate shows the known recipe, selected ingredient and shield for Mira.",
+    "redacted": false,
+    "sha256": "e8e9701b9d4d841ddee5570cd6f50d26fe1d556ce55b9e8661d5a0cd17951284"
+  },
+  {
+    "status": "captured",
+    "file": "wiki/images/screenshots/workbench-journal-link.png",
+    "captured_at": "2026-12-28T15:40:53+01:00",
+    "source_url": "http://127.0.0.1:31087/game",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "device_scale_factor": 1,
+    "full_page": false,
+    "tool": "Playwright / Chromium Page.captureScreenshot",
+    "caption": "The player confirms a link to the original page in the journal.",
+    "redacted": false,
+    "sha256": "89bafdc5e1c2e5a8a920a93b1ce144f3befaab9034ab174146de0695db8e3aef"
+  },
+  {
+    "status": "captured",
+    "file": "wiki/images/screenshots/workbench-manage.png",
+    "captured_at": "2026-12-28T15:48:32+01:00",
+    "source_url": "http://127.0.0.1:31087/game",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "device_scale_factor": 1,
+    "full_page": false,
+    "tool": "Playwright / Chromium Page.captureScreenshot",
+    "caption": "The GM selects compatible modules and allows visitors to deposit recipes.",
+    "redacted": false,
+    "sha256": "c6f9baba5ccbfb0ea342fefdde7a848978702eafcd800d3a229c4098347c0f46"
+  },
+  {
+    "status": "captured",
+    "file": "wiki/images/screenshots/workbench-mastercrafted-check.png",
+    "captured_at": "2026-12-28T15:42:39+01:00",
+    "source_url": "http://127.0.0.1:31087/game",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "device_scale_factor": 1,
+    "full_page": false,
+    "tool": "Playwright / Chromium Page.captureScreenshot",
+    "caption": "The native D&D 5e roll for Runic shield.",
+    "redacted": false,
+    "sha256": "4ee3c613e416fb55ae71ec5b8135334ceeb4bc8f7b74b29ab5db1375d7eeb868"
+  },
+  {
+    "status": "captured",
+    "file": "wiki/images/screenshots/workbench-mastercrafted-confirm.png",
+    "captured_at": "2026-12-28T15:42:38+01:00",
+    "source_url": "http://127.0.0.1:31087/game",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "device_scale_factor": 1,
+    "full_page": false,
+    "tool": "Playwright / Chromium Page.captureScreenshot",
+    "caption": "Mastercrafted asks to consume one Moonstone and craft a Runic shield.",
+    "redacted": false,
+    "sha256": "07b9d8ac8a37aeba07cf2b600adbacb30743510fc3d91d812de2e3d6e47b784b"
+  },
+  {
+    "status": "captured",
+    "file": "wiki/images/screenshots/workbench-mastercrafted-result.png",
+    "captured_at": "2026-12-28T15:47:33+01:00",
+    "source_url": "http://127.0.0.1:31087/game",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "device_scale_factor": 1,
+    "full_page": false,
+    "tool": "Playwright / Chromium Page.captureScreenshot",
+    "caption": "The check and the native result in the chat log for Mira.",
+    "redacted": false,
+    "sha256": "b7e0607a85421b69b231ffcd28ba0b035ca832198afc5cce7c4c575bd945d567"
+  },
+  {
+    "status": "captured",
+    "file": "wiki/images/screenshots/workbench-mastercrafted.png",
+    "captured_at": "2026-12-28T15:42:37+01:00",
+    "source_url": "http://127.0.0.1:31087/game",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "device_scale_factor": 1,
+    "full_page": false,
+    "tool": "Playwright / Chromium Page.captureScreenshot",
+    "caption": "Mastercrafted shows the ingredient and product of Runic shield for Mira.",
+    "redacted": false,
+    "sha256": "fb4ff0ae339c238a8b93cbf73360078c08968486319ad27fcca9e62d75f513bb"
+  },
+  {
+    "status": "captured",
+    "file": "wiki/images/screenshots/workbench-table-result.png",
+    "captured_at": "2026-12-28T15:47:21+01:00",
+    "source_url": "http://127.0.0.1:31087/game",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "device_scale_factor": 1,
+    "full_page": false,
+    "tool": "Playwright / Chromium Page.captureScreenshot",
+    "caption": "The check and the native result in the chat log for Mira.",
+    "redacted": false,
+    "sha256": "140b58063cd65dba0bab1272b8b6f288289751ad181a47dce1a9a3a730045073"
+  },
+  {
+    "status": "captured",
+    "file": "wiki/images/screenshots/workbench-table-roll.png",
+    "captured_at": "2026-12-28T15:39:40+01:00",
+    "source_url": "http://127.0.0.1:31087/game",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "device_scale_factor": 1,
+    "full_page": false,
+    "tool": "Playwright / Chromium Page.captureScreenshot",
+    "caption": "Crafting Table asks D&D 5e for the final Intelligence check.",
+    "redacted": false,
+    "sha256": "f88b5279d04db49a420898e1484f59033334ff30567c1d1f3142f03548fc60ef"
+  },
+  {
+    "status": "captured",
+    "file": "wiki/images/screenshots/workbench-view-beavers-crafting.png",
+    "captured_at": "2026-12-28T17:22:38+01:00",
+    "source_url": "http://127.0.0.1:31087/game",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "device_scale_factor": 1,
+    "full_page": false,
+    "tool": "Playwright / Chromium Page.captureScreenshot",
+    "caption": "Workbench, three material rows and a separate tools panel for beavers-crafting",
+    "redacted": false,
+    "sha256": "abc45daa2902cbecf838927504d400f022d139590c018c2a7d034ac595c75013"
+  },
+  {
+    "status": "captured",
+    "file": "wiki/images/screenshots/workbench-view-crafting-table.png",
+    "captured_at": "2026-12-28T17:22:33+01:00",
+    "source_url": "http://127.0.0.1:31087/game",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "device_scale_factor": 1,
+    "full_page": false,
+    "tool": "Playwright / Chromium Page.captureScreenshot",
+    "caption": "Workbench, three material rows and a separate tools panel for crafting-table",
+    "redacted": false,
+    "sha256": "c3b953b1accf3ba57712e463588616b1c6f52c44f19e43494235a091bf13862e"
+  },
+  {
+    "status": "captured",
+    "file": "wiki/images/screenshots/workbench-view-dnd5e-crafting-core.png",
+    "captured_at": "2026-12-28T17:22:40+01:00",
+    "source_url": "http://127.0.0.1:31087/game",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "device_scale_factor": 1,
+    "full_page": false,
+    "tool": "Playwright / Chromium Page.captureScreenshot",
+    "caption": "Workbench, three material rows and a separate tools panel for dnd5e-crafting-core",
+    "redacted": false,
+    "sha256": "ef128ba36450b2221b7be224d4fa39c457d80419e896e3e0f537c028b59579d2"
+  },
+  {
+    "status": "captured",
+    "file": "wiki/images/screenshots/workbench-view-fabricate.png",
+    "captured_at": "2026-12-28T17:22:36+01:00",
+    "source_url": "http://127.0.0.1:31087/game",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "device_scale_factor": 1,
+    "full_page": false,
+    "tool": "Playwright / Chromium Page.captureScreenshot",
+    "caption": "Workbench, three material rows and a separate tools panel for fabricate",
+    "redacted": false,
+    "sha256": "5649749b9d98a72b6a84fef97b340722ec871d9cbcf3e209e6ed2e5d31591e7e"
+  },
+  {
+    "status": "captured",
+    "file": "wiki/images/screenshots/workbench-view-mastercrafted.png",
+    "captured_at": "2026-12-28T17:22:43+01:00",
+    "source_url": "http://127.0.0.1:31087/game",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "device_scale_factor": 1,
+    "full_page": false,
+    "tool": "Playwright / Chromium Page.captureScreenshot",
+    "caption": "Workbench, three material rows and a separate tools panel for mastercrafted",
+    "redacted": false,
+    "sha256": "670385a47473e909a53d3642f020fd9ea6ce539e21b590ca7c0039865b341e77"
+  },
+  {
+    "status": "captured",
+    "file": "wiki/images/screenshots/workbench-ordered-checks.png",
+    "captured_at": "2026-12-28T17:22:46+01:00",
+    "source_url": "http://127.0.0.1:31087/game",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "device_scale_factor": 1,
+    "full_page": false,
+    "tool": "Playwright / Chromium Page.captureScreenshot",
+    "caption": "A second Mastercrafted test recipe in the workbench with Intelligence and Arcana checks",
+    "redacted": false,
+    "sha256": "e930f04034f926ea7da08eb85bef7c997e0d8ce96defacf4cc77f2434f5c010d"
+  },
+  {
+    "status": "captured",
+    "file": "wiki/images/screenshots/workbench-materials-inventory.png",
+    "captured_at": "2026-12-28T17:23:42+01:00",
+    "source_url": "http://127.0.0.1:31087/game",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "device_scale_factor": 1,
+    "full_page": false,
+    "tool": "Playwright / Chromium Page.captureScreenshot",
+    "caption": "Character inventory with three rows out of eight materials",
+    "redacted": false,
+    "sha256": "4af8677764fa754cf0827ea9f3c70ea8e163ab81db395203120c08dcff539e4c"
+  },
+  {
+    "status": "captured",
+    "file": "wiki/images/screenshots/workbench-materials-bank.png",
+    "captured_at": "2026-12-28T17:23:44+01:00",
+    "source_url": "http://127.0.0.1:31087/game",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "device_scale_factor": 1,
+    "full_page": false,
+    "tool": "Playwright / Chromium Page.captureScreenshot",
+    "caption": "Harbor Bank and Strongbox tab with missing materials filter",
+    "redacted": false,
+    "sha256": "48d767a597c2a1b00f463bc82fba0a519d5351360daf4590d8e501a4358d16d5"
+  },
+  {
+    "status": "captured",
+    "file": "wiki/images/screenshots/workbench-materials-stash.png",
+    "captured_at": "2026-12-28T17:23:45+01:00",
+    "source_url": "http://127.0.0.1:31087/game",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "device_scale_factor": 1,
+    "full_page": false,
+    "tool": "Playwright / Chromium Page.captureScreenshot",
+    "caption": "Guild stash showing a search for silver among missing ingredients",
+    "redacted": false,
+    "sha256": "8cdbb4c081f8350556ecfcfa104e057e3e7070caa19fdf58f28ac085fc55537e"
+  },
+  {
+    "status": "captured",
+    "file": "wiki/images/screenshots/workbench-provider-status.png",
+    "captured_at": "2026-12-28T18:33:08+01:00",
+    "source_url": "http://127.0.0.1:31087/game",
+    "viewport": {
+      "width": 1540,
+      "height": 980
+    },
+    "device_scale_factor": 1,
+    "full_page": false,
+    "tool": "Playwright / Chromium Page.captureScreenshot",
+    "caption": "Manage shows five versions and supported features with remote withdrawals and recipe deposits enabled.",
+    "redacted": false,
+    "sha256": "55f52f9c9846fd1f5b5c825f0cb2b8e12a1fee0c50a4eb89f96476a1bfa76928"
+  },
+  {
+    "status": "captured",
+    "file": "wiki/images/screenshots/workbench-search-status.png",
+    "captured_at": "2026-12-28T18:33:22+01:00",
+    "source_url": "http://127.0.0.1:31087/game",
+    "viewport": {
+      "width": 1540,
+      "height": 980
+    },
+    "device_scale_factor": 1,
+    "full_page": false,
+    "tool": "Playwright / Chromium Page.captureScreenshot",
+    "caption": "Mira searches for ingot in recipes with missing materials.",
+    "redacted": false,
+    "sha256": "98d6c7e9d7c4e334353a2706ae84196a0e504d0b4e053b0f830141c003dd9ec8"
+  },
+  {
+    "status": "captured",
+    "file": "wiki/images/screenshots/workbench-withdraw.png",
+    "captured_at": "2026-12-28T18:33:24+01:00",
+    "source_url": "http://127.0.0.1:31087/game",
+    "viewport": {
+      "width": 1540,
+      "height": 980
+    },
+    "device_scale_factor": 1,
+    "full_page": false,
+    "tool": "Playwright / Chromium Page.captureScreenshot",
+    "caption": "The Guild stash has five silver ingots and the recipe requires three.",
+    "redacted": false,
+    "sha256": "c29a01172362083acafc0646527ab466c362efb804b3014db0499a18f19ba920"
+  },
+  {
+    "status": "captured",
+    "file": "wiki/images/screenshots/workbench-confirm-withdraw.png",
+    "captured_at": "2026-12-28T18:33:25+01:00",
+    "source_url": "http://127.0.0.1:31087/game",
+    "viewport": {
+      "width": 1540,
+      "height": 980
+    },
+    "device_scale_factor": 1,
+    "full_page": false,
+    "tool": "Playwright / Chromium Page.captureScreenshot",
+    "caption": "The player reviews a transfer of two silver ingots from the Guild stash to Mira.",
+    "redacted": false,
+    "sha256": "7fdd6ef16c756ba513b78e09240dda1be45abc3cd4129ea078ed016718886e5c"
+  },
+  {
+    "status": "captured",
+    "file": "wiki/images/screenshots/workbench-compact-sheet.png",
+    "captured_at": "2026-12-28T18:46:26+01:00",
+    "source_url": "http://127.0.0.1:31087/game",
+    "viewport": {
+      "width": 1540,
+      "height": 980
+    },
+    "device_scale_factor": 1,
+    "full_page": false,
+    "tool": "Playwright / Chromium Page.captureScreenshot",
+    "caption": "The compact sheet shows Silver sigil once in the result panel.",
+    "redacted": false,
+    "sha256": "b267e8b54b8726de5e561021dccd8c66ffe7d25034da4f9a93b22edcc8a92f81"
+  },
+  {
+    "status": "captured",
+    "file": "wiki/images/screenshots/workbench-item-preview.png",
+    "captured_at": "2026-12-28T18:46:30+01:00",
+    "source_url": "http://127.0.0.1:31087/game",
+    "viewport": {
+      "width": 1540,
+      "height": 980
+    },
+    "device_scale_factor": 1,
+    "full_page": false,
+    "tool": "Playwright / Chromium Page.captureScreenshot",
+    "caption": "Mira previews the public description of Silver sigil before crafting it.",
+    "redacted": false,
+    "sha256": "b5eaa9f41792a58ffb4c1cc6cf7caf573d4e6f6bf2fbe603bc9d2199b5707b0d"
+  }
+]

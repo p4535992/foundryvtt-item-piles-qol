@@ -2,6 +2,26 @@
 
 The module uses the [Svelte template](https://github.com/p4535992/foundryvtt-module-template-svelte). Vite compiles Svelte 5 and TypeScript together with the existing JavaScript inventory and scene services. Install Item Piles and its system integration in a Foundry VTT 14 test world.
 
+## Developer guides
+
+Start with [local setup](#local-setup), the [project layout](#project-layout) and the [command reference](#development-commands). For installation and instructions by role, see the [project README](../README.md#features).
+
+| Guide                                                                | What it covers                                                       |
+| -------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| [Configuration](configuration.md)                                    | Module identity, build settings and project conventions              |
+| [Build tools](../build/README.md)                                    | Local launcher, linking, compendiums and packaging                   |
+| [Module API](api/api.md)                                             | Readiness, public methods and macro examples                         |
+| [Svelte windows](svelte.md)                                          | Settings, inventory selection, loot previews and cleanup             |
+| [Runtime](runtime.md)                                                | Lifecycle, settings, transfer recovery and optional wrappers         |
+| [Remote calls](socketlib-migration.md)                               | Migrating socketlib calls to Foundry queries                         |
+| [Closing Time integrations](features/closing-time-integrations.md)   | Calendar versions, public events and service access checks           |
+| [Workbench integrations](features/workbench.md#what-players-can-use) | Crafting versions, dependencies and recipe access for each module    |
+| [Verification](verification.md)                                      | Automated checks and Foundry walkthroughs with GM and player clients |
+| [Releasing](releasing.md)                                            | Changelog, tagged artifacts, installation and publication            |
+| [Upstream](upstream.md)                                              | Checking for changes to the Svelte template                          |
+
+The guides and screenshots live in `wiki/` in the repository. The release ZIP excludes documentation and developer tools.
+
 ## Local setup
 
 Use Node.js from `.nvmrc` and the npm version in the `packageManager` field of `package.json`. From the repository root, install the locked dependencies.
@@ -41,6 +61,8 @@ npm run foundry -- --version 14
 ```
 
 The first command builds the module. The second links `dist/item-piles-qol` into `Data/modules/item-piles-qol`. The third starts your configured Foundry installation. Enable the module in a development world.
+
+For client debug logging, open **Configure Settings → Item Piles QoL → Item Piles QoL settings**. The preference applies to the current client.
 
 On Windows, the link command creates a directory junction. Running it again with the same target is harmless. It refuses to replace a real directory or silently repoint an existing link.
 

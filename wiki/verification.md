@@ -14,6 +14,15 @@ Run `npm run check` from a checkout. The production bundle test uses jsdom and s
 
 ## GM and player walkthroughs in Foundry 14.371
 
+The D&D 5e walkthroughs used **D&D 5e 6.1.2**, **Item Piles 3.4.0** and [Item Piles for D&D 5e 1.2.0](https://github.com/fantasycalendar/FoundryVTT-ItemPilesDnD5e). Item Piles is QoL’s only direct module dependency. Its dependencies in the test world included [libWrapper 1.13.5.1](https://github.com/ruipin/fvtt-lib-wrapper) and [socketlib 1.1.3](https://github.com/farling42/foundryvtt-socketlib).
+
+### Checking a new integration version
+
+Record the build from the installed manifest, the game system and any dependencies. Test with separate GM and player clients before updating the [feature index](../README.md#features) and the corresponding guide.
+
+- **Closing Time** checks an exact calendar version. Review the [calendar requirements](features/closing-time.md#calendar-modules-and-recovery) and repeat the [service checks](features/closing-time-integrations.md#reproduction-and-limits) at opening, closing and after rewinding the clock. For event calendars, edit a public event while the clock is stopped.
+- **Workbench QoL** supports several active modules. Check the [tested builds and dependencies](features/workbench.md#what-players-can-use), compare the [shared recipe sheet and original windows](features/workbench-screenshots.md) and confirm a craft. Verify the selected character, ingredients, rolls and result. For modules that only open an external window, check the selected character there.
+
 ### Local 14.0.0 release check
 
 On 2026-12-23, GM and player sessions loaded the client assets directly from the release ZIP in the isolated D&D 5e 6.1.2 world with Item Piles 3.4.0. The installed server manifest stayed in place. The GM searched for `Sword [` and found **Sword [Silver]**. The reserve column displayed **Hidden** for another seller's private reserve.
@@ -30,7 +39,7 @@ On the 90 gp sale the seller received 85 gp and 1 ep. The owner's balance increa
 
 ### Service hours and feature controls
 
-On 2026-12-22 a GM and a player used the isolated D&D 5e 6.1.2 world at `http://127.0.0.1:31176/game` with Item Piles 3.4.0, its D&D 5e companion 1.2.0, QoL 14.0.0 and Simple Calendar Reborn 2.6.1. The updated screenshots in [the feature guides](README.md#feature-guides) are Chromium window captures from a 1600 × 1080 viewport at 1×. The calendar module's floating window was closed for the captures. The GM checked the schedule editor in both light and dark application themes.
+On 2026-12-22 a GM and a player used the isolated D&D 5e 6.1.2 world at `http://127.0.0.1:31176/game` with Item Piles 3.4.0, its D&D 5e companion 1.2.0, QoL 14.0.0 and Simple Calendar Reborn 2.6.1. The updated screenshots in [the feature guides](../README.md#features) are Chromium window captures from a 1600 × 1080 viewport at 1×. The calendar module's floating window was closed for the captures. The GM checked the schedule editor in both light and dark application themes.
 
 - **Hours.** The merchant preview showed closed at 08:59, open at 09:00 and closed at 18:00. Cancel preserved world time. Saving a bank event advanced the schedule revision. Compare [the selected bank before the festival](features/transfers-player.md#10-visit-a-service-from-another-scene) with [the same bank during the festival](features/closing-time-player.md#2-check-a-selected-service-during-an-event). Editing the public series updated the selected action, bank, vault and auction house without closing the directory. A vault opened from the directory closed when the bank closed.
 - **Directory.** The English and Italian QoL labels were checked at widths of 340, 440, 720 and 1080 pixels. The scope badge preceded the lock, with the reason in parentheses after the opening or closing time. Turning off Request Trade QoL closed the directory and restored standard controls while Transfers stayed enabled. Turning off pile preparation left the schedule editor available. The GM disabled and restored the four native view pickers.
@@ -63,7 +72,7 @@ Both clients opened a published merchant directly with their own selected source
 
 A trade invitation reached the GM with Rowan as sender, and accepting it through the directory opened the native exchange for both users. Selecting an unlinked token in a separate visit passed its synthetic actor UUID to both the merchant and the native trade prompt.
 
-On 2026-12-19, separate GM and player clients ran the [eight feature walkthroughs](README.md#feature-guides) in the dedicated D&D 5e 6.1.2 world `qol-feature-guides`. Item Piles 3.4.0, its D&D 5e companion 1.2.0 and QoL 14.0.0 were active together with standalone Bankers 1.2.0 and the laboratory’s standalone Auctioneer build 100.0.0.
+On 2026-12-19, separate GM and player clients ran the [eight feature walkthroughs](../README.md#features) in the dedicated D&D 5e 6.1.2 world `qol-feature-guides`. Item Piles 3.4.0, its D&D 5e companion 1.2.0 and QoL 14.0.0 were active together with standalone Bankers 1.2.0 and the laboratory’s standalone Auctioneer build 100.0.0.
 
 - **Owned inventories.** A player sent one rope and two rations from Mira Ashford to Rowan Vale using the left panel, then returned one rope using the right panel. Rowan finished with one rope and four rations. The GM then sent two more ropes, bringing his stack to three. An actor owned only by the GM appeared only in the GM’s directory.
 - **Active character and panel searches.** The player assigned to Mira switched to Rowan in Owned inventories. A player with only one owned character saw that character selected. The GM selected Mira in Act as. Each grid kept its own search. With 200 additional portraits supplied to the GM window for a display test, its character grid scrolled and a search found the last portrait.
