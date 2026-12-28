@@ -4,7 +4,7 @@
     import { label } from "../settings.ts";
     import { logger, reportError } from "../../../logger.ts";
     import { describeRecipe, recipeStatuses, review } from "../catalog.ts";
-    import { indexNames, pageSize } from "../search.ts";
+    import { indexNames, pageSize } from "../../common/name-filter.ts";
     import Manage from "./manage.svelte";
     import CraftSheet from "./craft-sheet.svelte";
     import ExperimentSheet from "./experiment-sheet.svelte";

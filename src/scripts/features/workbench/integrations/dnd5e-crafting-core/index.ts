@@ -1,5 +1,5 @@
 import type { CraftingDefinition, CraftPreview, Recipe } from "../types.ts";
-import { sheetControl } from "../sheet.ts";
+import { sheetControl } from "../../../common/document-sheet.ts";
 import { nativeRequirements } from "../inventory.ts";
 
 type Known = Pick<Recipe, "id" | "name" | "img">;

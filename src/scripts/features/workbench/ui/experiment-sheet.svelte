@@ -2,7 +2,7 @@
     import type { ExperimentOption, WorkbenchView } from "./types.ts";
     import type { CraftOutcome } from "../outcomes.ts";
     import { key, label } from "../settings.ts";
-    import { indexNames, pageSize } from "../search.ts";
+    import { indexNames, pageSize } from "../../common/name-filter.ts";
     import { reportError } from "../../../logger.ts";
     import Outcome from "./craft-outcome.svelte";
     let { model, busy = $bindable(), back }: { model: WorkbenchView; busy: boolean; back(): void } = $props();

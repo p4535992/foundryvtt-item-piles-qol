@@ -1,6 +1,6 @@
 # Closing Time for GMs
 
-Closing Time controls access to merchants, containers, bank accounts, auctions and [workbenches](workbench.md). The world setting `closingTimeProvider` starts at **Off**. Choose one calendar for the world, then set a separate schedule for each service.
+Closing Time controls access to merchants, containers, bank accounts, auctions, [workbenches](workbench.md) and [enchanters](enchanter.md). The world setting `closingTimeProvider` starts at **Off**. Choose one calendar for the world, then set a separate schedule for each service.
 
 ### 1. Choose the world calendar
 

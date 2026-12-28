@@ -1,5 +1,6 @@
 import { MODULE_ID } from "../../../constants.ts";
 import { SvelteApplication } from "../../../applications/svelte-application.ts";
+import { confirmation as dialog } from "../../common/confirmation.js";
 import { logger, reportError } from "../../../logger.ts";
 import { hiddenPileItem, ownedActors, quantity } from "../../common/documents.js";
 import { changeHook, serviceAllowed } from "../../common/service-access.js";
@@ -28,25 +29,7 @@ function changed() {
   ui.notifications.warn(label("changed"));
 }
 
-function confirmation(title, accept) {
-  const content = document.createElement("section");
-  const line = (tag, text, parent = content) => {
-    const node = document.createElement(tag);
-    node.textContent = text;
-    parent.append(node);
-    return node;
-  };
-  const show = () =>
-    foundry.applications.api.DialogV2.confirm({
-      window: { title: label(title) },
-      content: content.outerHTML,
-      modal: true,
-      rejectClose: false,
-      yes: { label: label(accept), default: false },
-      no: { label: label("cancel"), default: true },
-    });
-  return { content, line, show };
-}
+const confirmation = (title, accept) => dialog(label, title, accept);
 
 function confirmWithdrawal(plan) {
   const { line, show } = confirmation("withdraw", "confirmWithdraw");

@@ -6,7 +6,7 @@
     import { key, label } from "../settings.ts";
     import { materialGroups, review } from "../catalog.ts";
     import { materialKey } from "../integrations/inventory.ts";
-    import { indexNames } from "../search.ts";
+    import { indexNames } from "../../common/name-filter.ts";
     import type { CraftPart, CraftPreview } from "../integrations/types.ts";
     import type { CraftAction, Entry, StorageLookup, WorkbenchView } from "./types.ts";
 

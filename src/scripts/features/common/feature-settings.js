@@ -31,6 +31,7 @@ export function serviceEnabled(type) {
   if (type === "banker-qol") return enabled("enableBankers");
   if (type === "auctioneer-qol") return enabled("enableAuctioneer");
   if (type === "workbench-qol") return enabled("enableWorkbench");
+  if (type === "enchanter-qol") return enabled("enableEnchanter");
   return true;
 }
 

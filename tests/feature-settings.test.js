@@ -6,6 +6,12 @@ import { bankers } from "../src/scripts/features/bankers/module.js";
 import { auctioneer } from "../src/scripts/features/auctioneer/module.js";
 import { pileBuilder } from "../src/scripts/features/pile-builder/index.js";
 import { workbench } from "../src/scripts/features/workbench/index.js";
+import { enchanter } from "../src/scripts/features/enchanter/index.js";
+import {
+  catalog as enhancements,
+  providers as enchanters,
+} from "../src/scripts/features/enchanter/integrations/registry.js";
+import { session } from "../src/scripts/features/enchanter/session.js";
 import { registerLinks, linksOf } from "../src/scripts/features/workbench/links.js";
 import { storedMaterials } from "../src/scripts/features/workbench/storage.js";
 import { describeRecipe, materialGroups } from "../src/scripts/features/workbench/catalog.ts";
@@ -118,6 +124,171 @@ test("disabled financial services skip type, vault and archive setup, keep offic
   assert.equal(serviceEnabled("banker-qol"), true);
   assert.equal(serviceEnabled("auctioneer-qol"), false);
   assert.equal(serviceEnabled("vault"), true);
+});
+
+test("enchanters check nested installed requirements, systems and independent station choices", (t) => {
+  const { settings, values, host, hooks, actor } = fixture(t);
+  const { game } = globalThis;
+  enchanter.registerSettings();
+  const gear = "beavers-imbued-gear",
+    looting = "beavers-looting",
+    craft = "beavers-crafting";
+  game.system = { id: "dnd5e", version: "6.1.2" };
+  game[craft] = { craft() {} };
+  game.modules = new Map([
+    [
+      gear,
+      {
+        active: true,
+        api: { socketsOf() {}, imbue() {} },
+        relationships: { requires: [{ id: looting, compatibility: { minimum: "2.4.0" } }] },
+      },
+    ],
+    [
+      looting,
+      {
+        active: true,
+        version: "2.4.0",
+        relationships: { requires: [{ id: craft, compatibility: { minimum: "5.5.0" } }] },
+      },
+    ],
+    [craft, { active: true, version: "5.6.0" }],
+    ["n-pf2e-rune-display", { active: true }],
+    [
+      "gm-runic-items",
+      { active: true, relationships: { systems: [{ id: "dnd5e", compatibility: { minimum: "7" } }] } },
+    ],
+  ]);
+  const ids = (selected) => enhancements(selected).map((p) => p.id);
+  assert.deepEqual(ids(), [gear]);
+  assert.deepEqual(ids([]), []);
+  assert.deepEqual(ids([gear]), [gear]);
+  assert.equal(settings.get("enchanter-" + gear).config, true);
+  assert.equal(settings.get("enchanter-sc-simple-sockets").config, false);
+  values.set("enableWorkbench", false);
+  assert.equal(settings.has("enchanter-" + craft), false);
+  values.set("workbench-" + craft, false);
+  assert.deepEqual(ids(), [gear]);
+  game.modules.get(craft).version = "5.4.0";
+  assert.deepEqual(ids(), []);
+  assert.equal(enchanters.find((p) => p.id === gear).diagnose().moduleId, craft);
+  game.modules.delete(looting);
+  assert.equal(enchanters.find((p) => p.id === gear).isActivable(), false);
+  game.modules.delete(gear);
+  assert.deepEqual(ids(), []);
+  game.system.id = "pf2e";
+  assert.deepEqual(ids(), ["n-pf2e-rune-display"]);
+  values.set("enableEnchanter", false);
+  enchanter.activate(host);
+  assert.deepEqual(ids(), []);
+  assert.equal(hooks.get("render")[0](actor("enchanter-qol")), false);
+  assert.equal(hooks.get("render")[0](actor("enchanter")), undefined);
+});
+
+test("enchanter binds an existing item and exact material to one confirmed provider call", async (t) => {
+  const { actor, host, values } = fixture(t);
+  const { game } = globalThis;
+  const station = actor("enchanter-qol"),
+    hero = actor("Mira");
+  for (const a of [station, hero]) a.uuid = "Actor." + a.id;
+  station.getFlag = (scope) => (scope === "item-piles" ? { enabled: true, type: station.id } : undefined);
+  host.API.isValidItemPile = (a) => a === station;
+  const id = "beavers-imbued-gear";
+  const calls = [];
+  game.system = { id: "dnd5e" };
+  game.user.isGM = false;
+  game.modules = new Map([
+    ["beavers-crafting", { active: true }],
+    ["beavers-looting", { active: true }],
+    [
+      id,
+      {
+        active: true,
+        api: {
+          kinds: [{ id: "might", levels: [1], slot: "weapon" }],
+          worthOf: () => 1,
+          socketsOf: () => [{ tier: "strong", essence: {} }, { tier: "faint" }],
+          imbue(...args) {
+            calls.push(args);
+            return { item: args[0] };
+          },
+        },
+      },
+    ],
+  ]);
+  const sword = {
+    id: "sword",
+    parent: hero,
+    uuid: hero.uuid + ".Item.sword",
+    type: "weapon",
+    system: {},
+    getFlag: () => undefined,
+  };
+  const part = (key, identified = true) => ({
+    id: key,
+    uuid: hero.uuid + ".Item." + key,
+    parent: hero,
+    name: "Might",
+    system: { identified },
+    type: "loot",
+    getFlag: (s) => (s === id ? { kind: "might", level: 1 } : undefined),
+  });
+  const one = part("one"),
+    two = part("two"),
+    hidden = part("hidden", false);
+  hero.items = [sword, one, two, hidden];
+  hero.items.get = (key) => hero.items.find((i) => i.id === key);
+  const dom = new JSDOM();
+  const original = globalThis.foundry;
+  const document = globalThis.document;
+  globalThis.document = dom.window.document;
+  let answer = () => false;
+  globalThis.foundry = {
+    utils: { fromUuidSync: (key) => game.actors.get(key.slice(6)) },
+    applications: { api: { DialogV2: { confirm: () => answer() } } },
+  };
+  t.after(() => {
+    dom.window.close();
+    globalThis.foundry = original;
+    globalThis.document = document;
+  });
+  const visit = session(station, hero, undefined, () => true);
+  assert.equal(visit.targets.length, 1);
+  const [panel] = await visit.inspect(sword.uuid);
+  assert.deepEqual(
+    panel.actions[0].materials.map((m) => m.uuid),
+    [one.uuid, two.uuid],
+  );
+  const request = {
+    provider: id,
+    item: sword.uuid,
+    action: panel.actions[0].id,
+    material: two.uuid,
+    snapshot: JSON.stringify(panel),
+  };
+  assert.equal(await visit.perform(request), "cancelled");
+  assert.equal(await visit.perform({ ...request, material: hidden.uuid }), "changed");
+  answer = () => {
+    hero.isOwner = false;
+    return true;
+  };
+  assert.equal(await visit.perform(request), "changed");
+  hero.isOwner = true;
+  answer = () => {
+    values.set("enchanter-" + id, false);
+    return true;
+  };
+  assert.equal(await visit.perform(request), "changed");
+  values.set("enchanter-" + id, true);
+  answer = () => {
+    two._stats = { modifiedTime: 1 };
+    return true;
+  };
+  assert.equal(await visit.perform(request), "changed");
+  delete two._stats;
+  answer = () => true;
+  assert.deepEqual(await Promise.all([visit.perform(request), visit.perform(request)]), ["success", "changed"]);
+  assert.deepEqual(calls, [[sword.uuid, two.uuid, 1]]);
 });
 
 test("workbench providers coexist and respect station choices, world modes, systems and dependencies", (t) => {

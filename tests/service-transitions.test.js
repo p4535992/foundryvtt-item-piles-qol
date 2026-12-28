@@ -91,6 +91,7 @@ test("native view defaults belong to the GM and temporary choices belong to one 
 
 test("the trade directory groups QoL services including workbenches", () => {
   assert.equal(directoryPanels.get(serviceFamily("workbench-qol")), "Workbenches");
+  assert.equal(directoryPanels.get(serviceFamily("enchanter-qol")), "Enchanters");
   for (const [type, panel] of Object.entries({
     merchant: "Merchants",
     banker: "Banks",

@@ -3,7 +3,7 @@ import { NameSearch } from "../../lib/name-search/name-search.js";
 /** Search all visible entries while mounting only one additional group at a time. */
 export const pageSize = 100;
 
-/** Index the visible names once per list. Suggestions are for browsing only, never inventory identity. */
+/** Index the visible names once per list. Suggestions never determine inventory identity. */
 export function indexNames<T>(rows: T[], labels: (row: T) => string[]) {
   let index: NameSearch<string> | undefined;
   const byName = new Map<string, T[]>();

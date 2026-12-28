@@ -71,7 +71,7 @@ function sceneGroups(source) {
       actorId: token.document.actorId,
       name: showName
         ? token.name
-        : type === "workbench"
+        : ["workbench", "enchanter"].includes(type)
           ? label("PileTypes." + variant)
           : ["banker", "auctioneer"].includes(type)
             ? label("PileTypes." + type)
@@ -116,7 +116,7 @@ function isServiceWindow(app) {
   return (
     app.options?.bankerActor ||
     app.options?.auctioneer ||
-    /^(?:item-pile-(?:merchant|inventory|vault)|bank-(?:teller|management)-qol|auctioneer-qol|workbench-qol)-/.test(
+    /^(?:item-pile-(?:merchant|inventory|vault)|bank-(?:teller|management)-qol|auctioneer-qol|workbench-qol|enchanter-qol)-/.test(
       app.id,
     )
   );

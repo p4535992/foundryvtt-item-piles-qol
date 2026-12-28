@@ -1,0 +1,66 @@
+[
+  {
+    "status": "captured",
+    "file": "wiki/images/screenshots/enchanter-gm.png",
+    "captured_at": "2026-12-28T22:08:16.105900+01:00",
+    "source_url": "http://127.0.0.1:31088/game",
+    "viewport": {
+      "width": 1540,
+      "height": 980
+    },
+    "device_scale_factor": 1,
+    "full_page": false,
+    "tool": "Playwright / Chromium Page.captureScreenshot",
+    "caption": "The GM sees Imbued Gear with its two dependencies and selects the services to offer.",
+    "redacted": false,
+    "sha256": "27f03a2b255a044c43a847de2e08f3529f1e1cab74d8e0f985c71895fb01a0bd"
+  },
+  {
+    "status": "captured",
+    "file": "wiki/images/screenshots/enchanter-dnd.png",
+    "captured_at": "2026-12-28T22:08:30.075129+01:00",
+    "source_url": "http://127.0.0.1:31088/game",
+    "viewport": {
+      "width": 1540,
+      "height": 980
+    },
+    "device_scale_factor": 1,
+    "full_page": false,
+    "tool": "Playwright / Chromium Page.captureScreenshot",
+    "caption": "A player reviews three enhancement modules for a Silver Sword.",
+    "redacted": false,
+    "sha256": "e447dd3b1fe86b9d6f2f4788356810db4dc3225cf5c8d10ee01149d5d24cb74d"
+  },
+  {
+    "status": "captured",
+    "file": "wiki/images/screenshots/enchanter-result.png",
+    "captured_at": "2026-12-28T22:08:36.792321+01:00",
+    "source_url": "http://127.0.0.1:31088/game",
+    "viewport": {
+      "width": 1540,
+      "height": 980
+    },
+    "device_scale_factor": 1,
+    "full_page": false,
+    "tool": "Playwright / Chromium Page.captureScreenshot",
+    "caption": "The same sword holds both an essence and a gem after two confirmed actions.",
+    "redacted": false,
+    "sha256": "912303b41c4613562abc52de246fbd41b0e60cc5bf9b90c944c8a652c1f6c755"
+  },
+  {
+    "status": "captured",
+    "file": "wiki/images/screenshots/enchanter-pf2e.png",
+    "captured_at": "2026-12-28T22:14:33.204672+01:00",
+    "source_url": "http://127.0.0.1:31088/game",
+    "viewport": {
+      "width": 1540,
+      "height": 980
+    },
+    "device_scale_factor": 1,
+    "full_page": false,
+    "tool": "Playwright / Chromium Page.captureScreenshot",
+    "caption": "The player inspects a property rune and can open the Runesmith tools for Mira.",
+    "redacted": false,
+    "sha256": "36352c5b59c8926784830d62f81932a4c8ee79e2c69fb588dee9e4fcf334b9d2"
+  }
+]

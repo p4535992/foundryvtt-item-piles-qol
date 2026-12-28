@@ -26,7 +26,7 @@ export function resolve(doc, followVault = true) {
     if (!data?.enabled || serviceFamily(data.type) !== "banker") return;
   }
   const family = serviceFamily(data.type);
-  if (!families.includes(family) || (family === "workbench" && data.type !== "workbench-qol")) return;
+  if (!families.includes(family) || ["workbench", "enchanter"].includes(data.type)) return;
   return { actor, family, type: data.type, uuid: identity(actor), data };
 }
 export function merchantPolicy(target) {

@@ -1,6 +1,6 @@
 # Item Piles QoL
 
-Item Piles QoL adds optional tools for trading, loot, banking, auctions and crafting to Haxxer’s [Item Piles](https://github.com/fantasycalendar/FoundryVTT-ItemPiles) on **Foundry VTT 14**. The interface is available in English and Italian.
+Item Piles QoL adds optional tools for trading, loot, banking, auctions, crafting and equipment upgrades to Haxxer’s [Item Piles](https://github.com/fantasycalendar/FoundryVTT-ItemPiles) on **Foundry VTT 14**. The interface is available in English and Italian.
 
 ## Set up
 
@@ -10,17 +10,18 @@ Item Piles QoL adds optional tools for trading, loot, banking, auctions and craf
 
 ## Features
 
-| Feature                                                       | Game master                                      | Player                                                      | Modules integrated                                                                                             |
-| ------------------------------------------------------------- | ------------------------------------------------ | ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| **Transfers**<br>Move gear, trade and visit services.         | [Set trade controls](wiki/features/transfers.md) | [Move or give items](wiki/features/transfers-player.md)     | [Arms Reach](https://github.com/p4535992/foundryvtt-arms-reach)                                                |
-| **Scene Loot**<br>Collect piles and share loot.               | [Distribute loot](wiki/features/scene-loot.md)   | [Request a share](wiki/features/scene-loot-player.md)       | —                                                                                                              |
-| **Banker QoL**<br>Manage personal vaults.                     | [Set up a bank](wiki/features/bankers.md)        | [Open a vault](wiki/features/bankers-player.md)             | [Item Piles Bankers](wiki/features/bankers.md#6-switch-between-bankers-and-banker-qol) (optional)              |
-| **Auctioneer QoL**<br>Run auctions and collect winnings.      | [Set house rules](wiki/features/auctioneer.md)   | [List or bid](wiki/features/auctioneer-player.md)           | [Item Piles Auctioneer](wiki/features/auctioneer.md#3-switch-between-auctioneer-and-auctioneer-qol) (optional) |
-| **RollTable stock**<br>Stock shops, auctions and loot piles.  | [Prepare stock](wiki/features/pile-builder.md)   | [Find the items](wiki/features/pile-builder-player.md)      | [Better Roll Tables](https://github.com/p4535992/foundryvtt-better-rolltables)                                 |
-| **Merchant view**<br>Browse stock and adjust prices.          | [Set prices](wiki/features/merchant.md)          | [Buy an item](wiki/features/merchant-player.md)             | —                                                                                                              |
-| **Container view**<br>Control access and take partial stacks. | [Set the lock](wiki/features/container.md)       | [Take items](wiki/features/container-player.md)             | —                                                                                                              |
-| **Closing Time**<br>Schedule service hours and exceptions.    | [Set hours](wiki/features/closing-time.md)       | [Check opening times](wiki/features/closing-time-player.md) | Foundry or [one of 3 calendars](wiki/features/closing-time.md#calendar-modules-and-recovery)                   |
-| **Workbench QoL**<br>Browse recipes and craft at a forge.     | [Set up a forge](wiki/features/workbench.md)     | [Craft an item](wiki/features/workbench-player.md)          | [7 crafting modules](wiki/features/workbench.md#what-players-can-use), usable together                         |
+| Feature                                                       | Game master                                       | Player                                                      | Modules integrated                                                                                             |
+| ------------------------------------------------------------- | ------------------------------------------------- | ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| **Transfers**<br>Move gear, trade and visit services.         | [Set trade controls](wiki/features/transfers.md)  | [Move or give items](wiki/features/transfers-player.md)     | [Arms Reach](https://github.com/p4535992/foundryvtt-arms-reach)                                                |
+| **Scene Loot**<br>Collect piles and share loot.               | [Distribute loot](wiki/features/scene-loot.md)    | [Request a share](wiki/features/scene-loot-player.md)       | —                                                                                                              |
+| **Banker QoL**<br>Manage personal vaults.                     | [Set up a bank](wiki/features/bankers.md)         | [Open a vault](wiki/features/bankers-player.md)             | [Item Piles Bankers](wiki/features/bankers.md#6-switch-between-bankers-and-banker-qol) (optional)              |
+| **Auctioneer QoL**<br>Run auctions and collect winnings.      | [Set house rules](wiki/features/auctioneer.md)    | [List or bid](wiki/features/auctioneer-player.md)           | [Item Piles Auctioneer](wiki/features/auctioneer.md#3-switch-between-auctioneer-and-auctioneer-qol) (optional) |
+| **RollTable stock**<br>Stock shops, auctions and loot piles.  | [Prepare stock](wiki/features/pile-builder.md)    | [Find the items](wiki/features/pile-builder-player.md)      | [Better Roll Tables](https://github.com/p4535992/foundryvtt-better-rolltables)                                 |
+| **Merchant view**<br>Browse stock and adjust prices.          | [Set prices](wiki/features/merchant.md)           | [Buy an item](wiki/features/merchant-player.md)             | —                                                                                                              |
+| **Container view**<br>Control access and take partial stacks. | [Set the lock](wiki/features/container.md)        | [Take items](wiki/features/container-player.md)             | —                                                                                                              |
+| **Closing Time**<br>Schedule service hours and exceptions.    | [Set hours](wiki/features/closing-time.md)        | [Check opening times](wiki/features/closing-time-player.md) | Foundry or [one of 3 calendars](wiki/features/closing-time.md#calendar-modules-and-recovery)                   |
+| **Workbench QoL**<br>Browse recipes and craft at a forge.     | [Set up a forge](wiki/features/workbench.md)      | [Craft an item](wiki/features/workbench-player.md)          | [7 crafting modules](wiki/features/workbench.md#what-players-can-use), usable together                         |
+| **Enchanter QoL**<br>Enhance existing equipment.              | [Set up an enchanter](wiki/features/enchanter.md) | [Enhance an item](wiki/features/enchanter-player.md)        | [Sockets, essences, levels and runes](wiki/features/enchanter.md#module-support), depending on the system      |
 
 > [!IMPORTANT]
 > **Check these versions before updating a world.**
@@ -28,10 +29,12 @@ Item Piles QoL adds optional tools for trading, loot, banking, auctions and craf
 > **[Closing Time](wiki/features/closing-time-integrations.md#provider-and-service-results)** requires an exact version for external calendars. Choose **Simple Calendar Reborn 2.6.1**, **Calendaria 1.4.14** (requires 3DS:ATLAS, tested at **1.8.0**) or **Simple Timekeeping & Calendar 3.1.0**. Foundry’s built-in calendar works without an extra module.
 >
 > **[Workbench QoL](wiki/features/workbench-screenshots.md#original-module-windows-rolls-and-chat)** was tested with **Fabricate 1.14.6**, **Beaver’s Crafting 5.6.0**, **Mastercrafted 7.0.5**, **Crafting Core DnD 5e 0.7.3** and **Crafting Table 5e 1.13.3**. Other versions may work. **Crafting System** and **Morelord Craftworks** provide shortcuts only and have no verified build yet.
+>
+> **[Enchanter QoL](wiki/features/enchanter.md#module-support)** uses **Beaver’s Imbued Gear 1.6.1** with **Looting 2.4.0** and **Crafting 5.6.0**, **SC – Simple Sockets 2.0.29** and **GM Tools 1.4.0** on D&D 5e. The PF2e integrations target **N PF2e Rune Display 1.0.0** and **Runesmith Assistant 1.5.4**. See the guide for the limits of **Upgradable Item Slots** and **SC – Ascendant Items**.
 
 ## How QoL works with Item Piles
 
-QoL checks access and calls the Item Piles API to move items and update balances. A calendar supplies dates and events. Each crafting module handles its own recipes, checks and results.
+QoL checks access and calls the Item Piles API to move items and update balances. A calendar supplies dates and events. Crafting and enhancement modules handle their own rules, checks and results.
 
 ```text
           Players and GMs
@@ -51,6 +54,10 @@ QoL checks access and calls the Item Piles API to move items and update balances
 |                                  |      +--------------------------------+
 | Workbench QoL                    | <--> | External crafting modules      |
 | Recipes and crafting             |      | Several modules per station    |
+|                                  |      +--------------------------------+
+|                                  |      +--------------------------------+
+| Enchanter QoL                    | <--> | External enhancement modules   |
+| Owned equipment                  |      | Sockets, runes and levels      |
 |                                  |      +--------------------------------+
 +----------------------------------+
        | API        ^ Hooks

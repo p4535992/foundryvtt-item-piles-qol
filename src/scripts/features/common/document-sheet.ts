@@ -1,8 +1,6 @@
-import type { WorkbenchContext } from "./types.ts";
-
 /** System sheets can still supply an ApplicationV1 with a jQuery root. */
-export async function renderSheet(actor: Actor) {
-  const sheet: Actor["sheet"] | foundry.applications.api.ApplicationV2 = actor.sheet;
+export async function renderSheet(document: Actor | Item) {
+  const sheet: Actor["sheet"] | Item["sheet"] | foundry.applications.api.ApplicationV2 = document.sheet;
   if (!sheet) return;
   if (sheet instanceof foundry.applications.api.ApplicationV2) {
     await sheet.render({ force: true });
@@ -13,7 +11,7 @@ export async function renderSheet(actor: Actor) {
 }
 
 /** Sheet extensions may insert a tab asynchronously after the Foundry render completes. */
-export async function sheetControl(context: WorkbenchContext, selector: string) {
+export async function sheetControl(context: { actor: Actor; valid(): boolean }, selector: string) {
   const root = await renderSheet(context.actor);
   if (!root?.querySelector || !context.valid()) return;
   const find = () => root.querySelector<HTMLElement>(selector);

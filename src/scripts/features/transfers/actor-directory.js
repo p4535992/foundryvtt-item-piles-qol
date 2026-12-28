@@ -14,6 +14,7 @@ const icons = new Map([
   ["banker", "fa-building-columns"],
   ["auctioneer", "fa-gavel"],
   ["workbench", "fa-hammer"],
+  ["enchanter", "fa-wand-magic-sparkles"],
 ]);
 
 /** Keep the native conditions and player chooser. Foundry caches the options, so test the preference at menu open. */

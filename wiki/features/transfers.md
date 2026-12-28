@@ -46,15 +46,16 @@ Foundry shows the icon automatically beside each Item Piles actor’s name in th
 
 Each row starts with **scene tokens** (light blue) and **all scenes** (amber). Banks and auction houses have two additional samples for their QoL types, **scene tokens** (violet) and **all scenes** (green).
 
-| Category                  | Sidebar icon                                                | Font Awesome          | Trade panel         |
-| ------------------------- | ----------------------------------------------------------- | --------------------- | ------------------- |
-| Merchant                  | ![Storefront in two colors](../images/icons/merchant.webp)  | `fa-store`            | Merchants           |
-| Banker                    | ![Bank columns in four colors](../images/icons/banker.webp) | `fa-building-columns` | Banks               |
-| Auctioneer                | ![Gavel in four colors](../images/icons/auctioneer.webp)    | `fa-gavel`            | Auction houses      |
-| [Workbench](workbench.md) | Hammer in violet or green                                   | `fa-hammer`           | Workbenches         |
-| Pile                      | ![Coins in two colors](../images/icons/pile.webp)           | `fa-coins`            | Loot and containers |
-| Container                 | ![Box in two colors](../images/icons/container.webp)        | `fa-box`              | Loot and containers |
-| Vault                     | ![Safe in two colors](../images/icons/vault.webp)           | `fa-vault`            | Vaults              |
+| Category                  | Sidebar icon                                                | Font Awesome             | Trade panel         |
+| ------------------------- | ----------------------------------------------------------- | ------------------------ | ------------------- |
+| Merchant                  | ![Storefront in two colors](../images/icons/merchant.webp)  | `fa-store`               | Merchants           |
+| Banker                    | ![Bank columns in four colors](../images/icons/banker.webp) | `fa-building-columns`    | Banks               |
+| Auctioneer                | ![Gavel in four colors](../images/icons/auctioneer.webp)    | `fa-gavel`               | Auction houses      |
+| [Workbench](workbench.md) | Hammer in violet or green                                   | `fa-hammer`              | Workbenches         |
+| [Enchanter](enchanter.md) | Magic wand in violet or green                               | `fa-wand-magic-sparkles` | Enchanters          |
+| Pile                      | ![Coins in two colors](../images/icons/pile.webp)           | `fa-coins`               | Loot and containers |
+| Container                 | ![Box in two colors](../images/icons/container.webp)        | `fa-box`                 | Loot and containers |
+| Vault                     | ![Safe in two colors](../images/icons/vault.webp)           | `fa-vault`               | Vaults              |
 
 | Variant  | Available through scene tokens | Available on all scenes |
 | -------- | ------------------------------ | ----------------------- |
@@ -67,9 +68,9 @@ Banks and auction houses take their color from the registered type. Merchants, c
 
 ### 7. Make a service available from any scene
 
-Right-click a world merchant, banker, auction house, workbench, pile, container or vault and choose **Item Piles QoL: Make available on all scenes**. The trade directory lists the world actor once with **All scenes**. Choose **Item Piles QoL: Limit to scene tokens** to require a scene token again. A published container keeps its lock and a vault keeps its Item Piles access rules.
+Right-click a world merchant, banker, auction house, workbench, enchanter, pile, container or vault and choose **Item Piles QoL: Make available on all scenes**. The trade directory lists the world actor once with **All scenes**. Choose **Item Piles QoL: Limit to scene tokens** to require a scene token again. A published container keeps its lock and a vault keeps its Item Piles access rules.
 
-In **Request Trade QoL**, both variants appear in the same panel. Piles and containers share **Loot and containers**. Merchants, banks, auction houses, workbenches and vaults each have their own panel.
+In **Request Trade QoL**, both variants appear in the same panel. Piles and containers share **Loot and containers**. Merchants, banks, auction houses, workbenches, enchanters and vaults each have their own panel.
 
 ![The GM’s Actors sidebar shows pile types and availability beside their names, with the QoL menu open on Harbor Forge.](../images/screenshots/transfers-gm-global.png)
 

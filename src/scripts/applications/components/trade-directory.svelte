@@ -97,6 +97,7 @@
         Banks: "OpenBank",
         Auctions: "OpenAuction",
         Workbenches: "OpenWorkbench",
+        Enchanters: "OpenEnchanter",
         Loot: "OpenInventory",
         Vaults: "OpenVault",
     };

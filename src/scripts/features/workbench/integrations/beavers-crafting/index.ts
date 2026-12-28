@@ -1,7 +1,7 @@
 import type { CraftingDefinition, Recipe } from "../types.ts";
 import type { CraftOutcome } from "../../outcomes.ts";
 import { hiddenPileItem } from "../../../common/documents.js";
-import { sheetControl } from "../sheet.ts";
+import { sheetControl } from "../../../common/document-sheet.ts";
 import { withInventory } from "../inventory.ts";
 
 type Action = { recipeUuid: string; name: string; img?: string; atOnce: boolean; ready: boolean };

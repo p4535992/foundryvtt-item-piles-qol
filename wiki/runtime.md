@@ -245,6 +245,12 @@ Use a licensed Foundry installation and a disposable world. Record the exact Fou
 
 Controlled Node tests do not establish real Foundry socket delivery, caller context, rendering, browser timeouts, multiplayer behavior, or runtime alias compatibility. Complete those checks on the installed package.
 
+## Enchanter pile type
+
+`features/enchanter` registers `enchanter-qol` independently of Workbench. Both features use the same station access checks, document sheet helper, confirmation dialog builder and name search. The GM stores the optional note in the Item Piles configuration and the selected module IDs under `flags.item-piles-qol.enchanterProviders`. An absent list enables every compatible module, while an empty list disables all of them.
+
+Each adapter in `integrations/<module-id>` supplies the [provider contract](../src/scripts/features/enchanter/integrations/types.ts). Providers use installed manifests for system and dependency checks. Item inspection returns display data and possible actions. Direct actions re-read the item, available actions, material UUID, quantities, ownership and station access before and after confirmation. A per-client guard prevents concurrent requests for the same actor. The provider owns effects, checks and consumption. Native windows keep their own permissions and target selection. See the [integration matrix](features/enchanter.md#module-support).
+
 ## Workbench pile type
 
 `features/workbench` handles `workbench-qol` through the Item Piles pre-render hook. A Svelte 5 window keeps the station, visitor and local token separate. It rechecks access and the selected module before dispatch and reads recipes again before acting on a selection. The window combines independent recipe lists and keys each row by module and native recipe ID. A failed or delayed list leaves other providers available. The display model lives only in the open window. The GM saves `workbenchProviders`, `workbenchDeposits` and `workbenchWithdrawals` under `flags.item-piles-qol`. Item Piles stores the optional `workbenchNote` in its own pile configuration.

@@ -50,7 +50,16 @@ test("N01 N05 CT10 native guard for all services, published, token, retained cli
   assert.equal(controller.current.id, "foundry-native");
   for (const h of [9, 18, 8, 14]) {
     go(0, h);
-    for (const doc of [merchant, box, bank, house, actor("banker"), actor("auctioneer"), actor("workbench-qol")]) {
+    for (const doc of [
+      merchant,
+      box,
+      bank,
+      house,
+      actor("banker"),
+      actor("auctioneer"),
+      actor("workbench-qol"),
+      actor("enchanter-qol"),
+    ]) {
       for (const u of [user, player])
         assert.equal(decisionFor(doc, "visit", u).status, h >= 9 && h < 18 ? "open" : "closed");
       game.user = player;
