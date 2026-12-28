@@ -1,4 +1,5 @@
 import type { ModuleRequirement, ModuleCheck } from "../../common/module-requirement.ts";
+import type { CraftOutcome, CraftResponse } from "../outcomes.ts";
 
 export type WorkbenchContext = {
   actor: Actor;
@@ -32,16 +33,29 @@ export type CraftPreview = {
   duration?: string;
   tools?: CraftPart[];
   ingredients?: CraftPart[];
+  currencies?: { label: string; affordable?: boolean; unavailable?: boolean }[];
   check?: string;
   dc?: number;
   checks?: { name: string; dc?: number; alternative?: boolean }[];
   inProgress?: boolean;
+  /** Identity of the existing native job and its reviewed step. */
+  continuation?: { id: string; step: number };
   maxCrafts?: number;
   session?: { hours: number; progress: string };
   hint?: string;
   blocked?: boolean;
   /** Called on a fresh projection after an explicit confirmation. */
-  start?(): Promise<"success" | "failure" | "started" | "cancelled" | undefined>;
+  start?(): Promise<CraftResponse>;
+};
+/** One native experimentation system. Some providers only expose their own window. */
+export type Experiment = {
+  id: string;
+  name: string;
+  components?: { id: string; name: string; img?: string; held: number }[];
+  /** Launch this provider's own experimentation window for the selected character. */
+  open(): unknown;
+  /** Submit the reviewed mixture once, repeating each component ID for each selected unit. */
+  mix?(components: string[]): Promise<CraftOutcome>;
 };
 export type Recipe = {
   id: string;
@@ -71,7 +85,13 @@ export type CraftingClient = {
   /** Recheck a non-inventory recipe against the visiting user's native permissions. */
   canLink?(user: User, recipeId: string): boolean;
   /** A direct action requires a separate player confirmation. */
-  craft?(context: WorkbenchContext, recipeId: string): unknown;
+  craft?(
+    context: WorkbenchContext,
+    recipeId: string,
+    continuation?: CraftPreview["continuation"],
+  ): Promise<CraftResponse | false>;
+  /** Player-visible systems only. Visiting must never submit a combination. */
+  experiments?(context: WorkbenchContext): Experiment[];
 };
 /** Features the adapter can offer for eligible recipes. The live recipe decides each action. */
 export type CraftCapability =
@@ -83,6 +103,11 @@ export type CraftCapability =
   | "checks"
   | "batch"
   | "sessions"
+  | "outcomes"
+  | "experimentation"
+  | "recipeDiscovery"
+  | "checkResults"
+  | "consumptionReport"
   | "external";
 export type CraftingDefinition = {
   id: string;

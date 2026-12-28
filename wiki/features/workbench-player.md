@@ -11,11 +11,29 @@ The GM can choose the original workflow for the world. In that mode **Craft** go
 
 **Craftable** means the module reports that you can start. **Check requirements** means it needs more information. A missing material or tool takes priority over that reminder. **In progress** appears when the module reports work already underway. For **Requires module** or books marked **Browse in module**, use the button next to the book’s title. Use **Refresh** after your recipes or supplies change.
 
+For simple Fabricate recipes, [**Currency cost**](workbench-screenshots.md#currency-costs-in-fabricate) shows the price and whether you can pay. **Insufficient funds** blocks confirmation. If you see **Currency unavailable**, ask the GM to check the currency setup. Fabricate handles payment. Coins never enter a material withdrawal.
+
+## Read the outcome
+
+After **Confirm craft**, check the [outcome panel](workbench-screenshots.md#crafting-outcomes). It can show checks, the margin above or below the target, items consumed and items produced. One missed check can still leave a craft in progress. The **Result** panel always describes the recipe. Check the outcome to see what happened on this attempt.
+
+**Continue crafting** advances a single existing Beaver’s Crafting job. For multiple jobs using the same recipe, use **Open in Beaver’s Crafting** to choose one. **Try again** starts a fresh attempt and can spend materials again. If the result is unclear or awaiting a GM, check chat and the original module first.
+
+## Experiment with materials
+
+When enabled, choose **Experiment** above **Recipe books**. If several systems are available, choose one from the menu. Switching systems clears your mixture.
+
+1. In [Fabricate Alchemy](workbench-screenshots.md#experiments), search your character’s materials. Click a component or drag it to the mixture. Use **+** and **−** to adjust the amount. The left column shows what remains available.
+2. Choose **Experiment** to review your selection. **Cancel** returns to editing. **Confirm experiment** submits it. A combination that matches no recipe can still use up ingredients.
+3. Check the outcome. A newly revealed recipe may appear here. **Open in Fabricate** opens Alchemy for this character. Prepare the mixture again if you switch to the module before confirming.
+
+For Mastercrafted, choose **Open in Mastercrafted** to select ingredients in the Cauldron. In the original workflow all experiments use the module’s own controls.
+
 ## Preview an item
 
 Select the icon of a material, tool or result to open a [read-only preview](workbench-screenshots.md#preview-an-item). You can inspect a result before you own it. Press **Esc**, click outside the panel or use its close button to return to the recipe. Opening a preview never spends materials or starts a craft.
 
-The panel shows the name, icon and any public description the forge can read. If the source is private, missing or ambiguous, the description can be unavailable. When a recipe and its only result share a name, look for it in **Result**. The top bar keeps distinct recipe names and book details.
+The panel shows the name, icon and any public description the forge can read. For identified items it also shows type, rarity, weight and value when available. If the source is private, missing or ambiguous, the description can be unavailable. When a recipe and its only result share a name, look for it in **Result**. The top bar keeps distinct recipe names and book details.
 
 ## Find materials
 
@@ -23,10 +41,12 @@ The materials list reserves three rows. Scroll inside the list for longer recipe
 
 The first tab shows your character. Other tabs show accessible Item Piles vaults that contain matching materials. Each bank tab includes the bank and vault names. With several vaults, use the arrow menu to jump to one. The search and **Missing** filter follow you between tabs.
 
-Each tab compares that location alone with the recipe requirement. If your GM has enabled remote withdrawals and is online, you can [collect missing materials from the shared sheet](workbench-screenshots.md#withdraw-missing-materials).
+Each tab compares that location alone with the recipe requirement. The symbols next to vault names account for what you already carry. A check mark means that vault can cover all missing fixed materials for one craft. A half circle means it covers some. Tools, alternative ingredients and currency do not count toward the symbols.
 
-1. Select a vault and choose **Withdraw missing materials**. The proposal covers one craft and accounts for what you carry. It can cover part of the shortage.
-2. Check the source, character and quantities. Items match by name. **Still needed** lists fixed amounts that the vault cannot supply. Choose **Confirm withdrawal** or **Cancel**.
+If your GM has enabled remote withdrawals and is online, you can [collect missing materials from the shared sheet](workbench-screenshots.md#withdraw-missing-materials).
+
+1. Select a vault. The button counts individual units for one craft, including materials hidden by your search. For example, **Withdraw 2 items** can mean two silver ingots.
+2. Check the source, character and quantities. The forge uses the recipe’s item references and skips ambiguous name matches. **Still needed** lists fixed amounts that the vault cannot supply. Choose **Confirm withdrawal** or **Cancel**.
 3. Check your inventory. Choose another tab if you need more, then use **Confirm craft** when ready. Withdrawing leaves the recipe untouched. The crafting module checks whether the items qualify.
 
 Collect tools, alternative ingredients and items in containers manually. If the stock or access changes, review the proposal again. If a transfer is uncertain, check both inventories before trying again.

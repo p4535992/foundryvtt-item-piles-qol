@@ -1,13 +1,18 @@
 <script lang="ts">
     import { onMount } from "svelte";
+    import Outcome from "./craft-outcome.svelte";
+    import type { CraftOutcome } from "../outcomes.ts";
     import { logger } from "../../../logger.ts";
     import { key, label } from "../settings.ts";
     import { materialGroups, review } from "../catalog.ts";
+    import { materialKey } from "../integrations/inventory.ts";
     import type { CraftPart, CraftPreview } from "../integrations/types.ts";
     import type { CraftAction, Entry, StorageLookup, WorkbenchView } from "./types.ts";
 
     let {
         entry,
+        outcome,
+        dismiss,
         busy,
         storage,
         describe,
@@ -21,6 +26,8 @@
         act,
     }: {
         entry: Entry;
+        outcome?: CraftOutcome;
+        dismiss(): void;
         busy: boolean;
         storage: StorageLookup;
         describe: WorkbenchView["describe"];
@@ -56,26 +63,29 @@
     const showRecipe = $derived(
         outputs.length !== 1 || entry.name.trim().toLocaleLowerCase() !== outputs[0].name.trim().toLocaleLowerCase(),
     );
-    const stock = $derived(storage(materials));
+    const stock = $derived(preview.inProgress ? undefined : storage(materials));
     const selected = $derived(stock?.find((v) => v.id === materialSource));
-    const tabs = $derived([{ id: "", name: character }, ...(stock ?? [])]);
+    const tabs = $derived([{ id: "", name: character, coverage: undefined }, ...(stock ?? [])]);
+    function tabLabel(tab: (typeof tabs)[number]) {
+        return tab.coverage ? tab.name + " · " + label("coverage." + tab.coverage) : tab.name;
+    }
     const uid = $props.id();
     const panelId = uid + "-preview";
     let popup: HTMLElement;
     let panel = $state.raw<{
         part: CraftPart;
         icon: string;
-        text: Promise<string | undefined>;
+        details: ReturnType<WorkbenchView["describe"]>;
         x: number;
         y: number;
     }>();
     function inspect(part: CraftPart, icon: string) {
         const bounds = backButton.closest(".craft-sheet")!.getBoundingClientRect();
-        const text = describe(part).catch((error) => {
+        const details = describe(part).catch((error) => {
             logger.debug("Reading item preview", error);
             return undefined;
         });
-        panel = { part, icon, text, x: bounds.left + bounds.width / 2, y: bounds.top + bounds.height / 2 };
+        panel = { part, icon, details, x: bounds.left + bounds.width / 2, y: bounds.top + bounds.height / 2 };
     }
     // Foundry also binds Escape to close open applications. Dismiss this preview first.
     $effect(() => {
@@ -127,7 +137,7 @@
     const display = $derived(
         selected
             ? listed.flatMap((p) => {
-                  const count = selected?.counts.get(p.name);
+                  const count = p.itemUuid !== false && selected?.counts.get(materialKey(p));
                   return count && p.available != null && p.quantity != null
                       ? [{ ...p, available: count, alternative: false }]
                       : [];
@@ -236,11 +246,22 @@
                                     aria-selected={active}
                                     aria-controls={uid + "-stock"}
                                     tabindex={active ? 0 : -1}
-                                    title={tab.name}
+                                    title={tabLabel(tab)}
+                                    aria-label={tabLabel(tab)}
                                     onclick={() => pick(index)}
                                     onkeydown={(e) => navigate(e, index)}
                                 >
-                                    <i class={"fa-solid " + (tab.id ? "fa-vault" : "fa-user")}></i>
+                                    {#if tab.coverage}
+                                        <i
+                                            aria-hidden="true"
+                                            data-coverage={tab.coverage}
+                                            class={"fa-solid " +
+                                                (tab.coverage === "full" ? "fa-circle-check" : "fa-circle-half-stroke")}
+                                        ></i>
+                                    {:else}
+                                        <i aria-hidden="true" class={"fa-solid " + (tab.id ? "fa-vault" : "fa-user")}
+                                        ></i>
+                                    {/if}
                                     <span>{tab.name}</span>
                                 </button>
                             {/each}
@@ -254,7 +275,7 @@
                                     onchange={(e) => pick(e.currentTarget.selectedIndex)}
                                 >
                                     {#each tabs as tab (tab.id)}
-                                        <option value={tab.id}>{tab.name}</option>
+                                        <option value={tab.id}>{tabLabel(tab)}</option>
                                     {/each}
                                 </select>
                             </label>
@@ -321,9 +342,29 @@
                 </div>
             </div>
         </div>
+        {#if preview.currencies?.length}
+            <section class="costs">
+                <h4><i class="fa-solid fa-coins"></i>{label("currencyCost")}</h4>
+                {#each preview.currencies as cost (cost)}
+                    <div class="fee">
+                        <strong>{cost.label}</strong>
+                        {#if cost.unavailable}
+                            <span class="unpaid"
+                                ><i class="fa-solid fa-triangle-exclamation"></i> {label("currencyUnavailable")}</span
+                            >
+                        {:else if cost.affordable != null}
+                            <span class:unpaid={!cost.affordable}>
+                                <i class={"fa-solid " + (cost.affordable ? "fa-check" : "fa-triangle-exclamation")}></i>
+                                {label(cost.affordable ? "affordable" : "state.funds")}
+                            </span>
+                        {/if}
+                    </div>
+                {/each}
+            </section>
+        {/if}
         {#if selected}<p class="storage-hint">
                 <i class="fa-solid fa-circle-info"></i>
-                {label(!withdrawals ? "storageManual" : selected.canWithdraw ? "storageHint" : "withdrawNone")}
+                {label(!withdrawals ? "storageManual" : selected.amount ? "storageHint" : "withdrawNone")}
             </p>{/if}
         {#each entry.items ?? [] as copy (copy.uuid)}
             {#if copy.book}
@@ -339,8 +380,10 @@
                 </p>
             {/if}
         {/each}
-        {#if entry.costsOnFailure}<p class="warning">{label("failureCosts")}</p>{/if}
-        {#if loading}
+        {#if entry.costsOnFailure && !outcome}<p class="warning">{label("failureCosts")}</p>{/if}
+        {#if outcome}
+            <Outcome {outcome} {dismiss} />
+        {:else if loading}
             <p role="status">{label("loading")}</p>
         {:else if preview.inProgress && preview.blocked}
             <p class="hint" role="status">{label("inProgress")}</p>
@@ -383,10 +426,22 @@
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
-            <p aria-live="polite">
-                {#await panel.text}<i class="fa-solid fa-spinner fa-spin"></i>
-                {:then text}{text || label("noDescription")}{/await}
-            </p>
+            <div aria-live="polite">
+                {#await panel.details}<i class="fa-solid fa-spinner fa-spin"></i>
+                {:then info}
+                    {#if info?.fields}
+                        <dl>
+                            {#each Object.entries(info.fields) as [field, value] (field)}
+                                {#if value}<div>
+                                        <dt>{label("itemField." + field)}</dt>
+                                        <dd>{value}</dd>
+                                    </div>{/if}
+                            {/each}
+                        </dl>
+                    {/if}
+                    <p>{info?.description || label("noDescription")}</p>
+                {/await}
+            </div>
         {/if}
     </aside>
     <div class="actions">
@@ -394,10 +449,14 @@
             <button
                 type="button"
                 class="withdraw"
-                disabled={busy || loading || !selected.canWithdraw}
+                disabled={busy || loading || !selected.amount}
                 onclick={() => act("withdraw", review(entry, preview), selected?.id)}
             >
-                <i class="fa-solid fa-box-open"></i>{label("withdraw")}
+                <i class="fa-solid fa-box-open"></i>{selected.amount
+                    ? game.i18n.format(key(selected.amount === 1 ? "withdrawOne" : "withdrawMany"), {
+                          count: String(selected.amount),
+                      })
+                    : label("withdraw")}
             </button>
         {/if}
         <button type="button" class="native" disabled={busy} onclick={() => act("open")}>
@@ -410,7 +469,9 @@
             disabled={busy || loading || !direct || preview.blocked}
             onclick={() => act("confirm", review(entry, preview))}
         >
-            <i class="fa-solid fa-hammer"></i>{label("confirm")}
+            <i class="fa-solid fa-hammer"></i>{label(
+                preview.continuation ? "continue" : outcome?.status === "failure" ? "retry" : "confirm",
+            )}
         </button>
     </div>
 </section>
@@ -473,6 +534,7 @@
         place-self: center;
         opacity: 0.65;
     }
+    .costs,
     .exchange section,
     .indicators {
         border: 1px solid var(--color-border-light-2);
@@ -568,6 +630,39 @@
     .item-info p {
         white-space: pre-line;
         line-height: 1.45;
+    }
+    .item-info dl {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        margin: 0.65rem 0 0;
+        padding: 0.55rem 0;
+        gap: 0.5rem 1rem;
+        border-block: 1px solid var(--color-border-light-2);
+    }
+    .item-info dl:empty {
+        display: none;
+    }
+    .item-info dt {
+        font-size: 0.82rem;
+        opacity: 0.8;
+    }
+    .item-info dd {
+        margin: 0;
+        font-weight: bold;
+    }
+    .fee {
+        display: flex;
+        padding: 0.5rem 0.65rem;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+        justify-content: space-between;
+    }
+    [data-coverage="full"] {
+        color: var(--color-level-success);
+    }
+    [data-coverage="partial"],
+    .unpaid {
+        color: var(--color-warm-1);
     }
     .quantity {
         white-space: nowrap;

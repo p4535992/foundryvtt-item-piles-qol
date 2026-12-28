@@ -1,23 +1,25 @@
 import type { CraftingDefinition, Recipe } from "../types.ts";
+import type { CraftOutcome } from "../../outcomes.ts";
 import { hiddenPileItem } from "../../../common/documents.js";
 import { sheetControl } from "../sheet.ts";
-import { inventoryCount } from "../inventory.ts";
+import { withInventory } from "../inventory.ts";
 
 type Action = { recipeUuid: string; name: string; img?: string; atOnce: boolean; ready: boolean };
 type Slots = {
   options: { name: string; qty: number; img?: string; ref?: string; kind?: string; data?: { actor?: string } }[];
 }[];
-const parts = (slots?: Slots, actor?: Actor) =>
-  slots?.flatMap((slot) =>
+function parts(slots?: Slots, actor?: Actor) {
+  const rows = slots?.flatMap((slot) =>
     slot.options.map((o, index) => ({
       name: o.name,
       img: o.img,
-      itemUuid: o.kind && o.kind !== "item" ? (false as const) : o.ref,
+      itemUuid: o.kind === "item" && !o.data?.actor ? o.ref : (false as const),
       quantity: o.qty,
-      available: actor && o.kind === "item" && !o.data?.actor ? inventoryCount(actor, o.name) : undefined,
       alternative: index > 0,
     })),
   );
+  return actor && rows ? withInventory(actor, rows) : rows;
+}
 const describe = (slots?: Slots) =>
   slots?.map((slot) => slot.options.map((o) => o.qty + " × " + o.name).join(" / ")).join(", ");
 type Blueprint = {
@@ -30,11 +32,61 @@ type Blueprint = {
   checks?: { steps?: { options?: { type: string; data?: { skill?: string; dc?: number } }[] }[] };
   consumeOnFail?: boolean;
 };
+type Attempt = {
+  refused?: { reasons?: string[] };
+  notNow?: boolean;
+  crafting?: {
+    status: string;
+    recipeUuid?: string;
+    crafter?: string;
+    failure?: { reason: string };
+    checks?: { log?: CraftOutcome["checks"] };
+    ledger?: { actor: string; kind: string; name: string; qty: number; state: string; op: string }[];
+  };
+};
+function outcome(attempt: Attempt | undefined, actor: string): CraftOutcome {
+  const run = attempt?.crafting;
+  if (!run) return { status: attempt?.refused ? "refused" : "unknown" };
+  const items = (op: string) =>
+    run.ledger
+      ?.filter(
+        (line) =>
+          line.state === "done" &&
+          line.actor === actor &&
+          line.op === op &&
+          line.kind === "item" &&
+          line.name &&
+          line.qty > 0,
+      )
+      .map(({ name, qty }) => ({ name, quantity: qty }));
+  const report: CraftOutcome = {
+    status: "unknown",
+    checks: run.checks?.log?.map(({ success, fail, margin }) => ({ success, fail, margin })),
+    consumed: items("take"),
+    produced: items("give"),
+  };
+  if (run.status === "running") report.status = attempt?.notNow ? "check" : "started";
+  if (run.status === "succeeded") report.status = "success";
+  if (run.status === "failed" && run.failure?.reason === "check") report.status = "failure";
+  return report;
+}
 type Beaver = {
-  craft(actor: string, recipe: string, options?: { token: string }): Promise<unknown>;
+  craft(actor: string, recipe: string, options?: { token: string }): Promise<Attempt | undefined>;
+  craftingsOf?(actor: Actor): Record<string, NonNullable<Attempt["crafting"]>>;
+  rollCheck?(actor: string, id: string): Promise<Attempt>;
   recipeOf?(uuid: string): Promise<Blueprint>;
   tokenActions?(token: string, actor: string): Promise<Action[]>;
 };
+function running(api: Beaver, actor: Actor) {
+  const jobs = new Map<string, { id: string; step: number }[]>();
+  for (const [id, run] of Object.entries(api.craftingsOf?.(actor) ?? {})) {
+    if (run.status !== "running" || run.crafter !== actor.uuid || !run.recipeUuid) continue;
+    const active = jobs.get(run.recipeUuid) ?? [];
+    active.push({ id, step: run.checks?.log?.length ?? 0 });
+    jobs.set(run.recipeUuid, active);
+  }
+  return jobs;
+}
 const launch = ".beavers-crafting.actor-tab button.addCrafting";
 
 function skillName(skill: string) {
@@ -56,7 +108,7 @@ function sameRecipe(a: SourceItem, b: SourceItem) {
 const definition: CraftingDefinition = {
   id: "beavers-crafting",
   testedVersion: "5.6.0",
-  capabilities: ["catalog", "sheet", "confirm", "checks", "deposit"],
+  capabilities: ["catalog", "sheet", "confirm", "checks", "deposit", "outcomes", "checkResults", "consumptionReport"],
   name: "Beaver’s Crafting",
   icon: "fa-hammer",
   requires: [{ moduleId: "beavers-system-interface" }],
@@ -97,6 +149,7 @@ const definition: CraftingDefinition = {
           }
         }
         if (!api.recipeOf) return rows;
+        const jobs = running(api, actor);
         const shared: { item: SourceItem; index: number }[] = [];
         for (const owner of [station, actor]) {
           for (const item of owner.items) {
@@ -116,6 +169,8 @@ const definition: CraftingDefinition = {
             )
               continue;
             const personal = owner === actor;
+            const active = jobs.get(item.uuid);
+            const continuation = active?.length === 1 && api.rollCheck ? active[0] : undefined;
             const match =
               personal && shared.find((entry) => !rows[entry.index].personal && sameRecipe(entry.item, item));
             const row: Recipe = {
@@ -135,6 +190,10 @@ const definition: CraftingDefinition = {
               requires: describe(data.requires),
               costs: describe(data.costs),
               preview: () => ({
+                inProgress: !!active,
+                continuation,
+                blocked: !!active && !continuation,
+                hint: continuation ? "continueHint" : undefined,
                 tools: parts(data.requires, actor),
                 ingredients: parts(data.costs, actor),
                 result: parts(data.results),
@@ -157,11 +216,22 @@ const definition: CraftingDefinition = {
         }
         return rows;
       },
-      craft({ actor, token }, recipeId) {
+      async craft({ actor, token }, recipeId, continuation) {
         if (!actor.uuid) return false;
-        if (!recipeId.startsWith("token:")) return api.craft(actor.uuid, recipeId);
+        if (continuation) {
+          const active = running(api, actor).get(recipeId);
+          if (
+            !api.rollCheck ||
+            active?.length !== 1 ||
+            active[0].id !== continuation.id ||
+            active[0].step !== continuation.step
+          )
+            return false;
+          return outcome(await api.rollCheck(actor.uuid, continuation.id), actor.uuid);
+        }
+        if (!recipeId.startsWith("token:")) return outcome(await api.craft(actor.uuid, recipeId), actor.uuid);
         if (!token?.object) return false;
-        return api.craft(actor.uuid, recipeId.slice(6), { token: token.uuid });
+        return outcome(await api.craft(actor.uuid, recipeId.slice(6), { token: token.uuid }), actor.uuid);
       },
     };
   },

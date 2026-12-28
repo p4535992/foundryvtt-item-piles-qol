@@ -6,12 +6,17 @@
     import { describeRecipe, recipeStatuses, review } from "../catalog.ts";
     import Manage from "./manage.svelte";
     import CraftSheet from "./craft-sheet.svelte";
+    import ExperimentSheet from "./experiment-sheet.svelte";
+    import Outcome from "./craft-outcome.svelte";
+    import type { CraftOutcome } from "../outcomes.ts";
     import type { CraftAction, Deposit, Entry, Method, Row, WorkbenchView } from "./types.ts";
 
     const emptyFilters = () => ({ query: "", localOnly: false, status: "" });
     type Book = ReturnType<typeof emptyFilters> & { id: string; source: string };
     let { view }: { view: Readable<WorkbenchView> } = $props();
     let managing = $state(false);
+    let experimenting = $state(false);
+    let last = $state.raw<{ key: string; source: string; outcome: CraftOutcome }>();
     let layout = $state<HTMLElement>();
     let catalog = $state(emptyFilters());
     let book = $state<Book>();
@@ -94,6 +99,8 @@
 
     $effect.pre(() => {
         if (book && !active) book = undefined;
+        if (!$view.usable || !$view.experiments.length) experimenting = false;
+        if (last && (!$view.usable || last.source !== $view.source || managing || !$view.craftSheet)) last = undefined;
     });
 
     // Each adapter can finish or fail independently. Ignore replies from the previous visit.
@@ -137,6 +144,7 @@
     });
 
     async function backToList(entry: Entry) {
+        last = undefined;
         selection = undefined;
         await tick();
         const row = Array.from(layout?.querySelectorAll<HTMLElement>("article") ?? []).find(
@@ -146,12 +154,15 @@
     }
 
     function reset() {
+        experimenting = false;
+        last = undefined;
         selection = undefined;
         pending = undefined;
         book = undefined;
         catalog = emptyFilters();
     }
     async function browse(method?: Method) {
+        last = undefined;
         selection = undefined;
         const previous = active?.id;
         pending = undefined;
@@ -172,6 +183,7 @@
     ) {
         if (busy || !method.eligible || !$view.usable) return;
         if (!action && !deposit && entry && $view.craftSheet) {
+            last = undefined;
             materialQuery = "";
             missingOnly = false;
             materialSource = "";
@@ -191,6 +203,8 @@
             pending = undefined;
             if (entry && deposit) await $view.deposit(method.id, entry.id, deposit);
             else {
+                const source = $view.source;
+                if (action === "confirm" || action === "open") last = undefined;
                 const opened = await $view.perform(
                     method.id,
                     entry?.id,
@@ -200,6 +214,8 @@
                     vaultId,
                 );
                 if (action === "open" && opened === true) selection = undefined;
+                if (action === "confirm" && entry && opened && typeof opened === "object" && $view.source === source)
+                    last = { key: entry.key, source, outcome: opened };
                 if (action === "withdraw" && opened === true) materialSource = "";
             }
             await $view.refresh();
@@ -262,11 +278,17 @@
             <p class="message">{label("empty")}</p>
         {:else if !$view.usable}
             <p class="message">{label(source ? "unreachable" : "selectActor")}</p>
+        {:else if experimenting && $view.experiments.length}
+            {#key $view.source}
+                <ExperimentSheet model={$view} bind:busy back={() => (experimenting = false)} />
+            {/key}
         {:else if selected}
             {@const entry = selected}
             {#key entry}
                 <CraftSheet
                     {entry}
+                    outcome={last?.key === entry.key ? last.outcome : undefined}
+                    dismiss={() => (last = undefined)}
                     {busy}
                     storage={$view.storage}
                     describe={$view.describe}
@@ -284,6 +306,7 @@
         {:else if selection}
             <p class="message" role="status">{label("loading")}</p>
         {:else}
+            {#if last}<Outcome outcome={last.outcome} dismiss={() => (last = undefined)} />{/if}
             <div class="layout" class:reading={!!active} bind:this={layout}>
                 <section class="recipes" aria-label={active?.name ?? label("recipes")}>
                     {#if active}
@@ -380,6 +403,7 @@
                                                             craftable: "fa-check",
                                                             materials: "fa-boxes-stacked",
                                                             tools: "fa-screwdriver-wrench",
+                                                            funds: "fa-coins",
                                                             progress: "fa-clock",
                                                             blocked: "fa-ban",
                                                             module: "fa-arrow-up-right-from-square",
@@ -467,6 +491,23 @@
                 </section>
                 {#if !active}
                     <nav aria-label={label("books")}>
+                        {#if $view.experiments.length}
+                            <button
+                                type="button"
+                                class="book experiment"
+                                disabled={busy}
+                                onclick={() => {
+                                    pending = undefined;
+                                    last = undefined;
+                                    experimenting = true;
+                                }}
+                            >
+                                <i class="fa-solid fa-flask-vial"></i><span>{label("experiment")}</span>
+                                <span class="count">{$view.experiments.length}</span><i
+                                    class="fa-solid fa-chevron-right"
+                                ></i>
+                            </button>
+                        {/if}
                         <h3>{label("books")}</h3>
                         <div class="books">
                             {#each methods as method (method.id)}
@@ -640,6 +681,10 @@
     h3 {
         font-size: 1.1rem;
         margin: 0 0 0.65rem;
+    }
+    .book.experiment {
+        border-color: var(--color-warm-2);
+        margin-bottom: 0.9rem;
     }
     .book {
         display: grid;

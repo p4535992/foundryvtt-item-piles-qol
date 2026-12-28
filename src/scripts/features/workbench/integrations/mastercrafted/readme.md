@@ -4,11 +4,15 @@ Mastercrafted 7.0.5 requires Ripper System Abstraction. The [module manifest](ht
 
 List pages with at least Observer access on both documents. The workbench reads ingredient and product groups from the journal page. A side is shown only when every component on that side is explicitly visible. The first public product supplies the card image. Otherwise the book icon keeps a hidden product’s image private. Journal updates refresh the list.
 
-**Craft** shows the shared workbench layout. For ordinary ingredients it counts visible items with the same name on the selected character. Ripper System Abstraction supplies the ordered check labels and DCs. The recipe model supplies duration and maximum crafts.
+**Craft** shows the shared workbench layout. For ordinary ingredients it matches visible items on the selected character by UUID or recorded source, with an exact name fallback for unambiguous matches. Ripper System Abstraction supplies the ordered check labels and DCs. The recipe model supplies duration and maximum crafts.
 
 **Confirm craft** uses the recipe model returned by `RecipeBookApplication.prototype.toRecipe(page)`. It calls `craft` with the selected character as crafter and inventory, the sole ingredient selections and the product ID. Mastercrafted prompts for the batch, checks eligibility, rolls and applies the outcome. The adapter does not render a journal page or instantiate a book. The model methods were verified on 7.0.5 and are outside the documented macro API. If the methods are missing, components are hidden or a choice is ambiguous, use **Open in Mastercrafted**.
 
 **Open in Mastercrafted** rechecks the page UUID and opens [the native recipe manager](https://wiki.theripper93.com/premium/mastercrafted) with the selected actor and the recipe name as a search filter. The adapter selects the directory entry matching both book and page IDs when available. If the interface changes or the entry is missing, use the book name to identify the right match. The player confirms quantities and rolls in the native interface.
+
+On 7.0.5 the model call returns before the quantity prompt closes. For a shared-sheet attempt the adapter listens for `mastercraftedCrafted` on the same recipe instance and actor. The module has no dedicated failure hook. The adapter recognizes an explicit cancel action or a new localized failure notification during the matching confirmation dialog. Missing or ambiguous evidence leaves the result unconfirmed. Verify this behavior after module updates.
+
+With **Enable Cauldron** and the station’s experiment option active, **Open in Mastercrafted** launches `API.CauldronApp` for the character. The 7.0.5 API exposes the window but no separate mixture submission method. Selection, consumption and discovery stay in Mastercrafted.
 
 **Deposit** links a visible page to a station that accepts deposits. The active GM checks the caller’s access to the book and page. The forge stores only the module ID and page UUID. Linked pages appear under **At this station** for visitors with access. A GM can choose **Unlink**. Both operations preserve native permissions, recipe data and character inventory.
 

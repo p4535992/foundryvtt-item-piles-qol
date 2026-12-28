@@ -1,5 +1,6 @@
 import { logger } from "../../../../logger.ts";
-import { inventoryCount } from "../inventory.ts";
+import { withInventory } from "../inventory.ts";
+import { observeCraft } from "./outcome.ts";
 import type { CraftingDefinition, CraftPart, CraftPreview, Recipe } from "../types.ts";
 
 type Choice = { ingredients: Record<string, string>; productId: string };
@@ -73,14 +74,10 @@ function visibleParts(groups?: Group[], actor?: Actor): CraftPart[] | undefined 
         quantity: item.quantity,
         alternative: actor ? index > 0 : groupIndex > 0 && index === 0,
       };
-      // A name count describes this inventory only. Tag and resource matching belongs to Mastercrafted.
-      if (actor && !item.tags?.length && !item.resourcePath && !item.currency) {
-        row.available = inventoryCount(actor, item.name);
-      }
       rows.push(row);
     }
   }
-  return rows;
+  return actor ? withInventory(actor, rows) : rows;
 }
 
 function recipeChecks(values?: string[]) {
@@ -124,11 +121,7 @@ function preview(
     }
     if (recipe.craft && !view.blocked) {
       view.hint = "batchHint";
-      view.start = async () => {
-        // The module prompts for quantity, checks eligibility, rolls and applies the outcome.
-        await recipe.craft!(actor, actor, choice, false);
-        return undefined;
-      };
+      view.start = () => observeCraft(recipe, actor, () => recipe.craft!(actor, actor, choice, false));
     }
   } catch (error) {
     logger.debug("Reading Mastercrafted recipe", page.uuid, error);
@@ -166,7 +159,7 @@ function visiblePages(user: User = game.user, actor?: Actor, books?: RecipeBooks
 const definition: CraftingDefinition = {
   id: "mastercrafted",
   testedVersion: "7.0.5",
-  capabilities: ["catalog", "sheet", "confirm", "checks", "link", "batch"],
+  capabilities: ["catalog", "sheet", "confirm", "checks", "link", "batch", "outcomes", "experimentation"],
   name: "Mastercrafted",
   icon: "fa-book-open",
   requires: [{ moduleId: "ripper-system-abstraction" }],
@@ -182,13 +175,36 @@ const definition: CraftingDefinition = {
   shortcuts:
     '.directory-header button.mastercrafted-open-recipe-app, #context-menu .context-item:has(i.workbench-mastercrafted), .actor .window-header :is([data-action="mastercrafted"], a.mastercrafted, button.mastercrafted)',
   connect() {
-    const mod = game.modules.get(this.id) as { API?: { RecipeBookApplication?: RecipeBooks } } | undefined;
+    const mod = game.modules.get(this.id) as
+      | {
+          API?: {
+            RecipeBookApplication?: RecipeBooks;
+            CauldronApp?: new (actor: Actor) => { render(options: { force: true }): unknown };
+          };
+        }
+      | undefined;
     const books = mod?.API?.RecipeBookApplication;
     if (typeof books?.open !== "function") return;
+    const Cauldron = mod?.API?.CauldronApp;
+    const enabled =
+      typeof Cauldron === "function" &&
+      game.settings.settings?.has("mastercrafted.enableCauldron") &&
+      (game.settings.get("mastercrafted", "enableCauldron") as unknown) === true;
     return {
-      capabilities: this.capabilities.filter(
-        (key) => (key !== "confirm" && key !== "batch") || !!books.prototype?.toRecipe,
+      capabilities: this.capabilities.filter((key) =>
+        key === "experimentation"
+          ? !!enabled
+          : !["confirm", "batch", "outcomes"].includes(key) || !!books.prototype?.toRecipe,
       ),
+      experiments: enabled
+        ? ({ actor }) => [
+            {
+              id: "cauldron",
+              name: game.i18n.localize("mastercrafted.cauldronApp.title"),
+              open: () => new Cauldron(actor).render({ force: true }),
+            },
+          ]
+        : undefined,
       recipes: ({ actor }) => visiblePages(game.user, actor, books),
       canLink: (user, id) => visiblePages(user).some((page) => page.id === id),
       async open({ actor, valid }, recipeId, search) {

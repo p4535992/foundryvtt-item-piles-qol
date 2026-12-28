@@ -52,16 +52,46 @@ function publicText(html) {
   );
 }
 
-/** Resolve only the requested visible part and return plain text, never an editable item. */
-export async function itemDescription(part, actor) {
+function label(value) {
+  const text = typeof value === "string" ? value : value?.label;
+  if (typeof text !== "string" || !text.trim()) return;
+  return game.i18n.has?.(text) ? game.i18n.localize(text) : text;
+}
+
+function measured(field, unit) {
+  const value = field?.value ?? field;
+  if (!Number.isFinite(value)) return;
+  return [value.toLocaleString(game.i18n.lang), label(unit)].filter(Boolean).join(" ");
+}
+
+/** Project only public values. Do not send an editable document or any fields of an unidentified item to the UI. */
+export async function itemPreview(part, actor) {
   const uuid = part.itemUuid;
   if (uuid === false) return;
   const item = await (uuid ? foundry.utils.fromUuid(uuid) : namedItem(part, actor));
   if (!readable(item) || item.name !== part.name) return;
   const system = item.system;
   const description = system?.description;
-  if (system?.identified === false || system?.identification?.status === "unidentified") {
-    return publicText(description?.unidentified);
+  if (
+    system?.identified === false ||
+    (system?.identification?.status && system.identification.status !== "identified")
+  ) {
+    return { description: publicText(description?.unidentified) };
   }
-  return publicText(description?.value ?? description);
+  const config = globalThis.CONFIG;
+  const dnd = game.system?.id === "dnd5e" ? config?.DND5E : undefined;
+  const rarity = system?.rarity?.value ?? system?.rarity;
+  const weight = system?.weight;
+  const unit = weight?.units ?? weight?.unit;
+  const price = system?.price;
+  const coin = price?.denomination ?? price?.currency;
+  return {
+    description: publicText(description?.value ?? description),
+    fields: {
+      type: label(config?.Item?.typeLabels?.[item.type] ?? item.type),
+      rarity: label(dnd?.itemRarity?.[rarity] ?? rarity),
+      weight: measured(weight, dnd?.weightUnits?.[unit]?.abbreviation ?? unit),
+      value: measured(price, dnd?.currencies?.[coin]?.abbreviation ?? coin),
+    },
+  };
 }

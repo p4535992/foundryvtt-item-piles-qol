@@ -1,4 +1,5 @@
 import type { CraftPart, CraftPreview, Recipe } from "./integrations/types.ts";
+import { materialKey } from "./integrations/inventory.ts";
 
 /** Options in one group are substitutes. Unknown quantities do not establish a shortage. */
 function partGroups(parts: CraftPart[] = [], combineCosts = false) {
@@ -11,6 +12,7 @@ function partGroups(parts: CraftPart[] = [], combineCosts = false) {
     }
     if (
       !combineCosts ||
+      part.itemUuid === false ||
       parts[index + 1]?.alternative ||
       part.alternative ||
       part.available == null ||
@@ -21,12 +23,13 @@ function partGroups(parts: CraftPart[] = [], combineCosts = false) {
       rows.push([part]);
       continue;
     }
-    const previous = costs.get(part.name);
+    const key = materialKey(part);
+    const previous = costs.get(key);
     if (previous?.available === part.available) {
       previous.quantity += part.quantity;
     } else {
       const copy = { ...part, quantity: part.quantity };
-      costs.set(part.name, copy);
+      costs.set(key, copy);
       rows.push([copy]);
     }
   }
@@ -41,12 +44,22 @@ export function materialGroups(materials?: CraftPart[]) {
   return partGroups(materials, true);
 }
 
-export const recipeStatuses = ["craftable", "materials", "tools", "progress", "blocked", "module", "check"] as const;
+export const recipeStatuses = [
+  "craftable",
+  "materials",
+  "tools",
+  "funds",
+  "progress",
+  "blocked",
+  "module",
+  "check",
+] as const;
 export type RecipeStatus = (typeof recipeStatuses)[number];
 
 /** Never infer craftability from names alone. A module may require proficiency, tags or other costs. */
 function status(recipe: Recipe, preview: CraftPreview, direct: boolean): RecipeStatus {
   if (preview.inProgress) return "progress";
+  if (preview.currencies?.some((cost) => cost.affordable === false)) return "funds";
   if (preview.start && preview.blocked === false) return "craftable";
   if (materialGroups(preview.ingredients).some((g) => g.missing)) return "materials";
   if (partGroups(preview.tools).some((g) => g.missing)) return "tools";
@@ -62,6 +75,7 @@ export function describeRecipe(recipe: Recipe, preview: CraftPreview, direct: bo
     recipe.detail,
     recipe.requires,
     recipe.costs,
+    ...(preview.currencies ?? []).map((cost) => cost.label),
     ...(recipe.items ?? []).map((item) => item.name),
     ...[preview.ingredients, preview.tools, preview.result].flatMap((parts) => parts?.map((p) => p.name) ?? []),
   ].flatMap((name) => (typeof name === "string" && name ? [name.toLocaleLowerCase()] : []));

@@ -8,6 +8,8 @@
     let enabled = $state(original.providers.filter((p) => p.enabled).map((p) => p.id));
     let deposits = $state(original.deposits);
     let withdrawals = $state(original.withdrawals);
+    let experiments = $state([...original.experiments]);
+    let allowExperiments = $state(original.experiments.length > 0);
     const ready = $derived(model.providers.filter((p) => p.status === "ready"));
     const unavailable = $derived(model.providers.filter((p) => p.status !== "ready"));
     const offered = $derived(ready.filter((p) => enabled.includes(p.id)).length);
@@ -17,7 +19,15 @@
         if (busy) return;
         busy = true;
         try {
-            if (await original.save($state.snapshot(enabled), deposits, withdrawals)) done();
+            if (
+                await original.save(
+                    $state.snapshot(enabled),
+                    deposits,
+                    withdrawals,
+                    allowExperiments ? $state.snapshot(experiments) : [],
+                )
+            )
+                done();
             else failed = true;
         } catch (error) {
             reportError(label("save"), error);
@@ -42,6 +52,22 @@
         <input type="checkbox" bind:checked={withdrawals} />
         <span>{label("allowWithdrawals")}<small>{label("allowWithdrawalsHint")}</small></span>
     </label>
+    {#if experiments.length || ready.some((p) => p.capabilities.includes("experimentation"))}
+        <label class="deposits">
+            <input
+                type="checkbox"
+                checked={allowExperiments}
+                onchange={(e) => {
+                    allowExperiments = e.currentTarget.checked;
+                    if (allowExperiments && !experiments.length)
+                        experiments = ready
+                            .filter((p) => p.capabilities.includes("experimentation") && enabled.includes(p.id))
+                            .map((p) => p.id);
+                }}
+            />
+            <span>{label("allowExperiments")}<small>{label("experimentHint")}</small></span>
+        </label>
+    {/if}
     {@render choices(ready)}
     {#if unavailable.length}
         <details>
@@ -85,6 +111,17 @@
                         <span>{label("capability." + capability)}</span>
                     {/each}
                 </div>
+                {#if allowExperiments && (p.capabilities.includes("experimentation") || experiments.includes(p.id))}
+                    <label>
+                        <input
+                            type="checkbox"
+                            disabled={!enabled.includes(p.id)}
+                            value={p.id}
+                            bind:group={experiments}
+                        />
+                        {label("experiment")}
+                    </label>
+                {/if}
                 {#if p.pack}
                     <button type="button" class="pack" onclick={p.pack.open}
                         ><i class="fa-solid fa-book"></i>{p.pack.label}</button

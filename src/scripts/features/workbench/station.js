@@ -60,13 +60,20 @@ export function allowsWithdrawals(station) {
   return station.getFlag(MODULE_ID, "workbenchWithdrawals") === true;
 }
 
+/** Existing stations must opt in to each module's experiments. */
+export function experimentProviders(station) {
+  const ids = station.getFlag(MODULE_ID, "workbenchExperiments");
+  return Array.isArray(ids) ? ids : [];
+}
+
 /** Recipes always belong to their native modules. */
-export async function saveStation(station, enabled, deposits, withdrawals) {
+export async function saveStation(station, enabled, deposits, withdrawals, experiments = []) {
   if (!editableActor(station) || !isStation(station)) return false;
   const ids = providers.filter((p) => enabled.includes(p.id)).map((p) => p.id);
   return !!(await station.update({
     [`flags.${MODULE_ID}.${flag}`]: ids,
     [`flags.${MODULE_ID}.workbenchDeposits`]: deposits === true,
     [`flags.${MODULE_ID}.workbenchWithdrawals`]: withdrawals === true,
+    [`flags.${MODULE_ID}.workbenchExperiments`]: ids.filter((id) => experiments.includes(id)),
   }));
 }

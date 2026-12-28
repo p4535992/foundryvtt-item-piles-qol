@@ -21,17 +21,33 @@ Under **Configure Settings → Item Piles QoL → Workbench · Crafting view** (
 
 The shared sheet only shows details the adapter can safely read. Projects, optional materials and custom choices can require the original interface. Neither view changes the recipe, its duration, the check or the result. For example, the four hours in the Crafting Table screenshot come from that module’s default recipe.
 
+### Crafting outcomes
+
+The [outcome panel](workbench-screenshots.md#crafting-outcomes) reports the last attempt on the shared sheet. Detail depends on the provider. Beaver’s Crafting can report individual checks and item movements. Mastercrafted can report a failed craft and whether ingredients were consumed. Other modules may report just a state. If the result is uncertain, check the module and chat before starting another craft.
+
 ### Item previews
 
 Players can [preview a material, tool or result](workbench-screenshots.md#preview-an-item) without owning it. The forge follows the module’s item reference when available. With only a name, it looks for an exact match in the selected character’s inventory, then in visible world items and finally in visible compendium indexes. An ambiguous match stops the lookup. The preview requires Observer access for the description and omits secret sections. Grant access only to items visitors should be able to read.
+
+## Enable experiments
+
+Experiments start off at each station. Open **Manage**, turn on **Allow experimentation**, choose **Experiment** on the desired module cards and save. The character sees [Experiment](workbench-player.md#experiment-with-materials) beside the recipe catalog when at least one enabled system is available. You can enable several at once.
+
+- **Fabricate 1.14.6** needs an enabled Alchemy system with an enabled recipe. The shared sheet accepts components from the selected character. Configure learning and consumption in Fabricate. The original workflow opens its Alchemy tab.
+- **Mastercrafted 7.0.5** needs **Enable Cauldron** in its own settings. **Open in Mastercrafted** opens the Cauldron for the selected character. Players choose and mix the ingredients in that window.
+- **Beaver’s Crafting 5.6.0** supports crafting and learning from native recipes. Its public API provides no equivalent free-form mixture action.
+
+Workbench saves which modules can offer experiments at this station. Each provider controls discoveries, ingredients and costs. Disabling experiments here leaves the module’s own controls unchanged.
 
 ## Storage tabs
 
 The forge lists matching materials from world Item Piles vaults, including shared stashes and accounts linked to a banker. It uses the current user's access or the selected character's grant to view and withdraw items. The GM's administrative privileges alone do not add every player's vault. A bank account must belong to the current user and its bank must be available. The list excludes hidden items, vault expanders in use, pending transfers and currencies.
 
-By default the tabs show quantities only. To let visitors retrieve materials remotely, select **Manage → Allow material withdrawals → Save station** at each forge where you want this option. It requires the shared sheet and an online GM. Enable it only where visitors should be able to withdraw items without travelling to the vault.
+By default the tabs show quantities and mark vaults that cover all or part of the missing fixed materials. To let visitors retrieve materials remotely, select **Manage → Allow material withdrawals → Save station** at each forge where you want this option. It requires the shared sheet and an online GM. Enable it only where visitors should be able to withdraw items without travelling to the vault.
 
-The player chooses one vault and confirms a transfer to the selected character for one craft. Workbench compares visible items by name and skips tools, alternative ingredients, unknown or fractional amounts, containers and their contents. The crafting module still decides which items qualify and when to consume them. [See the player example](workbench-screenshots.md#withdraw-missing-materials).
+Workbench matches the recipe’s item UUID against each visible item and its recorded sources. It falls back to an exact name only when the match is unambiguous and no known source conflicts. Two stacks with different UUIDs and no common source may need manual collection.
+
+The player chooses one vault and confirms a transfer to the selected character for one craft. With withdrawals enabled, the tab symbols count only transferable units. The proposal skips tools, alternative ingredients, currency, unknown or fractional amounts, containers and their contents. The crafting module still decides which items qualify and when to consume them. [See the player example](workbench-screenshots.md#withdraw-missing-materials).
 
 ## What players can use
 

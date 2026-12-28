@@ -8,9 +8,51 @@ The compact sheet shows **Silver sigil** once in **Result**. The materials list 
 
 ![Compact sheet with silver ingots and tools on the left and Silver sigil on the right](../images/screenshots/workbench-compact-sheet.png)
 
-Mira selects the result icon to read its public description before creating it. The material and tool icons open the same panel. Press **Esc** to close the preview.
+Mira selects the result icon to read its public description before creating it. The preview also shows the sigil’s type, rarity, weight and value. The material and tool icons open the same panel. Press **Esc** to close the preview.
 
-![Read-only preview of Silver sigil with its icon, name and public description](../images/screenshots/workbench-item-preview.png)
+![Read-only preview of the rare Silver sigil weighing 0.5 lb and worth 250 gp](../images/screenshots/workbench-item-preview.png)
+
+## Currency costs in Fabricate
+
+This Fabricate recipe costs **5 gp**. Mira has 12 gp. Fabricate reports **Sufficient funds** and the forge enables **Confirm craft**. The materials panel stays empty because the recipe requires only a payment.
+
+![Fabricate recipe showing a separate currency cost of 5 gp and sufficient funds](../images/screenshots/workbench-currency-available.png)
+
+With 2 gp left on the same character, the sheet updates to **Insufficient funds** and disables confirmation. Fabricate handles the payment when the character crafts.
+
+![The same 5 gp recipe with insufficient funds and a disabled confirmation button](../images/screenshots/workbench-currency-insufficient.png)
+
+## Crafting outcomes
+
+In Beaver’s Crafting, Mira starts Silver sigil with four ingots. The module takes one immediately. **Continue crafting** rolls the next check on the existing job.
+
+![Beaver’s Crafting job in progress with one consumed ingot and Continue crafting](../images/screenshots/workbench-beaver-continue.png)
+
+The GM used different DCs to demonstrate both outcomes. The first attempt failed by 20. Mira still had three ingots. A new attempt succeeded by 8 and left her with two ingots and one sigil.
+
+| Beaver’s Crafting failure                                                                        | Beaver’s Crafting success                                                                                            |
+| ------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------- |
+| ![Failed Arcana check and one consumed ingot](../images/screenshots/workbench-beaver-failed.png) | ![Passed check with one ingot consumed and one sigil produced](../images/screenshots/workbench-beaver-succeeded.png) |
+
+Mastercrafted uses the same outcome panel. Cancelling its quantity prompt left all four Moonstones in the inventory. On the next attempt the check failed and Mastercrafted consumed one Moonstone. After the GM lowered the DC, the successful attempt left Mira with two Moonstones and a Runic shield.
+
+| Mastercrafted failure                                                                                                | Mastercrafted success                                                                       |
+| -------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| ![Failed craft with a message about consumed ingredients](../images/screenshots/workbench-mastercrafted-failure.png) | ![Successful Runic shield craft](../images/screenshots/workbench-mastercrafted-success.png) |
+
+## Experiments
+
+The GM enables experiments for Fabricate and Mastercrafted at the same forge. Beaver’s Crafting remains available for regular recipes. The following player example uses a station offering Fabricate Alchemy alone.
+
+![Manage with experimentation enabled for two providers](../images/screenshots/workbench-experiment-settings.png)
+
+Mira starts with three units of Crystal dust and three Moonleaves. Using Crystal dust alone consumed one unit and matched no recipe. She now adds one of each to the mixture. The result stays hidden while she chooses.
+
+![Fabricate Alchemy with available inventory on the left and two selected ingredients on the right](../images/screenshots/workbench-alchemy-chosen.png)
+
+After confirmation, Fabricate creates Silver sigil and teaches Mira the recipe. **Open in Fabricate** shows it in the module’s list of known recipes.
+
+![Successful experiment showing the new Silver sigil and recipe discovery](../images/screenshots/workbench-alchemy-found.png)
 
 ## The same workbench sheet in five modules
 
@@ -72,11 +114,15 @@ The test forge has two Beaver’s Crafting recipes. Mira searches for **ingot** 
 
 ![Mira finds Silver sigil by entering ingot and filtering by missing materials](../images/screenshots/workbench-search-status.png)
 
-This simpler version of Silver sigil requires three silver ingots. Mira has one. The **Guild stash** tab shows five in storage.
+This simpler version of Silver sigil requires three silver ingots. Mira carries one. The half circle beside **Strongbox** means it covers only part of the shortage. **Withdraw 1 item** would still leave her one short.
 
-![Guild stash tab with five silver ingots and the Withdraw missing materials button](../images/screenshots/workbench-withdraw.png)
+![Strongbox with one ingot and a partial coverage symbol](../images/screenshots/workbench-withdraw-partial.png)
 
-**Withdraw missing materials** proposes two ingots. In the test, **Cancel** left both inventories unchanged. After Mira confirmed the next request, she had three ingots and the stash had three. Item Piles recorded one withdrawal of two ingots. Crafting still needs a separate confirmation.
+The check mark beside **Guild stash** means it covers both missing ingots. The stash contains five matching ingots and eight imitations with the same name. Only the five with the right source appear in the count.
+
+![Guild stash showing five matching ingots and the Withdraw 2 items button](../images/screenshots/workbench-withdraw.png)
+
+Mira chooses **Withdraw 2 items** and checks the proposal. After she confirms, she has three ingots and the stash has three matching ingots left. All eight imitations remain in the stash. Crafting still needs a separate confirmation.
 
 ![Confirmation to move two silver ingots from Guild stash to Mira Ashford](../images/screenshots/workbench-confirm-withdraw.png)
 

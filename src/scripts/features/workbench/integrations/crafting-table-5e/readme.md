@@ -8,4 +8,6 @@ Inspect visible recipe items on the character. Compare recipe IDs with visible i
 
 These application methods are version dependent and outside the public v1 API. If the selection cannot be resolved, the methods are missing, the recipe has a monetary cost or there are choices to make, use the native table.
 
+For work sessions the adapter checks whether the progress changed. During a final action it listens for the table’s resolution and approval hooks for the selected actor and recipe. Some events run only on the GM client. If the player client receives no matching event, check the table or chat for the outcome.
+
 In Crafting Table 1.13.3 a recipe created only on the character can show **Ready to start** and still be refused at the first work session. Keep the original in the world or a compendium and give the character a copy from that source. The module handles work time and the final check.

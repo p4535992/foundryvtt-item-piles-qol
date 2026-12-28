@@ -8,6 +8,8 @@ import { pileBuilder } from "../src/scripts/features/pile-builder/index.js";
 import { workbench } from "../src/scripts/features/workbench/index.js";
 import { registerLinks, linksOf } from "../src/scripts/features/workbench/links.js";
 import { storedMaterials } from "../src/scripts/features/workbench/storage.js";
+import { describeRecipe, materialGroups } from "../src/scripts/features/workbench/catalog.ts";
+import { withInventory } from "../src/scripts/features/workbench/integrations/inventory.ts";
 import { moduleSocket } from "../src/scripts/socket/module-socket.ts";
 import { providers, catalog } from "../src/scripts/features/workbench/integrations/registry.ts";
 import { applyShortcuts } from "../src/scripts/features/workbench/settings.ts";
@@ -341,6 +343,42 @@ test("workbench storage respects the selected actor, withdrawal grants, bank own
   stash.items.get = (id) => stash.items.find((item) => item.id === id);
   const plan = (parts) => storedMaterials(hero, parts, true, stash.uuid)?.[0]?.plan;
   assert.deepEqual(plan(materials).outstanding, [["Gem", 1]]);
+  const genuine = { name: "Gem", itemUuid: "Item.Ruby", available: 0, quantity: 1 };
+  const glass = { ...genuine, itemUuid: "Item.Glass" };
+  stash.items[0]._stats = { duplicateSource: glass.itemUuid };
+  stash.items[1]._stats = { compendiumSource: genuine.itemUuid };
+  assert.equal(materialGroups([genuine, glass]).length, 2);
+  assert.deepEqual(
+    plan([genuine]).lines.map((l) => l._id),
+    ["gem1"],
+  );
+  assert.equal(plan([{ ...genuine, itemUuid: "Item.Emerald" }]), undefined);
+  assert.equal(plan([{ ...genuine, itemUuid: false }]), undefined);
+  assert.equal(plan(materials), undefined);
+  const copies = { ...hero, items: [stash.items[0]] };
+  assert.deepEqual(
+    withInventory(copies, [genuine, glass]).map((p) => p.available),
+    [0, 1],
+  );
+  const readStock = (parts) => storedMaterials(hero, parts, true, stash.uuid)?.[0];
+  assert.equal(readStock([genuine, glass]).amount, 2);
+  assert.deepEqual(plan([genuine, glass]).totals, [
+    ["Gem", 1],
+    ["Gem", 1],
+  ]);
+  assert.equal(readStock([genuine, glass]).coverage, "full");
+  assert.equal(readStock([{ ...genuine, quantity: 2 }]).coverage, "partial");
+  assert.equal(readStock([{ ...genuine, quantity: 2, available: 1 }]).coverage, "full");
+  delete stash.items[0]._stats;
+  delete stash.items[1]._stats;
+  assert.equal(plan([genuine, glass]), undefined);
+  stash.items[0].uuid = "Actor.Shared.Item.First";
+  stash.items[1].uuid = "Actor.Shared.Item.Second";
+  assert.equal(plan([genuine]), undefined);
+  assert.equal(plan(materials), undefined);
+  assert.equal(plan([{ ...genuine, itemUuid: stash.items[0].uuid }]).lines[0]._id, "gem0");
+  delete stash.items[0].uuid;
+  delete stash.items[1].uuid;
   const cost = { name: "Gem", available: 2, quantity: 2 };
   assert.deepEqual(plan([cost, cost]).totals, [["Gem", 2]]);
   assert.equal(cost.quantity, 2);
@@ -494,6 +532,43 @@ test("station recipes are projections of external data and Beaver receives the c
   assert.deepEqual(calls, []);
   await beaver.craft({ station, actor }, entries[0].id);
   assert.deepEqual(calls, [["Actor.hero", "share"]]);
+  assert.equal(beaver.experiments, undefined);
+  const active = { status: "running", recipeUuid: entries[0].id, crafter: actor.uuid, checks: { log: [] } };
+  game["beavers-crafting"].craftingsOf = () => ({ work: active });
+  const rolled = [];
+  game["beavers-crafting"].rollCheck = async (...args) => {
+    rolled.push(args);
+    return {
+      crafting: {
+        ...active,
+        status: "failed",
+        failure: { reason: "check" },
+        checks: { log: [{ success: 0, fail: 1, margin: -3 }] },
+        ledger: [
+          { op: "take", state: "done", kind: "item", actor: actor.uuid, name: "Iron", qty: 2 },
+          { op: "give", state: "open", kind: "item", actor: actor.uuid, name: "Shield", qty: 1 },
+          { op: "take", state: "reverted", kind: "item", actor: actor.uuid, name: "Gem", qty: 1 },
+          { op: "take", state: "done", kind: "item", actor: "another", name: "Hidden", qty: 1 },
+        ],
+      },
+    };
+  };
+  const next = (await beaver.recipes({ station, actor }))[0].preview();
+  assert.deepEqual(next.continuation, { id: "work", step: 0 });
+  const failed = await beaver.craft({ actor }, entries[0].id, next.continuation);
+  assert.deepEqual(failed, {
+    status: "failure",
+    checks: [{ success: 0, fail: 1, margin: -3 }],
+    consumed: [{ name: "Iron", quantity: 2 }],
+    produced: [],
+  });
+  active.checks.log.push({ success: 0, fail: 1 });
+  assert.equal(await beaver.craft({ actor }, entries[0].id, next.continuation), false);
+  assert.deepEqual(rolled, [[actor.uuid, "work"]]);
+  assert.equal(calls.length, 1);
+  game["beavers-crafting"].craftingsOf = () => ({ work: active, another: active });
+  assert.equal((await beaver.recipes({ actor, station }))[0].preview().blocked, true);
+  delete game["beavers-crafting"].craftingsOf;
   game.fabricate = {
     api: { getFabricateAppClass: () => ({ show() {} }) },
     listCraftingForActor: (options) => {
@@ -550,6 +625,29 @@ test("station recipes are projections of external data and Beaver receives the c
     },
   ]);
   assert.equal(visible.personal, true);
+  const fee = { name: "Gold", isCurrency: true, need: 5, have: 0, affordable: true, satisfied: true };
+  game.fabricate.hydrateCraftingRecipe = () => ({
+    id: "sword",
+    modeToken: "simple",
+    stepCount: 1,
+    redaction: { redacted: false },
+    browseStatus: "available",
+    ingredientSets: [{ id: "forge", craftability: { canCraft: true, ingredientStates: [fee] } }],
+  });
+  game.fabricate.craftRecipe = () => assert.fail("A preview must never pay a fee");
+  const paid = visible.preview();
+  assert.deepEqual(paid.ingredients, []);
+  assert.equal(paid.currencies[0].affordable, true);
+  assert.equal(describeRecipe(visible, paid, false).status, "craftable");
+  fee.affordable = false;
+  const unpaid = visible.preview();
+  assert.equal(unpaid.start, undefined);
+  assert.equal(describeRecipe(visible, unpaid, false).status, "funds");
+  fee.issue = "No currency units are configured.";
+  const unavailable = visible.preview();
+  assert.equal(unavailable.currencies[0].unavailable, true);
+  assert.equal(unavailable.start, undefined);
+  assert.equal(describeRecipe(visible, unavailable, false).status, "blocked");
   actor.items = [
     { uuid: "personal", name: "share", getFlag: (scope) => (scope === "beavers-crafting" ? "Recipe" : undefined) },
   ];

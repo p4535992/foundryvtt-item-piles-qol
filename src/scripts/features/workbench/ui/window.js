@@ -1,15 +1,25 @@
 import { MODULE_ID } from "../../../constants.ts";
 import { SvelteApplication } from "../../../applications/svelte-application.ts";
-import { reportError } from "../../../logger.ts";
+import { logger, reportError } from "../../../logger.ts";
 import { hiddenPileItem, ownedActors, quantity } from "../../common/documents.js";
 import { changeHook, serviceAllowed } from "../../common/service-access.js";
 import { catalog, providers, type } from "../integrations/registry.ts";
-import { acceptsDeposits, allowsWithdrawals, canUse, isStation, saveStation, selectionOf } from "../station.js";
+import {
+  acceptsDeposits,
+  allowsWithdrawals,
+  canUse,
+  experimentProviders,
+  isStation,
+  saveStation,
+  selectionOf,
+} from "../station.js";
+import { outcomeOf } from "../outcomes.ts";
+import { validateMix } from "../experiments.ts";
 import { label, settingsChanged, useCraftSheet } from "../settings.ts";
 import { changeLink, linksOf } from "../links.js";
 import { contained, storedMaterials, withdrawMaterials } from "../storage.js";
 import { review } from "../catalog.ts";
-import { itemDescription } from "../item-preview.js";
+import { itemPreview } from "../item-preview.js";
 import { matchesVersion } from "../../common/module-requirement.ts";
 import Workbench from "./workbench.svelte";
 
@@ -157,6 +167,18 @@ class WorkbenchWindow extends SvelteApplication {
     const gm = game.user.isGM;
     const available = catalog(selected);
     const visiting = () => usable && this.source === source && this.token === token && this.rendered;
+    const experiments = experimentProviders(station);
+    const systems = (id) => {
+      if (!usable || !experimentProviders(station).includes(id)) return [];
+      const { client, context } = integration(station, actor, token, id);
+      if (!context.valid()) return [];
+      try {
+        return client.experiments?.(context) ?? [];
+      } catch (error) {
+        logger.debug("Reading experimentation systems", id, error);
+        return [];
+      }
+    };
     return {
       station: { ...row(station), note: station.getFlag("item-piles", "data").workbenchNote },
       actors,
@@ -166,8 +188,8 @@ class WorkbenchWindow extends SvelteApplication {
       withdrawals: allowsWithdrawals(station),
       describe: async (part) => {
         if (!visiting() || !canUse(station, actor, token)) return;
-        const description = await itemDescription(part, actor);
-        if (visiting() && canUse(station, actor, token)) return description;
+        const info = await itemPreview(part, actor);
+        if (visiting() && canUse(station, actor, token)) return info;
       },
       storage: (materials) =>
         usable && this.source === source && canUse(station, actor, token)
@@ -178,6 +200,25 @@ class WorkbenchWindow extends SvelteApplication {
         return this.refresh();
       },
       refresh: () => this.refresh(),
+      experiments: available.flatMap(({ id, name }) =>
+        systems(id).map((system) => ({
+          provider: { id, name },
+          id: system.id,
+          name: system.name,
+          components: useCraftSheet() && system.mix ? system.components : undefined,
+        })),
+      ),
+      experiment: async (option, ingredients) => {
+        if (!visiting()) return changed();
+        const system = systems(option.provider.id).find((s) => s.id === option.id);
+        if (!system || system.name !== option.name) return changed();
+        if (!ingredients) return (await system.open()) === false ? changed() : true;
+        if (!useCraftSheet() || !system.mix || !validateMix(option.components, system.components, ingredients))
+          return changed();
+        const result = await system.mix(ingredients);
+        if (visiting() && canUse(station, actor, token) && experimentProviders(station).includes(option.provider.id))
+          return result;
+      },
       providers: available.map(({ id, name, icon }) => {
         const method = { id, name, icon, direct: false, eligible: false };
         if (!usable) return method;
@@ -197,6 +238,7 @@ class WorkbenchWindow extends SvelteApplication {
         };
       }),
       manage: gm && {
+        experiments,
         deposits: acceptsDeposits(station),
         withdrawals: allowsWithdrawals(station),
         providers: providers.map((p) => {
@@ -219,8 +261,8 @@ class WorkbenchWindow extends SvelteApplication {
         }),
         sheet: () => station.sheet.render({ force: true, bypassItemPiles: true }),
         config: () => game.itempiles.API.showItemPileConfig(station),
-        save: async (enabled, deposits, withdrawals) => {
-          const saved = await saveStation(station, enabled, deposits, withdrawals);
+        save: async (enabled, deposits, withdrawals, experiments) => {
+          const saved = await saveStation(station, enabled, deposits, withdrawals, experiments);
           if (!saved) return false;
           await this.refresh();
           return true;
@@ -303,13 +345,18 @@ class WorkbenchWindow extends SvelteApplication {
         }
         if (preview.blocked) return changed();
         if (client.craft) {
-          if ((await client.craft(context, recipeId)) === false) changed();
+          const result = await client.craft(context, recipeId, preview.continuation);
+          if (result === false) return changed();
+          if (useCraftSheet() && visiting() && context.valid()) return outcomeOf(result);
           return;
         }
         if (!useCraftSheet() || !preview.start) return changed();
-        const outcome = await preview.start();
-        if (outcome === "failure") ui.notifications.warn(label("craftFailed"));
-        if (outcome === "success" || outcome === "started") ui.notifications.info(label(outcome));
+        const response = await preview.start();
+        if (!visiting() || !context.valid()) return;
+        // A provider with its own detailed report already handles notifications.
+        if (response === "failure") ui.notifications.warn(label("craftFailed"));
+        if (response === "success" || response === "started") ui.notifications.info(label(response));
+        return outcomeOf(response);
       },
     };
   }

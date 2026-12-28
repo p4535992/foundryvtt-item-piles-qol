@@ -1,4 +1,5 @@
 import type { CraftingDefinition, CraftPreview } from "../types.ts";
+import type { CraftOutcome } from "../../outcomes.ts";
 import { hiddenPileItem } from "../../../common/documents.js";
 
 type Product = { name: string; img?: string; quantity: number; uuid?: string; sourceUuid?: string };
@@ -20,7 +21,11 @@ type Formula = {
   results?: Product[];
   ingredients?: { name: string; img?: string; uuid?: string; quantity?: number; optional?: boolean }[];
 };
-type Table = { open(actor: Actor): Promise<{ element?: HTMLElement } | null> };
+type Table = {
+  open(actor: Actor): Promise<{ element?: HTMLElement } | null>;
+  hooks?: { resolveOutcome: string; outcomeQueued: string; outcomeResolved: string };
+};
+type TableEvent = { actor?: Actor; recipe?: Formula; outcomeType?: string; result?: { resolved?: boolean } };
 
 type Step = "work-craft" | "finish-craft" | "craft";
 type Selection = {
@@ -65,7 +70,12 @@ function sources(item: RecipeSource) {
 
 // API v1 only opens the table. The exported application class also exposes the same actions
 // as its buttons. Let the module compute the step and perform all checks on each invocation.
-async function prepare(actor: Actor, item: RecipeSource, data: Formula): Promise<CraftPreview | undefined> {
+async function prepare(
+  actor: Actor,
+  item: RecipeSource,
+  data: Formula,
+  hooks: Table["hooks"],
+): Promise<CraftPreview | undefined> {
   if (!data.recipeId) return;
   const path = foundry.utils.getRoute("modules/crafting-table/scripts/crafting-table.js");
   const { CraftingBenchApp: App } = (await import(/* @vite-ignore */ path)) as { CraftingBenchApp?: BenchClass };
@@ -108,8 +118,43 @@ async function prepare(actor: Actor, item: RecipeSource, data: Formula): Promise
     start: disabled
       ? undefined
       : async () => {
-          await action.call(bench);
-          return undefined;
+          if (work || !hooks?.resolveOutcome) {
+            await action.call(bench);
+            if (work) {
+              const next = await bench._prepareSelectedRecipe?.();
+              if (
+                next &&
+                next.recipeId === data.recipeId &&
+                next.progress?.started &&
+                next.progress.text !== row.progress.text
+              )
+                return "started";
+            }
+            return undefined;
+          }
+          const outcome: CraftOutcome = { status: "unknown" };
+          const subscriptions: [string, number][] = [];
+          for (const name of [hooks.resolveOutcome, hooks.outcomeQueued, hooks.outcomeResolved]) {
+            if (!name) continue;
+            subscriptions.push([
+              name,
+              Hooks.on(name, (event: TableEvent) => {
+                if (event.actor?.uuid !== actor.uuid || event.recipe?.recipeId !== data.recipeId) return;
+                if (name === hooks.outcomeQueued) outcome.status = "gm";
+                else if (event.result?.resolved !== false) {
+                  if (["criticalFailure", "failure"].includes(event.outcomeType ?? "")) outcome.status = "failure";
+                  if (["criticalSuccess", "success"].includes(event.outcomeType ?? "")) outcome.status = "success";
+                  if (event.outcomeType === "partialSuccess") outcome.status = "partial";
+                }
+              }),
+            ]);
+          }
+          try {
+            await action.call(bench);
+            return outcome;
+          } finally {
+            for (const [name, id] of subscriptions) Hooks.off(name, id);
+          }
         },
   };
 }
@@ -125,7 +170,7 @@ function visible(item: Pick<Item, "getFlag">) {
 const definition: CraftingDefinition = {
   id: "crafting-table",
   testedVersion: "1.13.3",
-  capabilities: ["catalog", "sheet", "confirm", "checks", "deposit", "sessions"],
+  capabilities: ["catalog", "sheet", "confirm", "checks", "deposit", "sessions", "outcomes"],
   name: "Crafting Table 5e",
   icon: "fa-screwdriver-wrench",
   systems: ["dnd5e"],
@@ -152,7 +197,7 @@ const definition: CraftingDefinition = {
               img: item.img ?? undefined,
               personal: true,
               station: shared.has(data.recipeId),
-              prepare: () => prepare(actor, item, data),
+              prepare: () => prepare(actor, item, data, api.hooks),
               preview: () => ({
                 inProgress: !!data.recipeId && started.has(data.recipeId),
                 duration: data.time,

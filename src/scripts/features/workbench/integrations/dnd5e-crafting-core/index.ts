@@ -66,7 +66,7 @@ const tab = '[data-action="tab"][data-tab="crafting"]';
 const definition: CraftingDefinition = {
   id: "dnd5e-crafting-core",
   testedVersion: "0.7.3",
-  capabilities: ["catalog", "sheet", "confirm", "checks"],
+  capabilities: ["catalog", "sheet", "confirm", "checks", "outcomes"],
   name: "Crafting Core DnD 5e",
   icon: "fa-dice-d20",
   systems: ["dnd5e"],
@@ -77,7 +77,9 @@ const definition: CraftingDefinition = {
     if (typeof knowledge?.knownRecipes !== "function") return;
     return {
       capabilities: this.capabilities.filter(
-        (key) => key !== "confirm" || !!(api?.crafting?.prepareRecipeForActor && api.crafting.requestCraft),
+        (key) =>
+          !["confirm", "outcomes"].includes(key) ||
+          !!(api?.crafting?.prepareRecipeForActor && api.crafting.requestCraft),
       ),
       accepts: (actor) => actor.type === "character",
       recipes({ actor, station }) {

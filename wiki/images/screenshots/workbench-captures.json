@@ -450,7 +450,7 @@
   {
     "status": "captured",
     "file": "wiki/images/screenshots/workbench-withdraw.png",
-    "captured_at": "2026-12-28T18:33:24+01:00",
+    "captured_at": "2026-12-28T20:03:35+01:00",
     "source_url": "http://127.0.0.1:31087/game",
     "viewport": {
       "width": 1540,
@@ -459,14 +459,14 @@
     "device_scale_factor": 1,
     "full_page": false,
     "tool": "Playwright / Chromium Page.captureScreenshot",
-    "caption": "The Guild stash has five silver ingots and the recipe requires three.",
+    "caption": "Guild stash has five matching ingots. Mira can withdraw the two she needs.",
     "redacted": false,
-    "sha256": "c29a01172362083acafc0646527ab466c362efb804b3014db0499a18f19ba920"
+    "sha256": "d0ef519310270fd3aa18fbdc2602e511d90c2b62bc3a5d05b9a33b242058614c"
   },
   {
     "status": "captured",
     "file": "wiki/images/screenshots/workbench-confirm-withdraw.png",
-    "captured_at": "2026-12-28T18:33:25+01:00",
+    "captured_at": "2026-12-28T20:03:36+01:00",
     "source_url": "http://127.0.0.1:31087/game",
     "viewport": {
       "width": 1540,
@@ -475,14 +475,14 @@
     "device_scale_factor": 1,
     "full_page": false,
     "tool": "Playwright / Chromium Page.captureScreenshot",
-    "caption": "The player reviews a transfer of two silver ingots from the Guild stash to Mira.",
+    "caption": "Mira reviews a withdrawal of two silver ingots from Guild stash.",
     "redacted": false,
-    "sha256": "7fdd6ef16c756ba513b78e09240dda1be45abc3cd4129ea078ed016718886e5c"
+    "sha256": "fca8c8627f9de7e9370e529dd899f699ce54e48973a6019d95c7e73cf27a2dd3"
   },
   {
     "status": "captured",
     "file": "wiki/images/screenshots/workbench-compact-sheet.png",
-    "captured_at": "2026-12-28T18:46:26+01:00",
+    "captured_at": "2026-12-28T20:03:32+01:00",
     "source_url": "http://127.0.0.1:31087/game",
     "viewport": {
       "width": 1540,
@@ -491,14 +491,14 @@
     "device_scale_factor": 1,
     "full_page": false,
     "tool": "Playwright / Chromium Page.captureScreenshot",
-    "caption": "The compact sheet shows Silver sigil once in the result panel.",
+    "caption": "The compact sheet shows Silver sigil once and marks vaults that cover some or all missing ingots.",
     "redacted": false,
-    "sha256": "b267e8b54b8726de5e561021dccd8c66ffe7d25034da4f9a93b22edcc8a92f81"
+    "sha256": "0c7f83064fdd738743cd840e8d82124c16535ef93670380241156e810ad03815"
   },
   {
     "status": "captured",
     "file": "wiki/images/screenshots/workbench-item-preview.png",
-    "captured_at": "2026-12-28T18:46:30+01:00",
+    "captured_at": "2026-12-28T20:03:33+01:00",
     "source_url": "http://127.0.0.1:31087/game",
     "viewport": {
       "width": 1540,
@@ -507,8 +507,184 @@
     "device_scale_factor": 1,
     "full_page": false,
     "tool": "Playwright / Chromium Page.captureScreenshot",
-    "caption": "Mira previews the public description of Silver sigil before crafting it.",
+    "caption": "Mira inspects the public description, type, rarity, weight and value of Silver sigil.",
     "redacted": false,
-    "sha256": "b5eaa9f41792a58ffb4c1cc6cf7caf573d4e6f6bf2fbe603bc9d2199b5707b0d"
+    "sha256": "76b7eece088d43f96c6b1ae613d124eaa5f12fbc0c1b90fea7a098f9d163f7cb"
+  },
+  {
+    "status": "captured",
+    "file": "wiki/images/screenshots/workbench-withdraw-partial.png",
+    "captured_at": "2026-12-28T20:03:34+01:00",
+    "source_url": "http://127.0.0.1:31087/game",
+    "viewport": {
+      "width": 1540,
+      "height": 980
+    },
+    "device_scale_factor": 1,
+    "full_page": false,
+    "tool": "Playwright / Chromium Page.captureScreenshot",
+    "caption": "Strongbox supplies one of the two missing ingots.",
+    "redacted": false,
+    "sha256": "83e283ac5fcd97a729775848011880d9f2a6f660541e26ba503ededf0808bc14"
+  },
+  {
+    "status": "captured",
+    "file": "wiki/images/screenshots/workbench-currency-available.png",
+    "captured_at": "2026-12-28T20:04:10+01:00",
+    "source_url": "http://127.0.0.1:31087/game",
+    "viewport": {
+      "width": 1540,
+      "height": 980
+    },
+    "device_scale_factor": 1,
+    "full_page": false,
+    "tool": "Playwright / Chromium Page.captureScreenshot",
+    "caption": "Fabricate reports sufficient funds for a 5 gp recipe.",
+    "redacted": false,
+    "sha256": "aab6aa7c3b579694be2cbd6586c0c9427d05cb51874450e01023b1d6e1ccf9a8"
+  },
+  {
+    "status": "captured",
+    "file": "wiki/images/screenshots/workbench-currency-insufficient.png",
+    "captured_at": "2026-12-28T20:04:12+01:00",
+    "source_url": "http://127.0.0.1:31087/game",
+    "viewport": {
+      "width": 1540,
+      "height": 980
+    },
+    "device_scale_factor": 1,
+    "full_page": false,
+    "tool": "Playwright / Chromium Page.captureScreenshot",
+    "caption": "With only 2 gp, Mira cannot confirm the same 5 gp Fabricate recipe.",
+    "redacted": false,
+    "sha256": "7ae3cd91ea30b2eff3ad00d5968f36ca23da6e3eaca9fb9075dd878a25b67e35"
+  },
+  {
+    "status": "captured",
+    "file": "wiki/images/screenshots/workbench-mastercrafted-failure.png",
+    "captured_at": "2026-12-28T20:41:42+01:00",
+    "source_url": "http://127.0.0.1:31087/game",
+    "viewport": {
+      "width": 1540,
+      "height": 980
+    },
+    "device_scale_factor": 1,
+    "full_page": false,
+    "tool": "Playwright / Chromium Page.captureScreenshot",
+    "caption": "Mastercrafted reports a failed check and consumed ingredients at Emberfall Forge.",
+    "redacted": false,
+    "sha256": "572726ff0c72055858de8bb4755fd78428a0d9c46130375dbf0e08103ba3c5df"
+  },
+  {
+    "status": "captured",
+    "file": "wiki/images/screenshots/workbench-mastercrafted-success.png",
+    "captured_at": "2026-12-28T20:41:45+01:00",
+    "source_url": "http://127.0.0.1:31087/game",
+    "viewport": {
+      "width": 1540,
+      "height": 980
+    },
+    "device_scale_factor": 1,
+    "full_page": false,
+    "tool": "Playwright / Chromium Page.captureScreenshot",
+    "caption": "Mastercrafted confirms a successful Runic shield craft.",
+    "redacted": false,
+    "sha256": "6609f2dc28b35a6e7540f78101638a6b25893e15dee20184015f888840874ada"
+  },
+  {
+    "status": "captured",
+    "file": "wiki/images/screenshots/workbench-beaver-continue.png",
+    "captured_at": "2026-12-28T20:44:17+01:00",
+    "source_url": "http://127.0.0.1:31087/game",
+    "viewport": {
+      "width": 1540,
+      "height": 980
+    },
+    "device_scale_factor": 1,
+    "full_page": false,
+    "tool": "Playwright / Chromium Page.captureScreenshot",
+    "caption": "Continue crafting advances an existing Beaver’s Crafting job that already consumed one ingot.",
+    "redacted": false,
+    "sha256": "4f284014239e25aced2d5e496a9f13043e8144dd481fd76503f0009ce1c7f8ac"
+  },
+  {
+    "status": "captured",
+    "file": "wiki/images/screenshots/workbench-beaver-failed.png",
+    "captured_at": "2026-12-28T20:44:21+01:00",
+    "source_url": "http://127.0.0.1:31087/game",
+    "viewport": {
+      "width": 1540,
+      "height": 980
+    },
+    "device_scale_factor": 1,
+    "full_page": false,
+    "tool": "Playwright / Chromium Page.captureScreenshot",
+    "caption": "The failed Arcana check has a margin of −20 and one consumed ingot.",
+    "redacted": false,
+    "sha256": "04fed96cf2e25db34f3cb817f95bfa4c8537f90623b14e6892f3c290247fb27d"
+  },
+  {
+    "status": "captured",
+    "file": "wiki/images/screenshots/workbench-beaver-succeeded.png",
+    "captured_at": "2026-12-28T20:44:26+01:00",
+    "source_url": "http://127.0.0.1:31087/game",
+    "viewport": {
+      "width": 1540,
+      "height": 980
+    },
+    "device_scale_factor": 1,
+    "full_page": false,
+    "tool": "Playwright / Chromium Page.captureScreenshot",
+    "caption": "The new attempt reports a passed check, one ingot consumed and one sigil produced.",
+    "redacted": false,
+    "sha256": "7dfd3ebdfe8095c4c6675edf23c6e6cd6de9d513b8552ae565a453b36d241e83"
+  },
+  {
+    "status": "captured",
+    "file": "wiki/images/screenshots/workbench-alchemy-chosen.png",
+    "captured_at": "2026-12-28T20:45:02+01:00",
+    "source_url": "http://127.0.0.1:31087/game",
+    "viewport": {
+      "width": 1540,
+      "height": 980
+    },
+    "device_scale_factor": 1,
+    "full_page": false,
+    "tool": "Playwright / Chromium Page.captureScreenshot",
+    "caption": "Mira selects one unit each of Crystal dust and Moonleaf in Fabricate Alchemy.",
+    "redacted": false,
+    "sha256": "c58dc7141461e208d52706f9ec3191203d686505f027010960d4fb1e6d705d17"
+  },
+  {
+    "status": "captured",
+    "file": "wiki/images/screenshots/workbench-alchemy-found.png",
+    "captured_at": "2026-12-28T20:45:05+01:00",
+    "source_url": "http://127.0.0.1:31087/game",
+    "viewport": {
+      "width": 1540,
+      "height": 980
+    },
+    "device_scale_factor": 1,
+    "full_page": false,
+    "tool": "Playwright / Chromium Page.captureScreenshot",
+    "caption": "Fabricate creates a Silver sigil and reveals the recipe to Mira.",
+    "redacted": false,
+    "sha256": "2b90a84f80a1153f8a01785d6d016b013079c9680a121e53ffb67b51a72e0e54"
+  },
+  {
+    "status": "captured",
+    "file": "wiki/images/screenshots/workbench-experiment-settings.png",
+    "captured_at": "2026-12-28T20:46:43+01:00",
+    "source_url": "http://127.0.0.1:31087/game",
+    "viewport": {
+      "width": 1540,
+      "height": 980
+    },
+    "device_scale_factor": 1,
+    "full_page": false,
+    "tool": "Playwright / Chromium Page.captureScreenshot",
+    "caption": "The GM enables Fabricate and Mastercrafted experiments at the same forge.",
+    "redacted": false,
+    "sha256": "8d72ea9f279441d30844b0109f67af71c43442fc82a90876b9f1d5637406290d"
   }
 ]

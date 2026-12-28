@@ -1,4 +1,5 @@
-import type { CraftingDefinition, CraftPreview, Recipe, RecipeItem } from "../types.ts";
+import type { CraftingDefinition, CraftPreview, Experiment, Recipe, RecipeItem } from "../types.ts";
+import type { CraftOutcome } from "../../outcomes.ts";
 import { hiddenPileItem } from "../../../common/documents.js";
 
 type Summary = Pick<Recipe, "id" | "name" | "img"> & {
@@ -35,12 +36,35 @@ type Detail = {
         hasChoice?: boolean;
         itemUuid?: string;
         isCurrency?: boolean;
+        costLabel?: string;
+        affordable?: boolean;
+        satisfied?: boolean;
+        issue?: string;
       }[];
       ingredientChoices?: unknown[];
       essenceStates?: unknown[];
       toolStates?: unknown[];
     };
   }[];
+};
+type Resolution = {
+  success: boolean;
+  cancelled?: boolean;
+  waiting?: boolean;
+  terminal?: boolean;
+  secret?: boolean;
+  disposition?: string;
+  status?: string;
+  reason?: string;
+};
+type AlchemySelection = { actorId: string; componentSourceActorIds: string[]; craftingSystemId?: string };
+type Listing = {
+  denied: boolean;
+  selectedActorId: string;
+  activeSystemId: string;
+  systems: { id: string; name: string }[];
+  components: { componentId: string; name: string; img?: string; held: number }[];
+  recipes: { id: string; name: string }[];
 };
 type Fabricate = {
   ready?: boolean;
@@ -55,14 +79,63 @@ type Fabricate = {
   };
   getCraftingSystemManager?(): { getSystem(id: string): { recipeItemDefinitions?: Book[] } | undefined };
   hydrateCraftingRecipe?(options: Selection): Detail | null;
-  craftRecipe?(options: Selection & { ingredientSetId: string; interactive: true }): Promise<{
-    success: boolean;
-    cancelled?: boolean;
-    waiting?: boolean;
-    terminal?: boolean;
-  }>;
+  craftRecipe?(options: Selection & { ingredientSetId: string; interactive: true }): Promise<Resolution>;
+  listAlchemyForActor?(options: AlchemySelection): Listing | null;
+  submitAlchemyAttempt?(
+    options: AlchemySelection & { submittedComponentIds: string[]; interactive: true },
+  ): Promise<Resolution>;
 };
 
+function resolution(result: Resolution, experiment = false): CraftOutcome {
+  if (result.cancelled) return { status: "cancelled" };
+  if (
+    result.waiting ||
+    ["waitingTime", "waitingCheck", "waitingInput", "running"].includes(result.status ?? "") ||
+    ["started", "timed-start"].includes(result.disposition ?? "")
+  )
+    return { status: "started" };
+  if (result.secret) return { status: "unknown" };
+  if (result.disposition === "no-match") return { status: "noMatch" };
+  if (result.disposition === "produced-on-failure") return { status: "partial" };
+  if (result.disposition === "error" || result.reason === "recovery-required") return { status: "refused" };
+  if (result.status === "failed" || result.disposition === "check-failed") return { status: "failure" };
+  if (result.success === true)
+    return { status: result.terminal || (experiment && result.terminal !== false) ? "success" : "started" };
+  return { status: result.success === false && !result.reason ? "failure" : "unknown" };
+}
+
+function experiments(engine: Fabricate, actor: Actor, open: () => unknown): Experiment[] {
+  const selection = { actorId: actor.id, componentSourceActorIds: [actor.id] };
+  const available = engine.listAlchemyForActor?.(selection);
+  if (!available || available.denied || available.selectedActorId !== actor.id) return [];
+  return available.systems.flatMap(({ id, name }) => {
+    const options = { ...selection, craftingSystemId: id };
+    const read = () => {
+      const current = engine.listAlchemyForActor?.(options);
+      if (current && !current.denied && current.selectedActorId === actor.id && current.activeSystemId === id)
+        return current;
+    };
+    const listing = read();
+    if (!listing) return [];
+    const mode: Experiment = { id, name, open };
+    if (engine.submitAlchemyAttempt) {
+      mode.components = listing.components
+        .filter((c) => c.componentId && c.name && Number.isSafeInteger(c.held) && c.held > 0)
+        .map(({ componentId, name, img, held }) => ({ id: componentId, name, img, held }));
+      mode.mix = async (submittedComponentIds) => {
+        const known = new Set(listing.recipes.map((r) => r.id));
+        const result = await engine.submitAlchemyAttempt!({ ...options, submittedComponentIds, interactive: true });
+        const outcome = resolution(result, true);
+        if (["success", "failure", "partial"].includes(outcome.status)) {
+          const learned = read()?.recipes.filter((r) => !known.has(r.id));
+          if (learned?.length === 1) outcome.discovered = learned[0].name;
+        }
+        return outcome;
+      };
+    }
+    return [mode];
+  });
+}
 function preview(engine: Fabricate, actor: Actor, recipeId: string): CraftPreview {
   const selection = { actorId: actor.id, recipeId, componentSourceActorIds: [actor.id] };
   const detail = engine.hydrateCraftingRecipe?.(selection);
@@ -94,21 +167,28 @@ function preview(engine: Fabricate, actor: Actor, recipeId: string): CraftPrevie
     state.ingredientStates.some((item) => item.hasChoice)
   )
     return view;
-  view.ingredients = state.ingredientStates.map((item) => ({
-    name: item.name,
-    itemUuid: item.isCurrency ? false : item.itemUuid,
-    img: item.img,
-    quantity: item.need,
-    available: item.have,
-  }));
-  view.blocked = !state.canCraft;
+  // Fabricate reports zero in "have" for a currency even when the actor can pay.
+  view.currencies = state.ingredientStates
+    .filter((item) => item.isCurrency)
+    .map((item) => ({
+      label: item.costLabel || item.name,
+      affordable: item.issue ? undefined : (item.affordable ?? item.satisfied),
+      unavailable: !!item.issue,
+    }));
+  view.ingredients = state.ingredientStates
+    .filter((item) => !item.isCurrency)
+    .map((item) => ({
+      name: item.name,
+      itemUuid: item.itemUuid,
+      img: item.img,
+      quantity: item.need,
+      available: item.have,
+    }));
+  view.blocked = !state.canCraft || view.currencies.some((cost) => cost.unavailable || cost.affordable === false);
   if (engine.craftRecipe && !view.blocked && detail.browseStatus === "available" && set.id) {
     view.start = async () => {
       const result = await engine.craftRecipe!({ ...selection, ingredientSetId: set.id, interactive: true });
-      if (result.cancelled) return "cancelled";
-      if (result.waiting) return "started";
-      if (!result.success) return "failure";
-      return result.terminal ? "success" : "started";
+      return resolution(result).status;
     };
   }
   return view;
@@ -143,7 +223,7 @@ function bookRecipes(books: Book[], owner: Actor, systemId: string) {
 const definition: CraftingDefinition = {
   id: "fabricate",
   testedVersion: "1.14.6",
-  capabilities: ["catalog", "sheet", "confirm", "deposit"],
+  capabilities: ["catalog", "sheet", "confirm", "deposit", "outcomes", "experimentation", "recipeDiscovery"],
   name: "Fabricate",
   icon: "fa-flask",
   readyHook: "fabricate.ready",
@@ -155,9 +235,14 @@ const definition: CraftingDefinition = {
     if (!engine || typeof app?.show !== "function") return;
     const listForActor = engine.listCraftingForActor?.bind(engine);
     return {
-      capabilities: this.capabilities.filter(
-        (key) => key !== "confirm" || !!(engine.hydrateCraftingRecipe && engine.craftRecipe),
-      ),
+      capabilities: this.capabilities.filter((key) => {
+        if (key === "experimentation") return !!engine.listAlchemyForActor;
+        if (key === "recipeDiscovery") return !!engine.listAlchemyForActor && !!engine.submitAlchemyAttempt;
+        return !["confirm", "outcomes"].includes(key) || !!(engine.hydrateCraftingRecipe && engine.craftRecipe);
+      }),
+      experiments:
+        engine.listAlchemyForActor &&
+        (({ actor }) => experiments(engine, actor, () => app.show("alchemy", { actorId: actor.id }))),
       accepts: (actor) => !actor.isToken,
       async open({ actor, valid }, recipeId) {
         const window = await app.show("crafting", { actorId: actor.id, recipeId });
