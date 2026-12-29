@@ -2,6 +2,8 @@
 
 An **Enchanter QoL** pile (`enchanter-qol`) lets visitors improve equipment they already own. A single sword can have sockets managed by different modules. Each module reads and changes only its own enhancements. The [Workbench](workbench.md) can stay disabled.
 
+[Identification rules](appraiser.md#identification-rules) exclude unknown equipment and upgrade materials by default. A GM can change **Enchanter · Allow unidentified items** independently of the Workbench.
+
 ## Set up an enchanter
 
 1. Enable Item Piles, its system integration, QoL and the enhancement modules you use. Enable their required dependencies.

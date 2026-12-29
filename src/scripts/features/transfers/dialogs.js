@@ -1,5 +1,6 @@
 /** Localized dialogs for inventory actions. @module */
 import { translationKey } from "../../constants.ts";
+import { publicItem } from "../identification/index.js";
 import { getSetting } from "../../settings.ts";
 
 /** Format a transfer message in the current user's language. */
@@ -15,7 +16,7 @@ export function notify(key, error = false) {
 /** Ask for a portion of the source stack. Closing the dialog cancels the move. */
 export async function chooseQuantity(item, max) {
   if (max <= 1 || !getSetting("askQuantityOnMove")) return max;
-  const caption = foundry.utils.escapeHTML(label("Quantity", { item: item.name }));
+  const caption = foundry.utils.escapeHTML(label("Quantity", { item: publicItem(item).name }));
   const value = await foundry.applications.api.DialogV2.prompt({
     window: { title: label("Move") },
     rejectClose: false,
@@ -30,12 +31,13 @@ export async function chooseQuantity(item, max) {
 export function confirmTransfer(item, target, amount) {
   const block = document.createElement("section");
   const img = document.createElement("img");
-  img.src = item.img;
+  const display = publicItem(item);
+  img.src = display.img;
   img.width = img.height = 48;
   img.alt = "";
   const summary = document.createElement("p");
   summary.textContent = label("Offer", {
-    item: item.name,
+    item: display.name,
     source: item.parent.name,
     target: target.name,
     quantity: amount,

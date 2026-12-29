@@ -183,7 +183,16 @@ test("the production bundle runs its Svelte interfaces in simulated Foundry wind
   const renderPile = (actor) => (pileRenderers.some((handler) => handler(actor) === false) ? false : undefined);
   assert.deepEqual(
     [...pileTypes.values()],
-    ["Banker QoL", "Auctioneer QoL", "Workbench QoL", "Enchanter QoL", "Quartermaster QoL"],
+    [
+      "Banker QoL",
+      "Auctioneer QoL",
+      "Workbench QoL",
+      "Enchanter QoL",
+      "Quartermaster QoL",
+      "Appraiser QoL",
+      "Merchant QoL",
+      "Container QoL",
+    ],
   );
   for (const type of ["banker", "auctioneer", "vault"]) {
     assert.ok(pileRenderers.every((handler) => handler({ getFlag: () => ({ type }) }) === undefined));
@@ -1124,7 +1133,7 @@ test("the production bundle runs its Svelte interfaces in simulated Foundry wind
     async (t) => {
       const api = game.itempiles.API;
       const visits = [];
-      const published = new Set(["Forge", "Atelier", "Guild", "Other"]);
+      const published = new Set(["Forge", "Atelier", "Guild", "Other", "Sage"]);
       const actor = (id, type) => ({
         documentName: "Actor",
         id,
@@ -1140,7 +1149,15 @@ test("the production bundle runs its Svelte interfaces in simulated Foundry wind
       const other = actor("Rowan");
       const forge = actor("Forge", "workbench-qol");
       const atelier = actor("Atelier", "enchanter-qol");
-      const actors = [hero, other, forge, atelier, actor("Guild", "quartermaster-qol"), actor("Other", "workbench")];
+      const actors = [
+        hero,
+        other,
+        forge,
+        atelier,
+        actor("Guild", "quartermaster-qol"),
+        actor("Other", "workbench"),
+        actor("Sage", "appraiser-qol"),
+      ];
       t.mock.method(api, "isValidItemPile", (doc) => !!doc.getFlag("item-piles", "data"));
       t.mock.method(foundry.utils, "fromUuidSync", (uuid) => actors.find((a) => a.uuid === uuid));
       api.isItemPileLootable = () => false;
@@ -1172,6 +1189,7 @@ test("the production bundle runs its Svelte interfaces in simulated Foundry wind
       assert.match(panel("Workbenches").textContent, /Forge/);
       assert.match(panel("Enchanters").textContent, /Atelier/);
       assert.match(panel("GroupInventories").textContent, /Guild/);
+      assert.match(panel("Appraisers").textContent, /Sage/);
       const filter = panel("Workbenches").querySelector('input[type="search"]');
       filter.value = "missing";
       filter.dispatchEvent(new dom.window.Event("input", { bubbles: true }));

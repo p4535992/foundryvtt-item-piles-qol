@@ -2,6 +2,8 @@
 
 A forge is an Item Piles actor with the type **Workbench QoL** (`workbench-qol`). Visitors choose their character and see one searchable list across the station’s enabled modules. Selecting a recipe opens the shared sheet by default. We prioritize multisystem support for **Fabricate**, **Beaver’s Crafting** and **Mastercrafted**. The module you choose owns the recipe, ingredients, rolls, time and result.
 
+[Identification rules](appraiser.md#identification-rules) exclude unknown ingredients and tools by default. A GM can change **Workbench · Allow unidentified items** independently of the Enchanter.
+
 ## Set up a forge
 
 1. Enable Item Piles, its system integration, QoL and at least one [crafting module](#what-players-can-use) with its dependencies. **Configure Settings → Item Piles QoL → Enable Workbench QoL** (`enableWorkbench`) starts on. Reload the world after changing it.

@@ -1,4 +1,5 @@
 import { MODULE_ID } from "../../constants.ts";
+import { publicItem } from "../identification/index.js";
 import { hiddenPileItem, quantity } from "../common/documents.js";
 import { isGroupCarrier } from "../common/group-storage.js";
 import { contained, transferable } from "../common/vault-storage.js";
@@ -20,8 +21,7 @@ export function items(provider, source, target) {
 export function stock(provider, source, target) {
   const entries = items(provider, source, target).map((i) => ({
     id: "item:" + i.id,
-    name: i.name,
-    img: i.img,
+    ...publicItem(i),
     quantity: quantity(i),
     coin: false,
     revision: i._stats?.modifiedTime,

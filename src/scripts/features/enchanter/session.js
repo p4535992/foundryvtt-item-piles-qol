@@ -1,4 +1,5 @@
 import { MODULE_ID } from "../../constants.ts";
+import { usableItem } from "../identification/index.js";
 import { logger } from "../../logger.ts";
 import { hiddenPileItem, quantity } from "../common/documents.js";
 import { renderSheet } from "../common/document-sheet.ts";
@@ -22,10 +23,7 @@ function visible(actor, item) {
     !item.getFlag(MODULE_ID, "pending") &&
     !hiddenPileItem(item) &&
     quantity(item) > 0 &&
-    (game.user.isGM ||
-      (item.isIdentified !== false &&
-        item.system.identified !== false &&
-        !["unidentified", "misidentified"].includes(item.system.identification?.status)))
+    usableItem(item, "Enchanter")
   );
 }
 

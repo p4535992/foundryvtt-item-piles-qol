@@ -4,6 +4,7 @@ import { hiddenPileItem, quantity } from "../../../common/documents.js";
 import { sheetControl } from "../../../common/document-sheet.ts";
 import { ingredientPools, stackByName, withInventory, type StockItem } from "../inventory.ts";
 import { sources } from "../../../common/item-identity.js";
+import { usableItem } from "../../../identification/index.js";
 
 type Action = { recipeUuid: string; name: string; img?: string; atOnce: boolean; ready: boolean };
 type Ingredient = {
@@ -170,7 +171,9 @@ const definition: CraftingDefinition = {
             if (
               action.atOnce &&
               action.ready &&
-              !Array.from(station.items).some((i) => i.uuid === action.recipeUuid && hiddenPileItem(i))
+              !Array.from(station.items).some(
+                (i) => i.uuid === action.recipeUuid && (hiddenPileItem(i) || !usableItem(i, "Workbench")),
+              )
             )
               rows.push({
                 id: "token:" + action.recipeUuid,
@@ -190,6 +193,7 @@ const definition: CraftingDefinition = {
               !item.uuid ||
               item.getFlag("beavers-crafting", "subtype") !== "Recipe" ||
               hiddenPileItem(item) ||
+              !usableItem(item, "Workbench") ||
               rows.some((r) => r.id === "token:" + item.uuid)
             )
               continue;

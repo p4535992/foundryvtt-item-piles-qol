@@ -4,6 +4,7 @@ import { enabled } from "../../common/feature-settings.js";
 import { history, sources } from "../../common/item-identity.js";
 import { MODULE_ID } from "../../../constants.ts";
 import type { CraftPart } from "./types.ts";
+import { usableItem } from "../../identification/index.js";
 
 /** Foundry fields used to identify a visible stack in an inventory or vault. */
 export type StockItem = Pick<Item, "name" | "img" | "type" | "_stats" | "getFlag"> & { uuid: string | null };
@@ -44,7 +45,7 @@ export function matchMaterials<T extends StockItem>(parts: CraftPart[], items: T
   const historical = new Map<string, T[]>();
   const fallback = new Map<string, T[]>();
   for (const item of items) {
-    if (isGroupCarrier(item)) continue;
+    if (isGroupCarrier(item) || !usableItem(item, "Workbench")) continue;
     const candidates = names.get(item.name);
     if (byName && !strict.has(item.name)) {
       if (!item.name || !candidates) continue;

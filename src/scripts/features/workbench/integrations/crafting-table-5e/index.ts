@@ -1,6 +1,7 @@
 import type { CraftingDefinition, CraftPreview } from "../types.ts";
 import type { CraftOutcome } from "../../outcomes.ts";
 import { hiddenPileItem } from "../../../common/documents.js";
+import { usableItem } from "../../../identification/index.js";
 import { broaderMatch, nativeRequirements } from "../inventory.ts";
 
 type Product = { name: string; img?: string; quantity: number; uuid?: string; sourceUuid?: string };
@@ -168,7 +169,7 @@ async function prepare(
 }
 
 function visible(item: Pick<Item, "getFlag">) {
-  if (hiddenPileItem(item)) return;
+  if (hiddenPileItem(item) || !usableItem(item, "Workbench")) return;
   const data = item.getFlag("crafting-table", "recipe") as Formula | undefined;
   if (!data?.isRecipe || data.showToPlayers === false || data.permissions?.visibility === "hidden") return;
   return data;

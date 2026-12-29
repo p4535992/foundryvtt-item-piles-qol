@@ -1,5 +1,7 @@
 # Merchant view for the GM
 
+For purchase orders and special offers, enable [Merchant QoL](merchant-qol.md) on the actor. The view selector below works independently.
+
 Start with a world actor configured as an Item Piles **Merchant**. Its inventory, currency, opening hours and price rules stay on that actor. The [player guide](merchant-player.md) follows a purchase.
 
 ### 1. Choose the world default

@@ -2,6 +2,7 @@ import { MODULE_ID } from "../../../../constants.ts";
 import { hiddenPileItem, quantity } from "../../../common/documents.js";
 import { debitHistory, history, inventoryView, sources } from "../../../common/item-identity.js";
 import { ingredientPools, stackByName } from "../inventory.ts";
+import { usableItem } from "../../../identification/index.js";
 
 function uniqueParts(parts) {
   const byName = new Map();
@@ -57,7 +58,11 @@ export function stackedInventory(actor, parts, products = []) {
   const matched = ingredientPools(actor, parts, true);
   const exclude = new Set();
   for (const item of actor.items) {
-    if (byName.has(item.name) && (hiddenPileItem(item) || item.getFlag(MODULE_ID, "pending"))) exclude.add(item.id);
+    if (
+      !usableItem(item, "Workbench") ||
+      (byName.has(item.name) && (hiddenPileItem(item) || item.getFlag(MODULE_ID, "pending")))
+    )
+      exclude.add(item.id);
   }
   const project = ([name, stacks]) => {
     const ref = byName.get(name)?.itemUuid;
@@ -98,6 +103,7 @@ export function stackedInventory(actor, parts, products = []) {
           item.name !== name ||
           item._stats?.modifiedTime !== revision ||
           quantity(item) !== stock ||
+          !usableItem(item, "Workbench") ||
           hiddenPileItem(item) ||
           item.getFlag(MODULE_ID, "pending")
         )

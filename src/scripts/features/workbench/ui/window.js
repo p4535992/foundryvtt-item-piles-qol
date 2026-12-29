@@ -1,4 +1,6 @@
 import { MODULE_ID } from "../../../constants.ts";
+import { usableItem } from "../../identification/index.js";
+import { protectRecipes, protectExperiments } from "../identification.js";
 import { SvelteApplication } from "../../../applications/svelte-application.ts";
 import { confirmation as dialog } from "../../common/confirmation.js";
 import { serviceProfile } from "../../common/service-profile.js";
@@ -94,6 +96,7 @@ function withDeposits({ actor, station }, recipes) {
       actor.items.get(item.id) !== item ||
       item.getFlag(MODULE_ID, "pending") ||
       hiddenPileItem(item) ||
+      !usableItem(item, "Workbench") ||
       contained(item) ||
       quantity(item) !== 1 ||
       station.items.has(item.id) ||
@@ -116,7 +119,12 @@ function integration(station, actor, token, id) {
     definition.isActive() &&
     (selectionOf(station)?.includes(id) ?? true) &&
     client.accepts?.(actor) !== false;
-  return { client, context: { station, actor, token, valid } };
+  const context = { station, actor, token, valid };
+  if (!client?.recipes) return { client, context };
+  return {
+    client: { ...client, recipes: async (ctx) => protectRecipes(ctx.actor, await client.recipes(ctx)) },
+    context,
+  };
 }
 
 class WorkbenchWindow extends SvelteApplication {
@@ -157,7 +165,7 @@ class WorkbenchWindow extends SvelteApplication {
       const { client, context } = integration(station, actor, token, id);
       if (!context.valid()) return [];
       try {
-        return client.experiments?.(context) ?? [];
+        return protectExperiments(actor, client.experiments?.(context) ?? []);
       } catch (error) {
         logger.debug("Reading experimentation systems", id, error);
         return [];

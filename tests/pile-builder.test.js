@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { applyStock, drawStock } from "../src/scripts/features/pile-builder/stock.js";
+import reward from "../src/scripts/features/container-qol/integrations/better-rolltables/index.js";
 
 function setup(t) {
-  const actor = { id: "customer", documentName: "Actor", isOwner: true };
+  const actor = { id: "customer", uuid: "Actor.customer", documentName: "Actor", isOwner: true };
   const docs = new Map(),
     packs = [],
     modules = new Map(),
@@ -79,7 +80,7 @@ test("native text stock accepts unique normalized names and skips ambiguous or b
 });
 
 test("BRT gets the requested draw count without resetting or drawing through Foundry again", async (t) => {
-  const { actor, docs, modules } = setup(t);
+  const { actor, api, docs, modules } = setup(t);
   const table = { documentName: "RollTable", name: "BRT", drawMany: () => assert.fail("double draw") };
   docs.set("RollTable.t", table);
   const data = { _id: "source", name: "Copper Ring", system: { quantity: 6 } };
@@ -97,7 +98,26 @@ test("BRT gets the requested draw count without resetting or drawing through Fou
   const preview = await drawStock(actor, [{ uuid: "RollTable.t", draws: 2 }]);
   assert.equal(preview.entries[0].quantity, 6);
   assert.equal(data._id, "source");
+  api.addItems = (recipient, entries, opts) => {
+    assert.equal(recipient, actor);
+    assert.deepEqual(entries, preview.entries);
+    assert.equal(opts.removeExistingActorItems, false);
+    return entries;
+  };
+  assert.equal(reward.isActivable(), true);
+  const entry = { source: "RollTable.t", target: 2, claims: [], hours: 2 };
+  assert.equal(await reward.execute({ actor, entry, id: "claim", valid: () => true }), true);
+  assert.equal(data._id, "source");
+  globalThis.game.time = { worldTime: 7199 };
+  entry.claims.push({ actor: actor.uuid, time: 0 });
+  const board = { entries: [entry] };
+  assert.equal(reward.describe({ actor, entry, board }).reason, "cooldown");
+  globalThis.game.time.worldTime = 7200;
+  assert.equal(reward.describe({ actor, entry, board }).options.length, 1);
+  entry.hours = 0;
+  assert.equal(reward.describe({ actor, entry, board }).reason, "claimed");
   modules.get("better-rolltables").api = {};
+  assert.equal(reward.isActivable(), false);
   await assert.rejects(drawStock(actor, [{ uuid: "RollTable.t", draws: 2 }]), /BrtUnavailable/);
 });
 

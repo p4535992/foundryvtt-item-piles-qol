@@ -99,6 +99,7 @@
         Workbenches: "OpenWorkbench",
         Enchanters: "OpenEnchanter",
         GroupInventories: "OpenQuartermaster",
+        Appraisers: "OpenAppraiser",
         Loot: "OpenInventory",
         Vaults: "OpenVault",
     };

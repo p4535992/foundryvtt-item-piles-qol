@@ -6,6 +6,10 @@ import { bankers } from "../src/scripts/features/bankers/module.js";
 import { auctioneer } from "../src/scripts/features/auctioneer/module.js";
 import { pileBuilder } from "../src/scripts/features/pile-builder/index.js";
 import { workbench } from "../src/scripts/features/workbench/index.js";
+import { appraiser } from "../src/scripts/features/appraiser/index.js";
+import { automatic } from "../src/scripts/features/appraiser/service.js";
+import { providerFor, publicItem, unidentified, usableItem } from "../src/scripts/features/identification/index.js";
+import { protectRecipes, protectExperiments } from "../src/scripts/features/workbench/identification.js";
 import { enchanter } from "../src/scripts/features/enchanter/index.js";
 import { quartermaster } from "../src/scripts/features/quartermaster/index.js";
 import { providers as stores } from "../src/scripts/features/quartermaster/integrations/registry.js";
@@ -133,6 +137,37 @@ test("disabled financial services skip type, vault and archive setup, keep offic
   assert.equal(serviceEnabled("banker-qol"), true);
   assert.equal(serviceEnabled("auctioneer-qol"), false);
   assert.equal(serviceEnabled("vault"), true);
+});
+
+test("appraisal requires GM approval by default and only direct providers can skip it", (t) => {
+  const { settings, values } = fixture(t);
+  appraiser.registerSettings();
+  const key = "appraiserRequireGMApproval";
+  const spec = settings.get(key);
+  assert.deepEqual(
+    [spec.scope, spec.config, spec.type, spec.default, spec.requiresReload],
+    ["world", true, Boolean, true, false],
+  );
+  const { game } = globalThis;
+  game.system = { id: "dnd5e" };
+  const direct = providerFor({ system: { identified: false }, update: assert.fail });
+  assert.equal(automatic(direct), false);
+  values.set(key, false);
+  assert.equal(automatic(direct), true);
+  assert.equal(automatic(undefined), false);
+  game.system.id = "pf2e";
+  assert.equal(
+    automatic(providerFor({ identificationStatus: "unidentified", setIdentificationStatus: assert.fail })),
+    true,
+  );
+  game.system.id = "daggerheart";
+  const id = "dh-unidentified";
+  game.modules = new Map([[id, { active: true, api: { Identify: { Open: assert.fail } } }]]);
+  const native = providerFor({ flags: { [id]: { identified: false } } });
+  assert.equal(native.id, id);
+  assert.equal(automatic(native), false);
+  values.set(key, true);
+  assert.equal(automatic(direct), false);
 });
 
 test("quartermaster only offers linked stores to eligible visitors and isolates provider settings", async (t) => {
@@ -495,6 +530,16 @@ test("enchanter binds an existing item and exact material to one confirmed provi
     globalThis.foundry = original;
     globalThis.document = document;
   });
+  sword.system.identified = false;
+  assert.equal(session(station, hero, undefined, () => true).targets.length, 0);
+  game.user.isGM = true;
+  assert.equal(session(station, hero, undefined, () => true).targets.length, 0);
+  values.set("allowUnidentifiedEnchanter", true);
+  assert.equal(session(station, hero, undefined, () => true).targets.length, 1);
+  assert.equal(usableItem(sword, "Workbench"), false);
+  values.set("allowUnidentifiedEnchanter", false);
+  game.user.isGM = false;
+  sword.system.identified = true;
   const visit = session(station, hero, undefined, () => true);
   assert.equal(visit.targets.length, 1);
   const [panel] = await visit.inspect(sword.uuid);
@@ -923,6 +968,24 @@ test("workbench distinguishes exact stock from looser provider totals and type r
   host.API.canItemStack = () => true;
   const ore = (name, uuid, quantity) => ({ name, uuid, type: "loot", system: { quantity }, getFlag() {} });
   const stock = ore("Ore", "Item.Local", 5);
+  const mystery = ore("Ore", "Item.Base", 3);
+  mystery.system.identified = false;
+  const restricted = { items: [stock, mystery] };
+  const requirement = { name: "Ore", itemUuid: mystery.uuid, quantity: 3, available: 8 };
+  assert.equal(withInventory(restricted, [requirement])[0].available, 5);
+  assert.equal(withInventory({ items: [mystery] }, [requirement], false)[0].available, 0);
+  const preview = () => ({ ingredients: [requirement], start: () => assert.fail("Cannot spend an unknown item") });
+  const [protectedRecipe] = protectRecipes(restricted, [{ preview, prepare: async () => preview() }]);
+  assert.equal(protectedRecipe.preview().blocked, true);
+  assert.equal(protectedRecipe.preview().ingredients[0].available, 5);
+  assert.equal((await protectedRecipe.prepare()).start, undefined);
+  assert.deepEqual(protectExperiments(restricted, [{ components: [requirement, { name: "Wood" }] }])[0].components, [
+    { name: "Wood" },
+  ]);
+  values.set("allowUnidentifiedWorkbench", true);
+  assert.equal(withInventory(restricted, [requirement])[0].available, 8);
+  assert.equal(usableItem(mystery, "Enchanter"), false);
+  values.set("allowUnidentifiedWorkbench", false);
   const merge = mergeUpdates(ore("Ore", "Item.Other", 2), stock, {}, 2);
   stock.flags = { [MODULE_ID]: { stack: merge[stackPath] } };
   stock.system.quantity = 7;
@@ -963,7 +1026,15 @@ test("workbench distinguishes exact stock from looser provider totals and type r
     getJournalRunAuthorityAvailability: () => ({ reason: recovery ? "recovery-required" : undefined }),
     craftRecipe: () => assert.fail("A preview cannot consume the stack"),
   };
-  const recipe = catalog(["fabricate"])[0].connect().recipes({ actor, station })[0];
+  const fabricator = catalog(["fabricate"])[0].connect();
+  game.fabricate.getCraftingSystemManager = () => ({
+    getSystem: () => ({ recipeItemDefinitions: [{ id: "book", recipeIds: ["smelt"] }] }),
+  });
+  mystery.getFlag = (module, key) => (module === "fabricate" && key === "recipeItemDefinitionId" ? "book" : undefined);
+  actor.items.push(mystery);
+  assert.deepEqual(fabricator.recipes({ actor, station }), []);
+  actor.items.pop();
+  const recipe = fabricator.recipes({ actor, station })[0];
   assert.equal(recipe.preview().ingredients[0].available, 7);
   assert.equal(recipe.preview().start, undefined);
   ingredient.have = 7;
@@ -1011,6 +1082,29 @@ test("item stacking reviews exact sources, merges compatible flags and spends a 
   const target = { items: [other] };
   target.items.get = (id) => target.items.find((i) => i.id === id);
   const lines = [{ item: incoming, amount: 3 }];
+  for (const item of [
+    { ...incoming, system: { quantity: 5, identified: false } },
+    { ...incoming, system: { quantity: 5, identification: { status: "misidentified" } } },
+    { ...incoming, flags: { "dh-unidentified": { identified: false, maskedName: "Parcel" } } },
+  ]) {
+    assert.equal(unidentified(item), true);
+    assert.equal(mergeUpdates(item, other, target, 2), undefined);
+    assert.equal(mergeUpdates(other, item, target, 1), undefined);
+    assert.equal((await review(target, [{ item, amount: 2 }])).size, 0);
+    assert.notEqual(publicItem(item).name, "Ore");
+  }
+  const pf = {
+    system: { identification: { status: "unidentified", unidentified: { name: "Ring" } } },
+    setIdentificationStatus(status) {
+      this.system.identification.status = status;
+    },
+  };
+  const system = globalThis.game.system;
+  globalThis.game.system = { id: "pf2e" };
+  assert.equal(publicItem(pf).name, "Ring");
+  await providerFor(pf).identify(pf);
+  assert.equal(unidentified(pf), false);
+  globalThis.game.system = system;
   const plan = await review(target, lines);
   assert.equal(plan.get(0).variant, "incoming");
   assert.equal(resolveChoice(target, incoming, plan.get(0), 3), other);
@@ -1203,7 +1297,7 @@ test("workbench storage respects the selected actor, withdrawal grants, bank own
     });
   };
   const stash = vault("Shared", hero.uuid);
-  stash.items.push(gem(), gem(true), { ...gem(), name: "Dust" });
+  stash.items.push(gem(), gem(true), { ...gem(), name: "Dust" }, { ...gem(), isIdentified: false });
   vault("Mage", other.uuid);
   vault("Deposit only", hero.uuid).data.vaultAccess[0].items.withdraw = false;
   vault("Invisible", hero.uuid).data.vaultAccess[0].view = false;

@@ -1,4 +1,5 @@
 import { MODULE_ID } from "../../constants.ts";
+import { publicItem, unidentified } from "../identification/index.js";
 import { hiddenPileItem } from "../common/documents.js";
 import { publicText } from "../common/public-text.js";
 
@@ -52,12 +53,7 @@ export async function itemPreview(part, actor) {
   if (!readable(item) || item.name !== part.name) return;
   const system = item.system;
   const description = system?.description;
-  if (
-    system?.identified === false ||
-    (system?.identification?.status && system.identification.status !== "identified")
-  ) {
-    return { description: publicText(description?.unidentified) };
-  }
+  if (unidentified(item)) return { description: publicItem(item).description };
   const config = globalThis.CONFIG;
   const dnd = game.system?.id === "dnd5e" ? config?.DND5E : undefined;
   const rarity = system?.rarity?.value ?? system?.rarity;

@@ -9,6 +9,10 @@ import { auctioneer } from "./auctioneer/module.js";
 import { workbench } from "./workbench/index.js";
 import { enchanter } from "./enchanter/index.js";
 import { quartermaster } from "./quartermaster/index.js";
+import { appraiser } from "./appraiser/index.js";
+import { identification } from "./identification/index.js";
+import { merchantQoL } from "./merchant-qol/index.js";
+import { containerQoL } from "./container-qol/index.js";
 import { nativeViews } from "./pile-windows/native-controls.js";
 import { pileBuilder } from "./pile-builder/index.js";
 
@@ -23,6 +27,10 @@ export const features = [
   workbench,
   enchanter,
   quartermaster,
+  appraiser,
+  identification,
+  merchantQoL,
+  containerQoL,
   nativeViews,
   pileBuilder,
 ];

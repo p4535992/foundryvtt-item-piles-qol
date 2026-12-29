@@ -1,4 +1,5 @@
 import { registerWrapper } from "../../../wrappers.ts";
+import { unidentified } from "../../identification/index.js";
 import { vaultPermissions } from "../../common/vault-storage.js";
 import { debitHistory, history, stackPath } from "../../common/item-identity.js";
 import { compare, count, eligible, incomingHistory, mergeUpdates, needsReview } from "../compatibility.js";
@@ -136,6 +137,12 @@ function pending(transaction) {
 function destination(wrapped, data, options) {
   const context = processing.get(this);
   if (!context || options?.remove || options?.type !== "item") return wrapped(data, options);
+  // A masked document and its serialized data can have different names. Do not
+  // resolve this case as an operator's choice between two identified variants.
+  if (unidentified(data)) {
+    separate.add(this);
+    return {};
+  }
   const line = context.find(
     (row) =>
       !row.used && row.item?.name === data.name && row.item.type === data.type && (!row.id || row.id === data._id),
@@ -144,6 +151,10 @@ function destination(wrapped, data, options) {
   line.used = true;
   const { item, amount, decision } = line;
   if (line.source && !unchanged(item.parent, line.source)) throw changed();
+  if (unidentified(item)) {
+    separate.add(this);
+    return {};
+  }
   const target = this.document;
   const creations = pending(this);
   let result;
@@ -217,7 +228,7 @@ async function append(wrapped, entries, options = {}) {
     if (
       entry.type === "currency" ||
       currency.has(itemId(item)) ||
-      !eligible(item) ||
+      (!unidentified(item) && !eligible(item)) ||
       !Number.isSafeInteger(amount) ||
       amount < 1
     )

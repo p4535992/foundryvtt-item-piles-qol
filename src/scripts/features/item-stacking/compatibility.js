@@ -1,4 +1,5 @@
 import { MODULE_ID } from "../../constants.ts";
+import { unidentified } from "../identification/index.js";
 import { enabled } from "../common/feature-settings.js";
 import { isGroupCarrier } from "../common/group-storage.js";
 import { combine, history, origin, portion, stackPath } from "../common/item-identity.js";
@@ -37,6 +38,7 @@ export function eligible(item, reserved = false) {
     item?.name &&
     item.type &&
     system &&
+    !unidentified(item) &&
     !isGroupCarrier(item) &&
     (reserved || !item.flags?.[MODULE_ID]?.pending) &&
     !flags?.hidden &&
@@ -94,6 +96,7 @@ export function variantDifferences(incoming, existing) {
 
 /** Receiver-local fields stay on the receiver. An incompatible namespace blocks the whole merge. */
 export function compare(item, other, target) {
+  if (unidentified(item) || unidentified(other)) return { reason: "protected", differences: [], updates: {} };
   const api = game.itempiles.API;
   const updates = {};
   let reason;
@@ -113,7 +116,7 @@ export function compare(item, other, target) {
 }
 
 export function needsReview(item, other, amount = count(item)) {
-  if (item.name !== other.name || !eligible(other)) return false;
+  if (unidentified(item) || item.name !== other.name || !eligible(other)) return false;
   const ref = origin(other);
   if (!ref || origin(item) !== ref) return true;
   if (history(other).some((row) => row.uuid !== ref)) return true;

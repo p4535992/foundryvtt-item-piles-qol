@@ -14,9 +14,29 @@ Run `npm run check` from a checkout. The production bundle test uses jsdom and s
 
 ## GM and player walkthroughs in Foundry 14.371
 
+### Merchant QoL and Container QoL
+
+On 2026-12-29 a GM and a player used Item Piles 3.4.0 with D&D 5e 6.1.2. The GM selected `merchant-qol` for a native merchant and created a container with `container-qol`. Their saved Item Piles types were `merchant` and `container`.
+
+- **[Orders and offers](features/merchant-qol.md#trade)**. Mira sold two Blue Moonstones for 4 gp and bought one back for 4 gp. The GM kept the two stacks separate. The order counted two deliveries and the offer counted one sale.
+- **[Collection and claims](features/container-qol.md#claim-or-contribute)**. Contributing one moonstone unlocked a personal reward of two Emerald Shards. A second reward required a Silver Blade and drew one more shard from a Foundry RollTable. Mira kept the blade and could not claim again. Rowan could still claim his own reward.
+- **Native access**. The player opened both native inventories through **Open Item Piles**, then reloaded the client with the QoL script excluded. Item Piles recognized both actors, opened both native windows and retained the goods. The GM client stayed connected. The test did not remove the package from the installation.
+
+In a second lab world, Container QoL delivered one Emerald Shard through Better Rolltables 14.0.0. The GM switched the merchant back to its native view, re-enabled Merchant QoL and reloaded the world with Item Piles QoL disabled. Both native windows opened and the character kept the reward. The lab’s original module configuration was restored.
+
+### Appraiser QoL and unidentified items
+
+With D&D 5e 6.1.2 and Item Piles 3.4.0, the player opened [Appraiser](features/appraiser.md) through Request Trade QoL. The player saw **Tarnished blade** and **Cloudy stone**. The GM declined once, then identified the blade. Enchanter listed no equipment before approval and showed **Silver Blade** afterwards.
+
+Moving two of four unknown stones left two with the sender. The recipient kept a separate identified stone and a new stack of two unknown stones. No stacking comparison appeared. A Beaver’s Crafting 5.6.0 recipe requiring three stones showed **0 / 3** for the sender and disabled confirmation. PF2e 8.7.2 changed a pair of unidentified weapons to identified through its native method with the quantity preserved. QoL was inactive in that PF2e world.
+
+In a second visit the GM changed the requested stack from four stones to three during review. QoL rejected the old approval, then accepted a fresh request and identified all three without moving them. The workbench showed **3 / 3** and enabled confirmation while an unrelated sword remained unidentified. A request using a merchant as the appraisal station was rejected.
+
+With **Appraiser · Require GM approval** on, the GM declined a request for four stones. The stack stayed unidentified. Switching the setting off changed the player’s action to **Identify** in the open window. A merchant in place of the appraiser and an outdated item revision were both rejected. A valid click identified all four stones without a GM dialog. Switching approval back on required the GM to confirm the next item.
+
 ### Request Trade QoL and stations
 
-On 2026-12-29 a GM and a player opened Workbench, Enchanter and Quartermaster from [their separate panels](features/transfers-player.md#visit-a-workbench-enchanter-or-quartermaster) in D&D 5e with Item Piles 3.4.0. Each service kept the selected character. Only the GM saw **Manage**. Filtering Workbenches left Enchanters visible. Removing the selected forge from all scenes cleared the selection and hid its empty panel. Publishing it again restored the panel without reopening the directory.
+On 2026-12-29 a GM and a player opened Workbench, Enchanter and Quartermaster from [their separate panels](features/transfers-player.md#visit-a-workbench-enchanter-quartermaster-or-appraiser) in D&D 5e with Item Piles 3.4.0. Each service kept the selected character. Only the GM saw **Manage**. Filtering Workbenches left Enchanters visible. Removing the selected forge from all scenes cleared the selection and hid its empty panel. Publishing it again restored the panel without reopening the directory.
 
 With token vision off and a range of one grid space, Mira could use the forge and Rowan could use the enchanter. Switching characters reversed which tile showed **Out of reach**. Hiding the enchanter token removed it for the player while the GM could still see it. Publishing the forge with its linked token on the scene produced one entry marked **All scenes**.
 

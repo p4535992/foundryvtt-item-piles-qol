@@ -2,6 +2,7 @@
 import { editPrices } from "../merchant/index.js";
 import { editAccess } from "../container/index.js";
 import { serviceLabel } from "../common/native-service.js";
+import { boardControl } from "../common/service-board/index.js";
 import { materialControl, refreshMaterialControls } from "../common/material-control.js";
 import { renderHours } from "../closing-time/ui/status.js";
 import { changed } from "../closing-time/runtime/access.js";
@@ -49,10 +50,11 @@ function renderControls(app) {
   const content = root?.querySelector?.(".window-content");
   if (!header || !content) return;
   if (app.id.startsWith("item-pile-config-")) {
-    if (!game.user.isGM || root.querySelector("[data-qol-materials]")) return;
+    if (!game.user.isGM || root.querySelector("[data-qol-materials], [data-qol-board]")) return;
     const actor = app.options?.svelte?.props?.pileActor ?? app.svelte?.applicationShell?.pileActor;
     const bar = document.createElement("section");
     materialControl(bar, actor);
+    boardControl(bar, actor);
     if (bar.childElementCount) {
       bar.className = MODULE_ID + "-service-controls";
       content.before(bar);
@@ -119,6 +121,7 @@ function renderControls(app) {
   display.addEventListener("click", () => display.setAttribute("aria-pressed", String(root.classList.toggle(style))));
   bar.append(label, display);
   if (kind === "vault" && game.user.isGM) materialControl(bar, actor);
+  if ((kind === "merchant" || kind === "container") && game.user.isGM) boardControl(bar, actor);
   const { action, edit } = views[kind];
   if (game.user.isGM && edit) {
     const button = document.createElement("button");

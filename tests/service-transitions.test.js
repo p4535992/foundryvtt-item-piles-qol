@@ -4,6 +4,7 @@ import { readFile } from "node:fs/promises";
 import { JSDOM } from "jsdom";
 import { MODULE_ID } from "../src/scripts/constants.ts";
 import { nativeViews } from "../src/scripts/features/pile-windows/native-controls.js";
+import { registerAliases } from "../src/scripts/features/common/service-board/variant.js";
 import { transitionService } from "../src/scripts/features/pile-windows/transition.js";
 import { directoryPanels, serviceFamily } from "../src/scripts/features/common/native-service.js";
 
@@ -87,6 +88,28 @@ test("native view defaults belong to the GM and temporary choices belong to one 
   spec.onChange();
   assert.equal(pinned.element.querySelector("select").value, "default");
   assert.ok(pinned.element.querySelector("[data-qol-service]"));
+  registerAliases();
+  for (const kind of ["merchant", "container"]) {
+    const flags = {
+      "item-piles": { data: { enabled: true, type: kind + "-qol", locked: true, sellPriceModifier: 0.75 } },
+    };
+    const update = { flags, prototypeToken: { flags: structuredClone(flags) } };
+    const token = { flags: structuredClone(flags), delta: { flags: structuredClone(flags) } };
+    hooks.get("preUpdateActor")(null, update);
+    hooks.get("preUpdateToken")(null, token);
+    for (const doc of [update, update.prototypeToken, token, token.delta]) {
+      assert.deepEqual(doc.flags["item-piles"].data, {
+        enabled: true,
+        type: kind,
+        locked: true,
+        sellPriceModifier: 0.75,
+      });
+    }
+    for (const doc of [update, token.delta]) assert.equal(doc.flags[MODULE_ID].service, kind + "-qol");
+    const untouched = { flags: { "item-piles": { data: { type: kind } } } };
+    hooks.get("preUpdateActor")(null, untouched);
+    assert.equal(untouched.flags[MODULE_ID], undefined);
+  }
 });
 
 test("the trade directory groups QoL services including workbenches", () => {
@@ -103,7 +126,7 @@ test("the trade directory groups QoL services including workbenches", () => {
   })) {
     assert.equal(directoryPanels.get(serviceFamily(type)), panel);
     const variant = type + "-qol";
-    const separateProvider = type === "banker" || type === "auctioneer";
+    const separateProvider = ["banker", "auctioneer", "merchant", "container"].includes(type);
     assert.equal(directoryPanels.get(serviceFamily(variant)), separateProvider ? panel : undefined);
   }
   assert.equal(serviceFamily("workshop-qol"), "workshop-qol");

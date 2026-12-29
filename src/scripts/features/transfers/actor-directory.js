@@ -4,6 +4,7 @@ import { reportError } from "../../logger.ts";
 import { label } from "./dialogs.js";
 import { availabilityMenu, published } from "./directory-availability.js";
 import { serviceFamily } from "../common/native-service.js";
+import { variant as serviceVariant } from "../common/service-board/variant.js";
 import { directoryEnabled, serviceEnabled } from "../common/feature-settings.js";
 
 const icons = new Map([
@@ -16,6 +17,7 @@ const icons = new Map([
   ["workbench", "fa-hammer"],
   ["enchanter", "fa-wand-magic-sparkles"],
   ["quartermaster", "fa-boxes-stacked"],
+  ["appraiser", "fa-magnifying-glass"],
 ]);
 
 /** Keep the native conditions and player chooser. Foundry caches the options, so test the preference at menu open. */
@@ -78,7 +80,7 @@ function updateBadge(row, actor) {
     badge?.remove();
     return;
   }
-  const variant = game.itempiles.API.getActorFlagData(actor).type;
+  const variant = serviceVariant(actor, game.itempiles.API.getActorFlagData(actor).type);
   if (!serviceEnabled(variant)) return badge?.remove();
   const family = serviceFamily(variant);
   const isQoL = family !== variant;

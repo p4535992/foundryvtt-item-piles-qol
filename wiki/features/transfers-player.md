@@ -68,7 +68,9 @@ Entries marked **All scenes** are available on any scene during their opening ho
 
 ![The player has selected Harbor Bank. Actions shows the 10:00 closing time and an enabled Open bank button.](../images/screenshots/transfers-player-global.png)
 
-#### Visit a workbench, enchanter or quartermaster
+[Merchant QoL](merchant-qol.md#trade) shares **Merchants** with ordinary shops. [Container QoL](container-qol.md#claim-or-contribute) appears in **Loot and containers**. Choose **Open Item Piles** inside either service to use the ordinary inventory.
+
+#### Visit a workbench, enchanter, quartermaster or appraiser
 
 Select your character in **Owned inventories**, then choose a station. Each panel has its own search field. The button in **Actions** changes with your selection.
 
@@ -77,6 +79,7 @@ Select your character in **Owned inventories**, then choose a station. Each pane
 | Workbenches       | **Use workbench**       | [Recipes and crafting](workbench-player.md)   |
 | Enchanters        | **Use enchanter**       | [Equipment and upgrades](enchanter-player.md) |
 | Group Inventories | **Visit quartermaster** | [Shared inventories](quartermaster-player.md) |
+| Appraisers        | **Visit appraiser**     | [Request identification](appraiser.md#player) |
 
 If a panel is missing, check that your character can see a station on the scene. The GM can also [make a station available on all scenes](transfers.md#7-make-a-service-available-from-any-scene). Empty service panels stay hidden.
 

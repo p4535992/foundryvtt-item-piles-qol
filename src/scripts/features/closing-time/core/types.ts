@@ -107,6 +107,7 @@ export const families = [
   "workbench",
   "enchanter",
   "quartermaster",
+  "appraiser",
 ] as const;
 export type Family = (typeof families)[number];
 export type Pair = [number, number];

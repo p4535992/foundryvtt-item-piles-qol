@@ -2,6 +2,8 @@
 
 ## Review a transfer
 
+[Unidentified items](appraiser.md#identification-rules) stay separate during QoL stacking. They never enter the variant comparison, even if names match or automatic merging is enabled.
+
 When items have the same exact name and different origins, click the **Incoming** or **Existing** card. The orange highlight marks your selection. **Incoming** starts selected. **Result** previews the combined quantity and the chosen version’s image, description, weight and rarity where available. Switching cards updates the preview without moving anything.
 
 **The stack always keeps the lower unit price when both prices can be compared.** This applies to either card, to successive merges in a batch and to automatic merges when confirmation is off. QoL uses the currency exchange rates configured in Item Piles. If only one item has a price, the stack keeps it. Zero counts as a price. If the prices cannot be compared, the preview explains that the existing price will stay in effect.

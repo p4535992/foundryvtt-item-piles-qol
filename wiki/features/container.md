@@ -1,5 +1,7 @@
 # Container view for the GM
 
+For personal rewards and shared collection goals, enable [Container QoL](container-qol.md) on the actor. The view selector below works independently.
+
 Start with a world actor configured as an Item Piles **Container**. The [player guide](container-player.md) shows how a character takes part of a stack.
 
 ### 1. Choose the container view

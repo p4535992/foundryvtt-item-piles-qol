@@ -1,6 +1,7 @@
 import type { CraftingDefinition, CraftPreview, Experiment, Recipe, RecipeItem } from "../types.ts";
 import type { CraftOutcome } from "../../outcomes.ts";
 import { hiddenPileItem } from "../../../common/documents.js";
+import { usableItem } from "../../../identification/index.js";
 import { broaderMatch, nativeRequirements, stackByName } from "../inventory.ts";
 
 type Summary = Pick<Recipe, "id" | "name" | "img"> & {
@@ -125,9 +126,16 @@ function experiments(engine: Fabricate, actor: Actor, open: () => unknown): Expe
     if (!listing) return [];
     const mode: Experiment = { id, name, open };
     if (engine.submitAlchemyAttempt) {
+      const resolve = componentLookup(engine.getCraftingSystemManager?.().getSystem(id)?.components);
       mode.components = listing.components
         .filter((c) => c.componentId && c.name && Number.isSafeInteger(c.held) && c.held > 0)
-        .map(({ componentId, name, img, held }) => ({ id: componentId, name, img, held }));
+        .map(({ componentId, name, img, held }) => ({
+          id: componentId,
+          name,
+          img,
+          held,
+          itemUuid: resolve({ componentId, name }),
+        }));
       mode.mix = async (submittedComponentIds) => {
         const known = new Set(listing.recipes.map((r) => r.id));
         const result = await engine.submitAlchemyAttempt!({ ...options, submittedComponentIds, interactive: true });
@@ -235,6 +243,11 @@ function bookRecipes(books: Book[], owner: Actor, systemId: string) {
     const id = roles?.[systemId]?.recipeItemDefinitionId ?? item.getFlag("fabricate", "recipeItemDefinitionId");
     const book = books.find((b) => b.id === id);
     if (!book) continue;
+    // An empty entry distinguishes a protected book from an independently learned recipe.
+    if (!usableItem(item, "Workbench")) {
+      for (const recipeId of book.recipeIds ?? []) if (!ids.has(recipeId)) ids.set(recipeId, []);
+      continue;
+    }
     const caps = book.caps?.item;
     const learn = book.caps?.learn;
     const usage = item.getFlag("fabricate", "recipeItemUsage") as { timesUsed?: number } | undefined;
@@ -315,12 +328,13 @@ const definition: CraftingDefinition = {
                 name: r.name,
                 img: r.img,
                 personal: true,
-                station: found.local.has(r.id),
+                station: !!found.local.get(r.id)?.length,
                 items: found.personal.get(r.id),
                 detail: [r.systemName, r.categoryLabel].filter(Boolean).join(" · "),
                 preview: () => preview(engine, actor, r.id, found.resolve),
               };
-            });
+            })
+            .filter((recipe) => recipe.items?.length !== 0);
         }),
     };
   },

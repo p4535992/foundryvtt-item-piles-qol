@@ -56,6 +56,7 @@ Each row starts with **scene tokens** (light blue) and **all scenes** (amber). B
 | [Workbench](workbench.md)         | Hammer in violet or green                                   | `fa-hammer`              | Workbenches         |
 | [Enchanter](enchanter.md)         | Magic wand in violet or green                               | `fa-wand-magic-sparkles` | Enchanters          |
 | [Quartermaster](quartermaster.md) | Stacked boxes in violet or green                            | `fa-boxes-stacked`       | Group Inventories   |
+| [Appraiser](appraiser.md)         | Magnifying glass in violet or green                         | `fa-magnifying-glass`    | Appraisers          |
 | Pile                              | ![Coins in two colors](../images/icons/pile.webp)           | `fa-coins`               | Loot and containers |
 | Container                         | ![Box in two colors](../images/icons/container.webp)        | `fa-box`                 | Loot and containers |
 | Vault                             | ![Safe in two colors](../images/icons/vault.webp)           | `fa-vault`               | Vaults              |
@@ -67,13 +68,13 @@ Each row starts with **scene tokens** (light blue) and **all scenes** (amber). B
 
 ![Four banks in the GM’s Actors sidebar share the columns icon. Its color indicates the variant and availability.](../images/screenshots/transfers-gm-bank-icons.png)
 
-Banks and auction houses take their color from the registered type. Merchants, containers, piles and vaults use their native type in either view. This includes vaults created at a QoL bank. Only changing the actor’s availability changes their sidebar color.
+Banks and auction houses take their color from the registered type. Enabling [Merchant QoL](merchant-qol.md) or [Container QoL](container-qol.md) also selects the QoL colors. Changing only the native view leaves the badge unchanged. Piles and vaults retain standard colors, including vaults created at a QoL bank.
 
 ### 7. Make a service available from any scene
 
-Right-click a world merchant, banker, auction house, workbench, enchanter, quartermaster, pile, container or vault and choose **Item Piles QoL: Make available on all scenes**. The trade directory lists the world actor once with **All scenes**. Choose **Item Piles QoL: Limit to scene tokens** to require a scene token again. A published container keeps its lock and a vault keeps its Item Piles access rules.
+Right-click a world merchant, banker, auction house, workbench, enchanter, quartermaster, appraiser, pile, container or vault and choose **Item Piles QoL: Make available on all scenes**. The trade directory lists the world actor once with **All scenes**. Choose **Item Piles QoL: Limit to scene tokens** to require a scene token again. A published container keeps its lock and a vault keeps its Item Piles access rules.
 
-In **Request Trade QoL**, both variants appear in the same panel. Piles and containers share **Loot and containers**. Merchants, banks, auction houses, workbenches, enchanters, group inventories and vaults each have their own panel.
+In **Request Trade QoL**, both variants appear in the same panel. Piles and containers share **Loot and containers**. Merchants, banks, auction houses, workbenches, enchanters, group inventories, appraisers and vaults each have their own panel.
 
 ![The GM’s Actors sidebar shows pile types and availability beside their names, with the QoL menu open on Harbor Forge.](../images/screenshots/transfers-gm-global.png)
 

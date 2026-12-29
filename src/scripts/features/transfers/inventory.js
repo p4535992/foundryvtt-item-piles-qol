@@ -1,5 +1,6 @@
 /** Item Piles inventory rules and Foundry document operations. @module */
 import { MODULE_ID } from "../../constants.ts";
+import { unidentified } from "../identification/index.js";
 import { getSetting } from "../../settings.ts";
 import { quantity } from "../common/documents.js";
 import { isGroupCarrier, isGroupInventory } from "../common/group-storage.js";
@@ -109,11 +110,15 @@ export function creditOperation(item, target, amount, merge, decision) {
   if (hasQuantity) foundry.utils.setProperty(data, path, amount);
   const stack = incomingHistory(item, amount);
   if (stack) (data.flags ??= {})[MODULE_ID] = { stack };
-  if (hasQuantity && merge && (decision || api.canItemStack(item, target))) {
+  if (decision && unidentified(item)) throw changed();
+  if (hasQuantity && merge && !unidentified(item) && (decision || api.canItemStack(item, target))) {
     const stacking = active();
     const candidates = target.items.filter(
       (other) =>
-        !other.getFlag(MODULE_ID, "pending") && (!stacking || eligible(other)) && api.canItemStack(other, target),
+        !unidentified(other) &&
+        !other.getFlag(MODULE_ID, "pending") &&
+        (!stacking || eligible(other)) &&
+        api.canItemStack(other, target),
     );
     const match = decision
       ? resolveChoice(target, item, decision, amount, [], true)

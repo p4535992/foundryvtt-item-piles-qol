@@ -1,5 +1,6 @@
 /** Review an owned inventory and move selected quantities to one destination. @module */
 import { reviews } from "../../applications/reviews.ts";
+import { publicItem } from "../identification/index.js";
 import { getSetting } from "../../settings.ts";
 import { ownedActors, quantity } from "../common/documents.js";
 import { isGroupInventory } from "../common/group-storage.js";
@@ -14,8 +15,7 @@ export { ownedActors };
 function inventoryRows(actor) {
   return selectableItems(actor).map((item) => ({
     id: item.id,
-    name: item.name,
-    img: item.img,
+    ...publicItem(item),
     quantity: quantity(item),
   }));
 }
