@@ -1,6 +1,8 @@
 ﻿# Transfers for the GM
 
-The GM can move supplies between ordinary actor inventories, including characters belonging to different players. To let a player move supplies directly, give them **Owner** access to both actors and keep a GM connected. [Player guide](transfers-player.md)
+The GM can move supplies between ordinary actor inventories, including characters belonging to different players. Players with **Owner** access to both actors can move one item or a selection while the GM is offline. [Player guide](transfers-player.md)
+
+With a GM or assistant connected, QoL sends a selection to Item Piles. Otherwise it rechecks both inventories, permissions, quantities and [stack choices](item-stacking.md), then submits the changes together through [Foundry’s document batch](https://foundryvtt.com/api/v14/functions/foundry.documents.modifyBatch.html) as the player. Bags, their contents, reserved items, group stores and piles stay outside this flow. The [gift setting](#world-settings) applies only to gifts between different owners.
 
 ### 1. Configure the player list
 

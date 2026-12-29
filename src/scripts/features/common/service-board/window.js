@@ -90,6 +90,7 @@ class BoardWindow extends SvelteApplication {
         void openNative(station, actor || undefined, token).catch((error) => reportError(text("error"), error));
       },
       submit: async (action, data) => {
+        if (!game.users.activeGM) return "offline";
         if (action !== "add") {
           const title = action === "perform" ? data.mode : action;
           const { line, show } = confirmation(text, title, "confirm");
@@ -122,6 +123,7 @@ class BoardWindow extends SvelteApplication {
           return "changed";
         if (action === "perform" && !visitor(service, station, actor, token)) return "changed";
         try {
+          if (!game.users.activeGM) return "offline";
           const result = await requestGM(handler(service), {
             ...data,
             action,
@@ -133,6 +135,7 @@ class BoardWindow extends SvelteApplication {
           if (this.rendered) await this.refresh();
           return result;
         } catch (error) {
+          if (!game.users.activeGM) return "offline";
           reportError(text("error"), error);
           return "error";
         }

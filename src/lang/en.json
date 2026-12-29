@@ -32,6 +32,7 @@
     },
     "Biography": "Biography",
     "Payments": {
+      "Offline": "A GM or Assistant GM must be connected to purchase or rename a vault.",
       "Inspect": "An operation is unresolved. Ask the GM to check the inventory and receipt before retrying.",
       "Changed": "This transaction is no longer available. Check the service and your balance.",
       "Bid": "Check the current bid, minimum increase and buyout price.",
@@ -61,7 +62,7 @@
       "waiting": "Waiting for the GM’s decision…",
       "declined": "Request declined. The item remains unidentified.",
       "changed": "The item or access changed. Check your inventory.",
-      "offline": "An active GM is required for appraisal.",
+      "offline": "An appraisal requires a connected GM or Assistant GM.",
       "busy": "An appraisal is already in progress for this item.",
       "opened": "The GM opened the Daggerheart identification window.",
       "done": "Identification complete. Check your inventory.",
@@ -135,7 +136,7 @@
       "partial": "Transfer incomplete or unconfirmed. Check both inventories before trying again.",
       "completed": "Transfer completed.",
       "occupiedActor": "Another transfer is in progress. Try again shortly.",
-      "noCoordinator": "Transfers require an active GM and permission to query users."
+      "noCoordinator": "Transfers require a connected GM or Assistant GM and permission to query users."
     },
     "Enchanter": {
       "mwak": "Melee weapon",
@@ -249,7 +250,7 @@
         "stay": "Failure leaves the gem in place"
       },
       "occupiedActor": "Another enhancement is in progress for this character. Wait for it to finish.",
-      "noCoordinator": "The GM could not coordinate this action. Check the connection and query permission.",
+      "noCoordinator": "Coordinating this action requires a connected GM or Assistant GM and permission to query users.",
       "filter": "Filter equipment",
       "filters": {
         "all": "All equipment",
@@ -360,7 +361,7 @@
       },
       "confirmWithdraw": "Confirm withdrawal",
       "withdrawn": "Materials withdrawn. Review the recipe before crafting.",
-      "withdrawGM": "A GM must be online to withdraw materials.",
+      "withdrawGM": "A GM or Assistant GM must be connected to withdraw materials.",
       "withdrawHint": "For one craft, using only the selected storage location. Check the items and quantities below.",
       "withdrawNone": "No fixed, missing material can be withdrawn from this location. Choose alternatives and other items in the vault.",
       "partial": "Check both inventories. Item Piles did not confirm the entire withdrawal.",
@@ -458,7 +459,7 @@
       "moveBook": "This moves the entire book with all its recipes. You may lose access to the other recipes too.",
       "moveRisk": "The original module tracks uses and may consume or destroy the item, even on failure.",
       "deposited": "Item transferred to the station.",
-      "needGM": "A GM must be online to deposit items.",
+      "needGM": "A GM or Assistant GM must be connected to deposit items.",
       "remaining": "Uses left",
       "spent": "Destroyed when spent",
       "learn": "Learning may consume the book",
@@ -743,7 +744,7 @@
       "available": "Available",
       "unit": "Unit price",
       "total": "Total",
-      "offline": "A GM must be connected.",
+      "offline": "Action unavailable. A GM or Assistant GM must be connected.",
       "working": "Operation in progress…",
       "reviewing": "Operation in progress. The GM may need to review matching stacks.",
       "nativeHint": "Open Item Piles for the ordinary inventory and controls.",
@@ -1057,7 +1058,7 @@
       "AllScenes": "All scenes",
       "NoSourceActor": "Choose a character you own to act with.",
       "RightClickZoom": "Right-click to zoom to this token on the scene.",
-      "LootGM": "A GM must be connected to access this loot.",
+      "LootGM": "A GM or Assistant GM must be connected to access this loot.",
       "RightClickOpen": "Right-click to open this service as the selected character.",
       "OfficialBankSource": "The standalone Bankers teller uses your assigned character. Select that character as the source to visit this bank.",
       "OfficialAuctionSource": "Standalone Auctioneer uses the character selected in its window. Open the house through Item Piles, choose the same character and try again.",
@@ -1102,7 +1103,6 @@
       "Item": "Item",
       "Amount": "Quantity",
       "BatchHint": "Select the items and amount for each. Item Piles merges compatible stacks at the destination.",
-      "BatchGM": "An active GM is required to move a selection.",
       "NoSelectionItems": "This inventory has no loose items available to move.",
       "Search": "Filter items",
       "Selected": "Selected stacks",

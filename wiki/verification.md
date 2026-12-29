@@ -14,6 +14,10 @@ Run `npm run check` from a checkout. The production bundle test uses jsdom and s
 
 ## GM and player walkthroughs in Foundry 14.371
 
+### Transfers between owned characters
+
+On 2026-12-29 a player on D&D 5e 6.1.2 with Item Piles 3.4.0 used [Move selection](features/transfers-player.md) with Owner permission on both characters, no GM session and no extra setting. A single selection moved a Silver Blade and one of four Blue Moonstones from Mira to Rowan. The player then sent the blade back from the right panel. Mira finished with the blade and three stones, Rowan with one stone.
+
 ### Merchant QoL and Container QoL
 
 On 2026-12-29 a GM and a player used Item Piles 3.4.0 with D&D 5e 6.1.2. The GM selected `merchant-qol` for a native merchant and created a container with `container-qol`. Their saved Item Piles types were `merchant` and `container`.

@@ -31,7 +31,6 @@ export async function openSelection(source, preferredTarget = "") {
     openSources.has(source.uuid)
   )
     return;
-  if (!game.users.activeGM) return notify("BatchGM", true);
   openSources.add(source.uuid);
   try {
     let target = preferredTarget;
@@ -53,12 +52,7 @@ export async function openSelection(source, preferredTarget = "") {
         : await moveOwnedSelection(source, other, selection.entries);
       if (!moved || !preferredTarget) return moved;
       target = selection.target;
-    } while (
-      getSetting("enableTransfers") &&
-      game.users.activeGM &&
-      source.isOwner &&
-      resolveDocument(source.uuid) === source
-    );
+    } while (getSetting("enableTransfers") && source.isOwner && resolveDocument(source.uuid) === source);
   } finally {
     openSources.delete(source.uuid);
   }

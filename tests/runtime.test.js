@@ -876,7 +876,9 @@ test("owned moves and recipient decisions conserve inventory, including a retry 
   assert.equal(transferSpy.mock.callCount(), 1);
   transferSpy.mock.restore();
   users.activeGM = null;
+  source.owner = receiver;
   assert.equal(await batch(order), false);
+  source.owner = sender;
   preferences.autoMergeStacks = false;
   assert.equal(await move(), true);
   assert.equal(target.items.length, 2);
@@ -940,4 +942,41 @@ test("owned moves and recipient decisions conserve inventory, including a retry 
   assert.equal(other.system.count, 5);
   assert.equal(credits, 2);
   assert.equal(flags.size, 0);
+
+  users.activeGM = null;
+  const bag = actor("second", sender);
+  const a = makeItem(source, "first", 4);
+  const b = makeItem(source, "another", 2);
+  a.name = "Map";
+  b.name = "Ingot";
+  const send = () =>
+    session.run(sender, () =>
+      moveOwnedSelection(source, bag, [
+        { _id: a.id, quantity: 1 },
+        { _id: b.id, quantity: 2 },
+      ]),
+    );
+  preferences.autoMergeStacks = false;
+  preferences.enableGmLessTransfers = false;
+  preferences.enableTransfers = false;
+  assert.equal(await send(), false);
+  preferences.enableTransfers = true;
+  bag.owner = receiver;
+  assert.equal(await send(), false);
+  bag.owner = sender;
+  flags.set(a.uuid + "pending", { sender: sender.id });
+  assert.equal(await send(), false);
+  flags.delete(a.uuid + "pending");
+  b.system.containerId = "bag";
+  assert.equal(await send(), false);
+  delete b.system.containerId;
+  const writes = t.mock.method(globalThis.foundry.documents, "modifyBatch");
+  assert.deepEqual(await Promise.all([send(), send()]), [true, false]);
+  assert.equal(writes.mock.callCount(), 1);
+  assert.equal(a.system.count, 3);
+  assert.equal(source.items.includes(b), false);
+  assert.deepEqual(
+    bag.items.map((i) => i.system.count),
+    [1, 2],
+  );
 });

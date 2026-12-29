@@ -411,7 +411,7 @@
         </div>
     {/if}
     <footer>
-        <span role="status"
+        <span role="status" class:reason={!$view.connected}
             >{text(
                 !$view.connected
                     ? "offline"

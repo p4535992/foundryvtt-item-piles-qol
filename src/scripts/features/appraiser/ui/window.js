@@ -87,6 +87,7 @@ class AppraiserWindow extends SvelteApplication {
             automatic: row.automatic,
           });
         } catch (error) {
+          if (!game.users.activeGM) return "offline";
           reportError(label("error"), error);
           return "error";
         }

@@ -1,6 +1,6 @@
 ﻿# Transfers for the player
 
-Open **Request Trade QoL** to move supplies between two characters you own, request a trade with another player or visit a service on the current scene or one the GM has made available everywhere. A GM must be connected for moves between owned inventories. [GM guide](transfers.md)
+Open **Request Trade QoL** to move supplies between two characters you own, request a trade with another player or visit a service on the current scene or one the GM has made available everywhere. You can move several items in either direction while the GM is offline if you have **Owner** access to both characters. [GM guide](transfers.md)
 
 ### 1. Open Request Trade QoL
 

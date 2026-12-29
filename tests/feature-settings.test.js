@@ -6,8 +6,9 @@ import { bankers } from "../src/scripts/features/bankers/module.js";
 import { auctioneer } from "../src/scripts/features/auctioneer/module.js";
 import { pileBuilder } from "../src/scripts/features/pile-builder/index.js";
 import { workbench } from "../src/scripts/features/workbench/index.js";
+import { ownedOperations } from "../src/scripts/features/transfers/owned-batch.js";
 import { appraiser } from "../src/scripts/features/appraiser/index.js";
-import { automatic } from "../src/scripts/features/appraiser/service.js";
+import { automatic, receive as appraise } from "../src/scripts/features/appraiser/service.js";
 import { providerFor, publicItem, unidentified, usableItem } from "../src/scripts/features/identification/index.js";
 import { protectRecipes, protectExperiments } from "../src/scripts/features/workbench/identification.js";
 import { enchanter } from "../src/scripts/features/enchanter/index.js";
@@ -137,6 +138,111 @@ test("disabled financial services skip type, vault and archive setup, keep offic
   assert.equal(serviceEnabled("banker-qol"), true);
   assert.equal(serviceEnabled("auctioneer-qol"), false);
   assert.equal(serviceEnabled("vault"), true);
+});
+
+test("owned moves account for each row once when two sources share a destination", async (t) => {
+  const { host, values } = fixture(t);
+  const old = globalThis.foundry;
+  globalThis.foundry = {
+    utils: {
+      hasProperty: (item, path) => path === "system.quantity" && !!item.system?.quantity,
+      setProperty: (doc, path, value) => {
+        const keys = path.split(".");
+        const last = keys.pop();
+        const parent = keys.reduce((obj, k) => (obj[k] ??= {}), doc);
+        parent[last] = value;
+      },
+    },
+  };
+  t.after(() => {
+    if (old === undefined) delete globalThis.foundry;
+    else globalThis.foundry = old;
+  });
+  host.API.ITEM_QUANTITY_ATTRIBUTE = "system.quantity";
+  host.API.getItemQuantity = (i) => i.system.quantity;
+  host.API.canItemStack = () => true;
+  host.API.findSimilarItem = (items) => items[0];
+  values.set("confirmItemStacking", false);
+  function stack(id, n) {
+    const raw = { name: "Ingot", type: "loot", system: { quantity: n }, flags: {} };
+    return { ...raw, id, uuid: "Item." + id, toObject: () => structuredClone(raw), getFlag: () => false };
+  }
+  const lines = [
+    { item: stack("first", 4), amount: 3 },
+    { item: stack("second", 2), amount: 2 },
+  ];
+  const target = { items: [] };
+  target.items.get = (id) => target.items.find((i) => i.id === id);
+  const plan = async () => ownedOperations(target, lines, true, await review(target, lines));
+  const created = await plan();
+  assert.deepEqual(
+    created.map((o) => o.action),
+    ["create", "update", "delete"],
+  );
+  const data = created[0].data[0];
+  assert.equal(data.system.quantity, 5);
+  assert.deepEqual(
+    data.flags[MODULE_ID].stack.origins.map((r) => r.quantity),
+    [2, 3],
+  );
+  target.items.push(stack("existing", 1));
+  const updated = await plan();
+  assert.deepEqual(
+    updated.map((o) => o.action),
+    ["update", "update", "delete"],
+  );
+  assert.equal(updated[0].updates[0]["system.quantity"], 6);
+  assert.deepEqual(
+    updated[0].updates[0][stackPath].origins.map((r) => r.quantity),
+    [2, 3, 1],
+  );
+  assert.equal(target.items[0].system.quantity, 1);
+});
+
+test("appraisal follows the current active GM and rejects requests made under stale approval rules", async (t) => {
+  const { actor, host, values } = fixture(t);
+  const { game } = globalThis;
+  const station = actor("appraiser-qol");
+  station.uuid = "Actor.station";
+  const hero = actor("hero");
+  hero.uuid = "Actor.hero";
+  const player = { id: "player", active: true };
+  hero.testUserPermission = (user) => user === player;
+  const item = {
+    id: "unknown",
+    uuid: "Actor.hero.Item.unknown",
+    parent: hero,
+    system: { identified: false },
+    _stats: { modifiedTime: 1 },
+    getFlag: () => undefined,
+    update: async () => {
+      item.system.identified = true;
+    },
+  };
+  hero.items = new Map([[item.id, item]]);
+  host.API.isValidItemPile = (doc) => doc === station;
+  const before = globalThis.foundry;
+  t.after(() => {
+    if (before === undefined) delete globalThis.foundry;
+    else globalThis.foundry = before;
+  });
+  globalThis.foundry = { utils: { fromUuidSync: (id) => [station, hero].find((d) => d.uuid === id) } };
+  game.system = { id: "dnd5e" };
+  game.users = new Map([[player.id, player]]);
+  game.users.activeGM = game.user = { id: "helper", role: 3, isGM: true };
+  appraiser.registerSettings();
+  const request = { station: station.uuid, actor: hero.uuid, item: item.id, revision: 1, automatic: false };
+  const direct = { ...request, automatic: true };
+  assert.equal(await appraise(direct, { user: player }), "changed");
+  values.set("appraiserRequireGMApproval", false);
+  assert.equal(await appraise(request, { user: player }), "changed");
+  const assistant = game.user;
+  game.users.activeGM = { id: "gm", role: 4, isGM: true };
+  assert.equal(await appraise(direct, { user: player }), "changed");
+  assert.equal(item.system.identified, false);
+  game.users.activeGM = assistant;
+  assert.equal(await appraise(direct, { user: player }), "done");
+  assert.equal(item.system.identified, true);
 });
 
 test("appraisal requires GM approval by default and only direct providers can skip it", (t) => {
@@ -1082,6 +1188,7 @@ test("item stacking reviews exact sources, merges compatible flags and spends a 
   const target = { items: [other] };
   target.items.get = (id) => target.items.find((i) => i.id === id);
   const lines = [{ item: incoming, amount: 3 }];
+  assert.deepEqual((await review(target, lines, [{ ...other, id: "third" }])).get(0), { destination: null });
   for (const item of [
     { ...incoming, system: { quantity: 5, identified: false } },
     { ...incoming, system: { quantity: 5, identification: { status: "misidentified" } } },

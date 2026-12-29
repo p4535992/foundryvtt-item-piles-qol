@@ -64,11 +64,17 @@
     closeWindow();
   }
 
-  async function createNewVault() {
+  function gmAvailable() {
+    if (game.users.activeGM) return true;
+    ui.notifications.warn(game.i18n.localize(MODULE_ID + ".Payments.Offline"));
+    return false;
+  }
 
+  async function createNewVault() {
+    if (!gmAvailable()) return;
     const result = await promptVaultName("Purchase new vault");
 
-    if (!result) return;
+    if (!result || !gmAvailable()) return;
 
     const vault = await lib.createNewVault(
       bankerActor,
@@ -81,12 +87,12 @@
   }
 
   async function renameVault() {
-    if (hasButtonBeenPressed) return;
+    if (hasButtonBeenPressed || !gmAvailable()) return;
     hasButtonBeenPressed = true;
     try {
       const vault = currentVaults.find(actor => actor.id === selectedVault);
       const result = await promptVaultName("Rename vault", vault.name);
-      if (!result || result === vault.name || !available()) return;
+      if (!result || result === vault.name || !available() || !gmAvailable()) return;
       await BankerSocket.FUNCTIONS.RENAME_VAULT(vault, result);
       currentVaults = getCurrentVaults();
     } finally {

@@ -16,7 +16,8 @@ import {
 import { chooseQuantity, confirmTransfer, label, notify } from "./dialogs.js";
 import { reportError } from "../../logger.ts";
 import { allow } from "../closing-time/runtime/access.js";
-import { review } from "../item-stacking/service.js";
+import { review, snapshot, unchanged } from "../item-stacking/service.js";
+import { ownedOperations } from "./owned-batch.js";
 
 function checkAvailability(source, target) {
   if (!allow(source, "transfer") || !allow(target, "transfer")) throw new Error(label("Changed"));
@@ -260,13 +261,9 @@ async function transferEntries(source, target, entries) {
   return true;
 }
 
-/** Validate every selection before passing the complete order to Item Piles once. */
+/** Recheck the selection before a single Item Piles transfer or an owner-authorized Foundry batch. */
 export async function moveOwnedSelection(source, target, entries) {
   if (!getSetting("enableTransfers") || !entries?.length) return false;
-  if (!game.users.activeGM) {
-    notify("BatchGM", true);
-    return false;
-  }
   const items = entries.map((entry) => source.items.get(entry._id));
   if (new Set(items).size !== items.length || items.some((item) => !item)) {
     notify("Changed", true);
@@ -279,21 +276,47 @@ export async function moveOwnedSelection(source, target, entries) {
   for (const item of items) sending.add(item.uuid);
   try {
     return await write(async () => {
-      const eligible = new Set(selectableItems(source));
-      if (
-        !getSetting("enableTransfers") ||
-        !game.users.activeGM ||
-        !target?.isOwner ||
-        resolveDocument(source.uuid) !== source ||
-        resolveDocument(target.uuid) !== target ||
-        !items.every(
-          (item, index) => eligible.has(item) && canTransfer(item, target) && available(item, entries[index].quantity),
-        )
-      ) {
+      const valid = () => {
+        const eligible = new Set(selectableItems(source));
+        return (
+          getSetting("enableTransfers") &&
+          target?.isOwner &&
+          resolveDocument(source.uuid) === source &&
+          resolveDocument(target.uuid) === target &&
+          items.every(
+            (item, index) =>
+              eligible.has(item) && canTransfer(item, target) && available(item, entries[index].quantity),
+          )
+        );
+      };
+      if (!valid()) {
         notify("Changed", true);
         return false;
       }
-      if (!(await transferEntries(source, target, entries))) return false;
+      if (game.users.activeGM) {
+        if (!(await transferEntries(source, target, entries))) return false;
+      } else {
+        checkAvailability(source, target);
+        const merge = getSetting("autoMergeStacks");
+        const lines = items.map((item, index) => ({ item, amount: entries[index].quantity }));
+        const before = items.map(snapshot);
+        const inventory = Array.from(target.items, snapshot);
+        const choices = merge ? await review(target, lines) : new Map();
+        if (!choices) return false;
+        if (
+          !valid() ||
+          game.users.activeGM ||
+          merge !== getSetting("autoMergeStacks") ||
+          before.some((state) => !unchanged(source, state)) ||
+          inventory.length !== Array.from(target.items).length ||
+          inventory.some((state) => !unchanged(target, state))
+        ) {
+          notify("Changed", true);
+          return false;
+        }
+        checkAvailability(source, target);
+        await writeBatch(ownedOperations(target, lines, merge, choices));
+      }
       notify("Completed");
       return true;
     });

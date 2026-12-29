@@ -32,6 +32,7 @@
     },
     "Biography": "Biografia",
     "Payments": {
+      "Offline": "Per aprire o rinominare un caveau serve un GM o un assistente GM connesso.",
       "Inspect": "Un’operazione è rimasta in sospeso. Chiedi al GM di controllare l’inventario e la ricevuta prima di riprovare.",
       "Changed": "L’operazione non è più disponibile. Controlla il servizio e il saldo.",
       "Bid": "Controlla l’offerta attuale, il rilancio minimo e il prezzo di acquisto immediato.",
@@ -61,7 +62,7 @@
       "waiting": "In attesa della decisione del GM…",
       "declined": "Richiesta rifiutata. L’oggetto resta sconosciuto.",
       "changed": "Oggetto o accesso modificato. Controlla l’inventario.",
-      "offline": "Per la perizia occorre un GM connesso.",
+      "offline": "Per la perizia serve un GM o un assistente GM connesso.",
       "busy": "È già in corso una perizia per questo oggetto.",
       "opened": "Richiesta aperta nel modulo di Daggerheart sul client del GM.",
       "done": "Identificazione completata. Consulta l’inventario.",
@@ -135,7 +136,7 @@
       "partial": "Trasferimento incompleto o non confermato. Controlla entrambi gli inventari prima di riprovare.",
       "completed": "Trasferimento completato.",
       "occupiedActor": "Un altro trasferimento è in corso. Riprova tra poco.",
-      "noCoordinator": "Per trasferire occorrono un GM attivo e il permesso di interrogare gli utenti."
+      "noCoordinator": "Per trasferire servono un GM o un assistente GM connesso e il permesso di inviare richieste agli utenti."
     },
     "Enchanter": {
       "mwak": "Arma da mischia",
@@ -249,7 +250,7 @@
         "stay": "In caso di fallimento la gemma resta incastonata"
       },
       "occupiedActor": "È già in corso un potenziamento per questo personaggio. Attendi che termini.",
-      "noCoordinator": "Il GM non ha potuto coordinare l’azione. Controlla la connessione e il permesso di inviare richieste.",
+      "noCoordinator": "Per coordinare l’azione servono un GM o un assistente GM connesso e il permesso di inviare richieste agli utenti.",
       "filter": "Filtra equipaggiamento",
       "filters": {
         "all": "Tutto l’equipaggiamento",
@@ -360,7 +361,7 @@
       },
       "confirmWithdraw": "Conferma prelievo",
       "withdrawn": "Materiali prelevati. Controlla la ricetta prima di creare.",
-      "withdrawGM": "Per prelevare i materiali serve un GM connesso.",
+      "withdrawGM": "Per prelevare i materiali serve un GM o un assistente GM connesso.",
       "withdrawHint": "Per una creazione, solo dal deposito selezionato. Verifica gli oggetti e le quantità.",
       "withdrawNone": "Da questo deposito non puoi prelevare altri materiali mancanti con quantità fissa. Scegli le alternative e gli altri oggetti nella cassaforte.",
       "partial": "Controlla entrambi gli inventari. Item Piles non ha confermato il prelievo completo.",
@@ -458,7 +459,7 @@
       "moveBook": "Sposterai l’intero libro con tutte le sue ricette. Potresti perdere l’accesso anche alle altre.",
       "moveRisk": "Il modulo originale gestisce gli usi e può consumare o distruggere l’oggetto, anche in caso di fallimento.",
       "deposited": "Oggetto trasferito alla forgia.",
-      "needGM": "Per depositare serve un GM connesso.",
+      "needGM": "Per depositare serve un GM o un assistente GM connesso.",
       "remaining": "Usi rimasti",
       "spent": "Si distrugge a esaurimento",
       "learn": "L’apprendimento può consumare il libro",
@@ -743,7 +744,7 @@
       "available": "Disponibili",
       "unit": "Prezzo unitario",
       "total": "Totale",
-      "offline": "È necessario un GM connesso.",
+      "offline": "Operazione non disponibile. Serve un GM o un assistente GM connesso.",
       "working": "Operazione in corso…",
       "reviewing": "Operazione in corso. Il GM potrebbe dover verificare le pile con lo stesso nome.",
       "nativeHint": "Apri Item Piles per l’inventario e i controlli ordinari.",
@@ -1057,7 +1058,7 @@
       "AllScenes": "Tutte le scene",
       "NoSourceActor": "Scegli un personaggio di tua proprietà con cui operare.",
       "RightClickZoom": "Clic destro per inquadrare il token sulla scena.",
-      "LootGM": "Serve un GM collegato per accedere al bottino.",
+      "LootGM": "Per accedere al bottino serve un GM o un assistente GM connesso.",
       "RightClickOpen": "Clic destro per aprire il servizio con il personaggio selezionato.",
       "OfficialBankSource": "Lo sportello di Bankers usa il personaggio assegnato al tuo utente. Selezionalo come sorgente per visitare questa banca.",
       "OfficialAuctionSource": "Auctioneer usa il personaggio scelto nella sua finestra. Apri la casa d’aste da Item Piles, scegli lo stesso personaggio e riprova.",
@@ -1102,7 +1103,6 @@
       "Item": "Oggetto",
       "Amount": "Quantità",
       "BatchHint": "Seleziona gli oggetti e la quantità per ciascuno. Item Piles unisce le pile compatibili a destinazione.",
-      "BatchGM": "Per spostare una selezione serve un GM connesso.",
       "NoSelectionItems": "Questo inventario non contiene oggetti sfusi disponibili per lo spostamento.",
       "Search": "Filtra oggetti",
       "Selected": "Pile selezionate",
