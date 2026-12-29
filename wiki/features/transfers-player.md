@@ -1,6 +1,6 @@
 ﻿# Transfers for the player
 
-Open **Request Trade QoL** to move supplies between two characters you own, request a trade with another player or visit a place on the current scene. A GM must be connected for moves between owned inventories. [GM guide](transfers.md)
+Open **Request Trade QoL** to move supplies between two characters you own, request a trade with another player or visit a service on the current scene or one the GM has made available everywhere. A GM must be connected for moves between owned inventories. [GM guide](transfers.md)
 
 ### 1. Open Request Trade QoL
 
@@ -67,6 +67,20 @@ Type **Harbor** in the **Banks** search field. The count shows how many banks ma
 Entries marked **All scenes** are available on any scene during their opening hours. Mira has selected **Harbor Bank**. The bank and its linked vault close at 10:00, when Harbor Exchange opens for the festival. Click **Open bank** in **Actions** to visit the teller. [See the same selection during the festival](closing-time-player.md#2-check-a-selected-service-during-an-event).
 
 ![The player has selected Harbor Bank. Actions shows the 10:00 closing time and an enabled Open bank button.](../images/screenshots/transfers-player-global.png)
+
+#### Visit a workbench, enchanter or quartermaster
+
+Select your character in **Owned inventories**, then choose a station. Each panel has its own search field. The button in **Actions** changes with your selection.
+
+| Panel             | Action                  | What opens                                    |
+| ----------------- | ----------------------- | --------------------------------------------- |
+| Workbenches       | **Use workbench**       | [Recipes and crafting](workbench-player.md)   |
+| Enchanters        | **Use enchanter**       | [Equipment and upgrades](enchanter-player.md) |
+| Group Inventories | **Visit quartermaster** | [Shared inventories](quartermaster-player.md) |
+
+If a panel is missing, check that your character can see a station on the scene. The GM can also [make a station available on all scenes](transfers.md#7-make-a-service-available-from-any-scene). Empty service panels stay hidden.
+
+![Rowan Vale is active and Ironhill Forge is selected. Moonstone Atelier appears under Enchanters and Guild Supplies under Group Inventories.](../images/screenshots/transfers-stations.png)
 
 ### 11. Read item names in a vault
 

@@ -61,7 +61,7 @@ test("the production bundle runs its Svelte interfaces in simulated Foundry wind
   const liveWindows = new Map();
   class ApplicationV2 {
     constructor(options = {}) {
-      this.id = options.id;
+      this.id = options.id ?? this.constructor.DEFAULT_OPTIONS?.id;
       this.options = options;
     }
     bringToFront() {}
@@ -1117,6 +1117,91 @@ test("the production bundle runs its Svelte interfaces in simulated Foundry wind
       delete game.fabricate;
       delete game.journal;
       game.actors = [];
+    },
+  );
+  await t.test(
+    "Request Trade QoL separates published stations and visits each with the selected character",
+    async (t) => {
+      const api = game.itempiles.API;
+      const visits = [];
+      const published = new Set(["Forge", "Atelier", "Guild", "Other"]);
+      const actor = (id, type) => ({
+        documentName: "Actor",
+        id,
+        uuid: "Actor." + id,
+        name: id,
+        isOwner: !type,
+        getFlag(scope, key) {
+          if (scope === MODULE_ID && key === "availableOnAllScenes") return published.has(id);
+          if (scope === "item-piles" && key === "data" && type) return { enabled: true, type };
+        },
+      });
+      const hero = actor("Mira");
+      const other = actor("Rowan");
+      const forge = actor("Forge", "workbench-qol");
+      const atelier = actor("Atelier", "enchanter-qol");
+      const actors = [hero, other, forge, atelier, actor("Guild", "quartermaster-qol"), actor("Other", "workbench")];
+      t.mock.method(api, "isValidItemPile", (doc) => !!doc.getFlag("item-piles", "data"));
+      t.mock.method(foundry.utils, "fromUuidSync", (uuid) => actors.find((a) => a.uuid === uuid));
+      api.isItemPileLootable = () => false;
+      api.renderItemPileInterface = (doc, { inspectingTarget }) => visits.push([doc.name, inspectingTarget.name]);
+      game.actors = Object.assign(actors, { get: (id) => actors.find((a) => a.id === id) });
+      game.user.isGM = false;
+      globalThis.ui.windows = {};
+      install("requestAnimationFrame", globalThis.setImmediate);
+      install("cancelAnimationFrame", clearImmediate);
+      t.after(() => {
+        game.actors = [];
+        game.user.isGM = true;
+        delete api.renderItemPileInterface;
+        delete api.isItemPileLootable;
+      });
+      const players = document.createElement("section");
+      players.innerHTML = '<div id="players-active"><div class="players-list"></div></div>';
+      await globalThis.Hooks.callAll("renderPlayers", {}, players);
+      players.querySelector(".item-piles-qol-request-trade").click();
+      const app = await openedWindow(MODULE_ID + "-trade-directory");
+      t.after(() => app._tearDown({}));
+      const query = (selector) => app.content.querySelector(selector);
+      const panel = (key) => query(`[data-panel="${key}"]`);
+      const select = async (id) => {
+        query(`[data-id="Actor.${id}"]`).click();
+        await setImmediate();
+      };
+      assert.equal(panel("Workbenches").querySelectorAll(".tile").length, 1);
+      assert.match(panel("Workbenches").textContent, /Forge/);
+      assert.match(panel("Enchanters").textContent, /Atelier/);
+      assert.match(panel("GroupInventories").textContent, /Guild/);
+      const filter = panel("Workbenches").querySelector('input[type="search"]');
+      filter.value = "missing";
+      filter.dispatchEvent(new dom.window.Event("input", { bubbles: true }));
+      await setImmediate();
+      assert.equal(panel("Workbenches").querySelector(".tile"), null);
+      assert.ok(panel("Enchanters").querySelector(".tile"));
+      filter.dispatchEvent(new dom.window.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+      await setImmediate();
+      assert.equal(filter.value, "");
+      await select("Rowan");
+      await select("Forge");
+      const action = () => query('[data-action="perform"]');
+      assert.equal(action().textContent.trim(), translations[MODULE_ID].Transfer.OpenWorkbench);
+      action().click();
+      await setImmediate();
+      await select("Mira");
+      await select("Atelier");
+      assert.equal(action().textContent.trim(), translations[MODULE_ID].Transfer.OpenEnchanter);
+      action().click();
+      await setImmediate();
+      assert.deepEqual(visits, [
+        ["Forge", "Rowan"],
+        ["Atelier", "Mira"],
+      ]);
+      published.delete("Atelier");
+      await globalThis.Hooks.callAll("updateActor", atelier, {});
+      await setImmediate();
+      assert.equal(panel("Enchanters"), null);
+      assert.ok(panel("Workbenches"));
+      assert.equal(query('[data-action="clear"]'), null);
     },
   );
   await t.test("owned selection validates amounts and submits each direction once", async () => {

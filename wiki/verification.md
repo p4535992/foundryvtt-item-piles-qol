@@ -14,6 +14,14 @@ Run `npm run check` from a checkout. The production bundle test uses jsdom and s
 
 ## GM and player walkthroughs in Foundry 14.371
 
+### Request Trade QoL and stations
+
+On 2026-12-29 a GM and a player opened Workbench, Enchanter and Quartermaster from [their separate panels](features/transfers-player.md#visit-a-workbench-enchanter-or-quartermaster) in D&D 5e with Item Piles 3.4.0. Each service kept the selected character. Only the GM saw **Manage**. Filtering Workbenches left Enchanters visible. Removing the selected forge from all scenes cleared the selection and hid its empty panel. Publishing it again restored the panel without reopening the directory.
+
+With token vision off and a range of one grid space, Mira could use the forge and Rowan could use the enchanter. Switching characters reversed which tile showed **Out of reach**. Hiding the enchanter token removed it for the player while the GM could still see it. Publishing the forge with its linked token on the scene produced one entry marked **All scenes**.
+
+The player transferred two of Mira’s four **Blue Moonstone** items to Rowan and merged them with his one matching item. The stack recorded both origins. A station recipe in Beaver’s Crafting 5.6.0 referenced a third item UUID with the same name. The shared Workbench sheet showed **3 / 3**. Confirming consumed all three stones, produced one **Moonstone Dust** for Rowan and left Mira’s two stones intact.
+
 ### Quartermaster QoL
 
 On 2026-12-29 a GM and a player used the isolated D&D 5e lab at `http://127.0.0.1:31088/game` with Item Piles 3.4.0 and Beaver’s System Interface 2.8.2. The browser harness loaded the official Beaver’s Party Stash 1.0.1 bundle into each test client and registered a temporary stash actor. This covered its public API and movement hooks. A permanent installation and first-world initialization were outside this test.
