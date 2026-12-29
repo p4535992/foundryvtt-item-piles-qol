@@ -16,6 +16,8 @@ Use **Main Settings → Edit Description** in the pile configuration to introduc
 
 ## Choose the services at each station
 
+The GM can exclude [banks and individual Vaults](bankers.md#2-manage-customer-vaults) from the material tabs. **Offer materials to Workbench and Enchanter** starts on. Each enchanter still needs **Withdraw one** enabled for the relevant module.
+
 Under **Manage**, select the modules and the actions each one offers. For example, a jeweler might allow insertion and extraction, while another station only repairs gems. **Open sheet** and **Crafting** control the shortcuts in this window. A module window opened by any other route keeps its own rules. Changing station settings refreshes open visits.
 
 | Setting                    | Default   | Effect                                                                                                                                                                                             |
@@ -26,6 +28,8 @@ Under **Manage**, select the modules and the actions each one offers. For exampl
 | Other listed actions       | On        | Offer the operation only when the module and user permissions allow it. Turn off **Imbue** to require the native recipe workflow at this station.                                                  |
 
 For shared characters the active GM coordinates direct actions. Players need the Foundry permission to query users. With no GM online, a sole active owner can still enhance local equipment. Vault transfers require an active GM. Native dialogs and actions outside Enchanter remain under the external module’s control.
+
+The [Quartermaster](quartermaster.md#other-features) can offer Beaver’s Party Stash to members when **Withdraw one** is enabled. Beaver moves the selected material to the character. The player then chooses whether to enhance the item.
 
 ## Module support
 

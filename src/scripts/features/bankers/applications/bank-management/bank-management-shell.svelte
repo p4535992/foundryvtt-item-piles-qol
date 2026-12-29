@@ -10,6 +10,7 @@
   import ProgressBar from "../components/ProgressBar.svelte";
   import ServiceProfile from "../../../common/service-profile.svelte";
   import { serviceProfile } from "../../../common/service-profile.js";
+  import { materialControl } from "../../../common/material-control.js";
 
 
   let bankerActor;
@@ -305,6 +306,8 @@
         <p>Our customers have opened a total of <strong>{bankVaults.length}</strong> vaults.</p>
       </div>
     {/if}
+
+    <div style="flex: 0 0 auto; margin-bottom: 0.4rem;" use:materialControl={bankerActor}></div>
 
     <div class="item-piles-flexrow item-piles-bankers-main-body">
 

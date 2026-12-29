@@ -14,6 +14,14 @@ Run `npm run check` from a checkout. The production bundle test uses jsdom and s
 
 ## GM and player walkthroughs in Foundry 14.371
 
+### Quartermaster QoL
+
+On 2026-12-29 a GM and a player used the isolated D&D 5e lab at `http://127.0.0.1:31088/game` with Item Piles 3.4.0 and Beaver’s System Interface 2.8.2. The browser harness loaded the official Beaver’s Party Stash 1.0.1 bundle into each test client and registered a temporary stash actor. This covered its public API and movement hooks. A permanent installation and first-world initialization were outside this test.
+
+The GM [linked two stores](features/quartermaster.md) and the [player](features/quartermaster-player.md) deposited and withdrew Moonstone and Gold from each. Revoking deposits during confirmation prevented the transfer. Removing membership hid the stash while the Vault stayed available. Both native shortcuts opened, with the original stash template preloaded from the release archive.
+
+The GM collected Amber and Gold into Beaver’s stash and Quartz and Gold into the Vault with Scene Loot. Workbench withdrew two Ember Shards for a Beaver’s Crafting recipe. Enchanter withdrew one for a Simple Sockets slot. The crafting and enhancement confirmations remained separate. The Chromium captures use a 1540 × 980 viewport at 1×.
+
 The D&D 5e walkthroughs used **D&D 5e 6.1.2**, **Item Piles 3.4.0** and [Item Piles for D&D 5e 1.2.0](https://github.com/fantasycalendar/FoundryVTT-ItemPilesDnD5e). Item Piles is QoL’s only direct module dependency. Its dependencies in the test world included [libWrapper 1.13.5.1](https://github.com/ruipin/fvtt-lib-wrapper) and [socketlib 1.1.3](https://github.com/farling42/foundryvtt-socketlib).
 
 ### Checking a new integration version

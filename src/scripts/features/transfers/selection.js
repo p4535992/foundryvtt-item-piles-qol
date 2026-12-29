@@ -2,6 +2,7 @@
 import { reviews } from "../../applications/reviews.ts";
 import { getSetting } from "../../settings.ts";
 import { ownedActors, quantity } from "../common/documents.js";
+import { isGroupInventory } from "../common/group-storage.js";
 import { resolveDocument, selectableItems } from "./inventory.js";
 import { notify } from "./dialogs.js";
 import { moveOwnedSelection } from "./service.js";
@@ -25,6 +26,7 @@ export async function openSelection(source, preferredTarget = "") {
     !getSetting("enableTransfers") ||
     !source?.isOwner ||
     source.pack ||
+    isGroupInventory(source) ||
     game.itempiles.API.isValidItemPile(source) ||
     openSources.has(source.uuid)
   )

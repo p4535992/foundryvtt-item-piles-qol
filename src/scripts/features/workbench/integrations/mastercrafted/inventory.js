@@ -1,40 +1,45 @@
 import { MODULE_ID } from "../../../../constants.ts";
 import { hiddenPileItem, quantity } from "../../../common/documents.js";
+import { debitHistory, history, inventoryView, sources } from "../../../common/item-identity.js";
 import { ingredientPools, stackByName } from "../inventory.ts";
-
-// Supply only the selected module with a different items collection. Keep Foundry document
-// methods bound to their real receiver, including private fields and embedded document writes.
-function inventoryView(actor, items, methods) {
-  // Foundry defines actor.items as a non-configurable own property.
-  return new Proxy(Object.create(actor), {
-    get(_target, key) {
-      if (key === "items") return items;
-      if (Object.hasOwn(methods, key)) return methods[key];
-      const value = actor[key];
-      return typeof value === "function" && key !== "constructor" ? value.bind(actor) : value;
-    },
-  });
-}
 
 function uniqueParts(parts) {
   const byName = new Map();
   for (const part of parts) {
-    if (!part.name || part.itemUuid === false || part.alternative || byName.has(part.name)) return;
+    if (!part.name || part.itemUuid === false || part.sourceRequired || part.alternative || byName.has(part.name))
+      return;
     byName.set(part.name, part);
   }
   return byName;
 }
 
-/** Translate a provider's requested quantity change to the original stacks, native source first. */
+// A merged document's native source can represent only part of its stock, or none of it.
+function matchingQuantity(item, stock, reference) {
+  if (!reference) return 0;
+  const rows = history(item);
+  if (rows.length && rows.reduce((sum, row) => sum + row.quantity, 0) === stock)
+    return rows.reduce((sum, row) => sum + (row.uuid === reference ? row.quantity : 0), 0);
+  return item.uuid === reference || sources(item).includes(reference) ? stock : 0;
+}
+
+/** Spend matching lots across the whole pool before falling back to exact names. */
 function spend(pool, remaining, updates, ids) {
   let cost = pool.total - remaining;
   if (!Number.isSafeInteger(remaining) || remaining < 0 || cost <= 0 || pool.spent)
     throw new Error("Invalid workbench ingredient debit");
-  for (const { item, stock } of pool.lines) {
-    if (!cost) break;
-    if (cost >= stock) ids.push(item.id);
-    else updates.push({ _id: item.id, [pool.path]: stock - cost });
-    cost -= Math.min(cost, stock);
+  const debits = pool.lines.map(({ item, stock }) => {
+    const amount = Math.min(cost, matchingQuantity(item, stock, pool.reference));
+    cost -= amount;
+    return amount;
+  });
+  for (const [index, { item, stock }] of pool.lines.entries()) {
+    const extra = Math.min(cost, stock - debits[index]);
+    cost -= extra;
+    const amount = debits[index] + extra;
+    if (!amount) continue;
+    if (amount === stock) ids.push(item.id);
+    else
+      updates.push({ _id: item.id, [pool.path]: stock - amount, ...debitHistory(item, stock, amount, pool.reference) });
   }
   pool.spent = true;
 }
@@ -54,11 +59,20 @@ export function stackedInventory(actor, parts, products = []) {
   for (const item of actor.items) {
     if (byName.has(item.name) && (hiddenPileItem(item) || item.getFlag(MODULE_ID, "pending"))) exclude.add(item.id);
   }
-  if (!exclude.size && !Array.from(matched.values()).some((stacks) => stacks.length > 1)) return actor;
+  const project = ([name, stacks]) => {
+    const ref = byName.get(name)?.itemUuid;
+    return (
+      stacks.length > 1 ||
+      (ref &&
+        stacks.length === 1 &&
+        (history(stacks[0]).length > 1 || (stacks[0].uuid !== ref && !sources(stacks[0]).includes(ref))))
+    );
+  };
+  const groups = Array.from(matched).filter(project);
+  if (!exclude.size && !groups.length) return actor;
   const items = new foundry.utils.Collection();
   for (const item of actor.items) if (!exclude.has(item.id)) items.set(item.id, item);
-  for (const [name, stacks] of matched) {
-    if (stacks.length < 2) continue;
+  for (const [name, stacks] of groups) {
     const part = byName.get(name);
     const lines = stacks.map((item) => ({ item, stock: quantity(item), revision: item._stats?.modifiedTime }));
     const total = lines.reduce((sum, line) => sum + line.stock, 0);
@@ -71,7 +85,7 @@ export function stackedInventory(actor, parts, products = []) {
     if (quantity(combined) !== total) return actor;
     for (const item of others) items.delete(item.id);
     items.set(first.id, combined);
-    pools.set(first.id, { path, lines, total, name, spent: false });
+    pools.set(first.id, { path, lines, total, name, reference: part.itemUuid, spent: false });
   }
 
   function checkStock() {

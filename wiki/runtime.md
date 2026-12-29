@@ -245,6 +245,12 @@ Use a licensed Foundry installation and a disposable world. Record the exact Fou
 
 Controlled Node tests do not establish real Foundry socket delivery, caller context, rendering, browser timeouts, multiplayer behavior, or runtime alias compatibility. Complete those checks on the installed package.
 
+## Quartermaster pile type
+
+`features/quartermaster` registers `quartermaster-qol`. Each adapter under `integrations/<module-id>` implements the [provider contract](../src/scripts/features/quartermaster/integrations/types.ts). Register it in `integrations/registry.js` and add a localized provider switch. The station flag `flags.item-piles-qol.quartermaster` stores provider IDs paired with actor UUIDs and the visitor options. The view is rebuilt from the live documents. The native module owns each movement.
+
+`common/group-storage.js` exposes optional material sources and GM collection destinations. Workbench and Enchanter discover them through the shared storage helpers. Scene Loot requests destinations only in Collect mode. The `quartermasterReservation` user query reserves a store on the active GM. It has a separate reservation table from Enchanter. Each line rechecks the station, permissions and stock before the provider runs. A batch stops on the first uncertain result. Completed moves remain in the native inventories.
+
 ## Enchanter pile type
 
 `features/enchanter` registers `enchanter-qol` independently of Workbench. Both features use the same station access checks, document sheet helper, confirmation dialog builder and name search. The GM stores the optional note in the Item Piles configuration and the selected module IDs under `flags.item-piles-qol.enchanterProviders`. An absent list enables every compatible module, while an empty list disables all of them. The station stores action choices in `flags.item-piles-qol.enchanterOperations`. The GM can also explicitly change the native `flags.beavers-imbued-gear.forge` flag.

@@ -23,6 +23,25 @@
     }
 }
 
+.#{$module-id}-offer-materials {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    cursor: pointer;
+    font-size: 0.9rem;
+    small:empty {
+        display: none;
+    }
+    small {
+        font-style: italic;
+    }
+    input[type="checkbox"] {
+        margin: 0;
+        flex: none;
+    }
+}
+
 .#{$module-id}-service-controls {
     display: flex;
     flex: 0 0 auto;
@@ -205,4 +224,113 @@ select.#{$module-id}-view-picker {
     white-space: nowrap;
     text-overflow: ellipsis;
     pointer-events: none;
+}
+
+.qol-stack-review {
+    max-height: 65vh;
+    overflow: auto;
+    overflow-wrap: anywhere;
+    fieldset {
+        margin-block: 0.6rem;
+        padding: 0.8rem;
+        min-width: 0;
+    }
+    legend {
+        font-weight: bold;
+    }
+    .qol-stack-cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+        gap: 0.6rem;
+        label {
+            position: relative;
+            display: flex;
+            gap: 0.6rem;
+            align-items: center;
+            border: 1px solid var(--color-border-light-2);
+            border-radius: 6px;
+            padding: 0.8rem 0.55rem;
+            cursor: pointer;
+            &:hover:has(input:enabled) {
+                border-color: var(--color-warm-2, #c88539);
+            }
+            &:has(input:checked) {
+                border-color: var(--color-warm-2, #c88539);
+                background: rgba(224, 124, 26, 0.18);
+            }
+            &:has(input:focus-visible) {
+                outline: 2px solid currentColor;
+            }
+            &:has(input:disabled) {
+                cursor: default;
+            }
+        }
+        // Keep native radio navigation and expose focus on the whole card.
+        input {
+            position: absolute;
+            inline-size: 1px;
+            block-size: 1px;
+            clip-path: inset(50%);
+            opacity: 0;
+            pointer-events: none;
+            margin: 0;
+        }
+    }
+    .qol-stack-result {
+        display: flex;
+        gap: 0.75rem;
+        align-items: center;
+        padding: 0.85rem;
+        border-left: 3px solid #629a7f;
+        background: rgba(95, 150, 119, 0.14);
+        border-radius: 5px;
+        margin-block: 0.9rem;
+        strong {
+            font-size: 1.07em;
+        }
+    }
+    img {
+        flex: none;
+        width: 42px;
+        height: 42px;
+        object-fit: cover;
+        border-radius: 4px;
+    }
+    strong,
+    small,
+    span {
+        display: block;
+        line-height: 1.55;
+    }
+    small,
+    .qol-stack-reference {
+        font-size: 0.86em;
+        opacity: 0.82;
+    }
+    table {
+        table-layout: fixed;
+        margin-bottom: 0;
+    }
+    th,
+    td {
+        text-align: left;
+        padding: 0.35rem;
+    }
+    summary {
+        cursor: pointer;
+    }
+    .qol-stack-action {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-bottom: 0.5rem;
+        select {
+            flex: 1;
+            min-width: 0;
+        }
+    }
+    .qol-stack-warning {
+        color: var(--color-level-error);
+        margin: 0.7rem 0;
+    }
 }

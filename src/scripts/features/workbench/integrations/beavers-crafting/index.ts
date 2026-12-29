@@ -1,13 +1,24 @@
 import type { CraftingDefinition, Recipe } from "../types.ts";
 import type { CraftOutcome } from "../../outcomes.ts";
-import { hiddenPileItem } from "../../../common/documents.js";
+import { hiddenPileItem, quantity } from "../../../common/documents.js";
 import { sheetControl } from "../../../common/document-sheet.ts";
-import { withInventory } from "../inventory.ts";
+import { ingredientPools, stackByName, withInventory, type StockItem } from "../inventory.ts";
+import { sources } from "../../../common/item-identity.js";
 
 type Action = { recipeUuid: string; name: string; img?: string; atOnce: boolean; ready: boolean };
-type Slots = {
-  options: { name: string; qty: number; img?: string; ref?: string; kind?: string; data?: { actor?: string } }[];
-}[];
+type Ingredient = {
+  name: string;
+  qty: number;
+  img?: string;
+  ref?: string;
+  kind?: string;
+  data?: { actor?: string; component?: Record<string, unknown> };
+};
+type Slots = { options: Ingredient[] }[];
+type SystemInterface = {
+  itemListComponentFind(items: StockItem[], component: Record<string, unknown>): { quantity: number };
+};
+
 function parts(slots?: Slots, actor?: Actor, byName?: boolean) {
   const rows = slots?.flatMap((slot) =>
     slot.options.map((o, index) => ({
@@ -18,7 +29,31 @@ function parts(slots?: Slots, actor?: Actor, byName?: boolean) {
       alternative: index > 0,
     })),
   );
-  return actor && rows ? withInventory(actor, rows, byName) : rows;
+  if (!actor || !slots || !rows?.length) return rows;
+  const system = (globalThis as { beaversSystemInterface?: SystemInterface }).beaversSystemInterface;
+  if (byName === false || !stackByName() || !system?.itemListComponentFind) return withInventory(actor, rows, byName);
+  // Beaver also checks the item type and extensions. An exact name alone can overstate the usable stock.
+  const pools = ingredientPools(actor, rows, true);
+  const options = slots.flatMap((slot) => slot.options);
+  return rows.map((row, i) => {
+    if (row.itemUuid === false) return row;
+    const items = pools.get(row.name) ?? [];
+    const namedStock = items.reduce((sum, item) => sum + quantity(item), 0);
+    if (!namedStock) return { ...row, available: 0 };
+    const option = options[i];
+    const component = option.data?.component ?? {
+      type: "Item",
+      uuid: option.ref,
+      id: option.ref?.split(".").at(-1),
+      name: option.name,
+      img: option.img,
+    };
+    const { quantity: available } = system.itemListComponentFind(items, { ...component, quantity: option.qty });
+    if (!Number.isFinite(available) || available < 0) return row;
+    return available < namedStock
+      ? { ...row, available, namedStock, sourceRequired: true }
+      : { ...row, available: namedStock };
+  });
 }
 const describe = (slots?: Slots) =>
   slots?.map((slot) => slot.options.map((o) => o.qty + " × " + o.name).join(" / ")).join(", ");
@@ -98,8 +133,6 @@ function skillName(skill: string) {
 // Beaver's learning guard compares native sources, falling back to names only for unsourced items.
 type SourceItem = Pick<Item, "_stats" | "getFlag" | "name">;
 function sameRecipe(a: SourceItem, b: SourceItem) {
-  const sources = (item: SourceItem) =>
-    [item._stats?.compendiumSource, item._stats?.duplicateSource, item.getFlag("core", "sourceId")].filter(Boolean);
   const left = sources(a);
   const right = sources(b);
   return left.length && right.length ? left.some((id) => right.includes(id)) : a.name === b.name;

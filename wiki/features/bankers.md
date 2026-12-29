@@ -16,6 +16,14 @@ The default folder path is `Bank Vaults/@banker.name/@user.name`. Each vault use
 
 ### 2. Manage customer vaults
 
+**Offer materials to Workbench and Enchanter** starts on for every bank and Vault, including existing ones. In bank management, turn it off to exclude all customer accounts from material searches and remote withdrawals. Turning it back on preserves each account’s individual choice. Changes save immediately.
+
+![Harbor Bank offers materials from all eligible accounts by default.](../images/screenshots/banker-offer-materials.png)
+
+To exclude just one account, open its Vault in the QoL view and clear the same checkbox. The GM can also change the setting in the Item Piles configuration of an existing bank or Vault. This leaves ordinary account access, deposits and withdrawals unchanged. Visitors still need the relevant Vault permissions and an open bank.
+
+![The GM can adjust access to Mira’s Chest next to Show item names.](../images/screenshots/vault-offer-materials.png)
+
 Open the banker as a GM with no character assigned. Each row shows the customer’s vault and its available slots. Click a vault’s name to open it, or use its checkbox to select it for a delivery.
 
 ![Harbor Bank’s management window lists the Gamemaster’s vault and Mira’s Harbor Strongbox.](../images/screenshots/banker-management.png)

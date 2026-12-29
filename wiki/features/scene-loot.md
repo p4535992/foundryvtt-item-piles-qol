@@ -22,6 +22,8 @@ Choose **Expedition Chest** as the destination to see **Dockside Cache** and **T
 
 ### 4. Confirm the destination
 
+The [Quartermaster](quartermaster.md#other-features) can add shared inventories to **Destination pile**. Select the station and store by name. Review the sources before confirming. For a group transfer, leave bags, their contents and unsupported currencies in a separate pile. If a move is interrupted, check each source and the destination before trying again.
+
 To collect into a selected pile, choose it under **Destination pile**. Choosing **Travel Satchel** removes it from the sources. Check the remaining source and any warning about removing an empty pile, then choose **Collect into one pile**. The Silver Cup from Dockside Cache now goes to Travel Satchel.
 
 ![After changing the destination to Travel Satchel, only Dockside Cache remains in Piles to collect.](../images/screenshots/scene-loot-destination.png)

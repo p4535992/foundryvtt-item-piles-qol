@@ -5,7 +5,7 @@
     import { logger } from "../../../logger.ts";
     import { key, label } from "../settings.ts";
     import { materialGroups, review } from "../catalog.ts";
-    import { materialKey } from "../integrations/inventory.ts";
+    import { broaderMatch, materialKey } from "../integrations/inventory.ts";
     import { indexNames } from "../../common/name-filter.ts";
     import type { CraftPart, CraftPreview } from "../integrations/types.ts";
     import type { CraftAction, Entry, StorageLookup, WorkbenchView } from "./types.ts";
@@ -390,7 +390,9 @@
         {:else if preview.inProgress && preview.blocked}
             <p class="hint" role="status">{label("inProgress")}</p>
         {:else if preview.blocked}
-            <p class="warning" role="status">{label("blocked")}</p>
+            <p class="warning" role="status">
+                {label(preview.hint ?? (broaderMatch(materials) ? "broaderMatch" : "blocked"))}
+            </p>
         {:else if preview.session}
             <p class="hint">
                 {game.i18n.format(key("workStep"), {

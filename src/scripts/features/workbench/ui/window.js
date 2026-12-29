@@ -2,6 +2,7 @@ import { MODULE_ID } from "../../../constants.ts";
 import { SvelteApplication } from "../../../applications/svelte-application.ts";
 import { confirmation as dialog } from "../../common/confirmation.js";
 import { serviceProfile } from "../../common/service-profile.js";
+import { groupStorageChanged, isGroupInventory } from "../../common/group-storage.js";
 import { logger, reportError } from "../../../logger.ts";
 import { hiddenPileItem, ownedActors, quantity } from "../../common/documents.js";
 import { changeHook, serviceAllowed } from "../../common/service-access.js";
@@ -362,6 +363,7 @@ export async function open(station, source, token) {
       if (app.rendered) void app.refresh().catch((error) => reportError(label("title"), error));
     };
     listen(changeHook, update);
+    listen(groupStorageChanged, update);
     listen(settingsChanged, update);
     for (const p of providers) {
       if (!p.refreshHooks || !p.isActivable()) continue;
@@ -388,7 +390,8 @@ export async function open(station, source, token) {
         if (
           actor === station ||
           actor?.uuid === app.source ||
-          ["vault", "banker", "banker-qol"].includes(actor?.flags?.["item-piles"]?.data?.type) ||
+          isGroupInventory(actor) ||
+          ["vault", "banker", "banker-qol", "quartermaster-qol"].includes(actor?.flags?.["item-piles"]?.data?.type) ||
           (hook === "updateActor" && changes?.flags?.["item-piles"]?.data) ||
           doc === app.token ||
           doc?.documentName === "User" ||

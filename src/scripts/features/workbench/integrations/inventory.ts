@@ -1,5 +1,7 @@
 import { hiddenPileItem, quantity } from "../../common/documents.js";
+import { isGroupCarrier } from "../../common/group-storage.js";
 import { enabled } from "../../common/feature-settings.js";
+import { history, sources } from "../../common/item-identity.js";
 import { MODULE_ID } from "../../../constants.ts";
 import type { CraftPart } from "./types.ts";
 
@@ -13,12 +15,6 @@ export const stackByName = () => enabled("workbenchStackIngredientsByName");
 /** The grouping key is local to the current recipe and inventory. */
 export function materialKey(part: CraftPart, byName = stackByName()) {
   return part.itemUuid && (!byName || !part.name || part.sourceRequired) ? reference(part.itemUuid) : part.name;
-}
-
-function sources(item: StockItem) {
-  return [item._stats?.compendiumSource, item._stats?.duplicateSource, item.getFlag("core", "sourceId")].filter(
-    (id): id is string => typeof id === "string" && !!id,
-  );
 }
 
 function sameOrigin(stacks: StockItem[]) {
@@ -45,13 +41,19 @@ export function matchMaterials<T extends StockItem>(parts: CraftPart[], items: T
     names.get(part.name)!.add(key);
   }
   const matched = new Map<string, T[]>();
+  const historical = new Map<string, T[]>();
   const fallback = new Map<string, T[]>();
   for (const item of items) {
+    if (isGroupCarrier(item)) continue;
     const candidates = names.get(item.name);
     if (byName && !strict.has(item.name)) {
       if (!item.name || !candidates) continue;
       const preferred = [item.uuid, ...sources(item)].some((id) => id && candidates.has(reference(id)));
-      const pool = preferred ? matched : fallback;
+      const pool = preferred
+        ? matched
+        : history(item).some(({ uuid }: { uuid: string }) => candidates.has(reference(uuid)))
+          ? historical
+          : fallback;
       if (!pool.has(item.name)) pool.set(item.name, []);
       pool.get(item.name)!.push(item);
       continue;
@@ -73,6 +75,7 @@ export function matchMaterials<T extends StockItem>(parts: CraftPart[], items: T
     if (!fallback.has(key)) fallback.set(key, []);
     fallback.get(key)!.push(item);
   }
+  for (const [key, stacks] of historical) matched.set(key, [...(matched.get(key) ?? []), ...stacks]);
   for (const [key, stacks] of fallback) {
     if (byName) matched.set(key, [...(matched.get(key) ?? []), ...stacks]);
     else if (!matched.has(key) && sameOrigin(stacks)) matched.set(key, stacks);
@@ -80,29 +83,36 @@ export function matchMaterials<T extends StockItem>(parts: CraftPart[], items: T
   return matched;
 }
 
-/** Some modules re-read the real actor on the GM client. Keep their verified counts authoritative. */
-export function nativeRequirements(actor: Actor, parts: CraftPart[]): CraftPart[] {
+/** Native engines can require a source or accept a broader match than the workbench. */
+export function nativeRequirements(actor: Actor, parts: CraftPart[], { allowNameOnly = false } = {}): CraftPart[] {
   if (!stackByName()) return parts;
-  const strict = parts.filter((p) => p.sourceRequired && p.available != null && p.itemUuid);
-  if (!strict.length) return parts;
+  // An unresolved component can represent a provider-specific category. Only the table declares a name-only mode.
+  const canCompare = (part: CraftPart) => part.itemUuid !== false && (allowNameOnly || !!part.itemUuid);
+  const visible = parts.filter((p) => p.available != null && p.name && canCompare(p));
+  if (!visible.length) return parts;
   const named = withInventory(
     actor,
-    strict.map((p) => ({ ...p, sourceRequired: false })),
+    visible.map((p) => ({ ...p, sourceRequired: false })),
     true,
   );
   const totals = new Map(named.map((p) => [p.name, p.available]));
   return parts.map((part) => {
     const namedStock = totals.get(part.name);
-    return part.sourceRequired && part.available != null && namedStock && namedStock > part.available
-      ? { ...part, namedStock }
-      : part;
+    if (!canCompare(part) || part.available == null || namedStock == null) return part;
+    if (namedStock > part.available) return { ...part, sourceRequired: true, namedStock };
+    if (!part.sourceRequired && namedStock < part.available)
+      return { ...part, available: namedStock, broaderMatch: true };
+    return part;
   });
 }
+
+/** Re-reading by actor ID gives QoL no way to constrain the provider's deduction to these items. */
+export const broaderMatch = (parts?: CraftPart[]) => parts?.some((part) => part.broaderMatch) ?? false;
 
 /** Resolve only the visitor's usable stacks against this recipe's native references. */
 export function ingredientPools(actor: Actor, parts: CraftPart[], byName = stackByName()) {
   const items = Array.from(actor.items).filter(
-    (owned) => !hiddenPileItem(owned) && !owned.getFlag(MODULE_ID, "pending"),
+    (owned) => !isGroupCarrier(owned) && !hiddenPileItem(owned) && !owned.getFlag(MODULE_ID, "pending"),
   );
   return matchMaterials(parts, items, byName);
 }

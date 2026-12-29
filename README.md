@@ -1,6 +1,6 @@
 # Item Piles QoL
 
-Item Piles QoL adds optional tools for trading, loot, banking, auctions, crafting and equipment upgrades to Haxxer’s [Item Piles](https://github.com/fantasycalendar/FoundryVTT-ItemPiles) on **Foundry VTT 14**. The interface is available in English and Italian.
+Item Piles QoL adds optional tools for trading, loot, banking, auctions, shared inventories, crafting and equipment upgrades to Haxxer’s [Item Piles](https://github.com/fantasycalendar/FoundryVTT-ItemPiles) on **Foundry VTT 14**. The interface is available in English and Italian.
 
 ## Set up
 
@@ -10,18 +10,20 @@ Item Piles QoL adds optional tools for trading, loot, banking, auctions, craftin
 
 ## Features
 
-| Feature                                                       | Game master                                       | Player                                                      | Modules integrated                                                                                             |
-| ------------------------------------------------------------- | ------------------------------------------------- | ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| **Transfers**<br>Move gear, trade and visit services.         | [Set trade controls](wiki/features/transfers.md)  | [Move or give items](wiki/features/transfers-player.md)     | [Arms Reach](https://github.com/p4535992/foundryvtt-arms-reach)                                                |
-| **Scene Loot**<br>Collect piles and share loot.               | [Distribute loot](wiki/features/scene-loot.md)    | [Request a share](wiki/features/scene-loot-player.md)       | —                                                                                                              |
-| **Banker QoL**<br>Manage personal vaults.                     | [Set up a bank](wiki/features/bankers.md)         | [Open a vault](wiki/features/bankers-player.md)             | [Item Piles Bankers](wiki/features/bankers.md#6-switch-between-bankers-and-banker-qol) (optional)              |
-| **Auctioneer QoL**<br>Run auctions and collect winnings.      | [Set house rules](wiki/features/auctioneer.md)    | [List or bid](wiki/features/auctioneer-player.md)           | [Item Piles Auctioneer](wiki/features/auctioneer.md#3-switch-between-auctioneer-and-auctioneer-qol) (optional) |
-| **RollTable stock**<br>Stock shops, auctions and loot piles.  | [Prepare stock](wiki/features/pile-builder.md)    | [Find the items](wiki/features/pile-builder-player.md)      | [Better Roll Tables](https://github.com/p4535992/foundryvtt-better-rolltables)                                 |
-| **Merchant view**<br>Browse stock and adjust prices.          | [Set prices](wiki/features/merchant.md)           | [Buy an item](wiki/features/merchant-player.md)             | —                                                                                                              |
-| **Container view**<br>Control access and take partial stacks. | [Set the lock](wiki/features/container.md)        | [Take items](wiki/features/container-player.md)             | —                                                                                                              |
-| **Closing Time**<br>Schedule service hours and exceptions.    | [Set hours](wiki/features/closing-time.md)        | [Check opening times](wiki/features/closing-time-player.md) | Foundry or [one of 3 calendars](wiki/features/closing-time.md#calendar-modules-and-recovery)                   |
-| **Workbench QoL**<br>Browse recipes and craft at a forge.     | [Set up a forge](wiki/features/workbench.md)      | [Craft an item](wiki/features/workbench-player.md)          | [7 crafting modules](wiki/features/workbench.md#what-players-can-use), usable together                         |
-| **Enchanter QoL**<br>Enhance existing equipment.              | [Set up an enchanter](wiki/features/enchanter.md) | [Enhance an item](wiki/features/enchanter-player.md)        | [Sockets, essences, levels and runes](wiki/features/enchanter.md#module-support), depending on the system      |
+| Feature                                                       | Game master                                              | Player                                                        | Modules integrated                                                                                             |
+| ------------------------------------------------------------- | -------------------------------------------------------- | ------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| **Transfers**<br>Move gear, trade and visit services.         | [Set trade controls](wiki/features/transfers.md)         | [Move or give items](wiki/features/transfers-player.md)       | [Arms Reach](https://github.com/p4535992/foundryvtt-arms-reach)                                                |
+| **Item stacking**<br>Compare items with the same name.        | [Configure stacking](wiki/features/item-stacking.md)     | [Compare stacks](wiki/features/item-stacking.md)              | [Item Piles and Beaver’s Party Stash](wiki/features/item-stacking.md#integrations-and-limits)                  |
+| **Scene Loot**<br>Collect piles and share loot.               | [Distribute loot](wiki/features/scene-loot.md)           | [Request a share](wiki/features/scene-loot-player.md)         | —                                                                                                              |
+| **Banker QoL**<br>Manage personal vaults.                     | [Set up a bank](wiki/features/bankers.md)                | [Open a vault](wiki/features/bankers-player.md)               | [Item Piles Bankers](wiki/features/bankers.md#6-switch-between-bankers-and-banker-qol) (optional)              |
+| **Auctioneer QoL**<br>Run auctions and collect winnings.      | [Set house rules](wiki/features/auctioneer.md)           | [List or bid](wiki/features/auctioneer-player.md)             | [Item Piles Auctioneer](wiki/features/auctioneer.md#3-switch-between-auctioneer-and-auctioneer-qol) (optional) |
+| **RollTable stock**<br>Stock shops, auctions and loot piles.  | [Prepare stock](wiki/features/pile-builder.md)           | [Find the items](wiki/features/pile-builder-player.md)        | [Better Roll Tables](https://github.com/p4535992/foundryvtt-better-rolltables)                                 |
+| **Merchant view**<br>Browse stock and adjust prices.          | [Set prices](wiki/features/merchant.md)                  | [Buy an item](wiki/features/merchant-player.md)               | —                                                                                                              |
+| **Container view**<br>Control access and take partial stacks. | [Set the lock](wiki/features/container.md)               | [Take items](wiki/features/container-player.md)               | —                                                                                                              |
+| **Closing Time**<br>Schedule service hours and exceptions.    | [Set hours](wiki/features/closing-time.md)               | [Check opening times](wiki/features/closing-time-player.md)   | Foundry or [one of 3 calendars](wiki/features/closing-time.md#calendar-modules-and-recovery)                   |
+| **Workbench QoL**<br>Browse recipes and craft at a forge.     | [Set up a forge](wiki/features/workbench.md)             | [Craft an item](wiki/features/workbench-player.md)            | [7 crafting modules](wiki/features/workbench.md#what-players-can-use), usable together                         |
+| **Enchanter QoL**<br>Enhance existing equipment.              | [Set up an enchanter](wiki/features/enchanter.md)        | [Enhance an item](wiki/features/enchanter-player.md)          | [Sockets, essences, levels and runes](wiki/features/enchanter.md#module-support), depending on the system      |
+| **Quartermaster QoL**<br>Share supplies and coins.            | [Link group inventories](wiki/features/quartermaster.md) | [Deposit and withdraw](wiki/features/quartermaster-player.md) | [Item Piles Vault and Beaver’s Party Stash](wiki/features/quartermaster.md#module-support), usable together    |
 
 > [!IMPORTANT]
 > **Check these versions before updating a world.**
@@ -31,6 +33,8 @@ Item Piles QoL adds optional tools for trading, loot, banking, auctions, craftin
 > **[Workbench QoL](wiki/features/workbench-screenshots.md#original-module-windows-rolls-and-chat)** was tested with **Fabricate 1.14.6**, **Beaver’s Crafting 5.6.0**, **Mastercrafted 7.0.5**, **Crafting Core DnD 5e 0.7.3** and **Crafting Table 5e 1.13.3**. Other versions may work. **Crafting System** and **Morelord Craftworks** provide shortcuts only and have no verified build yet.
 >
 > **[Enchanter QoL](wiki/features/enchanter.md#module-support)** uses **Beaver’s Imbued Gear 1.6.1** with **Looting 2.4.0** and **Crafting 5.6.0**, **SC – Simple Sockets 2.0.29** and **GM Tools 1.4.0** on D&D 5e. The PF2e integrations target **N PF2e Rune Display 1.0.0** and **Runesmith Assistant 1.5.4**. See the guide for the limits of **Upgradable Item Slots** and **SC – Ascendant Items**.
+>
+> **[Quartermaster QoL](wiki/features/quartermaster.md#module-support)** integrates **Item Piles Vault 3.4.0** and **Beaver’s Party Stash 1.0.1** with **Beaver’s System Interface 2.8.2**. Beaver is optional.
 
 ## How QoL works with Item Piles
 
@@ -58,6 +62,10 @@ QoL checks access and calls the Item Piles API to move items and update balances
 |                                  |      +--------------------------------+
 | Enchanter QoL                    | <--> | External enhancement modules   |
 | Owned equipment                  |      | Sockets, runes and levels      |
+|                                  |      +--------------------------------+
+|                                  |      +--------------------------------+
+| Quartermaster QoL                | <--> | Shared inventories             |
+| Group supplies and coins         |      | Item Piles Vault, Party Stash  |
 |                                  |      +--------------------------------+
 +----------------------------------+
        | API        ^ Hooks

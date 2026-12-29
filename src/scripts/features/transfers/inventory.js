@@ -2,6 +2,10 @@
 import { MODULE_ID } from "../../constants.ts";
 import { getSetting } from "../../settings.ts";
 import { quantity } from "../common/documents.js";
+import { isGroupCarrier, isGroupInventory } from "../common/group-storage.js";
+import { debitHistory, history } from "../common/item-identity.js";
+import { eligible, incomingHistory, mergeUpdates } from "../item-stacking/compatibility.js";
+import { active, changed, resolveChoice } from "../item-stacking/service.js";
 
 /** Resolve a world or synthetic token document synchronously for cancellable drop hooks. */
 export function resolveDocument(uuid) {
@@ -15,6 +19,8 @@ export function validItem(item) {
     item?.documentName !== "Item" ||
     item.parent?.documentName !== "Actor" ||
     item.parent.pack ||
+    isGroupCarrier(item) ||
+    isGroupInventory(item.parent) ||
     item.parent.items.get(item.id) !== item
   )
     return false;
@@ -29,6 +35,7 @@ export function canTransfer(item, target) {
   return (
     target?.documentName === "Actor" &&
     !target.pack &&
+    !isGroupInventory(target) &&
     validItem(item) &&
     item.parent.uuid !== target.uuid &&
     !game.itempiles.API.isValidItemPile(item.parent) &&
@@ -84,6 +91,7 @@ export function debitOperation(item, amount) {
       {
         _id: item.id,
         [quantityPath]: remaining,
+        ...debitHistory(item, quantity(item), amount),
         [`flags.${MODULE_ID}.-=pending`]: null,
       },
     ],
@@ -91,7 +99,7 @@ export function debitOperation(item, amount) {
 }
 
 /** Build a target mutation using the active system's comparison and quantity rules. */
-export function creditOperation(item, target, amount, merge) {
+export function creditOperation(item, target, amount, merge, decision) {
   const api = game.itempiles.API;
   const path = api.ITEM_QUANTITY_ATTRIBUTE;
   const data = item.toObject();
@@ -99,18 +107,30 @@ export function creditOperation(item, target, amount, merge) {
   if (data.flags) delete data.flags[MODULE_ID];
   const hasQuantity = path && foundry.utils.hasProperty(data, path);
   if (hasQuantity) foundry.utils.setProperty(data, path, amount);
-  if (hasQuantity && merge && api.canItemStack(item, target)) {
+  const stack = incomingHistory(item, amount);
+  if (stack) (data.flags ??= {})[MODULE_ID] = { stack };
+  if (hasQuantity && merge && (decision || api.canItemStack(item, target))) {
+    const stacking = active();
     const candidates = target.items.filter(
-      (other) => !other.getFlag(MODULE_ID, "pending") && api.canItemStack(other, target),
+      (other) =>
+        !other.getFlag(MODULE_ID, "pending") && (!stacking || eligible(other)) && api.canItemStack(other, target),
     );
-    const match = api.findSimilarItem(candidates, data);
-    if (match)
+    const match = decision
+      ? resolveChoice(target, item, decision, amount, [], true)
+      : api.findSimilarItem(candidates, data);
+    if (match) {
+      const updates =
+        decision || history(match).length || history(item).length
+          ? mergeUpdates(item, match, target, amount, { variant: decision?.variant ?? "existing" })
+          : {};
+      if (!updates || !candidates.includes(match)) throw changed();
       return {
         action: "update",
         documentName: "Item",
         parent: target,
-        updates: [{ _id: match.id, [path]: quantity(match) + amount }],
+        updates: [{ _id: match.id, [path]: quantity(match) + amount, ...updates }],
       };
+    }
   }
   return { action: "create", documentName: "Item", parent: target, data: [data] };
 }

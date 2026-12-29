@@ -2,6 +2,7 @@
 import { editPrices } from "../merchant/index.js";
 import { editAccess } from "../container/index.js";
 import { serviceLabel } from "../common/native-service.js";
+import { materialControl, refreshMaterialControls } from "../common/material-control.js";
 import { renderHours } from "../closing-time/ui/status.js";
 import { changed } from "../closing-time/runtime/access.js";
 
@@ -47,6 +48,17 @@ function renderControls(app) {
   const header = root?.querySelector?.(".window-header");
   const content = root?.querySelector?.(".window-content");
   if (!header || !content) return;
+  if (app.id.startsWith("item-pile-config-")) {
+    if (!game.user.isGM || root.querySelector("[data-qol-materials]")) return;
+    const actor = app.options?.svelte?.props?.pileActor ?? app.svelte?.applicationShell?.pileActor;
+    const bar = document.createElement("section");
+    materialControl(bar, actor);
+    if (bar.childElementCount) {
+      bar.className = MODULE_ID + "-service-controls";
+      content.before(bar);
+    }
+    return;
+  }
   const actor = app.merchant ?? app.actor;
   const detected = windowKind(app, actor);
   const world = detected && game.settings.get(MODULE_ID, settingKey(detected));
@@ -106,6 +118,7 @@ function renderControls(app) {
   display.setAttribute("aria-pressed", String(root.classList.contains(style)));
   display.addEventListener("click", () => display.setAttribute("aria-pressed", String(root.classList.toggle(style))));
   bar.append(label, display);
+  if (kind === "vault" && game.user.isGM) materialControl(bar, actor);
   const { action, edit } = views[kind];
   if (game.user.isGM && edit) {
     const button = document.createElement("button");
@@ -160,6 +173,8 @@ export const nativeViews = {
     Hooks.on("renderApplication", renderControls);
     Hooks.on("closeApplication", (app) => overrides.delete(app));
     Hooks.on("updateActor", (changed, changes) => {
+      if (changes.flags?.[MODULE_ID] || changes.flags?.item_piles_bankers || changes.flags?.["item-piles"]?.data)
+        refreshMaterialControls();
       if (!changes.flags?.["item-piles"]) return;
       for (const app of Object.values(ui.windows)) {
         if ((app.merchant ?? app.actor)?.id === changed.id) renderControls(app);

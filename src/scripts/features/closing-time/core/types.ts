@@ -99,7 +99,15 @@ export interface CalendarProvider extends ProviderStatus {
   dispose(): void | Promise<void>;
 }
 export type State = "open" | "closed";
-export const families = ["merchant", "container", "banker", "auctioneer", "workbench", "enchanter"] as const;
+export const families = [
+  "merchant",
+  "container",
+  "banker",
+  "auctioneer",
+  "workbench",
+  "enchanter",
+  "quartermaster",
+] as const;
 export type Family = (typeof families)[number];
 export type Pair = [number, number];
 export type Hours = { allDay?: boolean; windows?: { start: Pair; end: Pair }[] };

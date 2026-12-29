@@ -1,7 +1,7 @@
 import type { CraftingDefinition, CraftPreview } from "../types.ts";
 import type { CraftOutcome } from "../../outcomes.ts";
 import { hiddenPileItem } from "../../../common/documents.js";
-import { nativeRequirements } from "../inventory.ts";
+import { broaderMatch, nativeRequirements } from "../inventory.ts";
 
 type Product = { name: string; img?: string; quantity: number; uuid?: string; sourceUuid?: string };
 const product = ({ name, img, quantity, sourceUuid, uuid }: Product) => ({
@@ -103,17 +103,19 @@ async function prepare(
   const action = App.DEFAULT_OPTIONS.actions?.[step];
   if (!action) return;
   const work = step === "work-craft";
-  const disabled = row.primaryActionDisabled !== false;
+  const ingredients = nativeRequirements(
+    actor,
+    row.requiredIngredients.map((item) => ({
+      ...product(item),
+      itemUuid: item.matchMode === "tag" ? false : item.sourceUuid || item.uuid,
+      sourceRequired: item.matchMode === "uuid",
+      available: item.owned,
+    })),
+    { allowNameOnly: true },
+  );
+  const disabled = row.primaryActionDisabled !== false || broaderMatch(ingredients);
   return {
-    ingredients: nativeRequirements(
-      actor,
-      row.requiredIngredients.map((item) => ({
-        ...product(item),
-        itemUuid: item.matchMode === "tag" ? false : item.sourceUuid || item.uuid,
-        sourceRequired: item.matchMode === "uuid",
-        available: item.owned,
-      })),
-    ),
+    ingredients,
     tools: data.toolName ? [{ name: row.toolName, img: row.toolImg, quantity: 1, available: row.hasTool ? 1 : 0 }] : [],
     result: row.results.map(product),
     dc: row.dc,

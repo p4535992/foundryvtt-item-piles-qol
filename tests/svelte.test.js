@@ -181,7 +181,10 @@ test("the production bundle runs its Svelte interfaces in simulated Foundry wind
   assert.equal(record.api.ready, true);
   // Closing Time runs first. The host stops dispatch at the first literal false.
   const renderPile = (actor) => (pileRenderers.some((handler) => handler(actor) === false) ? false : undefined);
-  assert.deepEqual([...pileTypes.values()], ["Banker QoL", "Auctioneer QoL", "Workbench QoL", "Enchanter QoL"]);
+  assert.deepEqual(
+    [...pileTypes.values()],
+    ["Banker QoL", "Auctioneer QoL", "Workbench QoL", "Enchanter QoL", "Quartermaster QoL"],
+  );
   for (const type of ["banker", "auctioneer", "vault"]) {
     assert.ok(pileRenderers.every((handler) => handler({ getFlag: () => ({ type }) }) === undefined));
   }

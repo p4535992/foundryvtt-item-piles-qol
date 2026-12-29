@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+### Added
+
+- [Item stacking](wiki/features/item-stacking.md) lets operators select a card to preview the combined stack or transfer separately. Both choices automatically merge compatible module data and keep the lower unit price when the prices can be compared.
+- [Workbench](wiki/features/workbench.md#stack-ingredients-by-name) checks merged ingredients against provider counts. Mastercrafted spends matching lots first. The shared sheet warns when a provider could use a broader name match and directs the player to the original window.
+- [Quartermaster QoL](wiki/features/quartermaster.md) links multiple Item Piles Vaults and Beaver’s Party Stash in one station. Visitors can search for supplies, confirm deposits and withdrawals and check Beaver’s load shares and movements.
+- Quartermaster offers materials from eligible linked stores to Workbench and Enchanter by default. GMs can separately enable Scene Loot collection.
+- GMs can exclude an individual Vault or all accounts at a bank from Workbench and Enchanter. [Material access](wiki/features/bankers.md#2-manage-customer-vaults) starts on for new and existing banks and Vaults.
+
 ## [14.0.1] - 2026-12-28
 
 ### Added

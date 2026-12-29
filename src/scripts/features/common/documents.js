@@ -1,9 +1,11 @@
+import { isGroupInventory } from "./group-storage.js";
+
 /** Offer owned inventories, retaining the UUID of each visible synthetic token actor. */
 export function ownedActors() {
   const tokens = globalThis.canvas?.tokens?.placeables ?? [];
   const choices = new Map();
   for (const actor of [...game.actors, ...tokens.filter((token) => token.visible).map((token) => token.actor)]) {
-    if (actor?.isOwner && !actor.pack && !game.itempiles.API.isValidItemPile(actor))
+    if (actor?.isOwner && !actor.pack && !isGroupInventory(actor) && !game.itempiles.API.isValidItemPile(actor))
       choices.set(actor.uuid, { uuid: actor.uuid, name: actor.token?.name ?? actor.name, img: actor.img });
   }
   return Array.from(choices.values()).sort((a, b) => a.name.localeCompare(b.name));

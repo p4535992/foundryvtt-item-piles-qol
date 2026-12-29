@@ -5,6 +5,7 @@ import { moduleApi } from "../../api.ts";
 import { getSetting } from "../../settings.ts";
 import { reportError } from "../../logger.ts";
 import { lootContents } from "./contents.js";
+import { groupStores, isGroupInventory } from "../common/group-storage.js";
 import { publishLoot, registerLootChat } from "./distribution.js";
 
 let reviewing = false;
@@ -47,7 +48,9 @@ function prepare(mode, layer) {
   if (mode === "Split") {
     const characters = inventories([...layer.controlled, ...layer.placeables]).filter(
       (entry) =>
-        !api.isValidItemPile(entry.doc) && (selectedKeys.has(entry.inventory) || entry.doc.actor.hasPlayerOwner),
+        !isGroupInventory(entry.doc.actor) &&
+        !api.isValidItemPile(entry.doc) &&
+        (selectedKeys.has(entry.inventory) || entry.doc.actor.hasPlayerOwner),
     );
     const preselected = characters.some((entry) => selectedKeys.has(entry.inventory));
     const rows = characters.map((entry) => ({
@@ -62,6 +65,12 @@ function prepare(mode, layer) {
     .filter((entry) => api.isItemPileLootable(entry.doc) && !api.isItemPileEmpty(entry.doc))
     .map(pileOptions);
   const choices = piles.filter((pile) => rows.some((row) => row.inventory !== pile.inventory));
+  const groups = groupStores("collect");
+  if (groups.length) {
+    for (const row of rows) row.stock = lootContents(row.doc.actor, true);
+    for (const group of groups)
+      choices.push({ group, inventory: group.vault.uuid, name: group.name, img: group.vault.img, cleanup: false });
+  }
   return { rows, choices, preferred: choices.find((pile) => !selectedKeys.has(pile.inventory)) };
 }
 
@@ -73,8 +82,8 @@ function liveDocument(scene, entry) {
 function applyReview(mode, scene, choice, rows, publish) {
   const api = game.itempiles.API;
   if (!game.user.isGM || !getSetting("enableSceneLoot") || !canvas.ready || canvas.scene !== scene) return false;
-  const pile = liveDocument(scene, choice);
-  if (!pile || !api.isItemPileLootable(pile)) return false;
+  const pile = choice.group ? null : liveDocument(scene, choice);
+  if (choice.group ? mode !== "Collect" : !pile || !api.isItemPileLootable(pile)) return false;
   const docs = rows.map((row) => liveDocument(scene, row));
   if (!docs.length || docs.some((doc) => !doc)) return false;
   if (mode === "Split") {
@@ -84,7 +93,7 @@ function applyReview(mode, scene, choice, rows, publish) {
       current.shareItems !== choice.shareItems ||
       current.cleanup !== choice.cleanup ||
       api.isItemPileEmpty(pile) ||
-      docs.some((doc) => api.isValidItemPile(doc))
+      docs.some((doc) => isGroupInventory(doc.actor) || api.isValidItemPile(doc))
     )
       return false;
     return publish ? publishLoot(scene, pile, docs) : api.splitItemPileContents(pile, { targets: docs });
@@ -98,6 +107,21 @@ function applyReview(mode, scene, choice, rows, publish) {
     )
   )
     return false;
+  if (choice.group) {
+    const sources = docs.map((doc, i) => ({
+      actor: doc.actor,
+      contents: rows[i].stock,
+      valid: () =>
+        canvas.ready &&
+        canvas.scene === scene &&
+        getSetting("enableSceneLoot") &&
+        liveDocument(scene, rows[i]) === doc &&
+        api.isItemPileLootable(doc) &&
+        pileOptions({ doc }).cleanup === rows[i].cleanup,
+    }));
+    if (sources.some((s) => JSON.stringify(s.contents) !== JSON.stringify(lootContents(s.actor, true)))) return false;
+    return choice.group.collect(sources);
+  }
   return api.combineItemPiles(pile, docs);
 }
 
@@ -118,7 +142,7 @@ async function review(mode) {
       ),
       contents: (uuid) => {
         const entry = choices.find((pile) => pile.inventory === uuid);
-        const actor = entry && liveDocument(scene, entry)?.actor;
+        const actor = entry?.group?.vault ?? (entry && liveDocument(scene, entry)?.actor);
         if (!actor) return [];
         return lootContents(actor, !split || entry.shareItems);
       },
@@ -130,6 +154,12 @@ async function review(mode) {
     if (!targets.length || targets.length !== selection.rows.length) return;
     const result = await applyReview(mode, scene, choice, targets, split && selection.publish);
     if (result === "existing") return;
+    if (choice.group && result !== "completed")
+      return ui.notifications.warn(
+        text(
+          result === "partial" ? "InspectCollection" : result === "unsupported" ? "UnsupportedCollection" : "Changed",
+        ),
+      );
     if (!result) return ui.notifications.warn(text("Changed"));
     ui.notifications.info(text(split && selection.publish ? "Published" : "Completed"));
   } finally {

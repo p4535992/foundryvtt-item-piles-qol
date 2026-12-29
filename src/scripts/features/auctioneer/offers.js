@@ -4,6 +4,7 @@ import { registerGMRequest, requestGM, serialQueue } from "../common/gm-requests
 import { completed, reservePayment } from "../common/payments.js";
 import { serviceAllowed } from "../common/service-access.js";
 import { getVaultLink } from "../common/vault-link.js";
+import { isGroupInventory } from "../common/group-storage.js";
 
 const handler = CONSTANTS.MODULE_NAME + ".auctioneer.offer";
 const enqueue = serialQueue();
@@ -25,6 +26,7 @@ function eligible(house, actor, user) {
     house?.documentName !== "Actor" ||
     actor?.documentName !== "Actor" ||
     actor.pack ||
+    isGroupInventory(actor) ||
     house.pack ||
     house.uuid === actor.uuid ||
     !user.active ||

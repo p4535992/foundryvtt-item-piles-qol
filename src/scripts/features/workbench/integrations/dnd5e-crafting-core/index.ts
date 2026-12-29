@@ -1,9 +1,9 @@
 import type { CraftingDefinition, CraftPreview, Recipe } from "../types.ts";
 import { sheetControl } from "../../../common/document-sheet.ts";
-import { nativeRequirements } from "../inventory.ts";
+import { broaderMatch, nativeRequirements } from "../inventory.ts";
 
 type Known = Pick<Recipe, "id" | "name" | "img">;
-type Source = { sourceUuid?: string; uuid?: string; fallbackUuid?: string };
+type Source = { sourceUuid?: string; uuid?: string; fallbackUuid?: string; matchMode?: string };
 const itemUuid = (source?: Source) => source?.sourceUuid || source?.uuid || source?.fallbackUuid;
 type Prepared = {
   craftingMode: string;
@@ -49,13 +49,13 @@ function preview(api: Core["crafting"], actor: Actor, recipe: Known): CraftPrevi
       data.ingredientRows.map((item) => ({
         name: item.name,
         itemUuid: itemUuid(item.options?.[0]),
-        sourceRequired: true,
+        sourceRequired: item.options?.[0]?.matchMode !== "legacy",
         img: item.img,
         quantity: show.ingredientQuantities ? item.quantity : undefined,
         available: show.ingredientQuantities ? item.available : undefined,
       })),
     );
-  view.blocked = !data.canCraft || busy;
+  view.blocked = !data.canCraft || busy || broaderMatch(view.ingredients);
   if (api.requestCraft && !data.artisanSignature?.enabled && !view.blocked && game.users.activeGM) {
     view.start = async () => {
       const result = await api.requestCraft!(actor, recipe.id);

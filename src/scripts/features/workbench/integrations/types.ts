@@ -27,6 +27,8 @@ export type CraftPart = {
   sourceRequired?: boolean;
   /** Visible same-name stock when the provider accepts fewer units. */
   namedStock?: number;
+  /** The provider can also debit items outside the visible exact-name pool. */
+  broaderMatch?: boolean;
   quantity?: number;
   available?: number;
   alternative?: boolean;

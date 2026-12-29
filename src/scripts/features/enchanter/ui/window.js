@@ -5,6 +5,7 @@ import { editableActor, ownedActors } from "../../common/documents.js";
 import { changeHook, serviceAllowed } from "../../common/service-access.js";
 import { isStation } from "../../common/station-access.js";
 import { serviceProfile } from "../../common/service-profile.js";
+import { groupStorageChanged, isGroupInventory } from "../../common/group-storage.js";
 import { providers, type } from "../integrations/registry.js";
 import { selection, keyFor, permits, policyFor, operations } from "../operations.js";
 import { session } from "../session.js";
@@ -120,7 +121,15 @@ export async function open(station, source, token) {
     if (app.rendered) void app.refresh().catch((e) => reportError(label("title"), e));
   };
   const listen = (hook, fn) => app.subscriptions.push([hook, Hooks.on(hook, fn)]);
-  for (const hook of [changeHook, settingsChanged, "canvasReady", "updateUser", "createActor", "deleteActor"])
+  for (const hook of [
+    changeHook,
+    settingsChanged,
+    groupStorageChanged,
+    "canvasReady",
+    "updateUser",
+    "createActor",
+    "deleteActor",
+  ])
     listen(hook, update);
   for (const hook of [
     "updateActor",
@@ -134,7 +143,8 @@ export async function open(station, source, token) {
     listen(hook, (doc, changes) => {
       const owner = doc.actor ?? doc.parent ?? doc;
       if (
-        ["banker", "banker-qol", "vault"].includes(owner?.flags?.["item-piles"]?.data?.type) ||
+        isGroupInventory(owner) ||
+        ["banker", "banker-qol", "vault", "quartermaster-qol"].includes(owner?.flags?.["item-piles"]?.data?.type) ||
         doc === station ||
         owner === station ||
         owner?.uuid === app.source ||

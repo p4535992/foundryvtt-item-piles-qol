@@ -1,11 +1,110 @@
 {
   "item-piles-qol": {
+    "Stacking": {
+      "title": "Stack matching items",
+      "intro": "Select a card to keep that version’s image, description, weight and rarity in {name}.",
+      "incoming": "Incoming",
+      "existing": "Existing",
+      "world": "World item",
+      "pack": "Compendium",
+      "field": "Field",
+      "result": "Result · {total} × {name}",
+      "differences": "Show item differences",
+      "weight": "Weight",
+      "price": "Price",
+      "lowest": "The stack always uses the lower unit price.",
+      "unpriced": "These prices cannot be compared. The existing price stays in effect.",
+      "rarity": "Rarity",
+      "type": "Different types",
+      "unstackable": "The system or destination does not allow stacking.",
+      "protected": "Customized item. Keep the two stacks separate.",
+      "conflict": "These versions are incompatible. Keep the stacks separate.",
+      "action": "Action",
+      "stack": "Stack items",
+      "separate": "Keep separate",
+      "cancel": "Cancel",
+      "apply": "Apply choices",
+      "changed": "Stock changed. Review the transfer again.",
+      "space": "No free vault space for a separate stack.",
+      "unsupported": "This provider controls stacking and cannot guarantee this choice. Nothing was transferred.",
+      "kept": "Keeping · {side}",
+      "automatic": "Compatible data from both items is combined automatically."
+    },
     "Biography": "Biography",
     "Payments": {
       "Inspect": "An operation is unresolved. Ask the GM to check the inventory and receipt before retrying.",
       "Changed": "This transaction is no longer available. Check the service and your balance.",
       "Bid": "Check the current bid, minimum increase and buyout price.",
       "Funds": "The payment could not be completed. Check your balance."
+    },
+    "Quartermaster": {
+      "title": "Quartermaster QoL",
+      "note": "Quartermaster instructions",
+      "noteHint": "Public note shown beside the station portrait.",
+      "enableHint": "Use this provider for linked group inventories. The GM chooses which stores each station offers.",
+      "names": {
+        "item-piles": "Quartermaster · Item Piles Vault",
+        "beavers-party-stash": "Quartermaster · Beaver’s Party Stash"
+      },
+      "character": "Character",
+      "selectActor": "Select a character",
+      "refresh": "Refresh",
+      "manage": "Manage",
+      "links": "Linked inventories",
+      "linkHint": "Select existing inventories. Characters keep their original permissions and party membership.",
+      "reference": "Reference",
+      "status": {
+        "ready": "Available",
+        "disabled": "Disabled in QoL",
+        "missing": "Module or dependency missing",
+        "inactive": "Inactive",
+        "incompatible": "Incompatible version",
+        "unsupported-system": "Unsupported system",
+        "api-unavailable": "API unavailable"
+      },
+      "noSource": "No eligible inventory found.",
+      "permissions": "Station options",
+      "options": {
+        "deposit": "Allow deposits",
+        "withdraw": "Allow withdrawals",
+        "coins": "Allow currency transfers",
+        "native": "Show native window shortcut",
+        "materials": "Offer materials to Workbench and Enchanter",
+        "collect": "Allow Scene Loot collection (GM)"
+      },
+      "accessHint": "These options apply to this station. Native windows keep their own rules. Remote access uses linked world actors and respects opening hours.",
+      "configure": "Configure pile",
+      "cancel": "Cancel",
+      "save": "Save",
+      "unavailable": "This character cannot use the station here.",
+      "noStores": "No shared inventories available for this character.",
+      "setup": "Use Manage to link a Vault or the party stash.",
+      "stock": "Inventory",
+      "members": "Members & load",
+      "history": "Last 100 movements",
+      "open": "Open",
+      "balanceHint": "Net contribution is the value deposited minus the value withdrawn, based on the module’s log. Adjust load shares in the native window.",
+      "load": "Share of weight",
+      "balance": "Net contribution",
+      "op": {
+        "in": "Deposit",
+        "out": "Withdrawal",
+        "add": "Loot"
+      },
+      "search": "Search items and coins",
+      "amount": "Quantity",
+      "deposit": "Deposit",
+      "withdraw": "Withdraw",
+      "confirm": "Confirm transfer",
+      "readOnly": "Read only",
+      "noMatch": "No matches.",
+      "empty": "Nothing here yet.",
+      "more": "Show more",
+      "storageChanged": "Stock or access changed. Check the current inventory.",
+      "partial": "Transfer incomplete or unconfirmed. Check both inventories before trying again.",
+      "completed": "Transfer completed.",
+      "occupiedActor": "Another transfer is in progress. Try again shortly.",
+      "noCoordinator": "Transfers require an active GM and permission to query users."
     },
     "Enchanter": {
       "mwak": "Melee weapon",
@@ -239,7 +338,9 @@
       "storageChanged": "Storage or requirements changed. Review the materials again.",
       "title": "Workbench QoL",
       "craftView": "Workbench · Crafting view",
-      "sourceRequired": "{count} with this name. Only matching sources count.",
+      "sourceRequired": "{count} with this name. Only items accepted by the module count.",
+      "broaderMatch": "The module could consume other items too. Open it to review the ingredients before crafting.",
+      "fabricateRecovery": "Fabricate has an unresolved operation. Ask the GM to review it in Fabricate before trying again.",
       "moreResults": "Show more",
       "craftViewHint": "Choose what happens when a player selects Craft. The shared sheet always offers a button to open the original module. Each module controls time, materials, checks and results.",
       "nativeView": "Original module workflow",
@@ -556,6 +657,9 @@
       "pile": "Loot pile",
       "vault": "Vault",
       "ItemNames": "Show item names",
+      "OfferMaterials": "Offer materials to Workbench and Enchanter",
+      "OfferMaterialsHint": "Saves immediately. A bank can disable material access for all its accounts. Ordinary deposits and withdrawals are unaffected.",
+      "BankMaterialsOff": "Disabled by the bank",
       "merchant": "Merchant QoL",
       "container": "Container QoL",
       "Compact": "Compact list",
@@ -573,6 +677,30 @@
       "Save": "Apply"
     },
     "Settings": {
+      "enableItemStacking": {
+        "Name": "Enable enhanced item stacking",
+        "Hint": "Review matching items during transfers and deposits. Workbench ingredient grouping has its own setting."
+      },
+      "stackExactNames": {
+        "Name": "Detect matching items by exact name",
+        "Hint": "Compare items from different sources. Case, accents and numbers must match."
+      },
+      "confirmItemStacking": {
+        "Name": "Ask before stacking different item sources",
+        "Hint": "Choose which version to keep. When off, a single compatible match uses the incoming version and ambiguous matches stay separate."
+      },
+      "trackStackOrigins": {
+        "Name": "Preserve original item sources",
+        "Hint": "Record quantities by source and prefer the chosen origin. Existing histories follow partial moves."
+      },
+      "showItemDifferences": {
+        "Name": "Show item differences",
+        "Hint": "Include an expandable comparison in the stacking dialog. Compatibility checks always apply."
+      },
+      "protectCustomizedItems": {
+        "Name": "Protect enchanted and customized items",
+        "Hint": "Prevent merging items with effects, sockets, charges, runes or recipe data."
+      },
       "DisabledService": "This QoL service is disabled in world settings.",
       "enableTradeDirectory": {
         "Name": "Enable Request Trade QoL",
@@ -581,6 +709,10 @@
       "enableBankers": {
         "Name": "Enable Banker QoL",
         "Hint": "Enable QoL tellers and bank management after a world reload. Existing vaults and records are preserved."
+      },
+      "enableQuartermaster": {
+        "Name": "Enable Quartermaster QoL",
+        "Hint": "Connect shared inventories to Quartermaster stations. Requires a reload."
       },
       "enableEnchanter": {
         "Name": "Enable Enchanter QoL",
@@ -665,6 +797,8 @@
       }
     },
     "SceneLoot": {
+      "InspectCollection": "Collection incomplete or unconfirmed. Check the source piles and storage before trying again.",
+      "UnsupportedCollection": "The destination cannot receive all items or coins. Check permissions, containers and currencies.",
       "Collect": "Collect into one pile",
       "Split": "Distribute scene loot",
       "Distribution": "Loot distribution",
@@ -735,6 +869,7 @@
       "RequestTrade": "Request trade",
       "VisitMerchant": "Visit merchant",
       "OpenBank": "Open bank",
+      "OpenQuartermaster": "Visit quartermaster",
       "OpenEnchanter": "Use enchanter",
       "OpenWorkbench": "Use workbench",
       "OpenAuction": "Open auction house",
@@ -759,6 +894,7 @@
         "banker": "Banker",
         "banker-qol": "Banker QoL",
         "auctioneer": "Auctioneer",
+        "quartermaster-qol": "Quartermaster QoL",
         "enchanter-qol": "Enchanter QoL",
         "workbench-qol": "Workbench QoL",
         "auctioneer-qol": "Auctioneer QoL"
@@ -774,6 +910,7 @@
       "NoUsers": "No other users are online.",
       "Merchants": "Merchants",
       "Banks": "Banks",
+      "GroupInventories": "Group Inventories",
       "Enchanters": "Enchanters",
       "Workbenches": "Workbenches",
       "Auctions": "Auction houses",

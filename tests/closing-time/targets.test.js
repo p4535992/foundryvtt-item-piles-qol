@@ -59,6 +59,7 @@ test("N01 N05 CT10 native guard for all services, published, token, retained cli
       actor("auctioneer"),
       actor("workbench-qol"),
       actor("enchanter-qol"),
+      actor("quartermaster-qol"),
     ]) {
       for (const u of [user, player])
         assert.equal(decisionFor(doc, "visit", u).status, h >= 9 && h < 18 ? "open" : "closed");

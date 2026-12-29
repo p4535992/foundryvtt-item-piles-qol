@@ -98,6 +98,7 @@
         Auctions: "OpenAuction",
         Workbenches: "OpenWorkbench",
         Enchanters: "OpenEnchanter",
+        GroupInventories: "OpenQuartermaster",
         Loot: "OpenInventory",
         Vaults: "OpenVault",
     };

@@ -1,6 +1,7 @@
 import { serviceAllowed, withinPileRange, trackOpening } from "./service-access.js";
 import { registerServiceWindow, serviceEnabled } from "./feature-settings.js";
 import { reportError } from "../../logger.ts";
+import { isGroupInventory } from "./group-storage.js";
 
 /** Keep the clicked token and inspecting character when the host only passes a linked actor. */
 export function registerStation(host, type, label, open) {
@@ -49,6 +50,7 @@ export function canVisit(type, station, actor, token, user = game.user) {
     !actor ||
     !(user === game.user ? actor.isOwner : actor.testUserPermission(user, "OWNER")) ||
     actor.pack ||
+    isGroupInventory(actor) ||
     game.itempiles.API.isValidItemPile(actor) ||
     !serviceAllowed(station, type, user, false)
   )

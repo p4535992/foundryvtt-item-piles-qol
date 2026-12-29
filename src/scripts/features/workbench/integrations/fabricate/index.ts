@@ -1,7 +1,7 @@
 import type { CraftingDefinition, CraftPreview, Experiment, Recipe, RecipeItem } from "../types.ts";
 import type { CraftOutcome } from "../../outcomes.ts";
 import { hiddenPileItem } from "../../../common/documents.js";
-import { stackByName } from "../inventory.ts";
+import { broaderMatch, nativeRequirements, stackByName } from "../inventory.ts";
 
 type Summary = Pick<Recipe, "id" | "name" | "img"> & {
   redaction?: { redacted: boolean };
@@ -84,6 +84,7 @@ type Fabricate = {
     getSystem(id: string): { recipeItemDefinitions?: Book[]; components?: Component[] } | undefined;
   };
   hydrateCraftingRecipe?(options: Selection): Detail | null;
+  getJournalRunAuthorityAvailability?(): { reason?: string } | undefined;
   craftRecipe?(options: Selection & { ingredientSetId: string; interactive: true }): Promise<Resolution>;
   listAlchemyForActor?(options: AlchemySelection): Listing | null;
   submitAlchemyAttempt?(
@@ -151,7 +152,7 @@ function componentLookup(components: Component[] = []) {
   }
   return (item: { componentId?: string; itemUuid?: string; name: string }) => {
     if (item.itemUuid) return item.itemUuid;
-    const component = item.componentId ? byId.get(item.componentId) : stackByName() && byName.get(item.name);
+    const component = (item.componentId && byId.get(item.componentId)) || (stackByName() && byName.get(item.name));
     if (component && component.name === item.name) return component.registeredItemUuid || component.originItemUuid;
   };
 }
@@ -208,7 +209,14 @@ function preview(
       quantity: item.need,
       available: item.have,
     }));
-  view.blocked = !state.canCraft || view.currencies.some((cost) => cost.unavailable || cost.affordable === false);
+  view.ingredients = nativeRequirements(actor, view.ingredients);
+  const recovery = engine.getJournalRunAuthorityAvailability?.()?.reason === "recovery-required";
+  if (recovery) view.hint = "fabricateRecovery";
+  view.blocked =
+    recovery ||
+    broaderMatch(view.ingredients) ||
+    !state.canCraft ||
+    view.currencies.some((cost) => cost.unavailable || cost.affordable === false);
   if (engine.craftRecipe && !view.blocked && detail.browseStatus === "available" && set.id) {
     view.start = async () => {
       const result = await engine.craftRecipe!({ ...selection, ingredientSetId: set.id, interactive: true });

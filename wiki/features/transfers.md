@@ -30,6 +30,8 @@ For a single move, you can open the source actor’s sheet and choose **Move sel
 
 ### 4. Choose the stacks and direction
 
+When names match but sources differ, [review item stacking](item-stacking.md) before confirming. The recipient makes this choice for a gift.
+
 To send two ropes from Mira to Rowan, check **Climbing Rope** on the left, enter **2** and click **Move selection**. To change direction before sending, click **Clear selection** beside the stack count, then select stacks on Rowan’s side. This also clears checks hidden by a search. Item Piles handles stacking according to the active system.
 
 ![The GM’s review shows two of Mira’s three ropes selected and Rowan’s inventory alongside.](../images/screenshots/transfers.png)
@@ -46,16 +48,17 @@ Foundry shows the icon automatically beside each Item Piles actor’s name in th
 
 Each row starts with **scene tokens** (light blue) and **all scenes** (amber). Banks and auction houses have two additional samples for their QoL types, **scene tokens** (violet) and **all scenes** (green).
 
-| Category                  | Sidebar icon                                                | Font Awesome             | Trade panel         |
-| ------------------------- | ----------------------------------------------------------- | ------------------------ | ------------------- |
-| Merchant                  | ![Storefront in two colors](../images/icons/merchant.webp)  | `fa-store`               | Merchants           |
-| Banker                    | ![Bank columns in four colors](../images/icons/banker.webp) | `fa-building-columns`    | Banks               |
-| Auctioneer                | ![Gavel in four colors](../images/icons/auctioneer.webp)    | `fa-gavel`               | Auction houses      |
-| [Workbench](workbench.md) | Hammer in violet or green                                   | `fa-hammer`              | Workbenches         |
-| [Enchanter](enchanter.md) | Magic wand in violet or green                               | `fa-wand-magic-sparkles` | Enchanters          |
-| Pile                      | ![Coins in two colors](../images/icons/pile.webp)           | `fa-coins`               | Loot and containers |
-| Container                 | ![Box in two colors](../images/icons/container.webp)        | `fa-box`                 | Loot and containers |
-| Vault                     | ![Safe in two colors](../images/icons/vault.webp)           | `fa-vault`               | Vaults              |
+| Category                          | Sidebar icon                                                | Font Awesome             | Trade panel         |
+| --------------------------------- | ----------------------------------------------------------- | ------------------------ | ------------------- |
+| Merchant                          | ![Storefront in two colors](../images/icons/merchant.webp)  | `fa-store`               | Merchants           |
+| Banker                            | ![Bank columns in four colors](../images/icons/banker.webp) | `fa-building-columns`    | Banks               |
+| Auctioneer                        | ![Gavel in four colors](../images/icons/auctioneer.webp)    | `fa-gavel`               | Auction houses      |
+| [Workbench](workbench.md)         | Hammer in violet or green                                   | `fa-hammer`              | Workbenches         |
+| [Enchanter](enchanter.md)         | Magic wand in violet or green                               | `fa-wand-magic-sparkles` | Enchanters          |
+| [Quartermaster](quartermaster.md) | Stacked boxes in violet or green                            | `fa-boxes-stacked`       | Group Inventories   |
+| Pile                              | ![Coins in two colors](../images/icons/pile.webp)           | `fa-coins`               | Loot and containers |
+| Container                         | ![Box in two colors](../images/icons/container.webp)        | `fa-box`                 | Loot and containers |
+| Vault                             | ![Safe in two colors](../images/icons/vault.webp)           | `fa-vault`               | Vaults              |
 
 | Variant  | Available through scene tokens | Available on all scenes |
 | -------- | ------------------------------ | ----------------------- |
@@ -68,9 +71,9 @@ Banks and auction houses take their color from the registered type. Merchants, c
 
 ### 7. Make a service available from any scene
 
-Right-click a world merchant, banker, auction house, workbench, enchanter, pile, container or vault and choose **Item Piles QoL: Make available on all scenes**. The trade directory lists the world actor once with **All scenes**. Choose **Item Piles QoL: Limit to scene tokens** to require a scene token again. A published container keeps its lock and a vault keeps its Item Piles access rules.
+Right-click a world merchant, banker, auction house, workbench, enchanter, quartermaster, pile, container or vault and choose **Item Piles QoL: Make available on all scenes**. The trade directory lists the world actor once with **All scenes**. Choose **Item Piles QoL: Limit to scene tokens** to require a scene token again. A published container keeps its lock and a vault keeps its Item Piles access rules.
 
-In **Request Trade QoL**, both variants appear in the same panel. Piles and containers share **Loot and containers**. Merchants, banks, auction houses, workbenches, enchanters and vaults each have their own panel.
+In **Request Trade QoL**, both variants appear in the same panel. Piles and containers share **Loot and containers**. Merchants, banks, auction houses, workbenches, enchanters, group inventories and vaults each have their own panel.
 
 ![The GM’s Actors sidebar shows pile types and availability beside their names, with the QoL menu open on Harbor Forge.](../images/screenshots/transfers-gm-global.png)
 
@@ -79,6 +82,8 @@ In **Request Trade QoL**, both variants appear in the same panel. Piles and cont
 Open a loot pile and choose **QoL** in the title bar to use **Compact list**. Select **Default** to follow the world’s **Default loot pile view** again. The same choice is available to players in an accessible pile.
 
 The GM sets `pileDefaultView` for loot and `vaultDefaultView` for [vaults](transfers-player.md#11-read-item-names-in-a-vault). Both start at **QoL**. The [view settings](merchant.md#native-service-views) work independently of Transfers.
+
+Use **Offer materials to Workbench and Enchanter** in the Vault toolbar or Item Piles configuration to control remote material access. It starts on for every Vault. A [bank-wide restriction](bankers.md#2-manage-customer-vaults) also applies to each of its accounts.
 
 ![A GM inspecting Expedition Cache with its compact item list.](../images/screenshots/transfers-gm-pile-view.png)
 

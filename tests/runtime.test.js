@@ -311,6 +311,12 @@ test("lifecycle exposes the public API and active socket after services are read
       "excludedItemTypes",
       "showNotifications",
       "showGiveTo",
+      "enableItemStacking",
+      "stackExactNames",
+      "confirmItemStacking",
+      "trackStackOrigins",
+      "showItemDifferences",
+      "protectCustomizedItems",
       "enableSceneLoot",
       "closingTimeProvider",
       "enableBankers",
@@ -345,6 +351,9 @@ test("lifecycle exposes the public API and active socket after services are read
       "enchanter-sc-ascendant-items",
       "enchanter-n-pf2e-rune-display",
       "enchanter-pf2e-runesmith-assistant",
+      "enableQuartermaster",
+      "quartermaster-item-piles",
+      "quartermaster-beavers-party-stash",
       "merchantDefaultView",
       "containerDefaultView",
       "pileDefaultView",
@@ -682,6 +691,7 @@ test("owned moves and recipient decisions conserve inventory, including a retry 
       type: "loot",
       name: "Rope",
       system: { count },
+      _stats: { duplicateSource: "Item.Rope" },
       getFlag(_scope, key) {
         return flags.get(this.uuid + key);
       },
@@ -908,8 +918,14 @@ test("owned moves and recipient decisions conserve inventory, including a retry 
   assert.equal(confirmations, 2);
   assert.equal(item.system.count, 2);
   assert.equal(flags.size, 0);
+  // A different source requires a recipient-side decision even when the GM is online.
+  other._stats.duplicateSource = "Item.OtherRope";
+  preferences.confirmItemStacking = false;
+  users.activeGM = { active: true, isGM: true };
+  const before = apiMoves;
   assert.equal(await move(), true);
   await delivery;
+  assert.equal(apiMoves, before);
   assert.deepEqual(
     source.items.map((entry) => entry.id),
     [extra.id],

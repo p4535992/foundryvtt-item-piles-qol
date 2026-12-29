@@ -3,6 +3,7 @@
 	import * as lib from "~/lib.js";
 	import { refundable, sold, unsold, won } from "~/settlement.js";
 	import { getVaultLink, vaultLinkFlag } from "../../../../common/vault-link.js";
+	import { isGroupInventory } from "../../../../common/group-storage.js";
 	import { getContext, onDestroy } from "svelte";
 	import Select from 'svelte-select';
 	import { writable } from "svelte/store";
@@ -21,7 +22,7 @@
 	function getValidActors(){
 		const candidates = store.playerActor ? [store.playerActor] : game.actors;
 		validActors = candidates.filter(actor => {
-			if (actor.id === store.auctioneer.id) return false;
+			if (actor.id === store.auctioneer.id || isGroupInventory(actor)) return false;
 			return actor.isOwner
 				|| (
 					$flagStore.allowBankerVaults

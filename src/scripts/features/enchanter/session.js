@@ -2,6 +2,7 @@ import { MODULE_ID } from "../../constants.ts";
 import { logger } from "../../logger.ts";
 import { hiddenPileItem, quantity } from "../common/documents.js";
 import { renderSheet } from "../common/document-sheet.ts";
+import { isGroupCarrier } from "../common/group-storage.js";
 import { confirmation } from "../common/confirmation.js";
 import { canVisit } from "../common/station-access.js";
 import { catalog, type } from "./integrations/registry.js";
@@ -16,6 +17,7 @@ function visible(actor, item) {
   return (
     item &&
     item.parent === actor &&
+    !isGroupCarrier(item) &&
     actor.items.get(item.id) === item &&
     !item.getFlag(MODULE_ID, "pending") &&
     !hiddenPileItem(item) &&

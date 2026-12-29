@@ -16,6 +16,7 @@ import {
 import { chooseQuantity, confirmTransfer, label, notify } from "./dialogs.js";
 import { reportError } from "../../logger.ts";
 import { allow } from "../closing-time/runtime/access.js";
+import { review } from "../item-stacking/service.js";
 
 function checkAvailability(source, target) {
   if (!allow(source, "transfer") || !allow(target, "transfer")) throw new Error(label("Changed"));
@@ -98,7 +99,7 @@ function registerOffer(offer) {
 }
 
 // The authenticated recipient authorizes this exact offer. Preserve a reservation across disconnects.
-function accept({ id }, { user }) {
+function accept({ id, recipientCredit }, { user }) {
   return write(async () => {
     const offer = outgoing(id, user);
     const { item, target } = check(offer);
@@ -106,10 +107,13 @@ function accept({ id }, { user }) {
     if (pending && !sameOffer(offer, pending)) throw new Error(label("Busy"));
     if (!pending && !allowed()) throw new Error(label("Disabled"));
     if (!pending) checkAvailability(item.parent, target);
-    if (!pending && game.users.activeGM && offer.merge) {
+    if (!pending && game.users.activeGM && offer.merge && recipientCredit !== true) {
       clearTimeout(offers.get(id).timer);
       try {
-        await moveWithItemPiles(item, target, offer.amount);
+        if (!(await moveWithItemPiles(item, target, offer.amount))) {
+          finish(id, "Declined");
+          return "Declined";
+        }
       } catch (error) {
         finish(id, "Interrupted");
         throw error;
@@ -126,7 +130,7 @@ function accept({ id }, { user }) {
 }
 
 // Recipient inventory and its durable receipt are one server-side batch.
-async function credit(offer) {
+async function credit(offer, decision) {
   const { item, target } = check(offer);
   if (!target.isOwner || !sameOffer(item.getFlag(MODULE_ID, "pending"), offer)) throw new Error(label("Changed"));
   if (sameOffer(receipt(offer), offer)) return;
@@ -135,7 +139,7 @@ async function credit(offer) {
     documentName: "User",
     updates: [{ _id: game.user.id, [`flags.${MODULE_ID}.receipts.${offer.id}`]: offer }],
   };
-  await writeBatch([creditOperation(item, target, offer.amount, offer.merge), { action: "update", ...mark }]);
+  await writeBatch([creditOperation(item, target, offer.amount, offer.merge, decision), { action: "update", ...mark }]);
 }
 
 function commit({ id }, { user }) {
@@ -166,7 +170,7 @@ async function receive(message) {
   )
     return;
   const { id, sender } = message;
-  const ask = (action) => moduleSocket.executeAsUser(action, sender, { id }, { timeout: 30_000 });
+  const ask = (action, data = {}) => moduleSocket.executeAsUser(action, sender, { id, ...data }, { timeout: 30_000 });
   receiving.add(id);
   try {
     const offer = await ask("TRANSFER_DETAILS");
@@ -178,12 +182,18 @@ async function receive(message) {
       await ask("TRANSFER_DECLINED");
       return;
     }
-    const result = await ask("TRANSFER_ACCEPT");
+    // Keep the receiver's inventory private. A reviewed gift uses the existing receipt protocol even with a GM.
+    const decisions =
+      !credited && offer.merge ? await review(target, [{ item, amount: offer.amount }], [], reserved) : new Map();
+    if (!decisions) return await ask("TRANSFER_DECLINED");
+    const decision = decisions.get(0);
+    const result = await ask("TRANSFER_ACCEPT", { recipientCredit: !!decision });
     if (result === "Prepared") {
-      await write(() => credit(offer));
+      await write(() => credit(offer, decision));
       await ask("TRANSFER_COMMIT");
       await game.user.unsetFlag(MODULE_ID, `receipts.${id}`);
-    } else if (result !== "Completed") throw new Error(label("Changed"));
+    } else if (result === "Declined") return;
+    else if (result !== "Completed") throw new Error(label("Changed"));
     notify("Completed");
   } catch (error) {
     // Surface a remote failure immediately while retaining any persisted, accepted reservation for retry.
@@ -245,7 +255,9 @@ async function moveWithItemPiles(item, target, amount) {
 async function transferEntries(source, target, entries) {
   checkAvailability(source, target);
   const result = await game.itempiles.API.transferItems(source, target, entries);
+  if (result === false) return false;
   if (!result || (Array.isArray(result) && !result.length)) throw new Error(label("Changed"));
+  return true;
 }
 
 /** Validate every selection before passing the complete order to Item Piles once. */
@@ -281,7 +293,7 @@ export async function moveOwnedSelection(source, target, entries) {
         notify("Changed", true);
         return false;
       }
-      await transferEntries(source, target, entries);
+      if (!(await transferEntries(source, target, entries))) return false;
       notify("Completed");
       return true;
     });
@@ -304,7 +316,10 @@ export async function resumeTransfer(item) {
 
 async function moveOwned(item, target, amount) {
   if (!getSetting("bypassConfirmForOwnedActors") && !(await confirmTransfer(item, target, amount))) return false;
-  await write(async () => {
+  const moved = await write(async () => {
+    const merge = getSetting("autoMergeStacks");
+    const decisions = !game.users.activeGM && merge ? await review(target, [{ item, amount }]) : new Map();
+    if (!decisions) return false;
     if (
       !item.parent.isOwner ||
       !target.isOwner ||
@@ -314,11 +329,12 @@ async function moveOwned(item, target, amount) {
     )
       throw new Error(label("Changed"));
     if (!getSetting("enableTransfers")) throw new Error(label("Disabled"));
-    const merge = getSetting("autoMergeStacks");
     checkAvailability(item.parent, target);
-    if (game.users.activeGM && merge) await moveWithItemPiles(item, target, amount);
-    else await writeBatch([creditOperation(item, target, amount, merge), debitOperation(item, amount)]);
+    if (game.users.activeGM && merge) return moveWithItemPiles(item, target, amount);
+    await writeBatch([creditOperation(item, target, amount, merge, decisions.get(0)), debitOperation(item, amount)]);
+    return true;
   });
+  if (!moved) return false;
   notify("Completed");
   return true;
 }

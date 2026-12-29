@@ -47,9 +47,23 @@ Workbench saves which modules can offer experiments at this station. Each provid
 
 Turn this off when two items with the same name should stay distinct, such as genuine and imitation gems. Workbench then checks UUIDs and recorded sources first. It uses a name alone only for an unambiguous match without a conflicting source. The setting leaves each module’s own interface and matching rules unchanged.
 
-**Confirm craft** rechecks the selected recipe in its original module. Beaver’s Crafting and Fabricate handle their own inventory deductions. For fixed Mastercrafted ingredients, Workbench presents a combined stack in memory and applies the module’s requested consumption to the original items, starting with matching sources. Crafting Table and Crafting Core can require a particular source on the GM client. The sheet shows how many items the module accepts and flags extra items with the same name.
+**Confirm craft** rechecks the selected recipe in its original module. [Physical stacking](item-stacking.md) is optional. A merged stack counts once, even if its history lists several origins. For example, a character merges two Moonstones with five from a different source. Fabricate spends three, then Beaver’s Crafting spends another three. Both recipes see the same inventory and one Moonstone remains.
+
+| Provider             | How the shared sheet checks a merged stack                                                                                                                                                                                              |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Mastercrafted        | For fixed item costs, Workbench supplies the recipe reference in memory. An explicit deduction spends matching quantities across all stacks first, then other units with the exact name. The remaining units keep their original order. |
+| Beaver’s Crafting    | Beaver’s System Interface checks the exact-name items against its component rules, including the item type. Beaver handles consumption.                                                                                                 |
+| Fabricate            | Fabricate checks the selected system’s component and handles consumption. Version 1.14.6 still supports matching by name as a deprecated fallback. A pending recovery in Fabricate needs GM review.                                     |
+| Crafting Table 5e    | Name-based ingredients can use the merged stack. UUID and tag requirements follow the table’s own rules.                                                                                                                                |
+| Crafting Core DnD 5e | Legacy references can match by name. Exact definitions and base items follow Crafting Core’s checks.                                                                                                                                    |
+
+If a module accepts fewer units, the sheet shows the accepted quantity and notes the extra same-name stock. If its name matching would count more units than the exact-name inventory, **Confirm craft** is unavailable. Use **Open in** to review the provider’s selection. For example, a module may treat “Moonstone” and “moonstone” as the same ingredient. Crafting System and Morelord Craftworks handle the entire process in their own windows.
 
 ## Storage tabs
+
+**Offer materials to Workbench and Enchanter** starts on for Vaults and banks. The GM can exclude [a bank or an individual account](bankers.md#2-manage-customer-vaults). This also hides its material counts and cancels pending withdrawal proposals.
+
+The [Quartermaster](quartermaster.md#other-features) can add Beaver’s Party Stash as a named source for party members. The character must still withdraw the ingredients before crafting. Existing Item Piles vaults appear once, even when linked at several stations.
 
 The forge lists matching materials from world Item Piles vaults, including shared stashes and accounts linked to a banker. It uses the current user's access or the selected character's grant to view and withdraw items. The GM's administrative privileges alone do not add every player's vault. A bank account must belong to the current user and its bank must be available. The list excludes hidden items, vault expanders in use, pending transfers and currencies.
 

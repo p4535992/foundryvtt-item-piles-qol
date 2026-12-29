@@ -1,11 +1,110 @@
 {
   "item-piles-qol": {
+    "Stacking": {
+      "title": "Unisci oggetti con lo stesso nome",
+      "intro": "Seleziona una scheda per conservare immagine, descrizione, peso e rarità di quella variante in {name}.",
+      "incoming": "In arrivo",
+      "existing": "Presente",
+      "world": "Oggetto del mondo",
+      "pack": "Compendio",
+      "field": "Campo",
+      "result": "Risultato · {total} × {name}",
+      "differences": "Mostra differenze tra gli oggetti",
+      "weight": "Peso",
+      "price": "Prezzo",
+      "lowest": "La pila conserva sempre il prezzo unitario più basso.",
+      "unpriced": "I prezzi non sono confrontabili. La pila conserva il prezzo già presente.",
+      "rarity": "Rarità",
+      "type": "Tipi diversi",
+      "unstackable": "Il sistema o la destinazione non consente l’unione.",
+      "protected": "Oggetto personalizzato. Mantieni separate le due pile.",
+      "conflict": "Le varianti non sono compatibili. Mantieni separate le pile.",
+      "action": "Azione",
+      "stack": "Unisci oggetti",
+      "separate": "Mantieni separati",
+      "cancel": "Annulla",
+      "apply": "Applica scelte",
+      "changed": "Le scorte sono cambiate. Ricontrolla il trasferimento.",
+      "space": "Non c’è spazio nel caveau per una pila separata.",
+      "unsupported": "Il provider gestisce le pile e non può garantire questa scelta. Nessun oggetto trasferito.",
+      "kept": "Variante conservata · {side}",
+      "automatic": "I dati compatibili di entrambi gli oggetti si uniscono automaticamente."
+    },
     "Biography": "Biografia",
     "Payments": {
       "Inspect": "Un’operazione è rimasta in sospeso. Chiedi al GM di controllare l’inventario e la ricevuta prima di riprovare.",
       "Changed": "L’operazione non è più disponibile. Controlla il servizio e il saldo.",
       "Bid": "Controlla l’offerta attuale, il rilancio minimo e il prezzo di acquisto immediato.",
       "Funds": "Pagamento non riuscito. Controlla il saldo."
+    },
+    "Quartermaster": {
+      "title": "Quartiermastro QoL",
+      "note": "Istruzioni del quartiermastro",
+      "noteHint": "Nota pubblica mostrata accanto al ritratto.",
+      "enableHint": "Usa questo modulo per i depositi condivisi. Il GM sceglie quali collegare a ogni postazione.",
+      "names": {
+        "item-piles": "Quartiermastro · Item Piles Vault",
+        "beavers-party-stash": "Quartiermastro · Beaver’s Party Stash"
+      },
+      "character": "Personaggio",
+      "selectActor": "Scegli un personaggio",
+      "refresh": "Aggiorna",
+      "manage": "Gestisci",
+      "links": "Depositi collegati",
+      "linkHint": "Seleziona i depositi esistenti. Restano validi i permessi originali e l’appartenenza al gruppo.",
+      "reference": "Riferimento",
+      "status": {
+        "ready": "Disponibile",
+        "disabled": "Disattivato in QoL",
+        "missing": "Modulo o dipendenza mancante",
+        "inactive": "Non attivo",
+        "incompatible": "Versione incompatibile",
+        "unsupported-system": "Sistema non supportato",
+        "api-unavailable": "API non disponibile"
+      },
+      "noSource": "Nessun deposito compatibile.",
+      "permissions": "Opzioni della postazione",
+      "options": {
+        "deposit": "Consenti depositi",
+        "withdraw": "Consenti prelievi",
+        "coins": "Consenti trasferimenti di valuta",
+        "native": "Mostra collegamento al modulo",
+        "materials": "Offri i materiali a Forgia e Incantatore",
+        "collect": "Consenti la raccolta del bottino di scena (GM)"
+      },
+      "accessHint": "Queste opzioni valgono per la postazione. I moduli originali mantengono le proprie regole. L’accesso remoto usa gli attori del mondo e rispetta gli orari di apertura.",
+      "configure": "Configura pila",
+      "cancel": "Annulla",
+      "save": "Salva",
+      "unavailable": "Il personaggio non può usare la postazione da qui.",
+      "noStores": "Nessun deposito condiviso disponibile per questo personaggio.",
+      "setup": "Usa Gestisci per collegare un caveau o il deposito del gruppo.",
+      "stock": "Inventario",
+      "members": "Membri e carico",
+      "history": "Ultimi 100 movimenti",
+      "open": "Apri",
+      "balanceHint": "Il saldo è il valore depositato meno quello prelevato secondo il registro del modulo. Modifica le quote di carico nella finestra originale.",
+      "load": "Quota di peso",
+      "balance": "Contributo netto",
+      "op": {
+        "in": "Deposito",
+        "out": "Prelievo",
+        "add": "Bottino"
+      },
+      "search": "Cerca oggetti e monete",
+      "amount": "Quantità",
+      "deposit": "Deposita",
+      "withdraw": "Preleva",
+      "confirm": "Conferma trasferimento",
+      "readOnly": "Sola lettura",
+      "noMatch": "Nessun risultato.",
+      "empty": "Nessuna voce.",
+      "more": "Mostra altri",
+      "storageChanged": "Disponibilità o permessi modificati. Controlla l’inventario.",
+      "partial": "Trasferimento incompleto o non confermato. Controlla entrambi gli inventari prima di riprovare.",
+      "completed": "Trasferimento completato.",
+      "occupiedActor": "Un altro trasferimento è in corso. Riprova tra poco.",
+      "noCoordinator": "Per trasferire occorrono un GM attivo e il permesso di interrogare gli utenti."
     },
     "Enchanter": {
       "mwak": "Arma da mischia",
@@ -242,7 +341,9 @@
       "noDescription": "Descrizione non disponibile.",
       "closePreview": "Chiudi anteprima",
       "craftView": "Forgia · Vista di creazione",
-      "sourceRequired": "{count} con questo nome. Contano solo le origini accettate.",
+      "sourceRequired": "{count} con questo nome. Contano solo gli oggetti accettati dal modulo.",
+      "broaderMatch": "Il modulo potrebbe consumare anche oggetti diversi da quelli elencati. Aprilo per verificare gli ingredienti prima di procedere.",
+      "fabricateRecovery": "Fabricate ha un’operazione in sospeso. Chiedi al GM di verificarla in Fabricate prima di riprovare.",
       "moreResults": "Mostra altri risultati",
       "craftViewHint": "Scegli cosa mostrare quando si seleziona Crea. Dalla scheda comune si può sempre aprire il modulo originale. Il modulo gestisce tempi, materiali, tiri e risultati.",
       "nativeView": "Flusso originale del modulo",
@@ -556,6 +657,9 @@
       "pile": "Pila di bottino",
       "vault": "Caveau",
       "ItemNames": "Mostra nomi degli oggetti",
+      "OfferMaterials": "Offri i materiali a Forgia e Incantatore",
+      "OfferMaterialsHint": "Salvataggio immediato. La banca può disattivare l’accesso ai materiali per tutti i conti. Depositi e prelievi ordinari restano disponibili.",
+      "BankMaterialsOff": "Disattivato dalla banca",
       "merchant": "Mercante QoL",
       "container": "Contenitore QoL",
       "Compact": "Elenco compatto",
@@ -573,6 +677,30 @@
       "Save": "Applica"
     },
     "Settings": {
+      "enableItemStacking": {
+        "Name": "Abilita impilamento avanzato",
+        "Hint": "Confronta gli oggetti durante trasferimenti e depositi. Il raggruppamento degli ingredienti del Workbench ha una propria impostazione."
+      },
+      "stackExactNames": {
+        "Name": "Riconosci gli oggetti con lo stesso nome esatto",
+        "Hint": "Confronta oggetti di origini diverse. Maiuscole, accenti e numeri devono coincidere."
+      },
+      "confirmItemStacking": {
+        "Name": "Chiedi prima di unire oggetti di origini diverse",
+        "Hint": "Permette di scegliere la variante da conservare. Se disattivata, conserva la variante in arrivo solo per una singola corrispondenza compatibile."
+      },
+      "trackStackOrigins": {
+        "Name": "Conserva le origini degli oggetti",
+        "Hint": "Registra le quantità per origine e dai precedenza alla variante scelta. Gli storici esistenti seguono i trasferimenti parziali."
+      },
+      "showItemDifferences": {
+        "Name": "Mostra differenze tra gli oggetti",
+        "Hint": "Mostra il confronto espandibile nel dialogo. I controlli di compatibilità restano attivi."
+      },
+      "protectCustomizedItems": {
+        "Name": "Proteggi oggetti incantati e personalizzati",
+        "Hint": "Impedisci l’unione di oggetti con effetti, incavi, cariche, rune o dati di ricetta."
+      },
       "DisabledService": "Questo servizio QoL è disattivato nelle impostazioni del mondo.",
       "enableTradeDirectory": {
         "Name": "Attiva Richiedi scambio QoL",
@@ -581,6 +709,10 @@
       "enableBankers": {
         "Name": "Attiva Banker QoL",
         "Hint": "Abilita sportelli e gestione delle banche QoL. Ricarica il mondo per applicare la modifica. I caveau e i dati salvati restano invariati."
+      },
+      "enableQuartermaster": {
+        "Name": "Abilita Quartiermastro QoL",
+        "Hint": "Collega i depositi condivisi al quartiermastro. Richiede di ricaricare il mondo."
       },
       "enableEnchanter": {
         "Name": "Abilita Incantatore QoL",
@@ -665,6 +797,8 @@
       }
     },
     "SceneLoot": {
+      "InspectCollection": "Raccolta incompleta o non confermata. Controlla le pile e il deposito prima di riprovare.",
+      "UnsupportedCollection": "Il deposito non può ricevere tutti gli oggetti o le monete. Controlla permessi, contenitori e valute.",
       "Collect": "Raccogli in una pila",
       "Split": "Distribuisci il bottino di scena",
       "Distribution": "Distribuzione del bottino",
@@ -735,6 +869,7 @@
       "RequestTrade": "Richiedi uno scambio",
       "VisitMerchant": "Visita il mercante",
       "OpenBank": "Apri la banca",
+      "OpenQuartermaster": "Apri il quartiermastro",
       "OpenEnchanter": "Usa l’incantatore",
       "OpenWorkbench": "Usa la forgia",
       "OpenAuction": "Apri la casa d’aste",
@@ -759,6 +894,7 @@
         "banker": "Banchiere",
         "banker-qol": "Banchiere QoL",
         "auctioneer": "Banditore",
+        "quartermaster-qol": "Quartiermastro QoL",
         "enchanter-qol": "Incantatore QoL",
         "workbench-qol": "Forgia QoL",
         "auctioneer-qol": "Banditore QoL"
@@ -774,6 +910,7 @@
       "NoUsers": "Non ci sono altri utenti collegati.",
       "Merchants": "Mercanti",
       "Banks": "Banche",
+      "GroupInventories": "Depositi di gruppo",
       "Enchanters": "Incantatori",
       "Workbenches": "Forge",
       "Auctions": "Case d’aste",

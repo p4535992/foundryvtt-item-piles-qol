@@ -7,6 +7,10 @@ import { auctioneer } from "../src/scripts/features/auctioneer/module.js";
 import { pileBuilder } from "../src/scripts/features/pile-builder/index.js";
 import { workbench } from "../src/scripts/features/workbench/index.js";
 import { enchanter } from "../src/scripts/features/enchanter/index.js";
+import { quartermaster } from "../src/scripts/features/quartermaster/index.js";
+import { providers as stores } from "../src/scripts/features/quartermaster/integrations/registry.js";
+import { linked, manage as manageStores } from "../src/scripts/features/quartermaster/catalog.js";
+import { discover, execute } from "../src/scripts/features/quartermaster/storage.js";
 import { registerReservations } from "../src/scripts/features/enchanter/coordination.js";
 import { policyFor, permits } from "../src/scripts/features/enchanter/operations.js";
 import {
@@ -19,6 +23,9 @@ import { storedMaterials } from "../src/scripts/features/workbench/storage.js";
 import { describeRecipe, materialGroups } from "../src/scripts/features/workbench/catalog.ts";
 import { nativeRequirements, withInventory } from "../src/scripts/features/workbench/integrations/inventory.ts";
 import { stackedInventory } from "../src/scripts/features/workbench/integrations/mastercrafted/inventory.js";
+import { compare, mergeUpdates, needsReview } from "../src/scripts/features/item-stacking/compatibility.js";
+import { review, resolveChoice } from "../src/scripts/features/item-stacking/service.js";
+import { debitHistory, portion, stackPath } from "../src/scripts/features/common/item-identity.js";
 import { moduleSocket } from "../src/scripts/socket/module-socket.ts";
 import { providers, catalog } from "../src/scripts/features/workbench/integrations/registry.ts";
 import { applyShortcuts } from "../src/scripts/features/workbench/settings.ts";
@@ -126,6 +133,176 @@ test("disabled financial services skip type, vault and archive setup, keep offic
   assert.equal(serviceEnabled("banker-qol"), true);
   assert.equal(serviceEnabled("auctioneer-qol"), false);
   assert.equal(serviceEnabled("vault"), true);
+});
+
+test("quartermaster only offers linked stores to eligible visitors and isolates provider settings", async (t) => {
+  const { settings, values, host, actor, hooks } = fixture(t);
+  const { game } = globalThis;
+  const mod = "beavers-party-stash";
+  const station = actor("quartermaster-qol"),
+    hero = actor("hero"),
+    other = actor("other"),
+    stash = actor("stash"),
+    vault = actor("vault");
+  const create = (a, data = {}) => {
+    a.uuid = "Actor." + a.id;
+    a.flags = { "item-piles": { data }, [MODULE_ID]: {} };
+    a.getFlag = (scope, k) => a.flags[scope]?.[k];
+    a.setFlag = (scope, k, v) => {
+      a.flags[scope][k] = v;
+    };
+    a.items = [];
+  };
+  create(station, { type: station.id, enabled: true });
+  create(hero);
+  create(other);
+  create(stash);
+  create(vault, {
+    type: "vault",
+    restrictVaultAccess: true,
+    vaultAccess: [
+      { uuid: hero.uuid, view: true, items: { deposit: true, withdraw: false }, currencies: { withdraw: true } },
+    ],
+  });
+  stash.flags[mod] = { stash: true };
+  const original = globalThis.foundry,
+    bsi = globalThis.beaversSystemInterface;
+  globalThis.foundry = { utils: { fromUuidSync: (id) => game.actors.get(id.slice(6)), randomID: () => "ticket" } };
+  t.after(() => {
+    globalThis.foundry = original;
+    globalThis.beaversSystemInterface = bsi;
+  });
+  const unused = () => assert.fail("no native writes expected");
+  const data = { members: [{ uuid: hero.uuid }], coins: {}, log: [] };
+  const api = {
+    stash: () => stash,
+    data: () => data,
+    putIn: unused,
+    takeOut: unused,
+    coinsIn: unused,
+    coinsOut: unused,
+  };
+  game.modules = new Map([
+    [mod, { active: true, api }],
+    ["beavers-system-interface", { active: true, version: "2.8.2" }],
+    ["item-piles", { active: true }],
+  ]);
+  globalThis.beaversSystemInterface = {
+    actorCurrenciesGet: () => ({}),
+    currencyToCurrencies: unused,
+    objectAttributeGet: unused,
+  };
+  Object.assign(host.API, {
+    isValidItemPile: (a) => a === station || a === vault,
+    isItemPileVault: (a) => a === vault,
+    getActorItems: () => [],
+    getActorCurrencies: () => [],
+    transferItems: unused,
+    transferAttributes: unused,
+    renderItemPileInterface: unused,
+  });
+  quartermaster.registerSettings();
+  assert.equal(settings.get("enableQuartermaster").requiresReload, true);
+  assert.equal(settings.get("quartermaster-" + mod).config, true);
+  assert.deepEqual(linked(station, hero), []);
+  const editor = manageStores(station);
+  const selected = editor.providers.flatMap((p) => p.sources.map((s) => s.uuid));
+  const defaults = editor.options.filter((o) => o.checked).map((o) => o.key);
+  assert.ok(defaults.includes("materials"));
+  assert.ok(!defaults.includes("collect"));
+  assert.deepEqual(discover("materials", hero), []);
+  await editor.save(selected, defaults);
+  assert.equal(discover("collect").length, 0);
+  assert.deepEqual(
+    discover("materials", hero).map((s) => s.vault),
+    [stash],
+  );
+  await editor.save(
+    selected,
+    defaults.filter((key) => key !== "materials"),
+  );
+  assert.equal(manageStores(station).options.find((o) => o.key === "materials").checked, false);
+  assert.deepEqual(discover("materials", hero), []);
+  assert.equal(linked(station, hero).length, 2);
+  const flags = station.flags[MODULE_ID].quartermaster;
+  delete flags.materials;
+  flags.collect = true;
+  assert.equal(discover("collect").length, 2);
+  game.user.isGM = false;
+  vault.isOwner = false;
+  assert.equal(discover("collect").length, 0);
+  assert.deepEqual(linked(station, other), []);
+  assert.equal(linked(station, hero).length, 2);
+  assert.deepEqual(linked(station, hero)[0].access, {
+    view: true,
+    deposit: true,
+    withdraw: false,
+    coinsIn: false,
+    coinsOut: true,
+  });
+  assert.deepEqual(
+    discover("materials", hero).map((s) => s.vault),
+    [stash],
+  );
+  flags.withdraw = false;
+  assert.deepEqual(discover("materials", hero), []);
+  assert.equal(linked(station, hero)[0].access.coinsOut, false);
+  flags.withdraw = true;
+  vault.flags[MODULE_ID].bankVault = { vaultUserId: "owner" };
+  assert.deepEqual(
+    linked(station, hero).map((s) => s.vault),
+    [stash],
+  );
+  data.members = [];
+  assert.deepEqual(linked(station, hero), []);
+  data.members.push({ uuid: hero.uuid });
+  values.set("quartermaster-" + mod, false);
+  assert.deepEqual(linked(station, hero), []);
+  values.set("quartermaster-" + mod, true);
+  game.modules.get("beavers-system-interface").version = "2.8.1";
+  assert.equal(stores[1].diagnose().reason, "incompatible");
+  game.modules.get("beavers-system-interface").version = "2.8.2";
+  game.modules.get(mod).relationships = { systems: [{ id: "another-system" }] };
+  assert.equal(stores[1].diagnose().reason, "unsupported-system");
+  game.modules.get(mod).relationships = {};
+  game.user.isGM = true;
+  Object.assign(game.user, { id: "gm", active: true });
+  game.users = { activeGM: game.user };
+  const request = {
+    actor: hero,
+    direction: "withdraw",
+    amount: 1,
+    reviewed: { id: "coin:gp", name: "Gold", coin: true, quantity: 1 },
+    resolve: () => linked(station, hero)[0],
+  };
+  assert.equal(await execute(stash, [request]), "storageChanged");
+  globalThis.beaversSystemInterface.configCurrencies = [{ id: "gp", label: "Gold" }];
+  data.coins.gp = 1;
+  let withdrawals = 0;
+  api.coinsOut = async (target, coins) => {
+    assert.equal(target, hero);
+    withdrawals++;
+    data.coins.gp -= coins.gp;
+    data.log.push({ actor: target.uuid, op: "out", amounts: coins });
+  };
+  assert.equal(await execute(stash, [request]), "completed");
+  assert.equal(await execute(stash, [request]), "storageChanged");
+  assert.equal(withdrawals, 1);
+  data.coins.gp = 1;
+  api.coinsOut = async () => {
+    withdrawals++;
+  };
+  assert.equal(await execute(stash, [request, request]), "partial");
+  assert.equal(withdrawals, 2);
+  assert.equal(await execute(stash, [{ ...request, amount: 0.5 }]), "storageChanged");
+  flags.withdraw = false;
+  assert.equal(await execute(stash, [request]), "storageChanged");
+  assert.equal(withdrawals, 2);
+  values.set("enableQuartermaster", false);
+  await quartermaster.activate(host);
+  assert.equal(hooks.get("render")[0](station), false);
+  assert.equal(serviceEnabled("workbench-qol"), true);
+  assert.equal(serviceEnabled("enchanter-qol"), true);
 });
 
 test("enchanters check nested installed requirements, systems and independent station choices", (t) => {
@@ -675,9 +852,320 @@ test("workbench translates only native ingredient debits to fresh, physical stac
   items[0].system.quantity = 1;
   await assert.rejects(stale.deleteEmbeddedDocuments("Item", ["base"]));
   assert.equal(writes.length, 2);
+  const world = ore("world", "Ore", undefined);
+  world.system.quantity = 5;
+  const single = { isOwner: true, items: [world] };
+  single.items.get = (id) => single.items.find((i) => i.id === id);
+  const projected = stackedInventory(single, [part]);
+  assert.equal(projected.items.get("world").ref, part.itemUuid);
+  assert.equal(world.ref, undefined);
+  assert.equal(stackedInventory(single, [strict]), single);
+  assert.equal(stackedInventory(single, [part], [{ name: "Ore" }]), single);
+  assert.equal(withInventory(single, [part])[0].available, 5);
+  await projected.updateEmbeddedDocuments("Item", [{ _id: "world", "system.quantity": 3 }]);
+  assert.deepEqual(writes.at(-1)[0].updates, [{ _id: "world", "system.quantity": 3 }]);
+
+  // First merge 2 foreign units into 5 native ones, choosing the foreign version.
+  // The receiving document still has the recipe's UUID but the first lot does not.
+  host.API.canItemStack = () => true;
+  const native = ore("native", "Ore", part.itemUuid);
+  native.system.quantity = 5;
+  const merged = mergeUpdates(ore("incoming", "Ore", "Item.Other"), native, single, 2);
+  native.flags = { [MODULE_ID]: { stack: merged[stackPath] } };
+  native.system.quantity = 7;
+  const mixed = { isOwner: true, items: [native] };
+  mixed.items.get = (id) => mixed.items.find((i) => i.id === id);
+  assert.equal(withInventory(mixed, [part])[0].available, 7);
+  const mixedView = stackedInventory(mixed, [part]);
+  await mixedView.updateEmbeddedDocuments("Item", [{ _id: "native", "system.quantity": 4 }]);
+  const remainder = writes.at(-1)[0].updates[0];
+  assert.equal(remainder["system.quantity"], 4);
+  assert.deepEqual(remainder[stackPath].origins, [
+    { uuid: "Item.Other", quantity: 2 },
+    { uuid: part.itemUuid, quantity: 2 },
+  ]);
+  assert.equal(native.system.quantity, 7);
+  assert.deepEqual(
+    native.flags[MODULE_ID].stack.origins.map((row) => row.quantity),
+    [2, 5],
+  );
+
+  // Exact quantities across both stacks must be used before any substitute.
+  mixed.items.push(ore("second", "Ore", part.itemUuid));
+  const multiple = stackedInventory(mixed, [part]);
+  await multiple.updateEmbeddedDocuments("Item", [{ _id: "native", "system.quantity": 3 }]);
+  assert.deepEqual(writes.at(-1)[0].updates, [
+    {
+      _id: "native",
+      "system.quantity": 2,
+      [stackPath]: { preferredSource: "Item.Other", origins: [{ uuid: "Item.Other", quantity: 2 }] },
+    },
+    { _id: "second", "system.quantity": 1 },
+  ]);
   values.set("workbenchStackIngredientsByName", false);
+  assert.equal(stackedInventory(single, [part]), single);
   assert.equal(stackedInventory(actor, [part]), actor);
   assert.deepEqual(nativeRequirements(actor, [strict]), [strict]);
+});
+
+test("workbench distinguishes exact stock from looser provider totals and type restrictions", async (t) => {
+  const { host, values } = fixture(t);
+  const { game } = globalThis;
+  const oldFoundry = globalThis.foundry;
+  const oldSystem = globalThis.beaversSystemInterface;
+  t.after(() => {
+    globalThis.foundry = oldFoundry;
+    globalThis.beaversSystemInterface = oldSystem;
+  });
+  globalThis.foundry = { utils: { hasProperty: () => true } };
+  host.API.ITEM_QUANTITY_ATTRIBUTE = "system.quantity";
+  host.API.getItemQuantity = (item) => item.system.quantity;
+  host.API.canItemStack = () => true;
+  const ore = (name, uuid, quantity) => ({ name, uuid, type: "loot", system: { quantity }, getFlag() {} });
+  const stock = ore("Ore", "Item.Local", 5);
+  const merge = mergeUpdates(ore("Ore", "Item.Other", 2), stock, {}, 2);
+  stock.flags = { [MODULE_ID]: { stack: merge[stackPath] } };
+  stock.system.quantity = 7;
+  const actor = {
+    id: "smith",
+    uuid: "Actor.smith",
+    items: [stock, ore("ore", "Item.Lower", 4), ore("Oré", "Item.Accent", 1)],
+  };
+  const part = { name: "Ore", itemUuid: "Item.Base", quantity: 3 };
+  assert.deepEqual(nativeRequirements(actor, [{ ...part, available: 11 }]), [
+    { ...part, available: 7, broaderMatch: true },
+  ]);
+  assert.equal(nativeRequirements(actor, [{ ...part, available: 0, sourceRequired: true }])[0].namedStock, 7);
+  game.modules = new Map(
+    ["fabricate", "beavers-crafting", "beavers-system-interface"].map((id) => [id, { active: true }]),
+  );
+  const station = {
+    items: [
+      { name: "Smelt", uuid: "Item.Smelt", getFlag: (scope) => (scope === "beavers-crafting" ? "Recipe" : undefined) },
+    ],
+  };
+  const ingredient = { ...part, need: 3, have: 11 };
+  let recovery = false;
+  game.fabricate = {
+    api: { getFabricateAppClass: () => ({ show() {} }) },
+    listCraftingForActor: () => ({
+      selectedActorId: actor.id,
+      summaries: [{ id: "smelt", name: "Smelt", systemId: "smithing" }],
+    }),
+    hydrateCraftingRecipe: () => ({
+      id: "smelt",
+      modeToken: "simple",
+      stepCount: 1,
+      browseStatus: "available",
+      redaction: { redacted: false },
+      ingredientSets: [{ id: "set", craftability: { canCraft: true, ingredientStates: [ingredient] } }],
+    }),
+    getJournalRunAuthorityAvailability: () => ({ reason: recovery ? "recovery-required" : undefined }),
+    craftRecipe: () => assert.fail("A preview cannot consume the stack"),
+  };
+  const recipe = catalog(["fabricate"])[0].connect().recipes({ actor, station })[0];
+  assert.equal(recipe.preview().ingredients[0].available, 7);
+  assert.equal(recipe.preview().start, undefined);
+  ingredient.have = 7;
+  assert.equal(typeof recipe.preview().start, "function");
+  recovery = true;
+  assert.equal(recipe.preview().start, undefined);
+  assert.equal(recipe.preview().hint, "fabricateRecovery");
+  const cost = { kind: "item", qty: 3, ref: part.itemUuid, name: "Ore", data: { component: { itemType: "loot" } } };
+  game["beavers-crafting"] = { craft() {}, recipeOf: () => ({ kind: "recipe", costs: [{ options: [cost] }] }) };
+  globalThis.beaversSystemInterface = {
+    itemListComponentFind(items, component) {
+      assert.deepEqual(items, [stock]);
+      return { quantity: items[0].type === component.itemType ? 7 : 0 };
+    },
+  };
+  const [beaver] = await catalog(["beavers-crafting"])[0].connect().recipes({ actor, station });
+  assert.equal(beaver.preview().ingredients[0].available, 7);
+  cost.data.component.itemType = "equipment";
+  assert.equal(beaver.preview().ingredients[0].available, 0);
+  assert.equal(beaver.preview().ingredients[0].namedStock, 7);
+  values.set("workbenchStackIngredientsByName", false);
+  assert.equal(nativeRequirements(actor, [{ ...part, available: 11 }])[0].available, 11);
+});
+
+test("item stacking reviews exact sources, merges compatible flags and spends a finite quantity per origin", async (t) => {
+  const { host, values } = fixture(t);
+  host.API.getItemQuantity = (i) => i.system.quantity;
+  host.API.canItemStack = () => true;
+  values.set("confirmItemStacking", false);
+  const incoming = {
+    id: "one",
+    uuid: "Actor.A.Item.one",
+    type: "loot",
+    name: "Ore",
+    system: { quantity: 5 },
+    flags: { a: { color: "red" } },
+  };
+  const other = {
+    ...incoming,
+    id: "two",
+    uuid: "Actor.B.Item.two",
+    system: { quantity: 2 },
+    flags: { b: { name: "B" }, "item-piles": { item: { x: 1 } } },
+  };
+  const target = { items: [other] };
+  target.items.get = (id) => target.items.find((i) => i.id === id);
+  const lines = [{ item: incoming, amount: 3 }];
+  const plan = await review(target, lines);
+  assert.equal(plan.get(0).variant, "incoming");
+  assert.equal(resolveChoice(target, incoming, plan.get(0), 3), other);
+  const result = mergeUpdates(incoming, other, target, 3);
+  assert.equal(result["flags.a.color"], "red");
+  assert.deepEqual(Object.keys(result), ["flags.a.color", stackPath]);
+  assert.equal(result[stackPath].preferredSource, incoming.uuid);
+  assert.deepEqual(
+    result[stackPath].origins.map((r) => r.quantity),
+    [3, 2],
+  );
+  const combined = { ...other, system: { quantity: 5 }, flags: { [MODULE_ID]: { stack: result[stackPath] } } };
+  assert.deepEqual(
+    portion(combined, 5, 4).taken.origins.map((r) => r.quantity),
+    [3, 1],
+  );
+  assert.equal(needsReview(combined, incoming, 2), false);
+  assert.equal(needsReview(combined, incoming, 4), true);
+  assert.deepEqual(debitHistory(combined, 5, 2, other.uuid)[stackPath].origins, [{ uuid: incoming.uuid, quantity: 3 }]);
+  assert.equal(compare(incoming, { ...other, flags: { a: { color: "blue" } } }, target).reason, "conflict");
+  assert.equal(compare(incoming, { ...other, effects: [{}] }, target).reason, "protected");
+  assert.equal(compare(incoming, { ...other, type: "weapon" }, target).reason, "type");
+  other.system.quantity = 4;
+  assert.throws(() => resolveChoice(target, incoming, plan.get(0), 3));
+  assert.equal((await review(target, [{ item: { ...incoming, name: "Oré" }, amount: 1 }])).size, 0);
+  assert.equal((await review({ items: [] }, [...lines, { item: other, amount: 1 }])).get(1).incoming, 0);
+  values.set("enableItemStacking", false);
+  assert.equal((await review(target, lines)).size, 0);
+});
+
+test("the selected stack variant controls the preview and item fields, with mandatory compatible flag merging", async (t) => {
+  const { host, values } = fixture(t);
+  host.API.getItemQuantity = (i) => i.system.quantity;
+  host.API.canItemStack = () => true;
+  // A preference from an older world must have no effect.
+  values.set("preserveStackFlags", false);
+  const item = {
+    id: "a",
+    uuid: "Item.a",
+    type: "loot",
+    name: "Gem",
+    img: "a.webp",
+    system: {
+      quantity: 3,
+      price: { value: 3, denomination: "gp" },
+      description: { value: "A" },
+      weight: 2,
+      rarity: "rare",
+      equipped: false,
+    },
+    flags: { craft: { a: true } },
+  };
+  const existing = {
+    ...item,
+    id: "b",
+    uuid: "Item.b",
+    img: "b.webp",
+    system: {
+      quantity: 5,
+      price: { value: 2, denomination: "gp" },
+      description: { value: "B" },
+      weight: 1,
+      rarity: "common",
+    },
+    flags: { craft: { b: true } },
+  };
+  const target = { name: "Vault", items: [existing] };
+  target.items.get = (id) => target.items.find((i) => i.id === id);
+  const dom = new JSDOM();
+  const oldDocument = globalThis.document,
+    oldFoundry = globalThis.foundry;
+  t.after(() => {
+    globalThis.document = oldDocument;
+    globalThis.foundry = oldFoundry;
+    dom.window.close();
+  });
+  globalThis.document = dom.window.document;
+  const wait = async ({ buttons, render }) => {
+    const { document } = dom.window;
+    document.body.innerHTML = '<form><div class="dialog-content"></div></form>';
+    render(null, { element: document.body });
+    const content = document.querySelector(".qol-stack-review");
+    const result = content.querySelector(".qol-stack-result");
+    assert.match(result.textContent, /2 gp/);
+    assert.doesNotMatch(result.textContent, /3 gp/);
+    assert.match(result.textContent, /Stacking.lowest/);
+    assert.equal(result.querySelector("img").getAttribute("src"), "a.webp");
+    assert.ok(!content.textContent.includes("moduleFlags"));
+    content.querySelector(".qol-stack-cards label:last-child").click();
+    assert.match(result.textContent, /2 gp/);
+    assert.equal(result.querySelector("img").getAttribute("src"), "b.webp");
+    return buttons.find((b) => b.action === "stack").callback();
+  };
+  globalThis.foundry = { applications: { api: { DialogV2: { wait } } } };
+  const decision = (await review(target, [{ item, amount: 3 }])).get(0);
+  assert.equal(decision.variant, "existing");
+  const kept = mergeUpdates(item, existing, target, 3, decision);
+  assert.deepEqual(Object.keys(kept), ["flags.craft.a", stackPath]);
+  assert.equal(kept[stackPath].preferredSource, existing.uuid);
+  assert.deepEqual(
+    kept[stackPath].origins.map((r) => r.quantity),
+    [5, 3],
+  );
+  const chosen = mergeUpdates(item, existing, target, 3, { variant: "incoming" });
+  assert.equal(chosen["flags.craft.a"], true);
+  assert.equal(chosen[stackPath].preferredSource, item.uuid);
+  assert.ok(!("system.price" in chosen));
+  assert.equal(chosen["system.weight"], 2);
+  assert.equal(chosen["system.rarity"], "rare");
+  assert.equal(chosen["system.description.value"], "A");
+  assert.equal(chosen.img, "a.webp");
+  assert.ok(!("system.quantity" in chosen));
+  assert.ok(!("system.equipped" in chosen));
+  assert.equal(mergeUpdates(item, existing, target, 3, { variant: "invalid" }), undefined);
+  assert.equal(existing.system.price.value, 2);
+});
+
+test("item stacking keeps the lower unit price with either card and only converts known currencies", (t) => {
+  const { host } = fixture(t);
+  Object.assign(host.API, {
+    canItemStack: () => true,
+    getItemQuantity: (item) => item.system.quantity,
+    ITEM_PRICE_ATTRIBUTE: "system.price.value",
+    CURRENCIES: [
+      { data: { path: "system.currency.gp" }, exchangeRate: 1 },
+      { data: { path: "system.currency.sp" }, exchangeRate: 0.1 },
+    ],
+  });
+  const gem = (id, price) => ({ id, uuid: "Item." + id, type: "loot", name: "Gem", system: { quantity: 2, price } });
+  const merge = (a, b, variant) => mergeUpdates(gem("a", a), gem("b", b), {}, 1, { variant });
+  const silver = { value: 15, denomination: "sp" };
+  const gold = { value: 2, denomination: "gp" };
+  for (const variant of ["existing", "incoming"]) {
+    assert.deepEqual(merge(silver, gold, variant)["system.price"], silver);
+    assert.ok(!("system.price" in merge(gold, silver, variant)));
+    assert.equal(merge(0, 4, variant)["system.price"], 0);
+    assert.ok(!("system.price" in merge(4, 0, variant)));
+    assert.equal(merge(3, undefined, variant)["system.price"], 3);
+    assert.ok(!("system.price" in merge(null, 3, variant)));
+    assert.ok(!("system.price" in merge({ value: 1, denomination: "token" }, gold, variant)));
+    assert.ok(!("system.price" in merge(-1, 3, variant)));
+    assert.ok(!("system.price" in merge("1d6", 3, variant)));
+    assert.deepEqual(merge({ value: { sp: 30 }, per: 2 }, { value: { gp: 2 } }, variant)["system.price"], {
+      value: { gp: 0, sp: 30 },
+      per: 2,
+    });
+  }
+  host.API.ITEM_PRICE_ATTRIBUTE = "system.cost";
+  const a = gem("a", 9),
+    b = gem("b", 6);
+  a.system.cost = 2;
+  b.system.cost = 4;
+  const updates = mergeUpdates(a, b, {}, 1, { variant: "existing" });
+  assert.equal(updates["system.cost"], 2);
+  assert.ok(!("system.price" in updates));
 });
 
 test("workbench storage respects the selected actor, withdrawal grants, bank ownership and hours", (t) => {
@@ -719,7 +1207,7 @@ test("workbench storage respects the selected actor, withdrawal grants, bank own
   vault("Mage", other.uuid);
   vault("Deposit only", hero.uuid).data.vaultAccess[0].items.withdraw = false;
   vault("Invisible", hero.uuid).data.vaultAccess[0].view = false;
-  vault("Box", game.user.uuid, { [MODULE_ID]: { bankVault: link } });
+  const account = vault("Box", game.user.uuid, { [MODULE_ID]: { bankVault: link } });
   vault("Old", game.user.uuid, { item_piles_bankers: link });
   vault("Foreign", game.user.uuid, { [MODULE_ID]: { bankVault: { ...link, vaultUserId: "other" } } });
   const materials = [{ name: "Gem", available: 1, quantity: 4 }, { name: "Dust" }];
@@ -731,6 +1219,21 @@ test("workbench storage respects the selected actor, withdrawal grants, bank own
     { name: "Shared", amount: 2 },
   ]);
   assert.deepEqual(reads, ["Shared", "Box", "Old"]);
+  account.flags[MODULE_ID].offerMaterials = false;
+  assert.deepEqual(
+    read().map((v) => v.name),
+    ["Harbor Bank · Old", "Shared"],
+  );
+  bank.flags = { [MODULE_ID]: { offerMaterials: false } };
+  assert.deepEqual(read(), [{ name: "Shared", amount: 2 }]);
+  stash.flags[MODULE_ID] = { offerMaterials: false };
+  assert.equal(read(), undefined);
+  assert.deepEqual(read(other), [{ name: "Mage", amount: 1 }]);
+  bank.flags[MODULE_ID].offerMaterials = true;
+  assert.deepEqual(read(), [{ name: "Harbor Bank · Old", amount: 1 }]);
+  account.flags[MODULE_ID].offerMaterials = true;
+  stash.flags[MODULE_ID].offerMaterials = true;
+  assert.equal(read().length, 3);
   stash.items.forEach((item, index) => Object.assign(item, { id: "gem" + index, parent: stash }));
   stash.items.get = (id) => stash.items.find((item) => item.id === id);
   const plan = (parts) => storedMaterials(hero, parts, true, stash.uuid)?.[0]?.plan;
