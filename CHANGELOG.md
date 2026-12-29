@@ -2,13 +2,23 @@
 
 ## [Unreleased]
 
+## [14.0.2] - 2026-12-29
+
 ### Added
 
-- [Item stacking](wiki/features/item-stacking.md) lets operators select a card to preview the combined stack or transfer separately. Both choices automatically merge compatible module data and keep the lower unit price when the prices can be compared.
-- [Workbench](wiki/features/workbench.md#stack-ingredients-by-name) checks merged ingredients against provider counts. Mastercrafted spends matching lots first. The shared sheet warns when a provider could use a broader name match and directs the player to the original window.
 - [Quartermaster QoL](wiki/features/quartermaster.md) links multiple Item Piles Vaults and Beaver’s Party Stash in one station. Visitors can search for supplies, confirm deposits and withdrawals and check Beaver’s load shares and movements.
 - Quartermaster offers materials from eligible linked stores to Workbench and Enchanter by default. GMs can separately enable Scene Loot collection.
+- [Appraiser QoL](wiki/features/appraiser.md) lets players request identification without moving items out of their inventory. GM approval is on by default. GMs can allow direct identification in D&D 5e and PF2e. Daggerheart requests open the identification module for the GM.
+- [Merchant QoL](wiki/features/merchant-qol.md) adds purchase orders and special offers. [Container QoL](wiki/features/container-qol.md) adds shared collection goals and personal rewards from items or RollTables. Both services preserve the native Item Piles type, so the merchant or chest remains usable when QoL is disabled.
+- [Item stacking](wiki/features/item-stacking.md) compares items with the same exact name from different sources. Preview which version to keep or leave the stacks separate. Merging combines compatible module data, tracks quantities by origin and keeps the lower unit price when both prices can be compared.
+
+### Changed
+
+- [Move selection](wiki/features/transfers-player.md) works without a connected GM when the player owns both ordinary inventories. Foundry checks the player’s permissions. Gifts between players keep their separate setting.
+- [Unidentified items](wiki/features/appraiser.md#identification-rules) stay separate during stacking. Workbench and Enchanter exclude them by default, with a separate setting for each service.
+- [Workbench](wiki/features/workbench.md#stack-ingredients-by-name) checks merged ingredients against provider counts. Mastercrafted spends matching lots first. The shared sheet warns when a provider could use a broader name match and directs the player to the original window.
 - GMs can exclude an individual Vault or all accounts at a bank from Workbench and Enchanter. [Material access](wiki/features/bankers.md#2-manage-customer-vaults) starts on for new and existing banks and Vaults.
+- Services that require a connected GM or Assistant GM show an immediate warning when neither is available. The player can try again once a GM connects.
 
 ## [14.0.1] - 2026-12-28
 

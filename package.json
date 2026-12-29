@@ -1,7 +1,7 @@
 {
   "name": "item-piles-qol",
-  "version": "14.0.1",
-  "description": "Optional multisystem tools for Item Piles. Move selected inventory, resume confirmed gifts, collect or distribute scene loot, and run banks, auction houses, workbenches and enchanters.",
+  "version": "14.0.2",
+  "description": "Optional multisystem tools for Item Piles. Transfer gear, share loot, manage group stores and offer banking, auctions, crafting, enchanting, appraisal, merchant orders and personal rewards.",
   "private": true,
   "workspaces": [
     "build/legacy-ui"

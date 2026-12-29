@@ -63,6 +63,12 @@ Record the build from the installed manifest, the game system and any dependenci
 - **Closing Time** checks an exact calendar version. Review the [calendar requirements](features/closing-time.md#calendar-modules-and-recovery) and repeat the [service checks](features/closing-time-integrations.md#reproduction-and-limits) at opening, closing and after rewinding the clock. For event calendars, edit a public event while the clock is stopped.
 - **Workbench QoL** supports several active modules. Check the [tested builds and dependencies](features/workbench.md#what-players-can-use), compare the [shared recipe sheet and original windows](features/workbench-screenshots.md) and confirm a craft. Verify the selected character, ingredients, rolls and result. For modules that only open an external window, check the selected character there.
 
+### Local 14.0.2 release check
+
+On 2026-12-29 a GM and a player loaded 40 client files directly from the 14.0.2 release ZIP in Foundry 14.371 with D&D 5e 6.1.2 and Item Piles 3.4.0. The isolated server retained its installed 14.0.0 manifest. The package verifier checked all 63 distribution files, and the standalone 14.0.2 manifest matched the copy in the ZIP byte for byte.
+
+The GM opened the Merchant QoL and Container QoL management windows and checked that both actors retained their native Item Piles types. After the GM disconnected, the player found all four new services in Request Trade QoL, opened Quartermaster and Appraiser and repeated the [two-way inventory transfer](#transfers-between-owned-characters). The final quantities matched and the test removed all six temporary actors.
+
 ### Local 14.0.1 release check
 
 On 2026-12-28 a GM and a player loaded the 14.0.1 client files directly from the verified release ZIP in Foundry 14.371 with D&D 5e 6.1.2 and Item Piles 3.4.0. The isolated server retained its installed 14.0.0 manifest. This check covered client behavior. The package verifier checked both copies of the 14.0.1 manifest separately.
