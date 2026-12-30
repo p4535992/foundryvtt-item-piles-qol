@@ -59,7 +59,7 @@ export function session(station, actor, token, visiting) {
       line("strong", amount + " × " + reviewed.name);
       line("p", (direction === "deposit" ? [actor.name, vault.name] : [vault.name, actor.name]).join(" → "));
       if ((await show()) !== true) return "";
-      return execute(vault, [{ actor, direction, reviewed, amount, resolve: () => online() && find(key) }]);
+      return execute(vault, [{ station, actor, direction, reviewed, amount, resolve: () => online() && find(key) }]);
     },
   };
 }

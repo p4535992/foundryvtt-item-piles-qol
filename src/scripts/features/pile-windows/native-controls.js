@@ -50,11 +50,12 @@ function renderControls(app) {
   const content = root?.querySelector?.(".window-content");
   if (!header || !content) return;
   if (app.id.startsWith("item-pile-config-")) {
-    if (!game.user.isGM || root.querySelector("[data-qol-materials], [data-qol-board]")) return;
+    if (!game.user.isGM || root.querySelector("[data-qol-materials], [data-qol-board], [data-qol-log]")) return;
     const actor = app.options?.svelte?.props?.pileActor ?? app.svelte?.applicationShell?.pileActor;
     const bar = document.createElement("section");
     materialControl(bar, actor);
     boardControl(bar, actor);
+    Hooks.callAll?.(MODULE_ID + ".stationControls", bar, actor);
     if (bar.childElementCount) {
       bar.className = MODULE_ID + "-service-controls";
       content.before(bar);

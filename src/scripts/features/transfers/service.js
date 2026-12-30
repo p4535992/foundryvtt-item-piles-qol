@@ -1,4 +1,5 @@
 /** Owned moves and recipient-confirmed transfers. @module */
+import { audit } from "../common/audit.js";
 import { MODULE_ID } from "../../constants.ts";
 import { getSetting } from "../../settings.ts";
 import { quantity } from "../common/documents.js";
@@ -18,6 +19,16 @@ import { reportError } from "../../logger.ts";
 import { allow } from "../closing-time/runtime/access.js";
 import { review, snapshot, unchanged } from "../item-stacking/service.js";
 import { ownedOperations } from "./owned-batch.js";
+
+function reportTransfer(item, target, amount, interaction) {
+  audit(item.parent, "TRANSFER", {
+    station: target.name,
+    provider: "QoL",
+    document: item,
+    quantity: amount,
+    interaction,
+  });
+}
 
 function checkAvailability(source, target) {
   if (!allow(source, "transfer") || !allow(target, "transfer")) throw new Error(label("Changed"));
@@ -146,7 +157,7 @@ async function credit(offer, decision) {
 function commit({ id }, { user }) {
   return write(async () => {
     const offer = outgoing(id, user);
-    const { item } = check(offer);
+    const { item, target } = check(offer);
     if (
       !item.parent.isOwner ||
       !sameOffer(item.getFlag(MODULE_ID, "pending"), offer) ||
@@ -154,6 +165,7 @@ function commit({ id }, { user }) {
     )
       throw new Error(label("Changed"));
     await writeBatch([debitOperation(item, offer.amount)]);
+    reportTransfer(item, target, offer.amount, id);
     finish(id, "Completed");
     return true;
   });
@@ -316,6 +328,7 @@ export async function moveOwnedSelection(source, target, entries) {
         }
         checkAvailability(source, target);
         await writeBatch(ownedOperations(target, lines, merge, choices));
+        for (const { item, amount } of lines) reportTransfer(item, target, amount);
       }
       notify("Completed");
       return true;
@@ -355,6 +368,7 @@ async function moveOwned(item, target, amount) {
     checkAvailability(item.parent, target);
     if (game.users.activeGM && merge) return moveWithItemPiles(item, target, amount);
     await writeBatch([creditOperation(item, target, amount, merge, decisions.get(0)), debitOperation(item, amount)]);
+    reportTransfer(item, target, amount);
     return true;
   });
   if (!moved) return false;

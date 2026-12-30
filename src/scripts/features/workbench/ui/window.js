@@ -1,3 +1,4 @@
+import { audit } from "../../common/audit.js";
 import { MODULE_ID } from "../../../constants.ts";
 import { reviewedInventory } from "../../common/inventory-actions.js";
 import { usableItem } from "../../identification/index.js";
@@ -213,6 +214,12 @@ class WorkbenchWindow extends SvelteApplication {
           quantity: ingredients.filter((id) => id === c.id).length,
         }));
         const result = await reviewedInventory(actor, parts, [], () => system.mix(ingredients));
+        audit(actor, "EXPERIMENT", {
+          item: system.name,
+          provider: option.provider.id,
+          station,
+          result: outcomeOf(result).status || "unknown",
+        });
         if (visiting() && canUse(station, actor, token) && experimentProviders(station).includes(option.provider.id))
           return result;
       },
@@ -285,6 +292,7 @@ class WorkbenchWindow extends SvelteApplication {
             !(await changeLink(context, id, recipeId, remove))
           )
             return changed();
+          audit(actor, remove ? "UNLINK_RECIPE" : "LINK_RECIPE", { station, item: recipe.name, provider: id });
           ui.notifications.info(label(remove ? "unlinked" : "linked"));
           return;
         }
@@ -304,6 +312,7 @@ class WorkbenchWindow extends SvelteApplication {
         if (!game.users.activeGM) return ui.notifications.warn(label("needGM"));
         const moved = await game.itempiles.API.transferItems(actor, station, [{ _id: item.id, quantity: 1 }]);
         if (!moved?.length) return changed();
+        audit(actor, "DEPOSIT_RECIPE", { station, item: recipe.name, provider: id, quantity: 1 });
         ui.notifications.info(label("deposited"));
       },
       perform: async (id, recipeId, search, action, expected, vaultId) => {
@@ -342,7 +351,16 @@ class WorkbenchWindow extends SvelteApplication {
         }
         if (preview.blocked) return changed();
         const inputs = [...(preview.ingredients ?? []), ...(recipe.items ?? []).filter((i) => i.destroyedWhenSpent)];
-        const craft = (run) => reviewedInventory(actor, inputs, preview.result, run);
+        const craft = async (run) => {
+          const result = await reviewedInventory(actor, inputs, preview.result, run);
+          audit(actor, "CRAFT", {
+            item: recipe.name,
+            provider: id,
+            station,
+            result: result === false ? "refused" : outcomeOf(result).status,
+          });
+          return result;
+        };
         if (client.craft) {
           const result = await craft(() => client.craft(context, recipeId, preview.continuation));
           if (result === false) return changed();

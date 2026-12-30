@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- [Character audit and station logs](wiki/features/audit-log.md) give GMs searchable history and filtered LOG, CSV and JSON exports. Character owners can record pending activity while the GM is away. Individual QoL stations can keep their own receipts independently of Item Piles logs.
+
 ## [14.0.3] - 2026-12-30
 
 ### Added

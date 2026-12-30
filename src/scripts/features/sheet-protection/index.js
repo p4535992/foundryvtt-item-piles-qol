@@ -1,3 +1,4 @@
+import { audit } from "../common/audit.js";
 import { translationKey } from "../../constants.ts";
 import { isGroupInventory } from "../common/group-storage.js";
 import { providerFor } from "./integrations/registry.js";
@@ -21,7 +22,8 @@ function rulesFor(actor) {
   return enabled() && isLocked(actor) ? preferences() : null;
 }
 
-function deny() {
+function deny(actor, action, item) {
+  audit(actor, action, { result: "blocked", document: item, provider: "Lock Sheet" });
   ui.notifications.warn(game.i18n.localize(translationKey("SheetProtection.denied")));
   return false;
 }
@@ -29,7 +31,8 @@ function deny() {
 function guardActor(actor, changes) {
   if (game.user.isGM) return;
   const target = character(actor);
-  if (target && blocksActor(providerFor(game, actor.type), actor, changes, rulesFor(target))) return deny();
+  if (target && blocksActor(providerFor(game, actor.type), actor, changes, rulesFor(target)))
+    return deny(target, "UPDATE_ACTOR");
 }
 
 function guardItem(item, action, changes, options) {
@@ -43,7 +46,8 @@ function guardItem(item, action, changes, options) {
     : consumed(item, action, changes) || reviewedChange(item, action, changes)
       ? "quantity"
       : false;
-  if (blocksItem(providerFor(game, target.type), item, changes, rules, allowed)) return deny();
+  if (blocksItem(providerFor(game, target.type), item, changes, rules, allowed))
+    return deny(target, action.toUpperCase() + "_ITEM", item);
 }
 
 // Filter the original menu in place, keeping View, Use, Equip, Prepare and other play actions.
@@ -95,7 +99,7 @@ export const sheetProtection = {
       const target = character(actor);
       if (!target || !rulesFor(target)?.inventory) return;
       // Preserve actor transfers and sorting, including items from unlinked tokens.
-      if (!/(^|\.)Actor\.[^.]+\.Item\./.test(data.uuid ?? "")) return deny();
+      if (!/(^|\.)Actor\.[^.]+\.Item\./.test(data.uuid ?? "")) return deny(target, "DROP_ITEM");
     });
   },
 };

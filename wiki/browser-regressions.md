@@ -15,6 +15,14 @@ Use this checklist when bringing up the Docker lab and after changing a system o
 3. Use a second, isolated browser context with a **Player** account and **Owner** access to one test character. Set it as the assigned character. Check that its sheet starts locked without a saved flag and that the expected GM is active. For checks requiring GM interaction, use the test runner's GM browser in place of the unattended helper. Never log in twice as the same user.
 4. Save the initial state. After every operation wait for both clients to agree. When the GM is unattended, use a fresh player login to confirm persistence and inspect the GM session log. Capture the precise action, before and after values, viewport, screenshot and any console errors. Count items across all matching stacks and check both inventories. A notification alone is insufficient.
 
+## Character audit and station logs
+
+1. Enable the [character audit](features/audit-log.md). Use one GM and two owners of a shared character. Check for one pending Journal with both owners. Add a second character for one player and expect a separate Journal. Neither player should see the GM archive in the directory.
+2. Enable **QoL station log** on one Composter only. Recycle two ropes worth 3 gp each at 50%. Check for one local receipt with quantity 2, payout 3 gp and the initiating player. Filter the GM archive by character and `COMPOST`. Expect one `GM_VERIFIED` row. Download LOG and check the prefix `item-piles-qol|`. Verify that clearing the station log preserves the archive.
+3. Enable native merchant and vault logging. Buy an item and deposit it into the vault. Check the original logs and the `GM_OBSERVED` actions in the audit. Repeat after disabling the character audit and reloading. The station and native logs should still work.
+4. Pause the persistent GM client, leaving the world running. Attempt a blocked item deletion and money edit as a player. Check for two pending pages. Resume the GM and wait for both pages to be archived once as `PLAYER_REPORTED`. Reconnect a second time and check for duplicates.
+5. Remove one character owner using Foundry’s ownership dialog. Verify that only the remaining owner can add a pending page. In a separate run, start with no GM and no pending Journal. After a blocked action, keep the same browser session and reconnect the GM. Check that the cached entry arrives once.
+
 ## Inventory lock and Composter
 
 1. As a player, try creating and deleting items directly and from an external search shortcut. Also change a stack quantity and price. Check both inventories after each attempt. The GM can unlock just this character, refresh and lock it again. Try a native consumable and spending its last use.

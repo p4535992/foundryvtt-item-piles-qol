@@ -347,7 +347,7 @@ test("lifecycle exposes the public API and active socket after services are read
       registerMenu(namespace, key) {
         assert.equal(phase, "init");
         assert.equal(namespace, MODULE_ID);
-        assert.equal(key, "resetDefaults");
+        assert.ok(["resetDefaults", "openAuditLog"].includes(key));
       },
       register(namespace, key) {
         assert.equal(phase, "init");
@@ -471,6 +471,16 @@ test("lifecycle exposes the public API and active socket after services are read
       "vaultDefaultView",
       "enablePileBuilder",
       "enableUniversalMerchant",
+      "enableAuditLog",
+      "auditItemPiles",
+      "auditInventory",
+      "auditCurrency",
+      "auditBlocked",
+      "auditFailures",
+      "auditGM",
+      "auditConsole",
+      "auditRetentionDays",
+      "auditDirectory",
     ],
   );
   assert.equal(typeof renderHooks.get("renderSettingsConfig"), "function");

@@ -1,3 +1,4 @@
+import { audit } from "../audit.js";
 import { MODULE_ID } from "../../../constants.ts";
 import { reportError } from "../../../logger.ts";
 import { editableActor } from "../documents.js";
@@ -141,7 +142,14 @@ async function process(service, station, request, user) {
   board.pending = job;
   settle(board, success);
   await save();
-  return success ? "done" : "refused";
+  const result = success ? "done" : "refused";
+  audit(
+    actor,
+    entry.mode.toUpperCase(),
+    { station, provider: entry.provider, interaction: id, item: entry.title, quantity: job.amount, result },
+    user,
+  );
+  return result;
 }
 
 export function receive(service, request, { user }) {

@@ -1,3 +1,4 @@
+import { audit } from "../common/audit.js";
 import { MODULE_ID, translationKey } from "../../constants.ts";
 import { reportError } from "../../logger.ts";
 import { publishedFor } from "../common/publication.js";
@@ -80,10 +81,36 @@ export async function receive(request, { user }) {
   if (typeof request?.actor !== "string") return "changed";
   if (busy.has(request.actor)) return "busy";
   busy.add(request.actor);
-  let writing = false;
   try {
     const start = inspect(request, user);
     if (!start) return "changed";
+    const { actor, item, price } = start;
+    const result = await convert(request, user, start);
+    audit(
+      actor,
+      price.value ? "COMPOST" : "DISCARD",
+      {
+        station: start.station,
+        item: item.name,
+        itemUuid: item.uuid,
+        quantity: request.amount,
+        value: price.net,
+        result,
+      },
+      user,
+    );
+    return result;
+  } catch (error) {
+    reportError(label("error"), error);
+    return "error";
+  } finally {
+    busy.delete(request.actor);
+  }
+}
+
+async function convert(request, user, start) {
+  let writing = false;
+  try {
     const { actor, item, price } = start;
     const api = game.itempiles.API;
     const amount = request.amount,
@@ -138,7 +165,5 @@ export async function receive(request, { user }) {
   } catch (error) {
     reportError(label(writing ? "inspect" : "error"), error);
     return writing ? "inspect" : "error";
-  } finally {
-    busy.delete(request.actor);
   }
 }

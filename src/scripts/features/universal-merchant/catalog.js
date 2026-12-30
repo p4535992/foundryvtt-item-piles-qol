@@ -1,3 +1,4 @@
+import { audit } from "../common/audit.js";
 import { translationKey } from "../../constants.ts";
 import { documentSearch } from "../../lib/document-search.js";
 import { editableActor } from "../common/documents.js";
@@ -110,6 +111,13 @@ async function deliver(actor, row, version, quantity, cost) {
       result = await transaction.commit();
     }
     if (!completed(result)) throw new Error(text("Cancelled"));
+    audit(actor, cost == null ? "GRANT" : "BUY", {
+      provider: "Universal Merchant",
+      item: item.name,
+      itemUuid: item.uuid,
+      quantity,
+      value: cost == null ? "" : String(cost),
+    });
     ui.notifications.info(text("Done", { actor: actor.name, item: item.name, quantity }));
   } finally {
     busy.delete(actor.uuid);

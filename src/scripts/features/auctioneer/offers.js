@@ -1,6 +1,7 @@
 import CONSTANTS from "./constants.js";
 import * as lib from "./lib.js";
 import { registerGMRequest, requestGM, serialQueue } from "../common/gm-requests.js";
+import { audit } from "../common/audit.js";
 import { completed, reservePayment } from "../common/payments.js";
 import { serviceAllowed } from "../common/service-access.js";
 import { getVaultLink } from "../common/vault-link.js";
@@ -125,6 +126,19 @@ export function placeOffer(house, actor, user, uuid, price) {
     if (buyout) changes[CONSTANTS.BUYOUTS_FULL_FLAG] = [...lib.getUserBuyouts(user), entry];
     else bids.push(entry);
     await finish(changes);
+    audit(
+      actor,
+      buyout ? "BUYOUT" : "BID",
+      {
+        station: house,
+        document: auction.item,
+        quantity: auction.quantity,
+        value: full,
+        interaction: entry.id,
+        provider: "Auctioneer QoL",
+      },
+      user,
+    );
     return true;
   });
 }

@@ -18,6 +18,7 @@ import { merchantQoL } from "./merchant-qol/index.js";
 import { containerQoL } from "./container-qol/index.js";
 import { nativeViews } from "./pile-windows/native-controls.js";
 import { pileBuilder } from "./pile-builder/index.js";
+import { auditLog } from "./audit-log/index.js";
 import { universalMerchant } from "./universal-merchant/index.js";
 
 /** @type {ReadonlyArray<{registerSettings?(): void, activate?(host: import("../integrations/index.ts").ItemPilesHost): void | Promise<void>}>} */
@@ -41,4 +42,5 @@ export const features = [
   nativeViews,
   pileBuilder,
   universalMerchant,
+  auditLog,
 ];

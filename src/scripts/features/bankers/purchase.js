@@ -1,4 +1,5 @@
 import CONSTANTS from "./constants.js";
+import { audit } from "../common/audit.js";
 import { getCostOfVault, getVaults } from "./lib.js";
 import { serviceAllowed } from "../common/service-access.js";
 import { completed, reservePayment } from "../common/payments.js";
@@ -63,6 +64,13 @@ export function purchaseVault({ bankerActorUuid, actorUuid, name, quote }, user,
     if (!result?.actorUuid && vaultPrice && !completed(await api.addCurrencies(payer, vaultPrice)))
       throw new Error(game.i18n.localize(MODULE_ID + ".Payments.Inspect"));
     await finish?.();
+    if (result?.actorUuid && payer)
+      audit(
+        payer,
+        "OPEN_VAULT",
+        { station: bank, item: name, value: String(vaultPrice || 0), provider: "Banker QoL" },
+        user,
+      );
     return result?.actorUuid ? { uuid: result.actorUuid } : false;
   });
 }

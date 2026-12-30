@@ -1,3 +1,4 @@
+import { audit } from "../common/audit.js";
 import { logger } from "../../logger.ts";
 import { createCoordinator } from "../common/coordination.js";
 import { canVisit } from "../common/station-access.js";
@@ -30,7 +31,17 @@ export async function execute(vault, requests) {
         if (!matches(row, reviewed, amount) || !allowed(access, direction, row))
           return started ? "partial" : "storageChanged";
         started = true;
-        if (!(await provider.move(vault, actor, direction, row, amount))) return "partial";
+        const moved = await provider.move(vault, actor, direction, row, amount);
+        if (request.station)
+          audit(actor, direction === "deposit" ? "DEPOSIT" : "WITHDRAW", {
+            station: request.station,
+            provider: provider.id,
+            item: row.name,
+            quantity: amount,
+            value: vault.name,
+            result: moved ? "done" : "partial",
+          });
+        if (!moved) return "partial";
       }
       return "completed";
     });
@@ -61,7 +72,7 @@ function materials(station, entry, actor) {
           (line.stock != null && (line.stock !== reviewed.quantity || line.revision !== reviewed.revision))
         )
           return "storageChanged";
-        requests.push({ actor, resolve, direction: "withdraw", reviewed, amount: line.quantity });
+        requests.push({ station, actor, resolve, direction: "withdraw", reviewed, amount: line.quantity });
       }
       const result = await execute(vault, requests);
       return result === "completed" ? "withdrawn" : result === "partial" ? result : "storageChanged";
@@ -91,7 +102,7 @@ function destination(station, entry) {
         const resolve = () => game.user.isGM && valid() && linked(station, null, "collect").find((s) => s.key === key);
         for (const reviewed of rows) {
           if (!allowed(entry.access, "deposit", reviewed)) return "unsupported";
-          requests.push({ resolve, actor, direction: "deposit", reviewed, amount: reviewed.quantity });
+          requests.push({ station, resolve, actor, direction: "deposit", reviewed, amount: reviewed.quantity });
         }
       }
       return execute(vault, requests);

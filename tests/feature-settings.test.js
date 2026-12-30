@@ -2,6 +2,12 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { JSDOM } from "jsdom";
 import { MODULE_ID } from "../src/scripts/constants.ts";
+import { accepts, eventData } from "../src/scripts/features/audit-log/events.js";
+import { auditLog } from "../src/scripts/features/audit-log/index.js";
+import { append, drain, rows } from "../src/scripts/features/audit-log/journal.js";
+import { logStation } from "../src/scripts/features/audit-log/station.js";
+import { serialize } from "../src/scripts/features/audit-log/viewer.js";
+import { observe } from "../src/scripts/features/audit-log/observe.js";
 import { bankers } from "../src/scripts/features/bankers/module.js";
 import { auctioneer } from "../src/scripts/features/auctioneer/module.js";
 import { pileBuilder } from "../src/scripts/features/pile-builder/index.js";
@@ -2054,4 +2060,226 @@ test("pile preparation can be hidden without disabling the Closing Time actor ch
   values.set("enablePileBuilder", false);
   assert.equal(controls().length, 0);
   assert.equal(editableActor(merchant), true);
+});
+
+test("pending activity is always reported, bounded, and safe to export as a single log line", (t) => {
+  const { values } = fixture(t);
+  values.set("enableAuditLog", true);
+  values.set("auditGM", true);
+  values.set("auditBlocked", false);
+  const input = {
+    id: "0123456789ABCDEF",
+    action: "DELETE_ITEM",
+    userId: "wrong",
+    source: "GM_VERIFIED",
+    time: 200,
+    item: '=1+1\n"test"',
+    result: "blocked",
+    secret: "x",
+    quantity: Infinity,
+  };
+  const actor = { id: "a", name: "Alice" },
+    user = { id: "u", name: "Player" };
+  const row = eventData(input, actor, user, "PLAYER_REPORTED", 100);
+  assert.equal(accepts(row), false);
+  values.set("auditBlocked", true);
+  assert.equal(accepts(row), true);
+  assert.deepEqual(
+    [row.userId, row.source, row.time, row.secret, row.quantity],
+    ["u", "PLAYER_REPORTED", 100, undefined, null],
+  );
+  assert.equal(eventData({ ...input, action: ["DELETE_ITEM"] }, actor, user, "PLAYER_REPORTED"), undefined);
+  const line = serialize([row], "log");
+  assert.match(line, /^item-piles-qol\|\{.*\}$/);
+  assert.match(serialize([row], "csv"), /"'=1\+1 ""test"""/);
+  assert.equal(JSON.parse(serialize([row], "json"))[0].actor, "Alice");
+});
+
+test("a failed archive save preserves pending pages and retry after interrupted cleanup never duplicates entries", async (t) => {
+  const { values, actor } = fixture(t);
+  const gm = { isGM: true, id: "gm" },
+    player = { id: "p", name: "Player" };
+  const hero = actor("hero");
+  const { game } = globalThis;
+  const users = [player, gm];
+  users.activeGM = gm;
+  users.get = (id) => users.find((u) => u.id === id);
+  Object.assign(game, { user: gm, users, journal: new Map() });
+  values.set("enableAuditLog", true);
+  values.set("auditDirectory", { archive: "private", actors: { hero: "pending" } });
+  const page = (id, flags) => ({ id, getFlag: (scope, key) => scope === MODULE_ID && flags[key] });
+  const id = "0000000000000001";
+  const pending = [
+    page(id, { pendingEvent: { id, userId: "p", actorId: hero.id, action: "UPDATE_ACTOR", source: "GM_VERIFIED" } }),
+    page("unrelated", {}),
+  ];
+  pending.get = (id) => pending.find((p) => p.id === id);
+  const book = {
+    ...page("pending", { pendingActor: "hero" }),
+    pages: pending,
+    async deleteEmbeddedDocuments() {
+      throw Error("interrupted");
+    },
+  };
+  const archive = {
+    ...page("private", { auditArchive: true }),
+    testUserPermission: () => false,
+    pages: [],
+    createEmbeddedDocuments: async () => [],
+  };
+  game.journal.set("private", archive);
+  game.journal.set("pending", book);
+  await assert.rejects(drain(book, "hero"), /write refused/);
+  assert.equal(pending.length, 2);
+  archive.createEmbeddedDocuments = async (type, [data]) => {
+    const stored = page("archive" + archive.pages.length, data.flags[MODULE_ID]);
+    archive.pages.push(stored);
+    return [stored];
+  };
+  await assert.rejects(drain(book, "hero"), /interrupted/);
+  assert.equal(rows()[0].source, "PLAYER_REPORTED");
+  book.deleteEmbeddedDocuments = async (type, ids) => {
+    assert.deepEqual(ids, [id]);
+    pending.shift();
+  };
+  await drain(book, "hero");
+  assert.equal(rows().length, 1);
+  assert.equal(pending[0].id, "unrelated");
+  archive.testUserPermission = () => true;
+  await assert.rejects(append([{ id, time: 1 }]), /shared with a player/);
+  game.user = player;
+  assert.deepEqual(rows(), []);
+  await assert.rejects(append([]), /No active audit writer/);
+});
+
+test("station receipts are independently opt-in, idempotent and leave Item Piles flags alone", async (t) => {
+  const { actor, values } = fixture(t);
+  values.set("enableAuditLog", false);
+  const station = actor("composter-qol");
+  station.uuid = "Actor.abcdefgh12345678";
+  const { game } = globalThis;
+  game.user.id = "gm";
+  game.users = { activeGM: game.user, get: () => ({ id: "p" }) };
+  const old = globalThis.foundry;
+  globalThis.foundry = { utils: { fromUuidSync: (id) => (id === station.uuid ? station : null) } };
+  t.after(() => {
+    globalThis.foundry = old;
+  });
+  const flags = {};
+  station.getFlag = (scope, key) => (scope === MODULE_ID ? flags[key] : { enabled: true, type: "composter-qol" });
+  station.setFlag = async (scope, key, data) => {
+    assert.equal(scope, MODULE_ID);
+    flags[key] = data;
+  };
+  const row = {
+    id: "0000000000000001",
+    time: 1,
+    source: "GM_VERIFIED",
+    stationUuid: station.uuid,
+    action: "COMPOST",
+    item: "Rope",
+    userId: "p",
+  };
+  await logStation(row);
+  assert.equal(flags.stationLog, undefined);
+  flags.stationLogging = true;
+  await logStation({ ...row, source: "PLAYER_REPORTED" });
+  await logStation({ ...row, action: "ENCHANT" });
+  assert.equal(flags.stationLog, undefined);
+  await Promise.all([logStation(row), logStation(row)]);
+  assert.equal(flags.stationLog.length, 1);
+  assert.equal(flags.stationLog[0].item, "Rope");
+  assert.equal(flags.stationLog[0].userId, undefined);
+});
+
+test("the browser hands cached reports to a newly provisioned journal even before the GM can answer queries", async (t) => {
+  const { values, host, hooks } = fixture(t);
+  const { game } = globalThis;
+  const original = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
+  const dom = new JSDOM("", { url: "https://foundry.example/" });
+  const storage = dom.window.localStorage;
+  Object.defineProperty(globalThis, "localStorage", { configurable: true, value: storage });
+  t.after(() => {
+    dom.window.close();
+    if (original) Object.defineProperty(globalThis, "localStorage", original);
+    else delete globalThis.localStorage;
+  });
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const flush = async () => {
+    t.mock.timers.tick(250);
+    await new Promise((resolve) => setImmediate(resolve));
+  };
+  let queries = 0;
+  game.user = { id: "player", isGM: false, can: () => true };
+  game.users = {
+    activeGM: {
+      id: "gm",
+      query: () => {
+        queries++;
+      },
+    },
+  };
+  game.world = { id: "world" };
+  game.journal = new Map();
+  values.set("enableAuditLog", true);
+  values.set("auditDirectory", {});
+  const row = { id: "abcdefgh12345678", actorId: "hero", userId: "player", time: 1, action: "UPDATE_ACTOR" };
+  const key = MODULE_ID + ".pending.world.player." + row.id;
+  storage.setItem(key, JSON.stringify(row));
+  storage.setItem(key.replace(".world.", ".other."), JSON.stringify(row));
+  auditLog.activate(host);
+  await flush();
+  assert.equal(queries, 0);
+  assert.equal(storage.length, 2);
+  const book = {
+    isOwner: true,
+    pages: new Map(),
+    getFlag: (_scope, key) => (key === "pendingActor" ? "hero" : undefined),
+    async createEmbeddedDocuments(_type, [data]) {
+      this.pages.set(data._id, { getFlag: (scope, key) => data.flags[scope][key] });
+    },
+  };
+  game.journal.set("book", book);
+  values.set("auditDirectory", { actors: { hero: "book" } });
+  hooks.get("createJournalEntry")[0](book);
+  await flush();
+  assert.equal(queries, 0);
+  assert.deepEqual(book.pages.get(row.id).getFlag(MODULE_ID, "pendingEvent"), row);
+  assert.equal(storage.getItem(key), null);
+  assert.equal(storage.length, 1);
+});
+
+test("trade observation uses buyer and seller roles without changing native merchant logging", (t) => {
+  const { actor, host, values, hooks } = fixture(t);
+  const hero = actor("hero"),
+    merchant = actor("merchant");
+  const user = { id: "p" };
+  host.API.isValidItemPile = (a) => a === merchant;
+  host.hooks.ITEM = { TRADE: "trade" };
+  const { game } = globalThis;
+  game.users = { activeGM: game.user, get: () => user };
+  const calls = [];
+  observe(host, (...args) => calls.push(args));
+  const trade = hooks.get("trade")[0];
+  const prices = { buyerReceive: [{ name: "Rope", quantity: 2 }], basePriceString: "3 GP" };
+  trade(merchant, hero, prices, user.id, "ignored");
+  values.set("auditItemPiles", true);
+  trade(merchant, hero, prices, user.id, "purchase");
+  trade(hero, merchant, prices, user.id, "sale");
+  assert.deepEqual(
+    calls.map(([who, action, info, sender, source]) => [
+      who.id,
+      action,
+      info.item,
+      info.quantity,
+      info.value,
+      info.interaction,
+      sender.id,
+      source,
+    ]),
+    [
+      ["hero", "BUY", "Rope", 2, "3 GP", "purchase", "p", "GM_OBSERVED"],
+      ["hero", "SELL", "Rope", 2, "3 GP", "sale", "p", "GM_OBSERVED"],
+    ],
+  );
 });

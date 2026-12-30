@@ -1,3 +1,4 @@
+import { audit } from "../common/audit.js";
 import { publishedFor } from "../common/publication.js";
 import { MODULE_ID, translationKey } from "../../constants.ts";
 import { reportError } from "../../logger.ts";
@@ -55,6 +56,14 @@ function inspect(request, user) {
 export async function receive(request, { user }) {
   const initial = request && inspect(request, user);
   if (!initial) return "changed";
+  const { station, actor, item, provider } = initial;
+  const name = publicItem(item).name;
+  const result = await identify(request, user, initial);
+  audit(actor, "APPRAISE", { station, item: name, itemUuid: item.uuid, provider: provider.id, result }, user);
+  return result;
+}
+
+async function identify(request, user, initial) {
   const { station, actor, item, provider } = initial;
   const direct = automatic(provider);
   // A stale button must never turn a request for review into an immediate reveal.

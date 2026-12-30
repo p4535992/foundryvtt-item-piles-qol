@@ -1,3 +1,4 @@
+import { audit } from "../common/audit.js";
 import { MODULE_ID } from "../../constants.ts";
 import { usableItem } from "../identification/index.js";
 import { searchableItem } from "../common/item-search.js";
@@ -237,12 +238,20 @@ export function session(station, actor, token, visiting) {
             return transferStacks(source.vault, actor, [{ _id: part.id, name: part.name, quantity: 1 }]);
           }
           const removed = after.view.slots?.find((slot) => slot.index === option.index && slot.filled);
-          return reviewedInventory(
+          const result = await reviewedInventory(
             actor,
             part ? [{ name: part.name, uuid: part.uuid }] : [],
             removed ? [removed] : [],
             () => p.apply(context, option, part),
           );
+          audit(actor, "ENCHANT", {
+            item: context.item.name,
+            itemUuid: context.item.uuid,
+            provider: p.id,
+            station,
+            result: typeof result === "string" ? result : "unknown",
+          });
+          return result;
         });
       } finally {
         pending.delete(actor.uuid);
