@@ -1,0 +1,128 @@
+body .qol-native-viewer[data-qol-layout="dnd5e"].dnd5e2.sheet.actor.character {
+    --dnd5e-sheet-header-height: 106px;
+    --dnd5e-sheet-header-right-width: 230px;
+    > .window-header {
+        flex: 0 0 44px;
+        height: 44px;
+        padding-block: 0;
+    }
+    // The desktop sheet positions these over the top of its right column.
+    .ability-scores {
+        position: relative;
+        inset: auto;
+        flex: none;
+        .rows,
+        &.optional-ability-0 .rows {
+            width: auto;
+            padding: 8px 4px 16px;
+            gap: 12px;
+            justify-content: center;
+            > div {
+                display: contents;
+            }
+        }
+    }
+    > .window-content > .sheet-body {
+        order: 1;
+    }
+    &.tab-details .tab-body {
+        padding-top: 0;
+    }
+    .sheet-body .tab-body .col-2 {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .sheet-header {
+        .document-name {
+            font-size: 1.75rem;
+        }
+        > .left {
+            padding: 0 12px;
+            min-width: 0;
+        }
+        > .right {
+            padding-right: 8px;
+        }
+    }
+    .sheet-body .main-content {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto 1fr;
+        align-content: start;
+        gap: 10px;
+        transition: none;
+        overflow: auto;
+        .sidebar {
+            margin: 0;
+            gap: 8px;
+            .card {
+                display: grid;
+                grid-template-columns: minmax(0, 1fr) minmax(220px, 1.3fr);
+                align-items: center;
+                .portrait {
+                    grid-column: 1;
+                    grid-row: 1;
+                }
+                .stats {
+                    grid-column: 2;
+                    grid-row: 1;
+                    .ac-badge {
+                        margin-top: 0;
+                    }
+                }
+                .card-tab.collapser {
+                    display: none;
+                }
+            }
+            .favorites {
+                flex: 0 0 auto;
+            }
+        }
+        .tab-body {
+            min-width: 0;
+            overflow-x: auto;
+            .tab[data-tab="inventory"] > .top {
+                flex-wrap: wrap;
+            }
+        }
+    }
+    &.qol-condensed .sheet-body .main-content {
+        grid-template-rows: 1fr;
+        .sidebar {
+            display: none;
+        }
+    }
+    .tab:is([data-tab="inventory"], [data-tab="features"], [data-tab="spells"]) .items-section {
+        .item-list > li[data-item-id] > .item-row {
+            flex-wrap: wrap;
+            justify-content: flex-end;
+            height: auto;
+            padding-block: 4px;
+            > .item-name {
+                flex: 1 0 100%;
+                min-height: 44px;
+                .name .title {
+                    white-space: normal;
+                    overflow-wrap: anywhere;
+                    font-size: 17px;
+                }
+            }
+            > .item-controls {
+                padding: 0;
+                height: auto;
+                min-height: 46px;
+                justify-content: flex-end;
+                .item-control {
+                    position: static;
+                    padding: 0;
+                    justify-content: center;
+                    flex: 0 0 46px;
+                    height: 44px;
+                    font-size: 18px;
+                }
+            }
+        }
+        :is(.items-header, .item-row) > .item-controls {
+            flex: 0 0 144px;
+            gap: 0;
+        }
+    }
+}

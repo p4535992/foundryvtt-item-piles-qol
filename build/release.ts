@@ -6,6 +6,7 @@ import { spawnSync } from "node:child_process";
 import { parseArgs } from "node:util";
 import { PROJECT_ROOT, readManifest, isMain, reportError } from "./config.ts";
 import { encodeZip } from "./zip.ts";
+import { companionFiles, COMPANION_ARCHIVE } from "./companion.ts";
 import {
   collectModuleFiles,
   extractChangelogEntry,
@@ -21,7 +22,8 @@ export const INSTALL_SECTION_START = "<!-- foundry-module-template:installation:
 export const INSTALL_SECTION_END = "<!-- foundry-module-template:installation:end -->";
 export const CHANGELOG_SECTION_START = "<!-- foundry-module-template:changelog:start -->";
 export const CHANGELOG_SECTION_END = "<!-- foundry-module-template:changelog:end -->";
-const ARTIFACT_NAMES = ["module.json", "module.zip", "install-section.md", "changelog-section.md"];
+export const RELEASE_ASSETS = ["module.json", "module.zip", COMPANION_ARCHIVE];
+const ARTIFACT_NAMES = [...RELEASE_ASSETS, "install-section.md", "changelog-section.md"];
 
 function prepareArtifactDirectory(directory: string, projectRoot: string, tag: string, moduleDirectory?: string) {
   // A missing or invalid entry must leave the previous release available for review.
@@ -37,7 +39,7 @@ function prepareArtifactDirectory(directory: string, projectRoot: string, tag: s
     if (output === root || output === path.parse(output).root) {
       throw new Error("Use a dedicated artifacts directory.");
     }
-    for (const name of ["src", "packs-src", "build", "utils", "wiki", "tests", ".github", ".git"]) {
+    for (const name of ["src", "packs-src", "build", "utils", "wiki", "tests", "webapp", ".github", ".git"]) {
       const relative = path.relative(path.join(root, name), output);
       if (relative === "" || (!relative.startsWith("..") && !path.isAbsolute(relative))) {
         throw new Error("Artifacts must not replace project source files.");
@@ -101,6 +103,7 @@ export function renderInstallationSection({
     TAG: tag,
     MANIFEST_URL: urls.attachedManifest,
     DOWNLOAD_URL: urls.download,
+    COMPANION_URL: urls.companion,
     LATEST_RELEASE_URL: urls.latestRelease,
     UPDATE_MANIFEST_URL: urls.manifest,
     UPDATE_POLICY: urls.prerelease
@@ -119,7 +122,7 @@ export function renderInstallationSection({
 /** Point relative changelog links at the exact revision used for this release. */
 function releaseLinks(markdown: string, repository: string, tag: string) {
   const base = releaseUrls(repository, tag).repositoryUrl + "/blob/" + encodeURIComponent(tag) + "/";
-  return markdown.replace(/\]\((README\.md(?:#[^\s)]+)?|(?:src|build|wiki)\/[^\s)]+)\)/gu, "](" + base + "$1)");
+  return markdown.replace(/\]\((README\.md(?:#[^\s)]+)?|(?:src|build|wiki|webapp)\/[^\s)]+)\)/gu, "](" + base + "$1)");
 }
 
 /**
@@ -220,9 +223,11 @@ export function packageExistingDirectory({
   const zipBytes = encodeZip(archiveFiles);
   const manifestPath = path.join(output, "module.json");
   const zipPath = path.join(output, "module.zip");
+  const companionPath = path.join(output, COMPANION_ARCHIVE);
   try {
     writeAtomic(manifestPath, manifestBytes);
     writeAtomic(zipPath, zipBytes);
+    writeAtomic(companionPath, encodeZip(companionFiles(version, urls.repositoryUrl)));
     verifyPackage({ manifestPath, zipPath, tag, repository, projectRoot });
     const section = renderInstallationSection({ tag, repository, moduleId: manifest.id });
     writeAtomic(path.join(output, "install-section.md"), section + "\n");
@@ -231,7 +236,7 @@ export function packageExistingDirectory({
     for (const name of ARTIFACT_NAMES) fs.rmSync(path.join(output, name), { force: true });
     throw error;
   }
-  return { manifest, manifestPath, zipPath, projectRoot, fileCount: files.size };
+  return { manifest, manifestPath, zipPath, companionPath, projectRoot, fileCount: files.size };
 }
 
 function runNodeScript(script: string, args: string[]) {
@@ -310,6 +315,7 @@ function main() {
   console.log("Prepared " + result.manifest.id + " " + result.manifest.version + " (" + result.fileCount + " files).");
   console.log(result.manifestPath);
   console.log(result.zipPath);
+  console.log(result.companionPath);
 }
 
 if (isMain(import.meta.url)) {

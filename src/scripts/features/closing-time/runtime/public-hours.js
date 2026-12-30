@@ -24,6 +24,8 @@ function reasonFor(schedule, provider, events, decision) {
       if (decision.status === "closed" && schedule.rules.some((r) => r.kind === "event" && r.effect === "open"))
         return text("eventOnly");
       return;
+    case "alwaysOpen":
+      return text("alwaysOpen");
     case "forceOpen":
     case "forceClosed":
       return text("overrideHours");

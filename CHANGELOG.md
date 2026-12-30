@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+### Added
+
+- Releases include [Item Piles Companion](webapp/README.md) as a separate `item-piles-companion.zip` for viewing character sheets and visiting the market. Run `npm start` with Node.js 24 to prepare the browser and start the web app.
+
+### Fixed
+
+- On locked PF2e sheets, **Restrict inventory controls** now protects spellcasting entries and maximum slots while allowing players to cast and recover slots.
+- Ordinary stacks can return from a Vault when SC – Simple Sockets adds an empty gem subtype. Items with socket data remain protected by default.
+- The mobile viewer keeps the focused field in view when the viewport shrinks and removes the PF2e header background behind text in compact landscape mode.
+
 ## [14.0.2] - 2026-12-29
 
 ### Added

@@ -1,5 +1,7 @@
 /** Features shipped in this build. Each owns its settings and entry points. @module */
 import { transfers } from "./transfers/index.js";
+import { sheetProtection } from "./sheet-protection/index.js";
+import { externalActorViewer } from "./external-actor-viewer/index.js";
 import { itemStacking } from "./item-stacking/index.js";
 import { sceneLoot } from "./scene-loot/index.js";
 import { closingTime } from "./closing-time/index.ts";
@@ -19,6 +21,8 @@ import { pileBuilder } from "./pile-builder/index.js";
 /** @type {ReadonlyArray<{registerSettings?(): void, activate?(host: import("../integrations/index.ts").ItemPilesHost): void | Promise<void>}>} */
 export const features = [
   transfers,
+  sheetProtection,
+  externalActorViewer,
   itemStacking,
   sceneLoot,
   closingTime,

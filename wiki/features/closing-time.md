@@ -16,6 +16,8 @@ Right-click the merchant in Actors and choose **Closing Time**, or use the clock
 
 Select **Enforce schedule**, **Closed** as the default and **Follow rules**. Add **Weekly shifts** with the **Open** effect. Leave all days checked and enter 09:00 and 18:00. For a lunch break, set the first shift to end at noon and add an afternoon shift.
 
+For a temporary opening, check **Always Open** and save. Your shifts, exceptions and any forced closure remain saved. Clear **Always Open** and save again to resume them. The preview reflects the switch. Manual closures in Item Piles and normal access permissions still apply.
+
 ![Harbor Forge opens every day from 09:00 to 18:00. The preview shows the next change.](../images/screenshots/closing-time-gm-hours.png)
 
 In [Request Trade QoL](transfers-player.md#9-visit-a-place-on-the-scene), a player visiting before 09:00 sees **Closed** and **Opens at 09:00 (Outside hours)**. Once the shop opens, the player can buy an item and Item Piles updates both inventories.

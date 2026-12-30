@@ -1,8 +1,9 @@
+import { allScenes, selectedScenes } from "../common/publication.js";
 import { MODULE_ID, MODULE_TITLE } from "../../constants.ts";
 import { getSetting } from "../../settings.ts";
 import { reportError } from "../../logger.ts";
 import { label } from "./dialogs.js";
-import { availabilityMenu, published } from "./directory-availability.js";
+import { availabilityMenu } from "./directory-availability.js";
 import { serviceFamily } from "../common/native-service.js";
 import { variant as serviceVariant } from "../common/service-board/variant.js";
 import { directoryEnabled, serviceEnabled } from "../common/feature-settings.js";
@@ -91,7 +92,8 @@ function updateBadge(row, actor) {
     const translated = game.i18n.localize(key);
     name = translated === key ? family : translated;
   }
-  const global = published(actor);
+  const global = allScenes(actor);
+  const selected = selectedScenes(actor).length > 0;
   if (!badge) {
     badge = document.createElement("i");
     badge.setAttribute("role", "img");
@@ -99,7 +101,10 @@ function updateBadge(row, actor) {
   }
   badge.className = badgeClass + " fa-solid " + (icons.get(family) ?? "fa-cubes");
   badge.dataset.variant = isQoL ? "qol" : "standard";
-  badge.dataset.scope = global ? "global" : "scene";
-  badge.title = label("PileBadge", { type: name, scope: label(global ? "AllScenes" : "SceneTokensOnly") });
+  badge.dataset.scope = global ? "global" : selected ? "selected" : "scene";
+  badge.title = label("PileBadge", {
+    type: name,
+    scope: label(global ? "AllScenes" : selected ? "SelectedScenes" : "SceneTokensOnly"),
+  });
   badge.setAttribute("aria-label", badge.title);
 }

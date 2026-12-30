@@ -4,6 +4,7 @@ import path from "node:path";
 import { parseArgs } from "node:util";
 import { PROJECT_ROOT, getModuleDirectory, isMain, reportError } from "./config.ts";
 import { assertArchivePath, decodeZip, MAX_UNCOMPRESSED_BYTES } from "./zip.ts";
+import { COMPANION_ARCHIVE, verifyCompanion } from "./companion.ts";
 
 const RUNTIME_DIRECTORIES = new Set(["assets", "lang", "styles", "templates", "scripts", "packs", "chunks"]);
 /** Excluded both when staging static files and when verifying a finished archive. */
@@ -206,6 +207,7 @@ export function releaseUrls(repository: unknown, tag: unknown) {
     manifest: prerelease ? attachedManifest : stableManifest,
     stableManifest,
     download: releaseBase + "/module.zip",
+    companion: releaseBase + "/" + COMPANION_ARCHIVE,
     attachedManifest,
     latestRelease: base + "/releases/latest",
   };
@@ -421,7 +423,9 @@ export function verifyPackage({
   if (!files.get("module.json")?.equals(manifestBytes)) {
     throw new Error("Attached module.json and the ZIP manifest must be byte-identical.");
   }
-  return verifyModuleFiles(files, { tag, repository, projectRoot, release: true });
+  const verified = verifyModuleFiles(files, { tag, repository, projectRoot, release: true });
+  verifyCompanion(path.join(path.dirname(zipPath), COMPANION_ARCHIVE), manifest.version, manifest.url!);
+  return verified;
 }
 
 function main() {
@@ -442,6 +446,7 @@ function main() {
       })
     : verifyModuleDirectory(values.directory ? path.resolve(PROJECT_ROOT, values.directory) : getModuleDirectory());
   console.log("Verified " + result.manifest.id + ": " + result.fileCount + " distribution files.");
+  if (values.artifacts) console.log("Verified " + COMPANION_ARCHIVE);
 }
 
 if (isMain(import.meta.url)) {

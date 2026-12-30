@@ -33,6 +33,7 @@ export function validate(data: Schedule, p: CalendarProvider, now: Snapshot, cat
     data.revision < 0 ||
     !families.includes(data.family) ||
     typeof data.enabled !== "boolean" ||
+    (data.alwaysOpen !== undefined && typeof data.alwaysOpen !== "boolean") ||
     typeof data.hideTokenWhenClosed !== "boolean" ||
     !state(data.defaultState) ||
     !["auto", "forceOpen", "forceClosed"].includes(data.override) ||

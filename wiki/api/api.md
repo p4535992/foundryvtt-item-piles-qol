@@ -36,6 +36,19 @@ Hooks.once("item-piles-qol.ready", (api) => {
 });
 ```
 
+## External Actor Viewer
+
+Pass a live world character to the [viewer](../features/external-actor-viewer.md). The current user must own that character.
+
+```js
+const api = game.modules.get("item-piles-qol").api;
+await api.whenReady;
+const actor = game.user.character;
+if (actor) await api.openMobileSheet(actor);
+```
+
+`openMobileSheet(actor)` selects the mobile layout for the actor’s assigned sheet. The web app passes `{ preview: true }` as the second argument to display navigation separately from the rendered sheet. It returns false for unsupported or unavailable characters. `getSheetNavigation(actor, item?)` lists the controls found in the rendered actor sheet or a visible embedded item's sheet. Resolve choices again before applying them. The web client receives an opaque token for each choice. It never supplies selectors, coordinates, roll formulas or document changes.
+
 ## Transfer an inventory item
 
 Pass a live embedded Item and the destination Actor to `transferItem`. It waits for readiness, checks ownership and uses the same quantity and consent dialogs as a sheet drop. The promise resolves to true on completion and false on cancellation, decline or an unavailable recipient. A rejected document operation can throw.

@@ -1,10 +1,10 @@
 # Releasing a module
 
-The single manual **Create Release** workflow creates the selected version tag and publishes two installable assets: **module.json** and **module.zip**. Choose `stable` or `prerelease` when running it. Both channels use the same verified build and publication jobs; the ZIP contains one top-level directory named after the module id.
+The manual **Create Release** workflow creates the selected version tag and publishes three assets on both the `stable` and `prerelease` channels. Foundry uses **module.json** and **module.zip**. Hosts can separately download **item-piles-companion.zip** to run [Item Piles Companion](../webapp/README.md) outside Foundry.
 
 ## Prepare and verify locally
 
-Use the Node.js version recorded in `.nvmrc` and the npm version pinned in `package.json` under `packageManager`. Both workflows run `npm ci` before the project checks.
+Use the Node.js version recorded in `.nvmrc` and the npm version pinned in `package.json` under `packageManager`. Both workflows install the root and web app dependencies from their respective lockfiles and run the Chromium UI checks. Locally, run `npm ci` at the root and then `npm run prestart` and `npm run test:ui` in `webapp/`.
 
 Keep src/module.json, package.json, and literal MODULE_VERSION in src/scripts/constants.ts synchronized for regular development builds. For a release, choose an explicit unprefixed semantic version in the workflow or CLI; this value need not match the source metadata. Curate the relevant changes from Unreleased into a dated section matching the chosen release version:
 
@@ -38,13 +38,16 @@ The generated files are:
 artifacts/
   module.json
   module.zip
+  item-piles-companion.zip
   install-section.md
   changelog-section.md
 ```
 
-Only `module.json` and `module.zip` become release assets. The two Markdown files preview the installation instructions and release notes. The publication job verifies the package and reads `CHANGELOG.md` from the same commit used for the build. Links to the [feature index](../README.md#features) and individual guides in the published notes point to the release tag.
+The two Markdown files preview the installation instructions and release notes. The publication job verifies both packages and reads `CHANGELOG.md` from the same commit used for the build. Links to the [feature index](../README.md#features) and individual guides in the published notes point to the release tag.
 
-Packaging writes the requested version and release URLs only into generated artifacts. The attached manifest is byte-identical to the one in the ZIP. A missing or invalid changelog entry leaves all four previous artifacts intact. After validating the entry, the build clears those files so a later build failure cannot leave a stale ZIP ready for upload.
+The Companion archive contains one `item-piles-companion/` folder. Its package metadata and lockfile use the selected version. The build includes the runtime files, public assets, example configuration, instructions and license. Private configuration, tests and installed dependencies stay out of the archive. Verification compares every file against the selected checkout. Before uploading the assets, the build job extracts the ZIP, prepares its dependencies, starts the server and checks the page, script and stylesheet.
+
+Packaging writes the requested version and release URLs only into generated artifacts. The attached manifest is byte-identical to the one in the module ZIP. A missing or invalid changelog entry leaves all five previous artifacts intact. After validating the entry, the build clears those files so a later build failure cannot leave a stale ZIP ready for upload.
 
 ## Manifest URLs
 
@@ -65,7 +68,7 @@ A prerelease such as 14.0.0-rc.1 uses its own attached manifest URL as the `mani
 
 1. Commit the intended module changes and a nonempty, dated CHANGELOG.md section for the chosen stable version, such as `[14.0.0]`.
 2. Open **Actions → Create Release → Run workflow**, select the source branch, choose `stable`, and enter `14.0.0` in the required `version` field (without a `v`).
-3. Run the workflow. It validates the requested version and selected commit, runs the project checks, builds in isolated staging, verifies the archive, creates the exact tag, uploads both release assets, and publishes the completed release last.
+3. Run the workflow. It validates the requested version and selected commit, runs the project checks, builds in isolated staging, verifies both archives, creates the exact tag, uploads all three release assets and publishes the completed release last.
 
 The stable channel rejects prerelease suffixes and rejects publishing a version older than or equal to the latest stable release.
 
@@ -77,7 +80,7 @@ The prerelease is tagged and published with GitHub's prerelease flag, and its ma
 
 ## Publication guarantees and reruns
 
-The .github/workflows/release.yml workflow contains both build and publish jobs. The build job has read-only repository permissions. It passes the four verified files to a separate publication job through an artifact identified by its exact artifact ID; the download fails on an artifact digest mismatch. Only the publication job has contents write permission, and GH_TOKEN is exposed only to the publication helper. That job does not install dependencies or run npm scripts. GitHub provides the repository token for this job.
+The .github/workflows/release.yml workflow contains both build and publish jobs. The build job has read-only repository permissions. It passes the five verified files to a separate publication job through an artifact identified by its exact artifact ID. The download fails on an artifact digest mismatch. Only the publication job has contents write permission, and GH_TOKEN is exposed only to the publication helper. That job does not install dependencies or run npm scripts. GitHub provides the repository token for this job.
 
 The helper checks the explicitly requested version, channel, commit, and verified package again before publication. Publication jobs are serialized across the repository, while independent builds can run in parallel. An existing tag is accepted only if it already points to that exact commit; tags are never moved. An existing published release is refused, so rerunning a successful release cannot replace its assets. Publish a new version when code changes. Stable publication also refuses to replace a newer latest stable release with an older version.
 

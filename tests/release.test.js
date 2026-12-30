@@ -165,6 +165,15 @@ test("packaging emits an id directory, exact-release URLs, identical manifests, 
   const result = packageExistingDirectory(input);
   const external = fs.readFileSync(result.manifestPath);
   const firstZip = fs.readFileSync(result.zipPath);
+  const companionZip = fs.readFileSync(result.companionPath);
+  const companion = decodeZip(companionZip);
+  const app = JSON.parse(companion.get("item-piles-companion/package.json"));
+  assert.equal(app.version, result.manifest.version);
+  assert.equal(app.scripts.start, "node server.mjs");
+  assert.ok(companion.has("item-piles-companion/setup.mjs"));
+  assert.ok(companion.has("item-piles-companion/public/index.html"));
+  assert.ok(companion.has("item-piles-companion/config.example.json"));
+  assert.ok(![...companion.keys()].some((name) => /config\.json|node_modules|\.env|\.spec\.|\/test\//u.test(name)));
   const entries = decodeZip(firstZip);
   assert.equal(result.manifest.version, "1.2.3");
   assert.equal(result.manifest.manifest, "https://github.com/" + REPOSITORY + "/releases/latest/download/module.json");
@@ -194,6 +203,10 @@ test("packaging emits an id directory, exact-release URLs, identical manifests, 
   );
   packageExistingDirectory(input);
   assert.ok(fs.readFileSync(result.zipPath).equals(firstZip));
+  assert.ok(fs.readFileSync(result.companionPath).equals(companionZip));
+  companion.set("item-piles-companion/config.json", Buffer.from("{}"));
+  fs.writeFileSync(result.companionPath, encodeZip(companion));
+  assert.throws(() => verifyPackage({ ...result, tag: TAG, repository: REPOSITORY }), /Companion/u);
 });
 
 test("prerelease packaging verifies pinned manifests and rejects a stable-feed substitution", (t) => {
@@ -226,7 +239,7 @@ test("release preparation requires an explicit tag", () => {
 
 test("release artifacts cannot overwrite test fixtures or pack sources", (t) => {
   const input = fixture(t);
-  for (const directory of ["tests", "packs-src"]) {
+  for (const directory of ["tests", "packs-src", "webapp"]) {
     const artifactDirectory = path.join(input.projectRoot, directory, "example");
     assert.throws(() => packageExistingDirectory({ ...input, artifactDirectory }), /project source files/u);
     assert.equal(fs.existsSync(artifactDirectory), false);
@@ -237,9 +250,13 @@ for (const prepare of [prepareRelease, packageExistingDirectory]) {
   test(prepare.name + " preserves existing artifacts when the requested changelog entry is missing", (t) => {
     const input = fixture(t);
     packageExistingDirectory(input);
-    const files = ["module.json", "module.zip", "install-section.md", "changelog-section.md"].map((name) =>
-      path.join(input.artifactDirectory, name),
-    );
+    const files = [
+      "module.json",
+      "module.zip",
+      "item-piles-companion.zip",
+      "install-section.md",
+      "changelog-section.md",
+    ].map((name) => path.join(input.artifactDirectory, name));
     const previous = files.map((file) => fs.readFileSync(file));
 
     assert.throws(() => prepare({ ...input, tag: "99.98.97" }), /exactly one section/u);
@@ -432,6 +449,7 @@ test("installation notes include specific assets and preserve author-written tex
   const section = renderInstallationSection({ tag: TAG, repository: REPOSITORY, moduleId: "example-module" });
   assert.match(section, /releases\/download\/1\.2\.3\/module\.json/u);
   assert.match(section, /releases\/download\/1\.2\.3\/module\.zip/u);
+  assert.match(section, /releases\/download\/1\.2\.3\/item-piles-companion\.zip/u);
   assert.match(section, /latest stable release/u);
   assert.match(section, /follows the latest stable update feed/u);
   assert.match(section, /Data\/modules\/example-module\/module\.json/u);

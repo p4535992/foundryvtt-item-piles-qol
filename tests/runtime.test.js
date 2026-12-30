@@ -17,6 +17,99 @@ import { configureLogging, reportError } from "../src/scripts/logger.ts";
 import { reviews } from "../src/scripts/applications/reviews.ts";
 import { sceneLoot } from "../src/scripts/features/scene-loot/index.js";
 import { sceneAccess } from "../src/scripts/features/transfers/scene-access.js";
+import { mobileProvider } from "../src/scripts/features/external-actor-viewer/integrations/registry.js";
+import { linkedCharacter } from "../src/scripts/features/external-actor-viewer/links.js";
+import { nativeTabs } from "../src/scripts/features/external-actor-viewer/navigation.js";
+
+test("the mobile layout follows the assigned sheet and only opens owned characters in this world", async (t) => {
+  const hero = { id: "hero", type: "character", isOwner: true, sheet: {} };
+  const runtime = {
+    world: { id: "here" },
+    system: { id: "dnd5e" },
+    actors: new Map([[hero.id, hero]]),
+    modules: new Map(),
+    settings: { get: () => true },
+    itempiles: { API: { isValidItemPile: () => false } },
+  };
+  const location = { search: "?externalActorViewer=true&worldId=here&actorId=hero" };
+  for (const [name, value] of Object.entries({
+    game: runtime,
+    location,
+    CONFIG: { Actor: { sheetClasses: { character: {} } } },
+  })) {
+    const old = Object.getOwnPropertyDescriptor(globalThis, name);
+    Object.defineProperty(globalThis, name, { value, configurable: true });
+    t.after(() => (old ? Object.defineProperty(globalThis, name, old) : delete globalThis[name]));
+  }
+  assert.equal(linkedCharacter(), hero);
+  location.search = "?externalActorViewer=true&worldId=elsewhere&actorId=hero";
+  assert.equal(linkedCharacter(), undefined);
+  runtime.modules.set("tidy5e-sheet", { active: true });
+  assert.equal(mobileProvider(runtime, hero).id, "dnd5e");
+  hero.sheet = new (class Tidy5eCharacterSheetQuadrone {})();
+  assert.equal(mobileProvider(runtime, hero).id, "tidy5e-sheet");
+  runtime.system.id = "pf2e";
+  assert.equal(mobileProvider(runtime, hero).id, "pf2e");
+  runtime.system.id = "black-flag";
+  assert.equal(mobileProvider(runtime, hero), undefined);
+  hero.type = "pc";
+  assert.equal(mobileProvider(runtime, hero).id, "black-flag");
+  const { api, markReady } = createApiController();
+  markReady();
+  for (const props of [
+    { isOwner: false },
+    { pack: "test.pack" },
+    { isToken: true },
+    { flags: { "beavers-party-stash": { stash: true } } },
+  ]) {
+    const blocked = { ...hero, ...props };
+    runtime.actors.set(hero.id, blocked);
+    assert.equal(await api.openMobileSheet(blocked), false);
+    assert.deepEqual(api.getSheetNavigation(blocked), []);
+  }
+  assert.equal(await api.openMobileSheet(hero), false);
+});
+
+test("mobile navigation delegates to native tabs and ignores actions, links and hidden rows", (t) => {
+  const old = Object.getOwnPropertyDescriptor(globalThis, "getComputedStyle");
+  Object.defineProperty(globalThis, "getComputedStyle", {
+    configurable: true,
+    value: () => ({ display: "block", visibility: "visible" }),
+  });
+  t.after(() =>
+    old ? Object.defineProperty(globalThis, "getComputedStyle", old) : delete globalThis.getComputedStyle,
+  );
+  const click = t.mock.fn();
+  const native = {
+    clientWidth: 8,
+    clientHeight: 8,
+    title: "Inventory",
+    dataset: { action: "tab", tab: "inventory" },
+    click,
+    matches: (selector) => selector.startsWith("a,"),
+    getAttribute: () => null,
+    closest: () => null,
+    classList: { contains: () => true },
+  };
+  const root = {
+    dataset: {},
+    querySelectorAll: () => [
+      native,
+      { ...native, clientWidth: 0 },
+      { ...native, matches: () => true },
+      { ...native, dataset: { action: "use", tab: "roll" } },
+      { ...native, closest: () => ({}) },
+    ],
+  };
+  const buttons = nativeTabs(root, { id: "dnd5e" });
+  assert.deepEqual(
+    buttons.map((b) => b.label),
+    ["Inventory"],
+  );
+  assert.equal(click.mock.callCount(), 0);
+  buttons[0].select();
+  assert.equal(click.mock.callCount(), 1);
+});
 
 function createApiController(openApplication) {
   const api = new ModuleApi({ openApplication, socket: null });
@@ -311,6 +404,16 @@ test("lifecycle exposes the public API and active socket after services are read
       "excludedItemTypes",
       "showNotifications",
       "showGiveTo",
+      "enableSheetProtection",
+      "sheetProtectionAbilities",
+      "sheetProtectionSkills",
+      "sheetProtectionLevel",
+      "sheetProtectionXp",
+      "sheetProtectionCurrency",
+      "sheetProtectionHp",
+      "sheetProtectionMode",
+      "sheetProtectionInventory",
+      "enableMobileSheet",
       "enableItemStacking",
       "stackExactNames",
       "confirmItemStacking",

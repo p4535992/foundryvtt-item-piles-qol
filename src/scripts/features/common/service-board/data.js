@@ -1,3 +1,4 @@
+import { publishedFor } from "../publication.js";
 import { MODULE_ID, translationKey } from "../../../constants.ts";
 import { canVisit, isStation } from "../station-access.js";
 import { serviceAllowed } from "../service-access.js";
@@ -32,11 +33,7 @@ export function visitable(service, station, user = game.user) {
 }
 
 export function visitor(service, station, actor, token, user = game.user) {
-  if (
-    !visitable(service, station, user) ||
-    (!user.isGM && !token && (station.isToken || station.getFlag(MODULE_ID, "availableOnAllScenes") !== true))
-  )
-    return false;
+  if (!visitable(service, station, user) || (!user.isGM && !token && !publishedFor(station, user))) return false;
   return canVisit(service.kind, station, actor, token, user);
 }
 

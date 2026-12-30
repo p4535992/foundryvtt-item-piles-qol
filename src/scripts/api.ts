@@ -6,6 +6,8 @@
 import type { ModuleSettingsApplication } from "./applications/module-settings.ts";
 import { getModuleVersion, MODULE_ID, MODULE_TITLE } from "./constants.ts";
 import { initiateTransfer } from "./features/transfers/service.js";
+import { sheetNavigation } from "./features/external-actor-viewer/navigation.js";
+import { openMobileSheet } from "./features/external-actor-viewer/index.js";
 import { transitionService } from "./features/pile-windows/transition.js";
 import { moduleSocket } from "./socket/module-socket.ts";
 
@@ -100,6 +102,17 @@ export class ModuleApi {
   /** Render the client settings window, sharing any pending render. */
   openSettings() {
     return this.open();
+  }
+
+  /** Open the registered character sheet with the viewer's touch layout. */
+  async openMobileSheet(actor: Actor, options?: { preview?: boolean }): Promise<boolean> {
+    await this.whenReady;
+    return openMobileSheet(actor, options);
+  }
+
+  /** List the current native sheet's safe navigation controls for an authenticated preview. */
+  getSheetNavigation(actor: Actor, item?: Item) {
+    return this.ready ? sheetNavigation(actor, item) : [];
   }
 
   /** Offer an embedded item to a live actor using the same quantity and consent checks as a sheet drop. */

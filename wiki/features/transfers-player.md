@@ -64,7 +64,7 @@ Type **Harbor** in the **Banks** search field. The count shows how many banks ma
 
 ### 10. Visit a service from another scene
 
-Entries marked **All scenes** are available on any scene during their opening hours. Mira has selected **Harbor Bank**. The bank and its linked vault close at 10:00, when Harbor Exchange opens for the festival. Click **Open bank** in **Actions** to visit the teller. [See the same selection during the festival](closing-time-player.md#2-check-a-selected-service-during-an-event).
+Entries marked **All Scenes** are available on any scene during their opening hours. **This scene** means the GM has published the service on your current scene. Both work without a token. Mira has selected **Harbor Bank**. The bank and its linked vault close at 10:00, when Harbor Exchange opens for the festival. Click **Open bank** in **Actions** to visit the teller. [See the same selection during the festival](closing-time-player.md#2-check-a-selected-service-during-an-event).
 
 ![The player has selected Harbor Bank. Actions shows the 10:00 closing time and an enabled Open bank button.](../images/screenshots/transfers-player-global.png)
 

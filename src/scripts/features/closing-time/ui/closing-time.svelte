@@ -10,6 +10,11 @@
     import { onDestroy } from "svelte";
     export let view: Readable<EditorView>;
     let draft: Schedule = structuredClone($view.data);
+    // Existing forced openings appear as the new switch without rewriting actors on load.
+    if (draft.override === "forceOpen") {
+        draft.alwaysOpen = true;
+        draft.override = "auto";
+    }
     let simulation: Moment | undefined;
     let confirmed = false,
         permanent = false,
@@ -104,10 +109,11 @@
             draft.binding?.calendarKey !== now.calendarKey ||
             draft.family !== $view.family);
     $: alwaysClosed =
-        draft.override === "forceClosed" ||
-        (draft.override === "auto" &&
-            draft.defaultState === "closed" &&
-            !draft.rules?.some((r) => r.effect === "open"));
+        !draft.alwaysOpen &&
+        (draft.override === "forceClosed" ||
+            (draft.override === "auto" &&
+                draft.defaultState === "closed" &&
+                !draft.rules?.some((r) => r.effect === "open")));
     $: result = project(draft, p, now, simulation, events);
     $: void load(p, now, simulation);
     function message(key: string) {
@@ -171,8 +177,17 @@
     {:else}
         <div class="row">
             <label><input type="checkbox" bind:checked={draft.enabled} />{label("enabled")}</label>
+            <label
+                ><input
+                    type="checkbox"
+                    name="alwaysOpen"
+                    disabled={!draft.enabled}
+                    bind:checked={draft.alwaysOpen}
+                />{label("alwaysOpen")}</label
+            >
             <label><input type="checkbox" bind:checked={draft.hideTokenWhenClosed} />{label("hide")}</label>
         </div>
+        {#if draft.alwaysOpen && draft.enabled}<small>{label("alwaysOpenHint")}</small>{/if}
         {#if $view.policy.automatic}<p class="warning">{label("conflict")}</p>{/if}
         {#if $view.policy.manual}<p>{label("manual")}</p>{/if}
         {#if $view.policy.host}
@@ -217,163 +232,165 @@
                     <label><input type="checkbox" bind:checked={confirmed} />{label("confirm")}</label>
                 </fieldset>
             {/if}
-            <div class="row">
-                <label
-                    >{label("defaultState")}<select bind:value={draft.defaultState}
-                        >{#each ["closed", "open"] as k (k)}<option value={k}>{label(k)}</option>{/each}</select
-                    ></label
-                >
-                <label
-                    >{label("override")}<select bind:value={draft.override}
-                        >{#each ["auto", "forceClosed", "forceOpen"] as k (k)}<option value={k}>{label(k)}</option
-                            >{/each}</select
-                    ></label
-                >
-            </div>
-            {#each draft.rules as rule (rule.id)}
-                <fieldset>
-                    <legend>{label(rule.kind)} · {rule.id}</legend>
-                    <div class="row">
-                        <select aria-label={label("effect")} bind:value={rule.effect}
-                            ><option value="open">{label("open")}</option><option value="closed"
-                                >{label("closed")}</option
-                            ></select
-                        >
-                        <button type="button" onclick={() => (draft.rules = draft.rules.filter((r) => r !== rule))}
-                            >{label("remove")}</button
-                        >
-                    </div>
-                    {#if rule.kind === "weekly"}
-                        {#if remap}<small>{rule.weekdayKeys.join(", ")}</small>
-                            <button
-                                type="button"
-                                onclick={() => {
-                                    if (rule.kind === "weekly") {
-                                        rule.weekdayKeys = [];
-                                        draft = draft;
-                                    }
-                                }}>{label("reselect")}</button
-                            >{/if}
-                        <div class="row">
-                            {#each p.listWeekdays() as weekday (weekday.key)}
-                                <label
-                                    ><input
-                                        type="checkbox"
-                                        value={weekday.key}
-                                        bind:group={rule.weekdayKeys}
-                                    />{weekday.label}</label
-                                >
-                            {/each}
-                        </div>
-                    {:else if rule.kind === "date"}
-                        <CivilDate {p} bind:date={rule.date} />
-                    {:else if rule.kind === "range"}
-                        {label("start")}<CivilDate {p} bind:date={rule.start.date} bind:clock={rule.start.clock} />
-                        {label("end")}<CivilDate {p} bind:date={rule.end.date} bind:clock={rule.end.clock} />
-                    {:else if rule.kind === "event"}
-                        <select
-                            aria-label={label("event")}
-                            disabled={!events}
-                            value={events?.catalog.findIndex((c) => sameSelector(c.selector, rule.selector)) ?? -1}
-                            onchange={(e) => {
-                                const entry = events?.catalog[Number(e.currentTarget.value)];
-                                if (rule.kind === "event" && entry) {
-                                    rule.selector = entry.selector;
-                                    draft = draft;
-                                }
-                            }}
-                        >
-                            <option disabled value={-1}>{label("broken")}</option>
-                            {#each events?.catalog ?? [] as c, j (j)}<option value={j}
-                                    >{label(c.selector.kind)} · {c.label}</option
-                                >{/each}
-                        </select>
-                    {/if}
-                    {#if rule.kind === "weekly" || rule.kind === "date"}
-                        <label
-                            ><input
-                                type="checkbox"
-                                checked={rule.allDay}
-                                onchange={(e) => {
-                                    if ((rule.kind !== "weekly" && rule.kind !== "date") || !now) return;
-                                    rule.allDay = e.currentTarget.checked;
-                                    rule.windows = rule.allDay ? [] : [shift(now)];
-                                    draft = draft;
-                                }}
-                            />{label("allDay")}</label
-                        >
-                        {#if !rule.allDay}
-                            {#each rule.windows ?? [] as window, j (j)}
-                                <div class="row">
-                                    <label
-                                        >{label("start")}<input
-                                            type="number"
-                                            min="0"
-                                            aria-label={label("hour")}
-                                            bind:value={window.start[0]}
-                                        /></label
-                                    >
-                                    <label
-                                        >{label("minute")}<input
-                                            type="number"
-                                            min="0"
-                                            bind:value={window.start[1]}
-                                        /></label
-                                    >
-                                    <label
-                                        >{label("end")}<input
-                                            type="number"
-                                            min="0"
-                                            aria-label={label("hour")}
-                                            bind:value={window.end[0]}
-                                        /></label
-                                    >
-                                    <label
-                                        >{label("minute")}<input
-                                            type="number"
-                                            min="0"
-                                            bind:value={window.end[1]}
-                                        /></label
-                                    >
-                                    <button
-                                        type="button"
-                                        onclick={() => {
-                                            if (rule.kind === "weekly" || rule.kind === "date") {
-                                                rule.windows?.splice(j, 1);
-                                                draft = draft;
-                                            }
-                                        }}>{label("remove")}</button
-                                    >
-                                </div>
-                            {/each}
-                            <button
-                                type="button"
-                                onclick={() => {
-                                    if (now && (rule.kind === "weekly" || rule.kind === "date")) {
-                                        rule.windows?.push(shift(now));
-                                        draft = draft;
-                                    }
-                                }}>{label("shift")}</button
-                            >
-                        {/if}
-                    {/if}
-                </fieldset>
-            {/each}
-            <div class="row">
-                {#each ["weekly", "date", "range", "event"] as kind (kind)}
-                    <button
-                        type="button"
-                        disabled={kind === "event"
-                            ? !events?.catalog.length
-                            : kind === "weekly"
-                              ? !p.capabilities().weekdays
-                              : !p.capabilities().dates}
-                        onclick={() => p && now && add(kind as Rule["kind"], now, p)}>+ {label(kind)}</button
+            <fieldset class="rules" disabled={draft.enabled && draft.alwaysOpen}>
+                <div class="row">
+                    <label
+                        >{label("defaultState")}<select bind:value={draft.defaultState}
+                            >{#each ["closed", "open"] as k (k)}<option value={k}>{label(k)}</option>{/each}</select
+                        ></label
                     >
+                    <label
+                        >{label("override")}<select bind:value={draft.override}
+                            >{#each ["auto", "forceClosed"] as k (k)}<option value={k}>{label(k)}</option
+                                >{/each}</select
+                        ></label
+                    >
+                </div>
+                {#each draft.rules as rule (rule.id)}
+                    <fieldset>
+                        <legend>{label(rule.kind)} · {rule.id}</legend>
+                        <div class="row">
+                            <select aria-label={label("effect")} bind:value={rule.effect}
+                                ><option value="open">{label("open")}</option><option value="closed"
+                                    >{label("closed")}</option
+                                ></select
+                            >
+                            <button type="button" onclick={() => (draft.rules = draft.rules.filter((r) => r !== rule))}
+                                >{label("remove")}</button
+                            >
+                        </div>
+                        {#if rule.kind === "weekly"}
+                            {#if remap}<small>{rule.weekdayKeys.join(", ")}</small>
+                                <button
+                                    type="button"
+                                    onclick={() => {
+                                        if (rule.kind === "weekly") {
+                                            rule.weekdayKeys = [];
+                                            draft = draft;
+                                        }
+                                    }}>{label("reselect")}</button
+                                >{/if}
+                            <div class="row">
+                                {#each p.listWeekdays() as weekday (weekday.key)}
+                                    <label
+                                        ><input
+                                            type="checkbox"
+                                            value={weekday.key}
+                                            bind:group={rule.weekdayKeys}
+                                        />{weekday.label}</label
+                                    >
+                                {/each}
+                            </div>
+                        {:else if rule.kind === "date"}
+                            <CivilDate {p} bind:date={rule.date} />
+                        {:else if rule.kind === "range"}
+                            {label("start")}<CivilDate {p} bind:date={rule.start.date} bind:clock={rule.start.clock} />
+                            {label("end")}<CivilDate {p} bind:date={rule.end.date} bind:clock={rule.end.clock} />
+                        {:else if rule.kind === "event"}
+                            <select
+                                aria-label={label("event")}
+                                disabled={!events}
+                                value={events?.catalog.findIndex((c) => sameSelector(c.selector, rule.selector)) ?? -1}
+                                onchange={(e) => {
+                                    const entry = events?.catalog[Number(e.currentTarget.value)];
+                                    if (rule.kind === "event" && entry) {
+                                        rule.selector = entry.selector;
+                                        draft = draft;
+                                    }
+                                }}
+                            >
+                                <option disabled value={-1}>{label("broken")}</option>
+                                {#each events?.catalog ?? [] as c, j (j)}<option value={j}
+                                        >{label(c.selector.kind)} · {c.label}</option
+                                    >{/each}
+                            </select>
+                        {/if}
+                        {#if rule.kind === "weekly" || rule.kind === "date"}
+                            <label
+                                ><input
+                                    type="checkbox"
+                                    checked={rule.allDay}
+                                    onchange={(e) => {
+                                        if ((rule.kind !== "weekly" && rule.kind !== "date") || !now) return;
+                                        rule.allDay = e.currentTarget.checked;
+                                        rule.windows = rule.allDay ? [] : [shift(now)];
+                                        draft = draft;
+                                    }}
+                                />{label("allDay")}</label
+                            >
+                            {#if !rule.allDay}
+                                {#each rule.windows ?? [] as window, j (j)}
+                                    <div class="row">
+                                        <label
+                                            >{label("start")}<input
+                                                type="number"
+                                                min="0"
+                                                aria-label={label("hour")}
+                                                bind:value={window.start[0]}
+                                            /></label
+                                        >
+                                        <label
+                                            >{label("minute")}<input
+                                                type="number"
+                                                min="0"
+                                                bind:value={window.start[1]}
+                                            /></label
+                                        >
+                                        <label
+                                            >{label("end")}<input
+                                                type="number"
+                                                min="0"
+                                                aria-label={label("hour")}
+                                                bind:value={window.end[0]}
+                                            /></label
+                                        >
+                                        <label
+                                            >{label("minute")}<input
+                                                type="number"
+                                                min="0"
+                                                bind:value={window.end[1]}
+                                            /></label
+                                        >
+                                        <button
+                                            type="button"
+                                            onclick={() => {
+                                                if (rule.kind === "weekly" || rule.kind === "date") {
+                                                    rule.windows?.splice(j, 1);
+                                                    draft = draft;
+                                                }
+                                            }}>{label("remove")}</button
+                                        >
+                                    </div>
+                                {/each}
+                                <button
+                                    type="button"
+                                    onclick={() => {
+                                        if (now && (rule.kind === "weekly" || rule.kind === "date")) {
+                                            rule.windows?.push(shift(now));
+                                            draft = draft;
+                                        }
+                                    }}>{label("shift")}</button
+                                >
+                            {/if}
+                        {/if}
+                    </fieldset>
                 {/each}
-            </div>
-            {#if !p.capabilities().eventKinds.length}<small>{label("noEvents")}</small>
-            {:else}<small>{label("publicOnly")} {p.capabilities().eventKinds.map(label).join(" · ")}</small>{/if}
+                <div class="row">
+                    {#each ["weekly", "date", "range", "event"] as kind (kind)}
+                        <button
+                            type="button"
+                            disabled={kind === "event"
+                                ? !events?.catalog.length
+                                : kind === "weekly"
+                                  ? !p.capabilities().weekdays
+                                  : !p.capabilities().dates}
+                            onclick={() => p && now && add(kind as Rule["kind"], now, p)}>+ {label(kind)}</button
+                        >
+                    {/each}
+                </div>
+                {#if !p.capabilities().eventKinds.length}<small>{label("noEvents")}</small>
+                {:else}<small>{label("publicOnly")} {p.capabilities().eventKinds.map(label).join(" · ")}</small>{/if}
+            </fieldset>
             {#if alwaysClosed && draft.enabled}<label
                     ><input type="checkbox" bind:checked={permanent} />{label("permanent")}</label
                 >{/if}
@@ -452,6 +469,14 @@
         display: grid;
         gap: 0.5rem;
         min-width: 0;
+    }
+    .rules {
+        border: none;
+        margin: 0;
+        padding: 0;
+    }
+    .rules:disabled {
+        opacity: 0.7;
     }
     .hours :global(.row),
     footer {

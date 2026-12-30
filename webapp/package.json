@@ -1,0 +1,17 @@
+{
+  "name": "item-piles-companion",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "prestart": "node setup.mjs",
+    "start": "node server.mjs",
+    "test": "node --test",
+    "test:ui": "node --test ui.spec.mjs"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "dependencies": {
+    "playwright": "1.65.1"
+  }
+}

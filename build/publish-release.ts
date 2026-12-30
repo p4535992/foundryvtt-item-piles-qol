@@ -4,10 +4,9 @@ import { createHash } from "node:crypto";
 import { parseArgs } from "node:util";
 import { PROJECT_ROOT, isMain, reportError } from "./config.ts";
 import { parseReleaseTag, validateRepository, verifyPackage } from "./verify-package.ts";
-import { renderChangelogSection, renderInstallationSection, updateReleaseBody } from "./release.ts";
+import { RELEASE_ASSETS, renderChangelogSection, renderInstallationSection, updateReleaseBody } from "./release.ts";
 
 const COMMIT_PATTERN = /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/iu;
-const ASSET_NAMES = ["module.json", "module.zip"];
 
 /** Validated version, tag, release channel, and immutable source commit used during publication. */
 export type ReleaseRequest = ReturnType<typeof normalizeReleaseRequest>;
@@ -223,7 +222,7 @@ function assertExpectedAssets(assets: ReleaseAsset[]) {
   const names = new Set();
   for (const asset of assets) {
     if (
-      !ASSET_NAMES.includes(asset.name) ||
+      !RELEASE_ASSETS.includes(asset.name) ||
       names.has(asset.name) ||
       !Number.isSafeInteger(asset.id) ||
       asset.id <= 0
@@ -238,7 +237,7 @@ function loadArtifacts(artifactDirectory: string, request: ReleaseRequest, repos
   const directory = path.resolve(artifactDirectory);
   const info = fs.lstatSync(directory);
   if (!info.isDirectory() || info.isSymbolicLink()) throw new Error("Artifacts must be in a regular directory.");
-  const files = ASSET_NAMES.map((name) => {
+  const files = RELEASE_ASSETS.map((name) => {
     const filename = path.join(directory, name);
     const stat = fs.lstatSync(filename);
     if (!stat.isFile() || stat.isSymbolicLink()) throw new Error(`Artifact must be a regular file: ${name}`);
@@ -355,7 +354,7 @@ export async function publishRelease({
     confirmedAssets.length !== artifacts.files.length ||
     artifacts.files.some((file) => !confirmedAssets.some((asset) => assetMatches(asset, file)))
   ) {
-    throw new Error("Both expected assets must be confirmed before the draft can be published.");
+    throw new Error("All expected assets must be confirmed before the draft can be published.");
   }
   assertMatchingCommit(await tagCommit(api, base, request.tag), request);
   const freshRelease = await api.request<Release>("GET", `${base}/releases/${release.id}`);

@@ -1,3 +1,38 @@
+[data-qol-protected] {
+    opacity: 0.5;
+}
+
+[data-qol-protected="inventory"]:not(input, select, textarea) {
+    display: none !important;
+}
+
+[data-qol-item-preview] {
+    [data-qol-protected="preview"] {
+        opacity: 1;
+    }
+    :is(.mode-slider, .mode-toggle, .header-sheet-edit-mode-toggle, .editor-edit),
+    [role="button"].edit:has(> .fa-feather),
+    :is([data-action="edit"], [data-action="delete"], [data-action="create"], [data-action="showContextMenu"]),
+    .sc-sockets-view :is([data-action], .sc-sockets-limit),
+    [data-sc-sockets-item-toggle-root] {
+        display: none !important;
+    }
+    [data-dropzone="socket-slot"] {
+        cursor: default;
+    }
+}
+
+.window-header [data-qol-sheet-lock] {
+    &[aria-pressed="true"],
+    &[role="img"] {
+        color: #ffb969;
+    }
+
+    &[role="img"] {
+        cursor: help;
+    }
+}
+
 .#{$module-id}-biography {
     max-height: 60vh;
     overflow: auto;
@@ -20,6 +55,23 @@
     }
     .plain {
         white-space: pre-line;
+    }
+}
+
+.#{$module-id}-scene-availability {
+    label {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.25rem;
+        overflow-wrap: anywhere;
+    }
+    fieldset {
+        max-height: 42vh;
+        overflow-y: auto;
+    }
+    &:has(input[name="allScenes"]:checked) fieldset {
+        opacity: 0.65;
     }
 }
 

@@ -71,6 +71,7 @@ On Windows, the link command creates a directory junction. Running it again with
 - `src/module.ts` imports the stylesheet and installs the [lifecycle hooks](../src/scripts/hooks/index.ts).
 - `src/scripts/integrations/index.ts` checks the Item Piles host. The extension relies on `game.itempiles.API` and the `item-piles-ready` event.
 - [Transfers](../src/scripts/features/transfers/index.js) and [Scene Loot](../src/scripts/features/scene-loot/index.js) own their permissions, document checks and settings. See [runtime](runtime.md) for the recovery protocol.
+- [External Actor Viewer](../src/scripts/features/external-actor-viewer/) owns link handling, responsive styles and native sheet navigation. Keep Item Piles dependencies in `host.js`. Each system adapter supplies a mobile layout in `mobile.scss` and identifies the native controls, profile panel and scrolling containers. The [web preview](../webapp/sheet.mjs) uses the [viewer API](api/api.md#external-actor-viewer) and sends a rendered image with session-specific navigation choices. It never needs a second character model.
 - [Svelte components](svelte.md) render the preferences and both interactive reviews. Keep user input in the component and run document mutations through the feature services.
 - `src/lang/en.json` and `src/lang/it.json` use the literal root `item-piles-qol`. Update both languages together.
 - [Build tools](../build/README.md) check the manifest, package metadata and constants. The output entry remains `module.js` in `dist/item-piles-qol`.

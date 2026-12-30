@@ -125,6 +125,7 @@ export interface Schedule {
   family: Family;
   binding: CalendarRef;
   defaultState: State;
+  alwaysOpen?: boolean;
   override: "auto" | "forceOpen" | "forceClosed";
   hideTokenWhenClosed: boolean;
   rules: Rule[];

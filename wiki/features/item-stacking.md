@@ -16,6 +16,8 @@ Choose **Stack items** to confirm, **Keep separate** to transfer into a new stac
 
 **Show item differences** expands the price, weight and rarity comparison. GMs can also compare source UUIDs. QoL automatically combines compatible module data with either choice. Conflicting metadata, different types, protected items or a system stacking restriction can prevent a merge.
 
+**SC – Simple Sockets 2.0.29** can leave an empty `gemSubtype` set to `null` on ordinary items after a quantity change. QoL ignores this placeholder when comparing stacks. With customization protection on, real gem subtypes, empty sockets, fitted gems and unknown socket settings still prevent merging.
+
 For a gift through [Transfers](transfers.md), the recipient reviews their own inventory. The sender receives the outcome. For ordinary transfers the operator reviews the destination when they can see it. For operations prepared on the GM client, including some merchant and loot transactions, that client can receive the dialog. A change to the selected stock can require a new review. Separate transactions, including successive Quartermaster movements, can require separate confirmations.
 
 ## What happens to the items

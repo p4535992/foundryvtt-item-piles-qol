@@ -1,3 +1,4 @@
+import { publishedFor } from "../common/publication.js";
 import { MODULE_ID, translationKey } from "../../constants.ts";
 import { reportError } from "../../logger.ts";
 import { confirmation } from "../common/confirmation.js";
@@ -43,7 +44,7 @@ function inspect(request, user) {
     actor = resolve(request.actor, "Actor");
   const token = request.token && resolve(request.token, "Token");
   if (!station || !actor || (request.token && (!token || token.actor !== station))) return;
-  if (!token && !user.isGM && (station.isToken || station.getFlag(MODULE_ID, "availableOnAllScenes") !== true)) return;
+  if (!token && !user.isGM && !publishedFor(station, user)) return;
   if (!canVisit(type, station, actor, token, user)) return;
   const item = actor.items.get(request.item);
   if (!item || !candidate(actor, item) || item._stats.modifiedTime !== request.revision) return;

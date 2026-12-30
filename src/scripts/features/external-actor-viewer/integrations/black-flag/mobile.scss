@@ -1,0 +1,95 @@
+body .qol-native-viewer[data-qol-layout="black-flag"].sheet.actor {
+    // The full-screen sheet can sit over other Foundry windows.
+    background-color: var(--bf-background-color-white);
+    &.qol-fit > .window-content {
+        overflow-x: hidden;
+    }
+    .sheet-header {
+        display: flex;
+        flex-wrap: wrap;
+        height: auto;
+        gap: 8px;
+        .document-name {
+            flex: 1 1 50%;
+            min-width: 0;
+        }
+    }
+    .sheet-body {
+        min-width: 0;
+        overflow: auto;
+    }
+    .sheet-body .tab.active {
+        min-width: 0;
+        overflow: auto;
+    }
+    .sheet-body .tab.active[data-tab="main"] {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-rows: auto auto auto;
+        > section {
+            min-width: 0;
+            grid-area: auto;
+            &.top,
+            &.right {
+                grid-column: 1 / -1;
+            }
+            > fieldset {
+                min-width: 0;
+            }
+        }
+        .abilities {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            padding-block: 12px 32px;
+            padding-inline-end: 1.5rem;
+            .ability {
+                min-width: 0;
+            }
+        }
+    }
+    blackflag-inventory,
+    blackflag-currency {
+        overflow-x: auto;
+        flex-shrink: 0;
+    }
+    blackflag-inventory table:has([data-action="expand"]) {
+        &,
+        thead,
+        tbody {
+            display: block;
+            width: 100%;
+        }
+        tr.table-header,
+        tr[data-item-id] {
+            width: 100%;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: flex-end;
+            > :is(td, th):not(.name) {
+                flex: 1 1 0;
+                min-width: 0;
+            }
+            > .name {
+                flex: 1 0 100%;
+            }
+            > .controls,
+            > .quantity {
+                flex: 0 0 96px;
+            }
+        }
+        th.name {
+            [data-action="expand"] {
+                min-height: 42px;
+                white-space: normal;
+                font-size: 16px;
+            }
+        }
+        .controls button {
+            min-width: 42px;
+            min-height: 42px;
+        }
+    }
+    &.qol-condensed .sheet-header {
+        display: none;
+    }
+}

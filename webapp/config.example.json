@@ -1,0 +1,12 @@
+{
+  "port": 8787,
+  "origin": "http://127.0.0.1:8787",
+  "idleMinutes": 15,
+  "maxSessions": 6,
+  "instances": [
+    {
+      "label": "Foundry VTT",
+      "url": "http://127.0.0.1:30000/"
+    }
+  ]
+}

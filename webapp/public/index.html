@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="it">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="theme-color" content="#101e27" />
+        <title>Item Piles Companion · Scheda e mercato</title>
+        <link rel="icon" href="/mark.svg" />
+        <link rel="stylesheet" href="/style.css" />
+        <script type="module" src="/app.js"></script>
+    </head>
+    <body>
+        <main class="wrap">
+            <nav id="session" aria-label="Sessione" hidden>
+                <button class="link" id="back" hidden>← Indietro</button>
+                <span id="world"></span>
+                <span id="identity"></span>
+                <button class="outline" id="refresh" hidden>↻ Aggiorna</button>
+                <button id="leave" class="outline">Esci</button>
+            </nav>
+            <div role="status" id="status" hidden></div>
+            <section id="entrance" hidden>
+                <div class="welcome">
+                    <p class="label">Foundry VTT</p>
+                    <h1>Scegli il mondo</h1>
+                    <p>Accedi per consultare la scheda del tuo personaggio o visitare il mercato.</p>
+                    <div class="line">
+                        <h2>
+                            Mondi attivi
+                            <span id="count"></span>
+                        </h2>
+                        <button class="link" id="reload">↻ Aggiorna</button>
+                    </div>
+                    <div id="worlds"></div>
+                </div>
+                <form class="card parchment" id="login">
+                    <p class="label">Accesso giocatore</p>
+                    <h2 id="destination">Scegli un mondo</h2>
+                    <label>
+                        Nome utente Foundry
+                        <input name="username" autocomplete="username" maxlength="128" required />
+                    </label>
+                    <label>
+                        Password
+                        <input type="password" name="password" autocomplete="current-password" maxlength="512" />
+                    </label>
+                    <button class="primary" type="submit">
+                        Entra
+                        <span>→</span>
+                    </button>
+                    <p class="muted">
+                        Usa un account Player o Trusted Player libero. Con
+                        <b>Esci</b>
+                        chiudi anche la sessione di gioco.
+                    </p>
+                </form>
+            </section>
+            <section id="home" hidden aria-label="Scegli una destinazione">
+                <button id="openSheet">
+                    <svg aria-hidden="true" viewBox="0 0 96 96">
+                        <g id="sheetIcon">
+                            <path
+                                d="M22 14h44l12 12v56H22a7 7 0 0 1-7-7V21a7 7 0 0 1 7-7Zm3 0v68M66 14v13h12M16 28h10M16 62h10"
+                            />
+                            <circle cx="50" cy="36" r="8" />
+                            <path d="M34 57c2-15 30-15 32 0ZM35 66h31M35 73h19" />
+                        </g>
+                    </svg>
+                    <strong>Scheda</strong>
+                    <span id="heroName"></span>
+                </button>
+                <button id="openMarket">
+                    <svg aria-hidden="true" viewBox="0 0 96 96">
+                        <g id="marketIcon">
+                            <path
+                                d="M10 40 22 17h52l12 23ZM29 40l6-23m13 23V17m19 23-6-23M10 40v3a9.5 9.5 0 0 0 19 0v-3 3a9.5 9.5 0 0 0 19 0v-3 3a9.5 9.5 0 0 0 19 0v-3 3a9.5 9.5 0 0 0 19 0v-3M17 53v25h62V53M10 79h76M27 78V60h16v18M53 60h16v9H53Z"
+                            />
+                        </g>
+                    </svg>
+                    <strong>Mercato</strong>
+                    <span>Mercanti e depositi</span>
+                </button>
+            </section>
+            <section id="market" hidden aria-label="Mercato">
+                <aside class="card" aria-label="Il mio personaggio">
+                    <div class="line" id="person">
+                        <button id="actor" aria-haspopup="dialog" title="Cambia personaggio"></button>
+                        <button id="sheet" class="outline">Scheda</button>
+                    </div>
+                    <div id="inventory">
+                        <div class="line">
+                            <h2>Inventario</h2>
+                            <strong id="wallet" title="Borsello"></strong>
+                            <button id="closeBag" class="link" aria-controls="inventory">Chiudi ↑</button>
+                        </div>
+                        <input
+                            id="filterBag"
+                            type="search"
+                            aria-label="Cerca nel tuo inventario"
+                            placeholder="Cerca nell’inventario"
+                        />
+                        <div id="belongings"></div>
+                    </div>
+                </aside>
+                <article class="card parchment">
+                    <div id="directory">
+                        <div class="line toolbar">
+                            <div id="types" role="group" aria-label="Tipo di destinazione">
+                                <button id="merchant">
+                                    Mercanti
+                                    <span id="merchantCount"></span>
+                                </button>
+                                <button id="vault">
+                                    Depositi
+                                    <span id="vaultCount"></span>
+                                </button>
+                            </div>
+                            <input
+                                id="filterShop"
+                                type="search"
+                                aria-label="Cerca per nome o descrizione"
+                                placeholder="Cerca per nome o descrizione"
+                            />
+                            <div class="tabs" role="group" aria-label="Visualizzazione">
+                                <button id="grid" aria-pressed="true" title="Griglia" aria-label="Griglia">
+                                    <svg aria-hidden="true" viewBox="0 0 20 20">
+                                        <path d="M2 2h6v6H2ZM12 2h6v6h-6ZM2 12h6v6H2ZM12 12h6v6h-6Z" />
+                                    </svg>
+                                </button>
+                                <button id="list" aria-pressed="false" title="Lista" aria-label="Lista">
+                                    <svg aria-hidden="true" viewBox="0 0 20 20">
+                                        <path d="M2 4h1m4 0h11M2 10h1m4 0h11M2 16h1m4 0h11" />
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                        <div id="shops"></div>
+                    </div>
+                    <section id="store" hidden>
+                        <button class="link" id="allShops"></button>
+                        <div id="profile"></div>
+                        <div class="line toolbar">
+                            <h2 id="title"></h2>
+                            <div class="line search">
+                                <input
+                                    id="filter"
+                                    type="search"
+                                    aria-label="Cerca un oggetto"
+                                    placeholder="Cerca un oggetto"
+                                />
+                                <span class="muted" id="total"></span>
+                            </div>
+                            <div class="tabs" id="direction" role="group" aria-label="Tipo di scambio">
+                                <button id="buy">Compra</button>
+                                <button id="sell">Vendi</button>
+                            </div>
+                            <strong id="vaultFunds" hidden></strong>
+                        </div>
+                        <p id="notice" hidden></p>
+                        <div id="items"></div>
+                    </section>
+                </article>
+            </section>
+            <section id="viewer" hidden aria-label="Scheda del personaggio">
+                <div class="line">
+                    <div id="sheetPerson">
+                        <button
+                            class="outline"
+                            id="viewTitle"
+                            aria-haspopup="dialog"
+                            title="Cambia personaggio"
+                        ></button>
+                        <button class="outline" id="toMarket">Mercato</button>
+                    </div>
+                    <span id="sheetStatus" role="status"></span>
+                    <button class="outline" id="zoom" hidden aria-pressed="false">Ingrandisci</button>
+                </div>
+                <nav id="sheetControls" aria-label="Navigazione della scheda originale" hidden></nav>
+                <div id="sheetPage">
+                    <div id="sheetSurface">
+                        <img alt="Scheda di gioco in sola lettura" id="largeSheet" hidden />
+                    </div>
+                </div>
+            </section>
+            <nav id="mobileNav" aria-label="Navigazione del personaggio" hidden>
+                <button id="navSheet">
+                    <svg aria-hidden="true" viewBox="0 0 96 96"><use href="#sheetIcon" /></svg>
+                    Scheda
+                </button>
+                <button id="navBag" aria-expanded="false" aria-controls="inventory">
+                    <svg aria-hidden="true" viewBox="0 0 24 24">
+                        <path
+                            d="M9 5V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1M4 19v-8a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v8a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3ZM8 22v-6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v6M9 9h6"
+                        />
+                    </svg>
+                    Inventario
+                </button>
+                <button id="navMarket">
+                    <svg aria-hidden="true" viewBox="0 0 96 96"><use href="#marketIcon" /></svg>
+                    Mercato
+                </button>
+            </nav>
+            <dialog id="picker" class="card" aria-labelledby="pickTitle">
+                <div class="line">
+                    <h2 id="pickTitle">Scegli il personaggio</h2>
+                    <button class="outline" id="closePick">Chiudi</button>
+                </div>
+                <input
+                    type="search"
+                    id="filterActor"
+                    aria-label="Cerca per nome"
+                    placeholder="Cerca per nome"
+                    autofocus
+                />
+                <div id="characters"></div>
+            </dialog>
+            <dialog id="order" class="card parchment" aria-labelledby="product">
+                <form id="trade">
+                    <p class="label" id="summary"></p>
+                    <h2 id="product"></h2>
+                    <p id="parties"></p>
+                    <div class="line amount">
+                        <label for="quantity">Quantità</label>
+                        <div>
+                            <button id="minus" type="button" aria-label="Diminuisci quantità">−</button>
+                            <input id="quantity" type="number" step="1" min="1" required />
+                            <button id="plus" type="button" aria-label="Aumenta quantità">+</button>
+                        </div>
+                    </div>
+                    <div class="line cost">
+                        <span id="costLabel"></span>
+                        <strong id="price" aria-live="polite"></strong>
+                    </div>
+                    <p role="alert" id="error" hidden></p>
+                    <div class="line controls">
+                        <button id="cancel" type="button">Annulla</button>
+                        <button class="primary" id="confirm">Conferma</button>
+                    </div>
+                </form>
+            </dialog>
+        </main>
+    </body>
+</html>

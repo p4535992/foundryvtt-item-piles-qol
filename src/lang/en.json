@@ -1,5 +1,61 @@
 {
   "item-piles-qol": {
+    "MobileSheet": {
+      "tabs": "Sheet sections",
+      "profile": "Overview",
+      "copy": "Copy mobile sheet link",
+      "copied": "Sheet link copied.",
+      "unavailable": "Mobile sheet unavailable.",
+      "title": "Toggle mobile view",
+      "fit": "Fit",
+      "zoom": "Fit sheet or show at original size",
+      "enableMobileSheet": {
+        "Name": "External Actor Viewer · Mobile view",
+        "Hint": "Open the native sheet full screen from external links. Add a mobile view command to the sheet menu and read-only navigation to the web app."
+      }
+    },
+    "SheetProtection": {
+      "lock": "Lock sheet for players",
+      "unlock": "Unlock sheet for players",
+      "locked": "Sheet locked by the GM",
+      "denied": "The GM has locked this part of the character sheet.",
+      "enable": {
+        "Name": "Sheet Protection",
+        "Hint": "Show a lock button for GMs on supported character sheets. Only characters locked by a GM are affected. Turning this off keeps saved locks."
+      },
+      "abilities": {
+        "Name": "Protect ability scores",
+        "Hint": "Prevent changes to ability scores and attribute boosts on locked characters."
+      },
+      "skills": {
+        "Name": "Protect skills and proficiencies",
+        "Hint": "Prevent changes to training, ranks and proficiencies."
+      },
+      "level": {
+        "Name": "Protect character level",
+        "Hint": "Prevent level changes and adding or removing classes."
+      },
+      "xp": {
+        "Name": "Protect experience",
+        "Hint": "Prevent manual changes to experience points."
+      },
+      "currency": {
+        "Name": "Protect currency",
+        "Hint": "Prevent direct changes to money. Item Piles transactions carried out by a GM remain available."
+      },
+      "hp": {
+        "Name": "Protect maximum HP",
+        "Hint": "Keep current and temporary HP editable while protecting maximum HP."
+      },
+      "mode": {
+        "Name": "Lock sheet edit mode",
+        "Hint": "Disable the sheet's edit mode switch where available. Turn this off to allow editing unprotected fields in edit mode."
+      },
+      "inventory": {
+        "Name": "Restrict inventory controls",
+        "Hint": "Restrict manual item edits and drops from the world or compendiums. In PF2e, also protect spellcasting entries and slot limits. Item use, transfers and casting remain available."
+      }
+    },
     "Stacking": {
       "title": "Stack matching items",
       "intro": "Select a card to keep that version’s image, description, weight and rarity in {name}.",
@@ -590,6 +646,8 @@
       "defaultState": "Default state",
       "override": "GM override",
       "auto": "Follow rules",
+      "alwaysOpen": "Always Open",
+      "alwaysOpenHint": "The saved hours and exceptions resume when you clear this option. Manual closures in Item Piles still apply.",
       "forceOpen": "Force open",
       "forceClosed": "Force closed",
       "effect": "Rule effect",
@@ -1039,7 +1097,13 @@
       "RequestOpen": "Trade request with {user} in progress.",
       "OutOfReach": "Out of reach of the selected character",
       "PublishPlace": "Item Piles QoL: Make available on all scenes",
-      "UnpublishPlace": "Item Piles QoL: Limit to scene tokens",
+      "UnpublishPlace": "Item Piles QoL: Turn off All Scenes",
+      "SceneAvailability": "Item Piles QoL: Scene availability",
+      "SceneHint": "All Scenes also publishes supported services on the web. Turn it off to use the saved selection. Local tokens keep their normal access rules.",
+      "SelectedScenes": "Selected scenes",
+      "ThisScene": "This scene",
+      "NoScenes": "There are no scenes in this world.",
+      "SaveScenes": "Save",
       "SceneTokensOnly": "Scene tokens only",
       "PileBadge": "{type} — {scope}",
       "LockedContainer": "This container is locked.",
@@ -1055,7 +1119,7 @@
         "workbench-qol": "Workbench QoL",
         "auctioneer-qol": "Auctioneer QoL"
       },
-      "AllScenes": "All scenes",
+      "AllScenes": "All Scenes",
       "NoSourceActor": "Choose a character you own to act with.",
       "RightClickZoom": "Right-click to zoom to this token on the scene.",
       "LootGM": "A GM or Assistant GM must be connected to access this loot.",

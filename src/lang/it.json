@@ -1,5 +1,61 @@
 {
   "item-piles-qol": {
+    "MobileSheet": {
+      "tabs": "Sezioni della scheda",
+      "profile": "Riepilogo",
+      "copy": "Copia link alla scheda mobile",
+      "copied": "Link alla scheda copiato.",
+      "unavailable": "Scheda mobile non disponibile.",
+      "title": "Attiva o disattiva la vista mobile",
+      "fit": "Adatta",
+      "zoom": "Adatta la scheda o mostrala a grandezza naturale",
+      "enableMobileSheet": {
+        "Name": "External Actor Viewer · Vista mobile",
+        "Hint": "Mostra la scheda nativa a schermo intero dai link esterni. Aggiungi al menu della scheda il comando per adattarla allo schermo e alla web app la navigazione in sola lettura."
+      }
+    },
+    "SheetProtection": {
+      "lock": "Blocca la scheda per i giocatori",
+      "unlock": "Sblocca la scheda per i giocatori",
+      "locked": "Scheda bloccata dal GM",
+      "denied": "Il GM ha bloccato questa parte della scheda del personaggio.",
+      "enable": {
+        "Name": "Protezione schede",
+        "Hint": "Mostra al GM il lucchetto sulle schede supportate. La protezione vale solo per i personaggi bloccati dal GM. Disattivandola conservi i blocchi salvati."
+      },
+      "abilities": {
+        "Name": "Proteggi le caratteristiche",
+        "Hint": "Impedisci modifiche ai punteggi di caratteristica e agli incrementi degli attributi dei personaggi bloccati."
+      },
+      "skills": {
+        "Name": "Proteggi abilità e competenze",
+        "Hint": "Impedisci modifiche all'addestramento, ai gradi e alle competenze."
+      },
+      "level": {
+        "Name": "Proteggi il livello",
+        "Hint": "Impedisci le modifiche al livello e l'aggiunta o rimozione di classi."
+      },
+      "xp": {
+        "Name": "Proteggi l'esperienza",
+        "Hint": "Impedisci modifiche manuali ai punti esperienza."
+      },
+      "currency": {
+        "Name": "Proteggi il denaro",
+        "Hint": "Impedisci le modifiche dirette al denaro. Le transazioni di Item Piles eseguite dal GM restano disponibili."
+      },
+      "hp": {
+        "Name": "Proteggi i PF massimi",
+        "Hint": "Lascia modificabili i PF attuali e temporanei e proteggi quelli massimi."
+      },
+      "mode": {
+        "Name": "Blocca la modalità di modifica",
+        "Hint": "Disabilita il comando per modificare la scheda dove presente. Disattiva questa opzione per consentire di modificare i campi non protetti in tale modalità."
+      },
+      "inventory": {
+        "Name": "Limita i comandi dell'inventario",
+        "Hint": "Limita le modifiche manuali agli oggetti e il trascinamento dal mondo o dai compendi. In PF2e protegge anche la configurazione degli incantesimi e il massimo degli slot. Restano disponibili l’uso e il trasferimento degli oggetti e il lancio degli incantesimi."
+      }
+    },
     "Stacking": {
       "title": "Unisci oggetti con lo stesso nome",
       "intro": "Seleziona una scheda per conservare immagine, descrizione, peso e rarità di quella variante in {name}.",
@@ -590,6 +646,8 @@
       "defaultState": "Stato di base",
       "override": "Intervento GM",
       "auto": "Segui regole",
+      "alwaysOpen": "Sempre aperto",
+      "alwaysOpenHint": "Disattiva l’opzione per ripristinare orari ed eccezioni. Restano valide le chiusure manuali di Item Piles.",
       "forceOpen": "Forza apertura",
       "forceClosed": "Forza chiusura",
       "effect": "Effetto della regola",
@@ -1039,7 +1097,13 @@
       "RequestOpen": "Richiesta di scambio con {user} in corso.",
       "OutOfReach": "Fuori portata del personaggio scelto",
       "PublishPlace": "Item Piles QoL: Rendi disponibile in tutte le scene",
-      "UnpublishPlace": "Item Piles QoL: Limita ai token della scena",
+      "UnpublishPlace": "Item Piles QoL: Disattiva Tutte le scene",
+      "SceneAvailability": "Item Piles QoL: Disponibilità per scena",
+      "SceneHint": "Tutte le scene pubblica i servizi supportati anche sul web. Disattiva l’opzione per usare la selezione salvata. I token locali mantengono le normali regole di accesso.",
+      "SelectedScenes": "Scene selezionate",
+      "ThisScene": "Questa scena",
+      "NoScenes": "Il mondo non contiene scene.",
+      "SaveScenes": "Salva",
       "SceneTokensOnly": "Solo token di scena",
       "PileBadge": "{type} — {scope}",
       "LockedContainer": "Il contenitore è chiuso a chiave.",

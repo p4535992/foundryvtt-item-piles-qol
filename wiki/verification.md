@@ -1,5 +1,7 @@
 # Verification
 
+For locked sheets, partial Vault transfers, mobile input and the planned Docker lab, follow the [browser regression checklist with a persistent GM](browser-regressions.md).
+
 ## Svelte migration
 
 Run `npm run check` from a checkout. The production bundle test uses jsdom and simulated Foundry services. It checks startup order, settings updates, inventory filtering, quantities, duplicate submissions, changes of pile, cancellation, and component disposal. The runtime suite also covers permission changes, recovery after a lost commit, and linked token inventories.

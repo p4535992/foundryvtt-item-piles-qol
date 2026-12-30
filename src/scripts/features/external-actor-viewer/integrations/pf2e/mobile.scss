@@ -1,0 +1,84 @@
+body .qol-native-viewer[data-qol-layout="pf2e"].sheet.actor.character {
+    background-color: var(--color-cool-5, #17151b);
+    .item-image[data-action="item-to-chat"] {
+        pointer-events: none;
+    }
+}
+body .qol-native-viewer[data-qol-layout="pf2e"].sheet.actor.character .window-content form.crb-style {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    > .char-header {
+        order: -1;
+        flex: 0 0 auto;
+        // The native header background also covers the desktop tab strip.
+        min-height: 5.625rem;
+    }
+    > aside {
+        width: 100%;
+        height: auto;
+        max-height: 34dvh;
+        margin: 0;
+        background: #550f0d;
+        flex: 0 1 auto;
+        overflow: auto;
+        .logo {
+            display: none;
+        }
+        .sidebar {
+            width: auto;
+            padding: 6px 12px;
+            columns: 2;
+            column-gap: 22px;
+            overflow: visible;
+            > * {
+                break-inside: avoid;
+            }
+        }
+    }
+    > .sheet-body {
+        flex: 1;
+        min-height: 0;
+        overflow: auto;
+        [data-item-id] > .data:has([data-action="toggle-summary"]) {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+            align-items: center;
+            height: auto;
+            > .item-name {
+                flex: 1 0 100%;
+                min-height: 42px;
+            }
+            .item-controls {
+                width: auto;
+                flex: 0 0 5.625rem;
+                flex-wrap: wrap;
+                justify-content: flex-end;
+                > a {
+                    min-width: 38px;
+                    line-height: 40px;
+                    text-align: center;
+                }
+            }
+        }
+        [data-item-id] [data-action="toggle-summary"] {
+            display: inline-block;
+            padding-block: 8px;
+            font-size: 16px;
+            white-space: normal;
+            overflow-wrap: anywhere;
+        }
+    }
+}
+body .qol-native-viewer[data-qol-layout="pf2e"].qol-condensed form.crb-style > aside {
+    display: none;
+}
+@media (max-height: 500px) {
+    body .qol-native-viewer[data-qol-layout="pf2e"].qol-condensed .window-content form.crb-style {
+        // Hide the native header layer with the header, keeping the sheet's paper texture.
+        background-size:
+            0 0,
+            cover;
+    }
+}

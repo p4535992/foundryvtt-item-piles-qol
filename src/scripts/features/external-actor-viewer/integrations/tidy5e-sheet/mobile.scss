@@ -1,0 +1,148 @@
+body .qol-native-viewer[data-qol-layout="tidy5e-sheet"].tidy5e-sheet.actor {
+    .tidy-table-row-container :is(a, button, [role="button"]):has(> .fa-message-arrow-up-right) {
+        display: none;
+    }
+    .sheet-header {
+        flex: 0 0 auto;
+        min-height: 0;
+        padding: 8px;
+    }
+    .sheet-header-content {
+        // Give the native score strip the full row, including initiative and concentration.
+        display: grid;
+        grid-template-columns: 120px minmax(0, 1fr);
+        grid-template-areas: "portrait name" "abilities abilities";
+        align-items: center;
+        column-gap: 12px;
+        .actor-vitals-container {
+            grid-area: portrait;
+            --vitals-width: 120px;
+            width: 120px;
+            margin: 0;
+            padding: 0 0 32px;
+        }
+        .actor-image {
+            min-width: 0;
+            width: 120px;
+            height: 120px;
+            img {
+                width: 100%;
+                height: 100%;
+                object-fit: contain;
+            }
+        }
+        .actor-details-container {
+            display: contents;
+        }
+        .actor-context-row {
+            grid-area: name;
+            min-width: 0;
+        }
+        .abilities-container {
+            grid-area: abilities;
+            min-width: 0;
+            width: 100%;
+        }
+        .abilities-container-inner {
+            margin-inline: 0;
+        }
+    }
+    // Tidy already shows skills in Character and closes its secondary panel on that tab.
+    &:has(.actor-tabs [data-tab-id="attributes"]:is(.active, [aria-selected="true"]))
+        .main-content
+        .sidebar:not(.expanded) {
+        display: none;
+    }
+    .sheet-body .main-content {
+        display: flex;
+        flex-direction: column;
+        .sidebar {
+            position: relative;
+            inset: auto;
+            transform: none;
+            margin: 0;
+            width: 100%;
+            max-width: none;
+            flex: 0 1 auto;
+            max-height: 32dvh;
+            overflow: auto;
+            padding: 8px;
+        }
+        .tidy-tab-contents {
+            min-height: 0;
+            width: 100%;
+        }
+    }
+    // Keep Tidy's item summary, use button and state controls bound to their original row.
+    .tidy-tab:is(.inventory, .features, .spellbook)
+        .tidy-table:has([data-tidy-item-type]):not(.tidy-table .tidy-table) {
+        > .tidy-table-header-row .header-cell-actions,
+        .tidy-table-row[data-tidy-item-type] > .tidy-table-actions {
+            --tidy-table-column-width: 10rem !important;
+        }
+        .tidy-table-row-container[data-item-id] > .tidy-table-row[data-tidy-item-type] {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: flex-end;
+            height: auto;
+            padding-block: 4px;
+            gap: 0;
+            > .tidy-table-row-use-button {
+                height: 44px;
+                flex: 0 0 44px;
+            }
+            > .item-label {
+                flex: 1 1 calc(100% - 76px);
+                height: auto;
+                .item-name {
+                    display: flex;
+                    align-items: center;
+                    min-height: 44px;
+                    width: 100%;
+                    font-size: 17px;
+                }
+                .cell-text,
+                .cell-name {
+                    white-space: normal;
+                    overflow-wrap: anywhere;
+                }
+                .row-detail-expand-indicator {
+                    visibility: visible;
+                    opacity: 1;
+                }
+            }
+            > .tidy-table-cell[data-tidy-column-key] {
+                min-height: 44px;
+            }
+            .tidy-table-actions {
+                justify-content: flex-end;
+                gap: 4px;
+                .tidy-table-button {
+                    flex: 0 0 46px;
+                    height: 44px;
+                    font-size: 18px;
+                    display: grid;
+                    place-items: center;
+                }
+            }
+        }
+    }
+    &.qol-condensed {
+        .sheet-header-content,
+        .sheet-body .main-content .sidebar {
+            display: none;
+        }
+        .sheet-header {
+            padding: 0;
+        }
+    }
+}
+
+// Keep Tidy's normal item layout before fitItem scales it to the phone.
+// In the narrow layout the native activity table omits the Time column.
+@media (max-width: 700px) {
+    body .qol-native-item.tidy5e-sheet {
+        min-width: 580px !important;
+    }
+}

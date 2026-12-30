@@ -196,11 +196,15 @@ test("a tag push leaves a verified draft that manual publication can resume", as
   const draft = await publishRelease({ ...input, api: stub.api, draftOnly: true });
   assert.equal(draft.draft, true);
   assert.equal(stub.state.releases[0].make_latest, "false");
-  assert.deepEqual(stub.state.assets.map((asset) => asset.name).sort(), ["module.json", "module.zip"]);
+  assert.deepEqual(stub.state.assets.map((asset) => asset.name).sort(), [
+    "item-piles-companion.zip",
+    "module.json",
+    "module.zip",
+  ]);
   const published = await publishRelease({ ...input, api: stub.api });
   assert.equal(published.draft, false);
   assert.equal(published.releaseId, draft.releaseId);
-  assert.equal(stub.state.uploads, 2);
+  assert.equal(stub.state.uploads, 3);
 });
 
 test("publication request normalization separates channels and accepts only pinned full commits", () => {
@@ -229,7 +233,7 @@ test("publication request normalization separates channels and accepts only pinn
   }
 });
 
-test("missing tags are created at the selected commit and publication follows both verified assets", async (t) => {
+test("missing tags are created at the selected commit and publication follows all verified assets", async (t) => {
   const input = artifactFixture(t);
   const stub = fakeApi({ latest: { tag_name: "14.0.0" } });
   const result = await publishRelease({ ...input, api: stub.api });
@@ -244,7 +248,11 @@ test("missing tags are created at the selected commit and publication follows bo
   assert.equal(mutations.at(-1).method, "PATCH");
   assert.equal(mutations.at(-1).options.json.draft, false);
   assert.equal(mutations.at(-1).options.json.make_latest, "true");
-  assert.deepEqual(stub.state.publishedWith.map((asset) => asset.name).sort(), ["module.json", "module.zip"]);
+  assert.deepEqual(stub.state.publishedWith.map((asset) => asset.name).sort(), [
+    "item-piles-companion.zip",
+    "module.json",
+    "module.zip",
+  ]);
   for (const asset of stub.state.publishedWith) {
     const expected = assetFromFixture(input, asset.name, asset.id);
     assert.deepEqual(asset, expected);
@@ -365,7 +373,7 @@ test("a draft manually published during asset upload is not patched by the final
   const input = artifactFixture(t);
   const stub = fakeApi({ publishBeforeFinalGuard: true });
   await assert.rejects(publishRelease({ ...input, api: stub.api }), /already published/u);
-  assert.equal(stub.state.assets.length, 2);
+  assert.equal(stub.state.assets.length, 3);
   assert.equal(stub.state.releases[0].draft, false);
   assert.equal(
     stub.calls.some((call) => call.method === "PATCH"),
@@ -387,7 +395,8 @@ test("an owned draft resumes by preserving matching assets and replacing only st
     stub.calls.filter((call) => call.method === "DELETE").map((call) => call.path),
     [`${PREFIX}/releases/assets/302`],
   );
-  assert.equal(stub.state.uploads, 1);
+  assert.equal(stub.state.uploads, 2);
+  assert.ok(stub.state.publishedWith.some((asset) => asset.name === "item-piles-companion.zip"));
   assert.ok(stub.state.publishedWith.some((asset) => asset.id === manifest.id));
   assert.equal(
     stub.calls.some((call) => call.method === "POST" && call.path === `${PREFIX}/releases`),
@@ -443,7 +452,7 @@ test("a newer stable release appearing during uploads prevents final publication
     latestAfterUploads: { tag_name: "14.0.2", draft: false, prerelease: false },
   });
   await assert.rejects(publishRelease({ ...input, api: stub.api }), /newer than the current latest/u);
-  assert.equal(stub.state.assets.length, 2);
+  assert.equal(stub.state.assets.length, 3);
   assert.equal(stub.state.releases[0].draft, true);
   assert.equal(stub.calls.filter((call) => call.path === `${PREFIX}/releases/latest`).length, 2);
   assert.equal(

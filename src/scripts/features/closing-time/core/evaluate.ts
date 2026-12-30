@@ -59,6 +59,7 @@ export function evaluate(data: Schedule, p: CalendarProvider, now: Snapshot, eve
       (!events || now.instant < events.span.start || now.instant >= events.span.end)
     )
       throw Error("broken");
+    if (data.alwaysOpen) return { status: "open", reasonKey: "alwaysOpen" };
     if (data.override !== "auto")
       return { status: data.override === "forceOpen" ? "open" : "closed", reasonKey: data.override };
     const hits = data.rules.filter((r) =>
@@ -127,7 +128,7 @@ export function preview(data: Schedule, p: CalendarProvider, first: Snapshot, ev
 
 /** Stop at the next verified change of access, disregarding changes of rule with the same effect. */
 export function nextChange(data: Schedule, p: CalendarProvider, now: Snapshot, events?: Events) {
-  if (data.override !== "auto" || !data.rules.length) return;
+  if (data.alwaysOpen || data.override !== "auto" || !data.rules.length) return;
   // After today's only shift has ended, the next one can fall on the same weekday next week.
   const horizon = Math.max(7, p.listWeekdays().length + 1);
   for (const day of scheduleDays(data, p, now, events, horizon)) {

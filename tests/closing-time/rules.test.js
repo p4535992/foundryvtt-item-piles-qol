@@ -3,11 +3,32 @@ import assert from "node:assert/strict";
 import { fixture } from "./fixtures/calendar.js";
 import market from "./fixtures/night-market.json" with { type: "json" };
 import eclipse from "./fixtures/eclipse.json" with { type: "json" };
-import { evaluate, preview } from "../../src/scripts/features/closing-time/core/evaluate.ts";
+import { evaluate, preview, nextChange } from "../../src/scripts/features/closing-time/core/evaluate.ts";
 import { validate } from "../../src/scripts/features/closing-time/core/rules.ts";
 import { EventCache, readEvents } from "../../src/scripts/features/closing-time/runtime/events.ts";
 import { transition } from "../../src/scripts/features/closing-time/core/transitions.ts";
 import { setImmediate } from "node:timers/promises";
+
+test("Always Open suspends the full schedule without overwriting shifts or the previous override", () => {
+  const { p, at, data } = fixture();
+  const schedule = data();
+  const saved = structuredClone(schedule);
+  assert.equal(evaluate(schedule, p, at(0, 7)).status, "closed");
+  schedule.alwaysOpen = true;
+  assert.equal(evaluate(schedule, p, at(0, 7)).status, "open");
+  assert.equal(nextChange(schedule, p, at(0, 7)), undefined);
+  assert.ok(preview(schedule, p, at(0)).every((day) => day.entries.every((e) => e.decision.status === "open")));
+  schedule.alwaysOpen = false;
+  assert.deepEqual(schedule, { ...saved, alwaysOpen: false });
+  assert.equal(evaluate(schedule, p, at(0, 7)).status, "closed");
+  assert.equal(nextChange(schedule, p, at(0, 7)).moment.clock.hour, 9);
+  schedule.override = "forceClosed";
+  schedule.alwaysOpen = true;
+  assert.equal(evaluate(schedule, p, at(0, 12)).status, "open");
+  schedule.alwaysOpen = false;
+  assert.equal(evaluate(schedule, p, at(0, 12)).status, "closed");
+  assert.throws(() => validate({ ...schedule, alwaysOpen: "false" }, p, at(0)), /invalid/);
+});
 
 test("CT05 CT07 example market, maintenance during fair and winter closure across years", () => {
   const { p, at } = fixture();

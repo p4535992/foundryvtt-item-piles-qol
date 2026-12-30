@@ -26,6 +26,9 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            webapp/package-lock.json
 
       - name: Use the npm version pinned in package.json
         shell: bash
@@ -40,6 +43,13 @@ jobs:
 
       - name: Install the locked dependencies
         run: npm ci
+
+      - name: Check Item Piles Companion in Chromium
+        working-directory: webapp
+        run: |
+          npm ci
+          npx --no-install playwright install --with-deps --only-shell chromium
+          npm run test:ui
 
       - name: Run project checks, including strict TypeDoc validation
         run: npm run check

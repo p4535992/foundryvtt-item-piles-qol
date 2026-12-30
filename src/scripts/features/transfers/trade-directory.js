@@ -1,3 +1,4 @@
+import { allScenes } from "../common/publication.js";
 import { MODULE_ID, translationKey } from "../../constants.ts";
 import { directoryEnabled, serviceEnabled } from "../common/feature-settings.js";
 import { reportError } from "../../logger.ts";
@@ -47,7 +48,8 @@ function sceneGroups(source) {
       actorId: actor.id,
       name: actor.name,
       img: actor.img,
-      allScenes: true,
+      allScenes: allScenes(actor),
+      selectedScene: !allScenes(actor),
       ...tileStatus(actor),
     });
     publishedIds.add(actor.uuid);

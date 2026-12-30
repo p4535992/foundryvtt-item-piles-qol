@@ -9,6 +9,7 @@
         img?: string;
         detail?: string;
         allScenes?: boolean;
+        selectedScene?: boolean;
         localToken?: boolean;
         blocked?: boolean;
         distant?: boolean;
@@ -48,6 +49,7 @@
     function tileTitle(tile: Tile) {
         return [
             tile.allScenes && text("AllScenes"),
+            tile.selectedScene && text("ThisScene"),
             tile.hours,
             [tile.next, tile.reason && `(${tile.reason})`].filter(Boolean).join(" "),
             tile.distant && text("OutOfReach"),
@@ -199,10 +201,12 @@
 {/snippet}
 
 {#snippet availability(tile: Tile)}
-    {#if tile.allScenes || (tile.state && tile.hours)}
+    {#if tile.allScenes || tile.selectedScene || (tile.state && tile.hours)}
         <span class="availability" data-availability={tile.state}>
             {#if tile.allScenes}
                 <span class="scope"><i class="fa-solid fa-globe" aria-hidden="true"></i>{text("AllScenes")}</span>
+            {:else if tile.selectedScene}
+                <span class="scope"><i class="fa-solid fa-map" aria-hidden="true"></i>{text("ThisScene")}</span>
             {/if}
             {#if tile.state && tile.hours}
                 <span class="indicator"

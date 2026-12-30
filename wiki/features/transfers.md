@@ -74,7 +74,11 @@ Banks and auction houses take their color from the registered type. Enabling [Me
 
 ### 7. Make a service available from any scene
 
-Right-click a world merchant, banker, auction house, workbench, enchanter, quartermaster, appraiser, pile, container or vault and choose **Item Piles QoL: Make available on all scenes**. The trade directory lists the world actor once with **All scenes**. Choose **Item Piles QoL: Limit to scene tokens** to require a scene token again. A published container keeps its lock and a vault keeps its Item Piles access rules.
+Right-click a world merchant, banker, auction house, workbench, enchanter, quartermaster, appraiser, pile, container or vault and choose **Item Piles QoL: Scene availability**. Select individual scenes and save. Request Trade shows **This scene** where the service is published, even without a token.
+
+Check **All Scenes** to publish everywhere. Clear it to resume the same selection. The two quick actions in the actor menu also preserve the list. With neither option selected, access follows the usual scene token rules. Local tokens keep their visibility and range checks outside the selected scenes. A published container keeps its lock and a vault keeps its Item Piles permissions.
+
+Only **All Scenes** includes a merchant or accessible vault in the [optional web app](../../webapp/README.md). Selecting every current scene individually keeps the service inside Foundry.
 
 In **Request Trade QoL**, both variants appear in the same panel. Piles and containers share **Loot and containers**. Merchants, banks, auction houses, workbenches, enchanters, group inventories, appraisers and vaults each have their own panel.
 

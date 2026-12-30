@@ -53,6 +53,16 @@ export function eligible(item, reserved = false) {
   );
 }
 
+// SC 2.0.29 writes { gemSubtype: null } even on ordinary items after a quantity
+// change. Ignore only this placeholder, never actual slots or unknown SC data.
+function emptySocketMetadata(key, flags) {
+  return (
+    key === "sc-simple-sockets" &&
+    plain(flags) &&
+    Object.keys(flags).every((field) => field === "gemSubtype" && flags[field] === null)
+  );
+}
+
 function customized(item) {
   const data = item.system;
   return (
@@ -65,7 +75,7 @@ function customized(item) {
     data.runes?.potency ||
     data.runes?.striking ||
     data.runes?.resilient ||
-    Object.keys(item.flags ?? {}).some((key) => sensitive.test(key)) ||
+    Object.entries(item.flags ?? {}).some(([key, flags]) => sensitive.test(key) && !emptySocketMetadata(key, flags)) ||
     item.flags?.["beavers-crafting"]?.subtype === "Recipe" ||
     item.flags?.fabricate?.roles
   );
@@ -109,7 +119,7 @@ export function compare(item, other, target) {
     if (ignore.has(key)) continue;
     const a = item.flags?.[key],
       b = other.flags?.[key];
-    if (same(a, b)) continue;
+    if (same(a, b) || emptySocketMetadata(key, a)) continue;
     if (a !== undefined && !additions({ [key]: a }, { [key]: b }, "flags", updates)) reason ??= "conflict";
   }
   return { reason, differences, updates };

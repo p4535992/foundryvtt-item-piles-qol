@@ -1,0 +1,43 @@
+# Browser regression checks with a persistent GM
+
+Use this checklist when bringing up the Docker lab and after changing a system or module version. The original runs used local Foundry and two Chromium sessions. The Docker and reconnection steps below are for the next lab run.
+
+## Prepare each world
+
+1. Use a disposable world for each system. Record the QoL build, Foundry, Item Piles, system, browser and active module versions. The reference setup used Foundry 14.371 and Item Piles 3.4.0 with the appropriate system integration. Enable **Sheet Protection**, **Restrict inventory controls** and **External Actor Viewer · Mobile view**. Keep the other protection categories enabled.
+2. Keep a single GM logged in for the whole scenario. In Docker, the [headless browser helper](foundry-headless.sh) can run in a separate container with Bash, Node, Playwright and Chromium. Start it after the world is running. Use the actual service name, world ID and mounted password file. For example, from the checkout root in the browser container run the following command.
+
+    ```sh
+    bash wiki/foundry-headless.sh --url http://foundry:30000 --world qa-pf2e \
+      --user "Lab GM" --password-file /run/secrets/foundry-gm
+    ```
+
+3. Use a second, isolated browser context with a **Player** account and **Owner** access to one test character. Set it as the assigned character. Lock it from the GM sheet. Check that the player sees the closed lock and the expected GM is active. For checks requiring GM interaction, use the test runner's GM browser in place of the unattended helper. Never log in twice as the same user.
+4. Save the initial state. After every operation wait for both clients to agree. When the GM is unattended, use a fresh player login to confirm persistence and inspect the GM session log. Capture the precise action, before and after values, viewport, screenshot and any console errors. Count items across all matching stacks and check both inventories. A notification alone is insufficient.
+
+## D&D 5e 6.1.2 with Tidy5e 15.2.0
+
+Enable stacking, confirmation, origin tracking and customization protection. Give the player 23 gp and 8 sp. Set up a finite merchant with 100 gp, a piece of chalk worth 2 gp, buy and sell multipliers of 1, and an empty Vault with free space and player access to deposit and withdraw both items and money. Perform transfers as the player. The browser checks used `game.itempiles.API.tradeItems`, `transferCurrencies` and `transferItems`. Repeat through the native windows when checking the buttons.
+
+- **TRADE-1** Attempt to set the character's gold to 999 directly. It stays at 23. Buy the chalk, then sell it back. Character gold follows 23 → 21 → 23 and merchant gold follows 100 → 102 → 100. Only one chalk exists throughout.
+- **TRADE-2** Deposit 3 gp and withdraw it. Character gold follows 23 → 20 → 23 and Vault gold follows 0 → 3 → 0. Silver stays at 8.
+- **STACK-1** With SC – Simple Sockets 2.0.29 active, start with four units each of ordinary loot, a consumable and a consumable with an empty use limit. For each, deposit two and withdraw two onto the original pile. Expect character/Vault counts 4/0 → 2/2 → 4/0, one final stack, and no stock-change warning. Repeat with two units of loot and two of a consumable, moving each entire stack. Repeat without Simple Sockets after reloading the world.
+- **STACK-2** Try two same-name items of different origin. Combine 4 and 1, then choose **Keep separate** for another 1. Expect stacks of 5 and 1. Check both choices with and without the socket module.
+- **STACK-3** Check the merge comparison in both directions. An empty SC namespace or just `{ "gemSubtype": null }` on plain items permits merging. A real gem subtype, a configured empty socket, a fitted gem or an unknown SC flag must prevent it. Verify the original socket data remains intact.
+- **STACK-4** With Simple Sockets active, unlock the same character and repeat the partial transfer for ordinary loot and a consumable. Both clients must see one pile of four and an empty Vault after each withdrawal. Relock the character before the next case.
+
+## Native mobile sheets
+
+Use Chromium touch emulation with the player's interactive Foundry sheet. At 320 × 568, 844 × 390, 390 × 430 and 390 × 844 check the tab bar for clipping and try **Overview** and **Inventory**. Keep Sheet Protection enabled unless a step says otherwise.
+
+- **PF-1** On PF2e 8.7.2 add a spontaneous arcane entry with a known rank 1 spell and two available slots out of two. In **Spellcasting** the maximum must remain visible and inert. Creation, editing and removal controls must be hidden. From the player browser try updating the entry's `system.slots.slot1.max` to 5 and a nested update to 7. Both clients must still read 2. The GM can set 3. Unlock the character, restore 2 as the player and relock without reloading.
+- **PF-2** Move a weapon from **Worn** to **Held 1H** and back. Consume one of two held single-use tonics. Cast the spell once. Expect one tonic and one remaining slot out of two. Roll Acrobatics, rotate with the dialog open, return to portrait and submit. Confirm a roll was posted without requiring a particular die result.
+- **PF-3** In the collapsed Inventory type `Lama` in the search box. Shrink 390 × 844 to 390 × 435 while typing. The focused field, text and filter must remain visible. At 844 × 390 the search and proficiency text must sit on the paper background. Expand **Overview** and confirm the native header returns.
+- **BF-1** On Black Flag 3.0.079 equip and unequip a weapon. With two first-circle slots, prepare **Shield**, cast it, confirm consumption and unprepare it. Expect one spent slot and one casting message. Open an ability check, rotate to 844 × 390 and back, then roll with advantage.
+- **BF-2** On **Main**, focus temporary HP, type 3 and reduce 390 × 844 to 390 × 420 before leaving the field. Its full bounds must fit the viewport, with focus and text preserved. Press Enter, leave the field and restore the height. Temporary HP must be 3.
+
+## Web app and Docker follow-up
+
+- **WEB-1** Run `npm run test:ui` in [webapp](../webapp/README.md) for the browser checks with simulated responses. The mobile cases run with a 390 × 844 viewport and the Chromium touch profiles Pixel 7 (412 × 839) and iPhone 13 (390 × 664). Navigate Sheet → Market → Sheet, open the bag, search for `Anello`, reduce the height to 453 or 359 respectively and verify focus, text and horizontal fit. Check the expandable description and the return from an item to the character. Buy at 320 × 568 and sell in landscape. The confirmation must fit and quote 14 gp for two items at 7 gp. The profiles simulate screen sizes and touch input. They do not test Safari or an operating system keyboard.
+- **DOCKER-1** Repeat the trade through the web app with a real world, an **All Scenes** merchant and the persistent GM. Sign the player out of the direct Foundry session first. Confirm the character and merchant balances after a fresh login. Restart the GM browser between transactions, wait for the same GM to become active again and repeat a partial withdrawal. Check that the two units arrive exactly once.
+- Restore the initial settings and remove only the test records created for this run. Record any skipped scenario separately from the passed cases.
