@@ -2,16 +2,20 @@
 
 ## [Unreleased]
 
+## [14.0.3] - 2026-12-30
+
 ### Added
 
-- [Composter QoL](wiki/features/composter.md) lets players convert a selected quantity into currency. The GM sets each station’s payout rate from 0% to 100%.
+- [Composter QoL](wiki/features/composter.md) lets players recycle part or all of a stack. The GM sets each station’s payout from 0% to 100%. Items without a price always require confirmation to discard without payment.
 - [Universal Merchant](wiki/features/universal-merchant.md) lets GMs search world and compendium items, grant them for free or charge a character the standard Item Piles price.
 - With Babele active, QoL name search recognizes original and translated names while preserving each item's UUID.
-- Releases include [Item Piles Companion](webapp/README.md) as a separate `item-piles-companion.zip` for viewing character sheets and visiting the market. Run `npm start` with Node.js 24 to prepare the browser and start the web app.
+- [External Actor Viewer](wiki/features/external-actor-viewer.md) adapts the native D&D 5e, Tidy5e, Pathfinder 2e and Black Flag character sheets to small screens. GMs can share a link with the character’s owner.
+- [Item Piles Companion](webapp/README.md) ships separately as `item-piles-companion.zip`. Players can sign in to a running world, view a read-only character sheet and trade with merchants or access permitted vaults published on **All Scenes**. Extract the archive and run `npm start` with Node.js 24.
 
 ### Changed
 
-- [Sheet Protection](wiki/features/sheet-protection.md) defaults to enabled and locks supported characters unless the GM explicitly unlocks them. Inventory protection also checks direct document creation, deletion, quantity and price changes.
+- **Upgrade note.** [Sheet Protection](wiki/features/sheet-protection.md) starts enabled. Supported characters without a saved choice start locked, including existing characters. GMs can unlock individual sheets or disable protection in world settings. Inventory protection checks direct item creation, deletion, quantity and price changes.
+- [All Scenes](wiki/features/transfers.md#7-make-a-service-available-from-any-scene) preserves the selected scene list. [Always Open](wiki/features/closing-time.md) preserves the station’s schedule and exceptions. Clear either checkbox to resume the saved settings.
 
 ### Fixed
 

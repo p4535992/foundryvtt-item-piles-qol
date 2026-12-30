@@ -84,6 +84,14 @@ Record the build from the installed manifest, the game system and any dependenci
 - **Closing Time** checks an exact calendar version. Review the [calendar requirements](features/closing-time.md#calendar-modules-and-recovery) and repeat the [service checks](features/closing-time-integrations.md#reproduction-and-limits) at opening, closing and after rewinding the clock. For event calendars, edit a public event while the clock is stopped.
 - **Workbench QoL** supports several active modules. Check the [tested builds and dependencies](features/workbench.md#what-players-can-use), compare the [shared recipe sheet and original windows](features/workbench-screenshots.md) and confirm a craft. Verify the selected character, ingredients, rolls and result. For modules that only open an external window, check the selected character there.
 
+### Local 14.0.3 release check
+
+On 2026-12-30 the module passed 273 tests with Node.js 24.24.0 and npm 11.21.3. The release verifier checked 75 module files and 14 Companion files. The attached manifest matched the one in `module.zip` byte for byte. All seven guide links in the generated notes point to the 14.0.3 tag.
+
+GM and player clients loaded 46 distinct resources directly from the ZIP in Foundry 14.371 with D&D 5e 6.1.2, Tidy5e 15.2.0 and Item Piles 3.4.0. The isolated server kept its installed 14.0.0 manifest. The default lock blocked direct inventory edits. Cancelling preserved all four unpriced herbs. Discarding two left the wallet unchanged, then two priced ropes paid 6 gp at the same station. The clients requested no missing module files. Two unrelated icons under Foundry’s `/icons/` path returned 404. The test removed the temporary user and actors.
+
+Item Piles Companion passed nine service tests and five Chromium UI tests. A fresh extraction of `item-piles-companion.zip` installed the locked dependencies from the local cache. The server started with the example configuration on 127.0.0.1:8787. The page, script, stylesheet and icon matched the extracted files. Chromium opened the page at 390 × 844. This startup check did not exercise a live web purchase.
+
 ### Local 14.0.2 release check
 
 On 2026-12-29 a GM and a player loaded 40 client files directly from the 14.0.2 release ZIP in Foundry 14.371 with D&D 5e 6.1.2 and Item Piles 3.4.0. The isolated server retained its installed 14.0.0 manifest. The package verifier checked all 63 distribution files, and the standalone 14.0.2 manifest matched the copy in the ZIP byte for byte.

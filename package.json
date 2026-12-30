@@ -1,7 +1,7 @@
 {
   "name": "item-piles-qol",
-  "version": "14.0.2",
-  "description": "Optional multisystem tools for Item Piles. Transfer gear, share loot, manage group stores and offer banking, auctions, crafting, enchanting, appraisal, merchant orders and personal rewards.",
+  "version": "14.0.3",
+  "description": "Multisystem tools for Item Piles. Trade, bank, auction, craft, enchant, identify and recycle gear. Share loot, browse compendiums as GM, protect characters and open mobile sheets.",
   "private": true,
   "workspaces": [
     "build/legacy-ui"
