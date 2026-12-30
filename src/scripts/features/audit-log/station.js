@@ -39,7 +39,7 @@ function resolveActor(uuid) {
   if (doc?.documentName === "Actor" && doc.uuid === uuid) return doc;
 }
 
-const enabled = (station) => station?.getFlag(MODULE_ID, "stationLogging") === true;
+const enabled = (station) => !!station && station.getFlag(MODULE_ID, "stationLogging") !== false;
 const manageable = (station) => editableActor(station) && actions.has(kind(station));
 export function wantsStation(row) {
   const station = resolveActor(row?.stationUuid);

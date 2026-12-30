@@ -4,9 +4,159 @@ import { readFile } from "node:fs/promises";
 import { JSDOM } from "jsdom";
 import { MODULE_ID } from "../src/scripts/constants.ts";
 import { nativeViews } from "../src/scripts/features/pile-windows/native-controls.js";
+import { readHistory } from "../src/scripts/features/audit-log/native.js";
+import { renderAudit, serialize } from "../src/scripts/features/audit-log/viewer.js";
 import { registerAliases } from "../src/scripts/features/common/service-board/variant.js";
 import { transitionService } from "../src/scripts/features/pile-windows/transition.js";
 import { directoryPanels, serviceFamily } from "../src/scripts/features/common/native-service.js";
+
+test("native histories respect visibility, vault links and original rows without rewriting the host log", (t) => {
+  const previous = globalThis.game;
+  t.after(() => {
+    globalThis.game = previous;
+  });
+  const actors = new Map();
+  const game = (globalThis.game = {
+    user: { isGM: true },
+    users: new Map([["player", { name: "Mira" }]]),
+    actors,
+    itempiles: { API: { getActorFlagData: (a) => a.data } },
+    settings: { get: () => true },
+  });
+  function make(id, type, logs, extra = {}) {
+    const data = { type, enabled: true, ...extra };
+    const actor = {
+      id,
+      name: id,
+      uuid: "Actor." + id,
+      documentName: "Actor",
+      isOwner: true,
+      data,
+      flags: {},
+      getFlag: (scope, key) => (key === "data" ? data : logs),
+    };
+    actors.set(id, actor);
+    return actor;
+  }
+  const base = {
+    user: "player",
+    actor: "Nora",
+    date: 100,
+    qty: 2,
+    item: "Chalk",
+    name: "Chalk",
+    price: "1 gp",
+    text: "private",
+    visible: false,
+  };
+  const logs = Object.freeze(
+    [
+      { ...base, sold: false },
+      { ...base, sold: true },
+      { ...base, qty: 0 },
+      { ...base, property: "hidden", value: true },
+      { ...base, property: "notForSale", value: false },
+    ].map(Object.freeze),
+  );
+  const shop = make("shop", "merchant", logs, { logMerchantActivity: true });
+  const sales = readHistory(shop, "merchant");
+  assert.deepEqual(
+    sales.map((r) => r.action),
+    ["BUY", "SELL", "SET_QUANTITY", "SHOW", "NOT_FOR_SALE"],
+  );
+  assert.equal(sales[2].quantity, 0);
+  assert.equal(sales[0].value, "1 gp");
+  assert.ok(!serialize(sales, "json").includes("private"));
+  shop.data.logMerchantActivity = false;
+  assert.deepEqual(readHistory(shop, "merchant"), []);
+  const bank = make("bank", "banker-qol");
+  const personal = make("first", "vault", [base], { logVaultActions: true, vaultLogType: "user" });
+  personal.flags[MODULE_ID] = { bankVault: { bankerActorId: bank.id } };
+  const shared = make(
+    "second",
+    "vault",
+    [
+      { ...base, qty: -2 },
+      { ...base, action: "confiscated" },
+    ],
+    { logVaultActions: true, vaultLogType: "actor" },
+  );
+  shared.flags.item_piles_bankers = { bankerActorId: bank.id };
+  const other = make("third", "vault", [base], { logVaultActions: true });
+  other.flags[MODULE_ID] = { bankVault: { bankerActorId: "other" } };
+  const rows = readHistory(bank, "banker-qol");
+  assert.deepEqual(
+    rows.map((row) => [row.user, row.actor, row.action, row.quantity]),
+    [
+      ["Mira", "", "DEPOSIT", 2],
+      ["", "Nora", "WITHDRAW", -2],
+      ["", "Nora", "CONFISCATE", 2],
+    ],
+  );
+  shared.data.logVaultActions = false;
+  assert.equal(readHistory(bank, "banker-qol").length, 1);
+  game.user.isGM = false;
+  assert.deepEqual(readHistory(personal, "vault"), []);
+  assert.deepEqual(readHistory(bank, "banker-qol"), []);
+});
+
+test("the history viewer searches literal names across pages and separates same-name vaults", (t) => {
+  const previous = { game: globalThis.game, document: globalThis.document };
+  const dom = new JSDOM();
+  const { document, Event } = dom.window;
+  const root = document.createElement("section");
+  const downloads = [];
+  const old = globalThis.foundry;
+  Object.assign(globalThis, {
+    document,
+    game: { user: { isGM: true }, i18n: { localize: (k) => k.split(".").at(-1) } },
+    foundry: { utils: { saveDataToFile: (value) => downloads.push(value) } },
+  });
+  t.after(() => {
+    Object.assign(globalThis, previous, { foundry: old });
+    dom.window.close();
+  });
+  const rows = Array.from({ length: 105 }, (_, i) => ({
+    time: new Date(2026, 11, i === 104 ? 29 : 30, 12).getTime() - i * 1000,
+    user: "Mira",
+    actor: "Rosa",
+    action: "DEPOSIT",
+    station: "Chest",
+    stationUuid: i === 104 ? "Actor.b" : "Actor.a",
+    item: i === 104 ? "<img> Chalk [A]" : "Rope",
+    quantity: 1,
+  }));
+  const refresh = renderAudit(root, () => rows, { history: "banker-qol" });
+  const count = () => root.querySelectorAll("tbody tr").length;
+  const field = (node, value) => {
+    node.value = value;
+    node.dispatchEvent(new Event("input", { bubbles: true }));
+  };
+  assert.equal(count(), 100);
+  const [from, to] = root.querySelectorAll("input[type=date]");
+  field(from, "2026-12-29");
+  field(to, "2026-12-29");
+  assert.equal(count(), 1);
+  field(from, "");
+  field(to, "");
+  const search = root.querySelector("input[type=search]");
+  field(search, "[a] CHALK");
+  assert.equal(count(), 1);
+  assert.equal(root.querySelector("img"), null);
+  field(search, "");
+  const vault = root.querySelector("select[aria-label=vault]");
+  assert.equal(vault.options.length, 3);
+  field(vault, "Actor.b");
+  assert.equal(count(), 1);
+  const save = () => [...root.querySelectorAll("button")].find((b) => b.textContent === "JSON").click();
+  save();
+  assert.equal(JSON.parse(downloads[0]).length, 1);
+  rows.pop();
+  refresh();
+  assert.equal(count(), 0);
+  save();
+  assert.equal(downloads.length, 1);
+});
 
 test("native view defaults belong to the GM and temporary choices belong to one open window", (t) => {
   const dom = new JSDOM();

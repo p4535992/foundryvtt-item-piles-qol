@@ -2,6 +2,8 @@
 
 For purchase orders and special offers, enable [Merchant QoL](merchant-qol.md) on the actor. The view selector below works independently.
 
+Enable the merchant’s activity log in Item Piles, then click [**Explore log**](audit-log.md#existing-item-piles-logs) in the QoL view to review or export purchases, sales and stock changes.
+
 Start with a world actor configured as an Item Piles **Merchant**. Its inventory, currency, opening hours and price rules stay on that actor. The [player guide](merchant-player.md) follows a purchase.
 
 ### 1. Choose the world default

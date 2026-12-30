@@ -3,6 +3,9 @@ import { logger } from "../../logger.ts";
 
 export const activity = MODULE_ID + ".activity";
 
+// Optional read-only sources, kept separate from notifications about new transactions.
+export const historyReaders = new Map();
+
 /** Optional notification. The outcome of a transaction never depends on the audit listener. */
 export function audit(actor, action, details, user) {
   try {

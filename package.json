@@ -1,6 +1,6 @@
 {
   "name": "item-piles-qol",
-  "version": "14.0.3",
+  "version": "14.0.4",
   "description": "Multisystem tools for Item Piles. Trade, bank, auction, craft, enchant, identify and recycle gear. Share loot, browse compendiums as GM, protect characters and open mobile sheets.",
   "private": true,
   "workspaces": [

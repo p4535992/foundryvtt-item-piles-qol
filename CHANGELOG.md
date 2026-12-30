@@ -2,9 +2,13 @@
 
 ## [Unreleased]
 
+## [14.0.4] - 2026-12-30
+
 ### Added
 
-- [Character audit and station logs](wiki/features/audit-log.md) give GMs searchable history and filtered LOG, CSV and JSON exports. Character owners can record pending activity while the GM is away. Individual QoL stations can keep their own receipts independently of Item Piles logs.
+- The [character audit](wiki/features/audit-log.md#character-audit) gives GMs a searchable archive with LOG, CSV and JSON exports. A character's owners can record pending activity while the GM is away. The active GM synchronizes those entries on return.
+- [Station logs](wiki/features/audit-log.md#station-log) keep the latest 200 receipts for each Workbench, Enchanter, Quartermaster, Appraiser, Composter, Merchant QoL and Container QoL. Recording starts enabled and GMs can switch it off per station without changing native Item Piles logs.
+- GMs can [explore existing merchant, Vault and auction logs](wiki/features/audit-log.md#existing-item-piles-logs), filter by date and action, and review linked Vaults together from Banker QoL.
 
 ## [14.0.3] - 2026-12-30
 

@@ -16,6 +16,8 @@ The default folder path is `Bank Vaults/@banker.name/@user.name`. Each vault use
 
 ### 2. Manage customer vaults
 
+From the bank management header menu, select [**Explore log**](audit-log.md#existing-item-piles-logs) to review activity across this bank’s Vaults. Select a Vault, user or date range before exporting. A Vault with native logging disabled is excluded.
+
 **Offer materials to Workbench and Enchanter** starts on for every bank and Vault, including existing ones. In bank management, turn it off to exclude all customer accounts from material searches and remote withdrawals. Turning it back on preserves each account’s individual choice. Changes save immediately.
 
 ![Harbor Bank offers materials from all eligible accounts by default.](../images/screenshots/banker-offer-materials.png)

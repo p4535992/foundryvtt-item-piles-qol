@@ -5,11 +5,13 @@ To find out **what a character did**, open **Configure Settings → Item Piles Q
 ## Station log
 
 1. Open a QoL station as GM. Choose **QoL station log** in the window header menu or in that actor’s Item Piles configuration.
-2. Enable **Record activity at this station**. Each station starts with recording off. Disabling it preserves the receipts already recorded.
-3. Choose **Refresh** to see new activity. Filter by user, character, date, result or source. Type an item or action into the search field.
+2. **Record activity at this station** is on by default for new and existing stations. Turn it off to stop recording at this station. Previously saved receipts and explicit off settings are preserved.
+3. Choose **Refresh** to see new activity. Filter by user, character, date range, action, result or source. Type an item or action into the search field.
 4. Save the filtered entries as **LOG**, **CSV** or **JSON**. **Clear station log** asks for confirmation and removes all local receipts, including ones hidden by filters.
 
-The station keeps the latest **200 receipts** on its actor. These include the character, user, time, item or recipe, action, result and any reported quantity or value. Treat them as game data on the station. The GM controls the viewer, but the actor may be shared. Keep sensitive information out of public item and station names.
+Each station keeps its latest **200 receipts** on its actor. Once the log is full, each new receipt replaces the earliest one recorded. Export the log before it fills up if you need a longer history.
+
+Receipts include the character, user, time, item or recipe, action, result and any reported quantity or value. Treat them as game data on the station. The GM controls the viewer, but the actor may be shared. Keep sensitive information out of public item and station names.
 
 | Service       | Activity                                                |
 | ------------- | ------------------------------------------------------- |
@@ -23,7 +25,17 @@ The station keeps the latest **200 receipts** on its actor. These include the ch
 
 ### Existing Item Piles logs
 
-Keep using the merchant’s activity log for regular purchases and sales. Vaults, including those managed by Banker QoL, use the Item Piles vault log and its access and display options. Auctioneer QoL has its own auction history. The merchant and container management boards retain their recent job history.
+As GM, click **Explore log** to search and export existing records in a read-only window. This viewer works even with character audit disabled. Players keep their usual Item Piles access.
+
+| Where to open it                           | What you can review                                                                                                                                                                                                |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Merchant or Vault in **QoL** view          | Enable the actor’s native logging option first. View purchases, sales, stock adjustments, deposits, withdrawals and confiscations. The Vault’s identity setting also applies to downloads.                         |
+| Banker QoL management window → header menu | Search all linked Vaults with logging enabled. Use **Vault** to select a single account. Vaults with identical names show their document UUIDs.                                                                    |
+| Auctioneer QoL window → header menu        | Review the events behind the **Logs** tab, including listings, bids, buyouts, expiry and claims. When Simple Calendar controls the auction clock, the viewer uses its dates and hides the real-world date filters. |
+
+Search checks every page. For example, `Mira [A]` matches rows containing both terms, including the brackets. Combine it with a date range and an action. **LOG**, **CSV** and **JSON** download all matching records. **Reset filters** restores the full list. Changes to the original records update an open viewer.
+
+The original log remains on its source. Use Item Piles to manage its retention or clear it. The merchant and container management boards retain their recent job history.
 
 The station switch and **Clear station log** only affect the extra QoL receipts. They do not change these existing histories or the character archive. An action performed entirely in a provider’s own window may produce only inventory changes in the character audit.
 

@@ -2,6 +2,8 @@
 
 Create a house with its own rules and use its activity log to follow sales. For posting, bidding and claiming items, see the [player guide](auctioneer-player.md).
 
+Use the GM window’s header menu and choose [**Explore log**](audit-log.md#existing-item-piles-logs) to filter events across lots or download the matching results.
+
 **Enable Auctioneer QoL** (`enableAuctioneer`) starts on. To suspend QoL auction houses and archiving, clear it in **Configure Settings → Item Piles QoL** and reload the world. Existing listings keep their expiry dates. Re-enable the feature and reload to use the houses again.
 
 ### 1. Configure the auction house

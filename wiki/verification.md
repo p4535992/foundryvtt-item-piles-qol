@@ -84,6 +84,14 @@ Record the build from the installed manifest, the game system and any dependenci
 - **Closing Time** checks an exact calendar version. Review the [calendar requirements](features/closing-time.md#calendar-modules-and-recovery) and repeat the [service checks](features/closing-time-integrations.md#reproduction-and-limits) at opening, closing and after rewinding the clock. For event calendars, edit a public event while the clock is stopped.
 - **Workbench QoL** supports several active modules. Check the [tested builds and dependencies](features/workbench.md#what-players-can-use), compare the [shared recipe sheet and original windows](features/workbench-screenshots.md) and confirm a craft. Verify the selected character, ingredients, rolls and result. For modules that only open an external window, check the selected character there.
 
+### Local 14.0.4 release check
+
+On 2026-12-30 the release verifier checked 78 module files and 14 Companion files with Node.js 24.24.0 and npm 11.21.3. The attached manifest matched the one in `module.zip` byte for byte. All three links in the release notes target existing sections of the audit guide under the 14.0.4 tag.
+
+GM and player clients loaded 41 distinct resources directly from the ZIP in Foundry 14.371 with D&D 5e 6.1.2, Tidy5e 15.2.0 and Item Piles 3.4.0. No module requests failed. The player could write to the character's pending Journal while the GM archive remained private. A new Composter recorded a receipt for two ropes at 50%, worth 3 gp. The GM disabled recording and the setting persisted when the log reopened. The second transaction brought the character's balance from 26 to 29 gp. The station retained one receipt and the GM archive contained both transactions. The test removed the temporary user, actors and Journals.
+
+The [station log regression test](../tests/feature-settings.test.js) filled a station with 200 receipts. After write 201 it retained exactly entries 2 through 201. Item Piles Companion passed nine service tests and five Chromium UI tests. A fresh extraction installed the locked dependencies from the local cache, served the page, script, stylesheet and icon on 127.0.0.1:8787 and opened at 390 × 844 without horizontal overflow. This startup check did not exercise a live web purchase.
+
 ### Local 14.0.3 release check
 
 On 2026-12-30 the module passed 273 tests with Node.js 24.24.0 and npm 11.21.3. The release verifier checked 75 module files and 14 Companion files. The attached manifest matched the one in `module.zip` byte for byte. All seven guide links in the generated notes point to the 14.0.3 tag.

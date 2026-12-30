@@ -7,6 +7,7 @@ import { registerGMRequest, requestGM, serialQueue } from "../common/gm-requests
 import { accepts, activeWriter, eventData } from "./events.js";
 import { append, owners, stage, synchronize } from "./journal.js";
 import { observe } from "./observe.js";
+import { registerNativeHistory } from "./native.js";
 import { registerSettings, setting, text } from "./settings.js";
 
 const query = MODULE_ID + ".reportActivity";
@@ -107,6 +108,7 @@ export const auditLog = {
   activate(host) {
     if (!game.journal) return;
     registerStationLogs();
+    registerNativeHistory();
     registerGMRequest(query, receive);
     Hooks.on(activity, record);
     if (!setting("enableAuditLog")) return;

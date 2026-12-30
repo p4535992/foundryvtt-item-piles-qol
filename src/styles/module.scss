@@ -115,6 +115,57 @@
     }
 }
 
+.qol-activity {
+    .activity-filters {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.4rem;
+        input[type="search"] {
+            flex: 1 1 40%;
+        }
+        label:not([hidden]) {
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+        input[type="date"] {
+            width: 9.5rem;
+        }
+        button {
+            flex: 0 0 auto;
+            width: auto;
+        }
+        select {
+            flex: 1 1 16%;
+            min-width: 7rem;
+        }
+    }
+    table {
+        margin: 0;
+        font-size: var(--font-size-13);
+        th,
+        td {
+            padding: 0.4rem;
+            overflow-wrap: anywhere;
+            min-width: 4rem;
+        }
+        thead {
+            position: sticky;
+            top: 0;
+            background: #332f2b;
+            color: #f8f6ef;
+        }
+        .activity-quantity {
+            text-align: right;
+            font-variant-numeric: tabular-nums;
+        }
+        [data-action-name] {
+            font-weight: 600;
+        }
+    }
+}
+
 .#{$module-id}-compact-stock .item-piles-item-row .item-piles-img-container {
     min-width: 18px;
     max-width: 18px;

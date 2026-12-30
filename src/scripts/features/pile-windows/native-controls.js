@@ -108,7 +108,10 @@ function renderControls(app) {
     root.classList.remove(...Object.values(displayClasses));
     return;
   }
-  if (previous?.dataset.qolService === kind) return;
+  if (previous?.dataset.qolService === kind) {
+    Hooks.callAll?.(MODULE_ID + ".nativeHistoryControls", previous, actor);
+    return;
+  }
   const bar = document.createElement("section");
   bar.className = MODULE_ID + "-service-controls";
   bar.dataset.qolService = kind;
@@ -140,6 +143,7 @@ function renderControls(app) {
     });
     bar.append(button);
   }
+  Hooks.callAll?.(MODULE_ID + ".nativeHistoryControls", bar, actor);
   if (previous) previous.replaceWith(bar);
   else content.before(bar);
 }

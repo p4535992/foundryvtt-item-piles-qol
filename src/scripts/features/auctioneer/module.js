@@ -3,6 +3,8 @@ import { registerServiceWindow, registerSwitch } from "../common/feature-setting
 import { allow } from "../closing-time/runtime/access.js";
 import * as lib from "./lib.js";
 import { registerOffers } from "./offers.js";
+import { historyReaders } from "../common/audit.js";
+import { auctionHistory } from "./history.js";
 import { reportError } from "../../logger.ts";
 import { directoryVisitor, openPileWindow } from "../pile-windows/open.js";
 
@@ -19,6 +21,7 @@ export const auctioneer = {
   async activate(host) {
     if (!registerServiceWindow(host, CONSTANTS.AUCTIONEER, auctioneerRendered)) return;
     registerOffers();
+    historyReaders.set(CONSTANTS.AUCTIONEER, auctionHistory);
     await host.API.registerItemPileType(CONSTANTS.AUCTIONEER, "Auctioneer QoL", getAuctioneerSettings());
     if (lib.isResponsibleGM())
       await lib.migrateData().catch((error) => reportError("Archiving completed auctions", error));

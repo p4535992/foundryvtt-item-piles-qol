@@ -2152,7 +2152,7 @@ test("a failed archive save preserves pending pages and retry after interrupted 
   await assert.rejects(append([]), /No active audit writer/);
 });
 
-test("station receipts are independently opt-in, idempotent and leave Item Piles flags alone", async (t) => {
+function stationLogFixture(t) {
   const { actor, values } = fixture(t);
   values.set("enableAuditLog", false);
   const station = actor("composter-qol");
@@ -2180,9 +2180,11 @@ test("station receipts are independently opt-in, idempotent and leave Item Piles
     item: "Rope",
     userId: "p",
   };
-  await logStation(row);
-  assert.equal(flags.stationLog, undefined);
-  flags.stationLogging = true;
+  return { flags, row };
+}
+
+test("station receipts default on, respect a GM opt-out and leave Item Piles flags alone", async (t) => {
+  const { flags, row } = stationLogFixture(t);
   await logStation({ ...row, source: "PLAYER_REPORTED" });
   await logStation({ ...row, action: "ENCHANT" });
   assert.equal(flags.stationLog, undefined);
@@ -2190,6 +2192,26 @@ test("station receipts are independently opt-in, idempotent and leave Item Piles
   assert.equal(flags.stationLog.length, 1);
   assert.equal(flags.stationLog[0].item, "Rope");
   assert.equal(flags.stationLog[0].userId, undefined);
+  const next = { ...row, id: "0000000000000002" };
+  flags.stationLogging = false;
+  await logStation(next);
+  assert.equal(flags.stationLog.length, 1);
+  flags.stationLogging = true;
+  await logStation(next);
+  assert.equal(flags.stationLog.length, 2);
+});
+
+test("a station keeps the latest 200 receipts and drops only the oldest on the 201st write", async (t) => {
+  const { flags, row } = stationLogFixture(t);
+  const receipt = (time) => ({ ...row, time, id: String(time).padStart(16, "0") });
+  for (let time = 1; time <= 200; time++) await logStation(receipt(time));
+  assert.equal(flags.stationLog.length, 200);
+  assert.equal(flags.stationLog.at(-1).time, 1);
+  await logStation(receipt(201));
+  assert.deepEqual(
+    flags.stationLog.map((entry) => entry.time),
+    Array.from({ length: 200 }, (_, index) => 201 - index),
+  );
 });
 
 test("the browser hands cached reports to a newly provisioned journal even before the GM can answer queries", async (t) => {

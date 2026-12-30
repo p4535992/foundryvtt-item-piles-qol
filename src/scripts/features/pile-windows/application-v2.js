@@ -8,6 +8,10 @@ export class PileWindowV2 extends foundry.applications.api.ApplicationV2 {
   #playerActor;
   #controls;
 
+  get station() {
+    return this.#actor;
+  }
+
   static async show(definition, options) {
     const actor = options.bankerActor ?? options.auctioneer;
     const id = `${definition.id}-${actor.uuid.replaceAll(".", "-")}`;
