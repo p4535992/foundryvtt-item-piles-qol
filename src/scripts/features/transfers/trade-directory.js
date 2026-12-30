@@ -10,6 +10,7 @@ import { label, notify } from "./dialogs.js";
 import { sceneAccess } from "./scene-access.js";
 import { published } from "./directory-availability.js";
 import { openDirectoryService } from "./directory-service.js";
+import { openUniversalMerchant, universalMerchantEnabled } from "../universal-merchant/index.js";
 import { allow, tileStatus } from "../closing-time/runtime/access.js";
 import { isPileWindowOpening } from "../common/service-access.js";
 import { directoryPanel, directoryPanels, serviceFamily } from "../common/native-service.js";
@@ -118,7 +119,7 @@ function isServiceWindow(app) {
   return (
     app.options?.bankerActor ||
     app.options?.auctioneer ||
-    /^(?:item-pile-(?:merchant|inventory|vault)|bank-(?:teller|management)-qol|auctioneer-qol|workbench-qol|enchanter-qol|quartermaster-qol|appraiser-qol|merchant-qol|container-qol)-/.test(
+    /^(?:item-pile-(?:merchant|inventory|vault)|bank-(?:teller|management)-qol|auctioneer-qol|workbench-qol|enchanter-qol|quartermaster-qol|appraiser-qol|merchant-qol|universal-merchant-qol|container-qol)-/.test(
       app.id,
     )
   );
@@ -215,6 +216,14 @@ class TradeDirectoryApplication extends SvelteApplication {
       isGM: game.user.isGM,
       focusActor: this.focusActor,
       actors: ownedActors(),
+      universalMerchant: universalMerchantEnabled()
+        ? (source) => {
+            if (!directoryEnabled() || !this.canSelect()) return;
+            const actor = tradeSource(source);
+            if (!actor) return notify("NoSourceActor", true);
+            return openUniversalMerchant(actor);
+          }
+        : undefined,
       preferred: game.user.character?.uuid,
       groups: sceneGroups,
       trading,

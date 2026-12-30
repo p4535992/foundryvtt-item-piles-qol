@@ -22,8 +22,13 @@
     let rows = $state(
         untrack(() => items.map((item) => ({ ...item, checked: false, amount: item.quantity as number | undefined }))),
     );
+    const query = $derived(filter.trim().toLocaleLowerCase());
     const visible = $derived(
-        rows.filter((row) => row.name.toLocaleLowerCase().includes(filter.trim().toLocaleLowerCase())),
+        rows.filter(
+            (row) =>
+                row.name.toLocaleLowerCase().includes(query) ||
+                row.aliases?.some((alias) => alias.toLocaleLowerCase().includes(query)),
+        ),
     );
     const checked = $derived(rows.filter((row) => row.checked));
     function clearSelection() {

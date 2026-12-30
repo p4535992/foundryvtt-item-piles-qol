@@ -17,6 +17,7 @@ import { merchantQoL } from "./merchant-qol/index.js";
 import { containerQoL } from "./container-qol/index.js";
 import { nativeViews } from "./pile-windows/native-controls.js";
 import { pileBuilder } from "./pile-builder/index.js";
+import { universalMerchant } from "./universal-merchant/index.js";
 
 /** @type {ReadonlyArray<{registerSettings?(): void, activate?(host: import("../integrations/index.ts").ItemPilesHost): void | Promise<void>}>} */
 export const features = [
@@ -37,4 +38,5 @@ export const features = [
   containerQoL,
   nativeViews,
   pileBuilder,
+  universalMerchant,
 ];

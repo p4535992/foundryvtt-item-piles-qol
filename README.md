@@ -22,6 +22,7 @@ You can host [Item Piles Companion](webapp/README.md), the optional web app for 
 | **Banker QoL**<br>Manage personal vaults.                     | [Set up a bank](wiki/features/bankers.md)                         | [Open a vault](wiki/features/bankers-player.md)                            | [Item Piles Bankers](wiki/features/bankers.md#6-switch-between-bankers-and-banker-qol) (optional)              |
 | **Auctioneer QoL**<br>Run auctions and collect winnings.      | [Set house rules](wiki/features/auctioneer.md)                    | [List or bid](wiki/features/auctioneer-player.md)                          | [Item Piles Auctioneer](wiki/features/auctioneer.md#3-switch-between-auctioneer-and-auctioneer-qol) (optional) |
 | **RollTable stock**<br>Stock shops, auctions and loot piles.  | [Prepare stock](wiki/features/pile-builder.md)                    | [Find the items](wiki/features/pile-builder-player.md)                     | [Better Roll Tables](https://github.com/p4535992/foundryvtt-better-rolltables)                                 |
+| **Universal Merchant**<br>Buy or grant any catalog item.      | [Browse the catalog](wiki/features/universal-merchant.md)         | GM only                                                                    | [Babele](wiki/features/universal-merchant.md#search-in-two-languages) (optional)                               |
 | **Merchant view**<br>Browse stock and adjust prices.          | [Set prices](wiki/features/merchant.md)                           | [Buy an item](wiki/features/merchant-player.md)                            | —                                                                                                              |
 | **Container view**<br>Control access and take partial stacks. | [Set the lock](wiki/features/container.md)                        | [Take items](wiki/features/container-player.md)                            | —                                                                                                              |
 | **Merchant QoL**<br>Publish orders and offers.                | [Set shared targets](wiki/features/merchant-qol.md)               | [Fill an order](wiki/features/merchant-qol.md#trade)                       | Item Piles                                                                                                     |
@@ -35,6 +36,8 @@ You can host [Item Piles Companion](webapp/README.md), the optional web app for 
 
 > [!IMPORTANT]
 > **Check these versions before updating a world.**
+>
+> **[Universal Merchant](wiki/verification.md#universal-merchant-and-babele)** was tested with **Item Piles 3.4.0** and **D&D 5e 6.1.2**. The bilingual search check used the **Babele 2.9.1** engine with sample Italian translations and simulated module activation.
 >
 > **[Closing Time](wiki/features/closing-time-integrations.md#provider-and-service-results)** requires an exact version for external calendars. Choose **Simple Calendar Reborn 2.6.1**, **Calendaria 1.4.14** (requires 3DS:ATLAS, tested at **1.8.0**) or **Simple Timekeeping & Calendar 3.1.0**. Foundry’s built-in calendar works without an extra module.
 >
@@ -64,6 +67,10 @@ QoL checks access and calls the Item Piles API to move items and update balances
 | RollTable stock                  |
 | Merchant view    Container view  |
 | Merchant QoL     Container QoL   |
+|                                  |      +--------------------------------+
+| Universal Merchant (GM only)     | <--> | Babele                         |
+| World and compendium items       |      | Original and translated names  |
+|                                  |      +--------------------------------+
 |                                  |      +--------------------------------+
 | Closing Time                     | <--> | External calendar modules      |
 | Hours and exceptions             |      | One calendar per world         |

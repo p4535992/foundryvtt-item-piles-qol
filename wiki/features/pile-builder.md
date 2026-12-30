@@ -14,6 +14,8 @@ To prepare just one unlinked token, open its sheet on the scene. The sidebar act
 
 ### 2. Choose one or more tables
 
+When [Babele is active](universal-merchant.md#search-in-two-languages), search by the original or translated table name. The same rule applies to plain item names in table results. Ambiguous results are skipped.
+
 For a stocked actor, select **Draw stock from RollTables**. Search by name and click a result to add it. The source appears below each name. Here two tables are both called **Harbor Supplies**. The GM chose two draws from the world table and one from the **Harbor Tables** compendium.
 
 ![The two selected Harbor Supplies tables show their sources and separate draw counts.](../images/screenshots/builder-gm-tables.png)

@@ -2,6 +2,7 @@ import { flushSync, mount, unmount, type Component } from "svelte";
 import { translationKey } from "../constants.ts";
 
 export interface TransferItem {
+  aliases?: string[];
   id: string;
   name: string;
   img?: string;

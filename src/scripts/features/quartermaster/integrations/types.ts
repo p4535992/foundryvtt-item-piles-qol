@@ -1,7 +1,15 @@
 import type { ModuleRequirement } from "../../common/module-requirement.ts";
 
 export type Access = { view: boolean; deposit: boolean; withdraw: boolean; coinsIn: boolean; coinsOut: boolean };
-export type Stock = { id: string; name: string; img?: string; quantity: number; coin: boolean; revision?: number };
+export type Stock = {
+  id: string;
+  name: string;
+  aliases?: string[];
+  img?: string;
+  quantity: number;
+  coin: boolean;
+  revision?: number;
+};
 export type Details = {
   members: { name: string; share: number; balance: string }[];
   history: { time: string; name: string; description: string; op: string }[];

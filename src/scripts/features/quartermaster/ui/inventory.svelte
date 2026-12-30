@@ -22,7 +22,7 @@
     let query = $state("");
     let limit = $state(pageSize);
     let amounts = $state<Record<string, number>>({});
-    const index = $derived(indexNames(rows, (r) => [r.name]));
+    const index = $derived(indexNames(rows, (r) => [r.name, ...(r.aliases ?? [])], { expandLabels: false }));
     const matches = $derived(index(query));
     const deposit = $derived(direction === "deposit");
 </script>

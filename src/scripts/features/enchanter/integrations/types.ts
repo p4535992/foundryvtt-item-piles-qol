@@ -1,5 +1,12 @@
 /** Stable IDs are local to one provider and one item. Only display data enters Svelte. */
-export type Target = { uuid: string; name: string; img?: string; methods: string[]; equipped: boolean };
+export type Target = {
+  uuid: string;
+  name: string;
+  aliases?: string[];
+  img?: string;
+  methods: string[];
+  equipped: boolean;
+};
 export type Check = { name: string; dc: number; failure?: string; chance?: number };
 export type Detail = { applied?: boolean; name?: string; img?: string; detail?: string };
 export type Slot = Detail & { index: number; filled: boolean; label?: string; locked?: boolean };

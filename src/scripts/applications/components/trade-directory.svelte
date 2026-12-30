@@ -25,6 +25,7 @@
     }: {
         view: Readable<{
             isGM: boolean;
+            universalMerchant?: (source: string) => void;
             actors: { uuid: string; name: string; img?: string }[];
             preferred?: string;
             focusActor?: FocusActor | null;
@@ -354,6 +355,16 @@
             <section data-panel={sourcePanel}>
                 <h3>{text(sourcePanel)}</h3>
                 {@render tiles(sourcePanel, actors, "NoCharacters")}
+                {#if $view.isGM && $view.universalMerchant}
+                    <button
+                        type="button"
+                        data-action="universal-merchant"
+                        disabled={!active}
+                        onclick={() => active && $view.universalMerchant?.(active.id)}
+                    >
+                        <i class="fa-solid fa-store"></i>{game.i18n.localize(translationKey("UniversalMerchant.Title"))}
+                    </button>
+                {/if}
             </section>
             <section data-panel="OnlineUsers">
                 <h3>{text("OnlineUsers")}</h3>

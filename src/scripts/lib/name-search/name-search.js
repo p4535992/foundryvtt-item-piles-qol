@@ -39,24 +39,28 @@ export class NameSearch {
      * @param {Iterable<T>} records
      * @param {object} [options]
      * @param {(record: T) => string} [options.getName] Defaults to the string itself or its name field.
+     * @param {(record: T) => Iterable<string>} [options.getAliases] Alternate names with the same rank as the primary name.
      * @param {(record: T) => Iterable<string>} [options.getTags] Additional labels for suggestions only.
      * @param {(record: T) => string} [options.getId] Breaks ties between names. Defaults to UUID or source order.
      * @param {(name: string) => string} [options.normalize] Applied to both indexed text and queries.
      */
     constructor(records, {
         getName = record => typeof record === "string" ? record : record?.name,
-        getTags, getId = record => record?.uuid ?? "", normalize = NameSearch.normalize,
+        getAliases, getTags, getId = record => record?.uuid ?? "", normalize = NameSearch.normalize,
     } = {}) {
         this.#normalize = normalize;
         for (const record of records) {
             const name = getName(record);
             if (!name) continue;
-            const key = normalize(name);
-            if (!key) continue;
             const tags = getTags ? Array.from(getTags(record), tag => normalize(tag)).filter(Boolean) : [];
-            this.#entries.push({ record, id: getId(record), key, tags, ...terms(key) });
-            if (!this.#exact.has(key)) this.#exact.set(key, []);
-            this.#exact.get(key).push(record);
+            const keys = new Set([normalize(name)]);
+            if (getAliases) for (const alias of getAliases(record)) keys.add(normalize(alias));
+            for (const key of keys) {
+                if (!key) continue;
+                this.#entries.push({ record, id: getId(record), key, tags, ...terms(key) });
+                if (!this.#exact.has(key)) this.#exact.set(key, []);
+                this.#exact.get(key).push(record);
+            }
         }
     }
 
@@ -103,7 +107,7 @@ export class NameSearch {
         if (!suggestions) return [...(this.#exact.get(key) ?? [])];
         if (key.length < 2) {
             const tagged = this.#entries.filter(entry => entry.key !== key && entry.tags.includes(key));
-            return [...(this.#exact.get(key) ?? []), ...tagged.map(entry => entry.record)];
+            return [...new Set([...(this.#exact.get(key) ?? []), ...tagged.map(entry => entry.record)])];
         }
 
         const query = { key, ...terms(key) };
@@ -138,7 +142,7 @@ export class NameSearch {
         ranked.sort((a, b) => Number(a.tagOnly) - Number(b.tagOnly) || Number(a.differentNumbers) - Number(b.differentNumbers)
             || a.rank - b.rank || a.fuzzyScore - b.fuzzyScore || a.lengthDifference - b.lengthDifference
             || a.entry.key.localeCompare(b.entry.key) || a.entry.id.localeCompare(b.entry.id));
-        return ranked.map(match => match.entry.record);
+        return [...new Set(ranked.map(match => match.entry.record))];
     }
 }
 

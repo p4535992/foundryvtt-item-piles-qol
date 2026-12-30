@@ -469,6 +469,7 @@ test("lifecycle exposes the public API and active socket after services are read
       "pileDefaultView",
       "vaultDefaultView",
       "enablePileBuilder",
+      "enableUniversalMerchant",
     ],
   );
   assert.equal(typeof renderHooks.get("renderSettingsConfig"), "function");

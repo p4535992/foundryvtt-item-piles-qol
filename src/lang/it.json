@@ -679,6 +679,33 @@
       "cancel": "Annulla",
       "save": "Salva"
     },
+    "UniversalMerchant": {
+      "Title": "Mercante universale",
+      "World": "Oggetti del mondo",
+      "Search": "Cerca per nome",
+      "AllSources": "Tutte le fonti",
+      "AllTypes": "Tutti i tipi",
+      "Refresh": "Ricarica gli indici",
+      "Skipped": "Impossibile leggere {names}.",
+      "Loading": "Caricamento indici…",
+      "Count": "Oggetti trovati · {count}",
+      "More": "Mostra altri",
+      "Empty": "Nessun oggetto corrisponde ai filtri.",
+      "Recipient": "Destinatario",
+      "Sheet": "Apri scheda oggetto",
+      "Quantity": "Quantità",
+      "Buy": "Acquista per {price}",
+      "CannotPay": "L’attore non può coprire il costo.",
+      "NoPrice": "Per questo oggetto o destinatario è disponibile solo l’assegnazione gratuita.",
+      "InvalidQuantity": "Inserisci un numero intero positivo.",
+      "Give": "Assegna gratis",
+      "Hint": "Seleziona un oggetto per vederne l’anteprima. Gli acquisti usano il denaro del destinatario.",
+      "Unavailable": "Il mercante o il destinatario non è più disponibile.",
+      "Busy": "È già in corso una consegna per questo attore.",
+      "Changed": "Oggetto, quantità o pagamento sono cambiati. Ricarica il catalogo e riprova.",
+      "Cancelled": "Consegna annullata o rifiutata.",
+      "Done": "{actor} ha ricevuto {quantity} × {item}."
+    },
     "Builder": {
       "Title": "Item Piles QoL: Prepara attore",
       "UseTables": "Estrai oggetti da RollTable",
@@ -939,6 +966,10 @@
       "enableAuctioneer": {
         "Name": "Attiva Auctioneer QoL",
         "Hint": "Abilita case d’aste e archiviazione QoL dopo il ricaricamento. I lotti esistenti conservano la scadenza."
+      },
+      "enableUniversalMerchant": {
+        "Name": "Abilita mercante universale",
+        "Hint": "I GM possono sfogliare oggetti del mondo e dei compendi da Richiedi scambio QoL o dal menu contestuale di un attore."
       },
       "enablePileBuilder": {
         "Name": "Attiva preparazione delle pile",

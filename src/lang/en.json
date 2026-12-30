@@ -679,6 +679,33 @@
       "cancel": "Cancel",
       "save": "Save"
     },
+    "UniversalMerchant": {
+      "Title": "Universal Merchant",
+      "World": "World items",
+      "Search": "Search by name",
+      "AllSources": "All sources",
+      "AllTypes": "All types",
+      "Refresh": "Reload indexes",
+      "Skipped": "Could not read {names}.",
+      "Loading": "Loading indexes…",
+      "Count": "Items found · {count}",
+      "More": "Show more",
+      "Empty": "No items match these filters.",
+      "Recipient": "Recipient",
+      "Sheet": "Open item sheet",
+      "Quantity": "Quantity",
+      "Buy": "Buy for {price}",
+      "CannotPay": "This actor cannot cover the cost.",
+      "NoPrice": "Only a free grant is available for this item or recipient.",
+      "InvalidQuantity": "Enter a positive whole number.",
+      "Give": "Give for free",
+      "Hint": "Select an item to preview it. Purchases use the recipient’s funds.",
+      "Unavailable": "The merchant or recipient is no longer available.",
+      "Busy": "A delivery is already in progress for this actor.",
+      "Changed": "The item, quantity or payment has changed. Reload the catalog and try again.",
+      "Cancelled": "Delivery cancelled or refused.",
+      "Done": "{actor} received {quantity} × {item}."
+    },
     "Builder": {
       "Title": "Item Piles QoL: Prepare actor",
       "UseTables": "Draw stock from RollTables",
@@ -939,6 +966,10 @@
       "enableAuctioneer": {
         "Name": "Enable Auctioneer QoL",
         "Hint": "Enable QoL auction houses and archiving after a world reload. Existing lots keep their expiry dates."
+      },
+      "enableUniversalMerchant": {
+        "Name": "Enable Universal Merchant",
+        "Hint": "GMs can browse world and compendium items from Request Trade QoL or an actor’s context menu."
       },
       "enablePileBuilder": {
         "Name": "Enable pile preparation",

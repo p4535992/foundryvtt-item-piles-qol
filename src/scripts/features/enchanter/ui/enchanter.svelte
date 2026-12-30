@@ -26,10 +26,15 @@
     let feedback = $state<{ item: string; provider: string; result: Outcome; name?: string; actor: string }>();
     const source = $derived($view.actors.find((a) => a.uuid === $view.source));
     const index = $derived(
-        indexNames($view.targets, (t) => [
-            t.name,
-            ...$view.methods.filter((m) => t.methods.includes(m.id)).map((m) => m.name),
-        ]),
+        indexNames(
+            $view.targets,
+            (t) => [
+                t.name,
+                ...(t.aliases ?? []),
+                ...$view.methods.filter((m) => t.methods.includes(m.id)).map((m) => m.name),
+            ],
+            { expandLabels: false },
+        ),
     );
     const searched = $derived(index(query));
     const rows = $derived(

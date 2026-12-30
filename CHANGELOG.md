@@ -4,6 +4,8 @@
 
 ### Added
 
+- [Universal Merchant](wiki/features/universal-merchant.md) lets GMs search world and compendium items, grant them for free or charge a character the standard Item Piles price.
+- With Babele active, QoL name search recognizes original and translated names while preserving each item's UUID.
 - Releases include [Item Piles Companion](webapp/README.md) as a separate `item-piles-companion.zip` for viewing character sheets and visiting the market. Run `npm start` with Node.js 24 to prepare the browser and start the web app.
 
 ### Fixed

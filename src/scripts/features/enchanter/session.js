@@ -1,5 +1,6 @@
 import { MODULE_ID } from "../../constants.ts";
 import { usableItem } from "../identification/index.js";
+import { searchableItem } from "../common/item-search.js";
 import { logger } from "../../logger.ts";
 import { hiddenPileItem, quantity } from "../common/documents.js";
 import { renderSheet } from "../common/document-sheet.ts";
@@ -128,7 +129,7 @@ export function session(station, actor, token, visiting) {
       const equipped =
         item.isEquipped ??
         (item.system.equipped === true || ["held", "worn"].includes(item.system.equipped?.carryType));
-      return ids.length ? [{ uuid: item.uuid, name: item.name, img: item.img, methods: ids, equipped }] : [];
+      return ids.length ? [{ uuid: item.uuid, ...searchableItem(item), methods: ids, equipped }] : [];
     })
     .sort((a, b) => a.name.localeCompare(b.name));
   const byUuid = new Map(targets.map((t) => [t.uuid, t]));

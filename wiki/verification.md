@@ -20,6 +20,17 @@ Run `npm run check` from a checkout. The production bundle test uses jsdom and s
 
 On 2026-12-29 a player on D&D 5e 6.1.2 with Item Piles 3.4.0 used [Move selection](features/transfers-player.md) with Owner permission on both characters, no GM session and no extra setting. A single selection moved a Silver Blade and one of four Blue Moonstones from Mira to Rowan. The player then sent the blade back from the right panel. Mira finished with the blade and three stones, Rowan with one stone.
 
+### Universal Merchant and Babele
+
+On 2026-12-30, Chromium ran Foundry 14.371 with D&D 5e 6.1.2 and Item Piles 3.4.0. The GM saw [Universal Merchant](features/universal-merchant.md) in both the trade directory and the Actors menu. A player with Owner permission saw neither entry. The catalog contained 4,356 items and mounted 100 initial rows. Thalia bought two ropes for 2 GP, moving from 23 GP and 8 SP to 21 GP and 8 SP. A free torch left that balance unchanged. Both items appeared on the player client.
+
+The bilingual check used Babele 2.9.1’s original translation engine in the GM browser with an in-memory Italian translation source and simulated module activation. It did not install Babele or an Italian language pack in the test world.
+
+1. With a GM and a player connected, open **Request Trade QoL** on both clients. Check the GM-only button and the actor context menu. Select a character with funds.
+2. Give **Rope** the translation **Corda da arrampicata** in the equipment pack. Search both names. Verify the four distinct source IDs in this version of D&D 5e. Choose a variant, buy two, and check its source UUID, quantity and the actor’s balance. Grant a torch for free.
+3. Import **Moonstone Lantern** translated as **Lanterna di pietraluna**. Refresh the catalog, select **World items**, search both names and grant the world item. Check that the selected world UUID is the same in both searches.
+4. For a full installation check, repeat with Babele enabled from world startup and your translation pack. Disable Babele and verify that the original and translated aliases no longer expand searches. Check a masked inventory item and a text RollTable result with multiple matching UUIDs.
+
 ### Merchant QoL and Container QoL
 
 On 2026-12-29 a GM and a player used Item Piles 3.4.0 with D&D 5e 6.1.2. The GM selected `merchant-qol` for a native merchant and created a container with `container-qol`. Their saved Item Piles types were `merchant` and `container`.
