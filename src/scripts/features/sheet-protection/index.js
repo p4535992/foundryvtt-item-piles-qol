@@ -1,7 +1,9 @@
-import { MODULE_ID, translationKey } from "../../constants.ts";
+import { translationKey } from "../../constants.ts";
 import { isGroupInventory } from "../common/group-storage.js";
 import { providerFor } from "./integrations/registry.js";
-import { blocksActor, blocksItem, lockFlag } from "./rules.js";
+import { blocksActor, blocksItem, isLocked } from "./rules.js";
+import { inBatch, reviewedChange } from "../common/inventory-actions.js";
+import { consumed, registerConsumption } from "./consumption.js";
 import { enabled, preferences, registerSettings, supported } from "./settings.js";
 import { registerSheetControls } from "./ui.js";
 
@@ -16,7 +18,7 @@ function character(actor) {
 }
 
 function rulesFor(actor) {
-  return enabled() && actor.getFlag(MODULE_ID, lockFlag) === true ? preferences() : null;
+  return enabled() && isLocked(actor) ? preferences() : null;
 }
 
 function deny() {
@@ -30,10 +32,18 @@ function guardActor(actor, changes) {
   if (target && blocksActor(providerFor(game, actor.type), actor, changes, rulesFor(target))) return deny();
 }
 
-function guardItem(item, changes) {
+function guardItem(item, action, changes, options) {
   if (game.user.isGM || !enabled()) return;
   const target = character(item.parent);
-  if (target && blocksItem(providerFor(game, target.type), item, changes, rulesFor(target))) return deny();
+  if (!target) return;
+  const rules = rulesFor(target);
+  if (!rules) return;
+  const allowed = inBatch(item, action, options)
+    ? "transfer"
+    : consumed(item, action, changes) || reviewedChange(item, action, changes)
+      ? "quantity"
+      : false;
+  if (blocksItem(providerFor(game, target.type), item, changes, rules, allowed)) return deny();
 }
 
 // Filter the original menu in place, keeping View, Use, Equip, Prepare and other play actions.
@@ -69,6 +79,7 @@ export const sheetProtection = {
   activate() {
     if (!supported()) return;
     refresh = registerSheetControls(character);
+    registerConsumption();
     if (game.system.id === "dnd5e") {
       Hooks.on("dnd5e.getItemContextOptions", filterItemMenu);
       Hooks.on("dnd5e.getItemActivityContext", (activity, _target, options) => filterItemMenu(activity.item, options));
@@ -76,8 +87,9 @@ export const sheetProtection = {
     if (game.system.id === "black-flag")
       Hooks.on("blackFlag.getInventoryContext", (_sheet, item, _activity, options) => filterItemMenu(item, options));
     Hooks.on("preUpdateActor", guardActor);
-    Hooks.on("preUpdateItem", guardItem);
-    for (const event of ["preCreateItem", "preDeleteItem"]) Hooks.on(event, (item) => guardItem(item));
+    Hooks.on("preUpdateItem", (item, changes, options) => guardItem(item, "update", changes, options));
+    Hooks.on("preCreateItem", (item, _data, options) => guardItem(item, "create", undefined, options));
+    Hooks.on("preDeleteItem", (item, options) => guardItem(item, "delete", undefined, options));
     Hooks.on("dropActorSheetData", (actor, _sheet, data) => {
       if (game.user.isGM || !enabled() || data?.type !== "Item") return;
       const target = character(actor);

@@ -3,6 +3,7 @@ import { MODULE_ID } from "../../constants.ts";
 import { unidentified } from "../identification/index.js";
 import { getSetting } from "../../settings.ts";
 import { quantity } from "../common/documents.js";
+import { inventoryBatch } from "../common/inventory-actions.js";
 import { isGroupCarrier, isGroupInventory } from "../common/group-storage.js";
 import { debitHistory, history } from "../common/item-identity.js";
 import { eligible, incomingHistory, mergeUpdates } from "../item-stacking/compatibility.js";
@@ -142,7 +143,7 @@ export function creditOperation(item, target, amount, merge, decision) {
 
 /** Reject a batch canceled by a document hook before acknowledging a transfer. */
 export async function writeBatch(operations) {
-  const results = await foundry.documents.modifyBatch(operations);
+  const results = await inventoryBatch(operations);
   if (results?.length !== operations.length || results.some((docs) => !docs?.length))
     throw new Error("Inventory write canceled");
 }

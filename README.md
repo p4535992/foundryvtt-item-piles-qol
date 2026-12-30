@@ -33,6 +33,7 @@ You can host [Item Piles Companion](webapp/README.md), the optional web app for 
 | **Quartermaster QoL**<br>Share supplies and coins.            | [Link group inventories](wiki/features/quartermaster.md)          | [Deposit and withdraw](wiki/features/quartermaster-player.md)              | [Item Piles Vault and Beaver’s Party Stash](wiki/features/quartermaster.md#module-support), usable together    |
 | **Identification**<br>Protect unidentified items.             | [Set exceptions](wiki/features/appraiser.md#identification-rules) | [Check item availability](wiki/features/appraiser.md#identification-rules) | [Systems and companion modules](wiki/features/appraiser.md#module-support)                                     |
 | **Appraiser QoL**<br>Identify existing items.                 | [Set up an appraiser](wiki/features/appraiser.md)                 | [Request identification](wiki/features/appraiser.md#player)                | [D&D 5e, PF2e and Daggerheart](wiki/features/appraiser.md#module-support)                                      |
+| **Composter QoL**<br>Convert items into currency.             | [Set the payout rate](wiki/features/composter.md)                 | [Recycle an item](wiki/features/composter.md#recycle-an-item)              | Item Piles                                                                                                     |
 
 > [!IMPORTANT]
 > **Check these versions before updating a world.**
@@ -64,7 +65,7 @@ QoL checks access and calls the Item Piles API to move items and update balances
 |                                  |
 | Transfers        Scene Loot      |
 | Banker QoL       Auctioneer QoL  |
-| RollTable stock                  |
+| RollTable stock  Composter QoL   |
 | Merchant view    Container view  |
 | Merchant QoL     Container QoL   |
 |                                  |      +--------------------------------+

@@ -11,6 +11,8 @@ export const pf2e = {
     hp: /^system\.attributes\.hp\.(max|bonus|recoveryMultiplier)(\.|$)/,
   },
   progression: ["class"],
+  // Conditions and rules effects are temporary play state, not inventory.
+  playItems: ["condition", "effect"],
   // PF2e stores the casting configuration on an embedded item. Slot values and
   // prepared spells still change during play, including when the actor rests.
   inventoryFields: {

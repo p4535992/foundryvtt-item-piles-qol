@@ -102,6 +102,7 @@
         Workbenches: "OpenWorkbench",
         Enchanters: "OpenEnchanter",
         GroupInventories: "OpenQuartermaster",
+        Composters: "OpenComposter",
         Appraisers: "OpenAppraiser",
         Loot: "OpenInventory",
         Vaults: "OpenVault",

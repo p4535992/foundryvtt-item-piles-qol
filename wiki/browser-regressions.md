@@ -12,8 +12,17 @@ Use this checklist when bringing up the Docker lab and after changing a system o
       --user "Lab GM" --password-file /run/secrets/foundry-gm
     ```
 
-3. Use a second, isolated browser context with a **Player** account and **Owner** access to one test character. Set it as the assigned character. Lock it from the GM sheet. Check that the player sees the closed lock and the expected GM is active. For checks requiring GM interaction, use the test runner's GM browser in place of the unattended helper. Never log in twice as the same user.
+3. Use a second, isolated browser context with a **Player** account and **Owner** access to one test character. Set it as the assigned character. Check that its sheet starts locked without a saved flag and that the expected GM is active. For checks requiring GM interaction, use the test runner's GM browser in place of the unattended helper. Never log in twice as the same user.
 4. Save the initial state. After every operation wait for both clients to agree. When the GM is unattended, use a fresh player login to confirm persistence and inspect the GM session log. Capture the precise action, before and after values, viewport, screenshot and any console errors. Count items across all matching stacks and check both inventories. A notification alone is insufficient.
+
+## Inventory lock and Composter
+
+1. As a player, try creating and deleting items directly and from an external search shortcut. Also change a stack quantity and price. Check both inventories after each attempt. The GM can unlock just this character, refresh and lock it again. Try a native consumable and spending its last use.
+2. Publish a [Composter](features/composter.md) on all scenes. Give the player four ropes worth 3 gp each and a starting balance of 23 gp and 8 sp. At 50%, cancel a conversion of two ropes before confirming the same selection. Expect two remaining and 26 gp and 8 sp. Change the rate to 100% and recycle the remaining two. Expect 32 gp and 8 sp.
+3. At 0%, verify the explicit warning and cancel. Confirm a second time and check that the item disappears without changing the balance. Check an equipped item, an item with an installed SC gem, a hidden item, an unidentified item, coins and a bag with contents. None should appear.
+4. Change the payout rate while the confirmation is open. The old offer must leave both item and balance unchanged. Veto a currency update on the GM client during a test transaction and check that the original quantity returns. Disconnect the GM and check that the action stays disabled until reconnection.
+5. On Pathfinder 2e, start with an empty wallet and four ropes worth 3 gp each. Recycle two at 50% and verify that a new stack of three gold pieces appears and only two ropes remain. Recycle the rest at 100%. Check the existing coin stack now contains nine gold pieces and no rope remains. Use a stack of two consumables twice, then check that the final use removed the stack.
+6. At a 100% station, select two of four unpriced herbs. Expect **No price**, **0%** and **Discard without payment**. Cancel, then confirm. The four herbs should remain after cancellation and two should remain after confirmation, with no change in funds. Switch to a priced item and check that its payout is still 100%.
 
 ## D&D 5e 6.1.2 with Tidy5e 15.2.0
 

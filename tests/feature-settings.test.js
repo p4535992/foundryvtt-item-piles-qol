@@ -8,6 +8,9 @@ import { pileBuilder } from "../src/scripts/features/pile-builder/index.js";
 import { workbench } from "../src/scripts/features/workbench/index.js";
 import { ownedOperations } from "../src/scripts/features/transfers/owned-batch.js";
 import { appraiser } from "../src/scripts/features/appraiser/index.js";
+import { composter } from "../src/scripts/features/composter/index.js";
+import { receive as compost } from "../src/scripts/features/composter/service.js";
+import { quote, rateFor, unitPrice, inventory as compostable } from "../src/scripts/features/composter/pricing.js";
 import { automatic, receive as appraise } from "../src/scripts/features/appraiser/service.js";
 import { providerFor, publicItem, unidentified, usableItem } from "../src/scripts/features/identification/index.js";
 import { protectRecipes, protectExperiments } from "../src/scripts/features/workbench/identification.js";
@@ -197,6 +200,236 @@ test("owned moves account for each row once when two sources share a destination
     [2, 3, 1],
   );
   assert.equal(target.items[0].system.quantity, 1);
+});
+
+test("Composter uses the station rate and rounds down once on the selected quantity", (t) => {
+  const { host, actor, settings, values } = fixture(t);
+  composter.registerSettings();
+  assert.equal(settings.get("enableComposter").default, true);
+  assert.equal(rateFor(actor("composter-qol")), 100);
+  values.set("enableComposter", false);
+  assert.equal(serviceEnabled("composter-qol"), false);
+  const coin = { exchangeRate: 0.01 };
+  Object.assign(host.API, {
+    CURRENCIES: [coin, { exchangeRate: 1 }],
+    getPaymentData: (value) => ({ finalPrices: [{ ...coin, cost: Math.round(value * 100) }] }),
+    getStringFromCurrencies: (prices) => prices[0].cost + "cp",
+  });
+  assert.equal(quote(0.01, 1, 50).value, 0);
+  assert.equal(quote(0.01, 3, 50).value, 0.01);
+  assert.equal(quote(0.29, 1, 100).value, 0.29);
+  assert.equal(quote(4, 3, 50).value, 6);
+  assert.deepEqual(quote(10, 1, 0).entries, []);
+  for (const rate of [-1, 101, 50.5, NaN]) assert.equal(quote(1, 1, rate), undefined);
+  for (const n of [0, -1, 0.1, Number.MAX_SAFE_INTEGER + 1]) assert.equal(quote(1, n, 50), undefined);
+  const gold = { type: "item", primary: true, abbreviation: "{#}GP", exchangeRate: 1, data: { uuid: "gold" } };
+  Object.assign(host.API, {
+    CURRENCIES: [gold, coin],
+    getPaymentData: () => ({ finalPrices: [] }),
+    calculateCurrencies: (base, factor) => (base === "1GP" ? factor + "GP" : ""),
+    getCurrenciesFromString: (str) => [{ ...gold, quantity: parseFloat(str) }],
+    getStringFromCurrencies: (entries) => entries[0].cost + "GP",
+  });
+  const payout = quote(3, 2, 50);
+  assert.equal(payout.net, "3GP");
+  assert.equal(payout.entries[0].data.uuid, "gold");
+  assert.equal(payout.entries[0].quantity, 3);
+});
+
+test("Composter discards unpriced items without converting special prices into zero", (t) => {
+  const { host } = fixture(t);
+  const item = { flags: {} };
+  host.API.CURRENCIES = [];
+  for (const offers of [[], undefined, [{ free: true }], [{ primary: true, totalCost: 0, prices: [] }]]) {
+    host.API.getPricesForItem = () => offers;
+    const unit = unitPrice({}, item);
+    assert.equal(unit, 0);
+    assert.deepEqual(quote(unit, 2, 100), { gross: "0", net: "0", value: 0, entries: [] });
+    assert.equal(quote(unit, 0, 100), undefined);
+  }
+  host.API.getPricesForItem = () => [{ primary: true, totalCost: 0, prices: [{ secondary: true }] }];
+  assert.equal(unitPrice({}, item), undefined);
+  host.API.getPricesForItem = () => [];
+  item.flags["item-piles"] = { item: { sellPrices: [[{ quantity: 1 }]] } };
+  assert.equal(unitPrice({}, item), undefined);
+});
+
+test("Composter rechecks the owner, publication, price, hidden gear and exact stack before issuing currency", async (t) => {
+  const { actor, host, values } = fixture(t);
+  const { game } = globalThis;
+  const station = actor("composter-qol"),
+    hero = actor("hero");
+  station.uuid = "Actor.station";
+  hero.uuid = "Actor.hero";
+  const player = { id: "player", active: true };
+  game.users = new Map([[player.id, player]]);
+  game.users.activeGM = game.user;
+  hero.testUserPermission = (user) => user === player;
+  const old = globalThis.foundry;
+  t.after(() => {
+    if (old === undefined) delete globalThis.foundry;
+    else globalThis.foundry = old;
+  });
+  globalThis.foundry = {
+    utils: { fromUuidSync: (id) => [station, hero].find((doc) => doc.uuid === id), hasProperty: () => true },
+  };
+  const data = { enabled: true, type: "composter-qol", composterRate: 50 };
+  let published = true,
+    balance = 0,
+    refuse = false,
+    veto = false;
+  station.getFlag = (module, key) => (module === "item-piles" ? data : key === "availableOnAllScenes" && published);
+  const item = {
+    id: "a",
+    name: "Rope",
+    type: "loot",
+    parent: hero,
+    system: { quantity: 4 },
+    flags: {},
+    _stats: { modifiedTime: 1 },
+    toObject: () => ({ _id: item.id, system: { quantity: item.system.quantity }, flags: structuredClone(item.flags) }),
+    update: async (changes) => {
+      if (veto) return;
+      item.system.quantity = changes["system.quantity"];
+      if (changes[stackPath]) item.flags[MODULE_ID].stack = changes[stackPath];
+    },
+    delete: async () => {
+      if (!veto) hero.items.delete(item.id);
+    },
+  };
+  hero.items = new Map([[item.id, item]]);
+  hero.createEmbeddedDocuments = async (type, [snapshot], options) => {
+    assert.equal(type, "Item");
+    assert.equal(options.keepId, true);
+    hero.items.set(snapshot._id, item);
+  };
+  const coin = { exchangeRate: 1 };
+  Object.assign(host.API, {
+    isValidItemPile: (doc) => doc === station,
+    getActorItems: (a) => Array.from(a.items.values()),
+    getActorCurrencies: () => [{ ...coin, quantity: balance }],
+    ITEM_QUANTITY_ATTRIBUTE: "system.quantity",
+    getItemQuantity: (i) => i.system.quantity,
+    CURRENCIES: [coin],
+    getPaymentData: (value) => ({ finalPrices: [{ ...coin, cost: value }] }),
+    getStringFromCurrencies: (prices) => prices[0].cost + "gp",
+    getPricesForItem: () => [{ primary: true, totalCost: 4, prices: [] }],
+  });
+  host.Transaction = class {
+    async appendCurrencyChanges([entry]) {
+      this.amount = entry.quantity;
+    }
+    prepare() {
+      return { itemsToCreate: [], itemsToUpdate: [], documentChanges: { gp: this.amount } };
+    }
+    async commit() {
+      if (refuse) return false;
+      if (vetoPayment) return true;
+      balance += this.amount;
+      return true;
+    }
+  };
+  const request = {
+    station: station.uuid,
+    actor: hero.uuid,
+    item: item.id,
+    rate: 50,
+    stock: 4,
+    amount: 2,
+    value: 4,
+    unit: 4,
+    revision: 1,
+  };
+  let vetoPayment = false;
+  const run = (changes = {}) => compost({ ...request, ...changes }, { user: player });
+  assert.equal(await run({ value: 400 }), "changed");
+  assert.equal(await run({ revision: 2 }), "changed");
+  assert.equal(await run({ amount: 5, value: 10 }), "changed");
+  assert.equal(await run({ actor: station.uuid }), "changed");
+  hero.testUserPermission = () => false;
+  assert.equal(await run(), "changed");
+  hero.testUserPermission = (user) => user === player;
+  assert.equal(await run({ token: "Scene.unknown.Token.a" }), "changed");
+  published = false;
+  assert.equal(await run(), "changed");
+  published = true;
+  values.set("enableComposter", false);
+  assert.equal(await run(), "changed");
+  values.set("enableComposter", true);
+  for (const patch of [{ identified: false }, { equipped: true }, { container: "bag" }]) {
+    Object.assign(item.system, patch);
+    assert.deepEqual(compostable(hero), []);
+    item.system = { quantity: 4 };
+  }
+  item.flags[MODULE_ID] = { pending: true };
+  assert.equal(await run(), "changed");
+  item.flags = { "sc-simple-sockets": { sockets: [{ gem: { name: "Ruby" } }] } };
+  assert.equal(await run(), "changed");
+  item.flags = { "sc-simple-sockets": { gemSubtype: null } };
+  assert.deepEqual(compostable(hero), [item]);
+  const origins = [
+    { uuid: "A", quantity: 2 },
+    { uuid: "B", quantity: 2 },
+  ];
+  item.flags = { [MODULE_ID]: { stack: { origins } } };
+  veto = true;
+  assert.equal(await run(), "changed");
+  veto = false;
+  refuse = true;
+  assert.equal(await run(), "refused");
+  assert.deepEqual(item.flags[MODULE_ID].stack.origins, origins);
+  assert.equal(await run({ amount: 4, value: 8 }), "refused");
+  assert.equal(hero.items.get(item.id), item);
+  assert.equal(item.system.quantity, 4);
+  assert.equal(balance, 0);
+  refuse = false;
+  vetoPayment = true;
+  assert.equal(await run(), "refused");
+  assert.equal(item.system.quantity, 4);
+  assert.equal(balance, 0);
+  vetoPayment = false;
+  const pending = run();
+  assert.equal(await run(), "busy");
+  assert.equal(await pending, "done");
+  assert.equal(await run(), "changed");
+  assert.equal(item.system.quantity, 2);
+  assert.deepEqual(item.flags[MODULE_ID].stack.origins, [origins[1]]);
+  assert.equal(balance, 4);
+  data.composterRate = 0;
+  const discard = { stock: 2, value: 0, rate: 0 };
+  assert.equal(await run(discard), "changed");
+  assert.equal(await run({ ...discard, discard: "false" }), "changed");
+  assert.equal(await run({ ...discard, discard: true }), "done");
+  assert.equal(hero.items.size, 0);
+  assert.equal(balance, 4);
+
+  // With an empty PF2e wallet the first gold stack can exist before Item Piles refreshes its currency cache.
+  data.composterRate = 50;
+  hero.items.set(item.id, item);
+  const gold = { name: "Gold Pieces", type: "treasure", isCoinage: true, system: { quantity: 0 } };
+  host.API.getActorCurrencies = () => [{ type: "item", data: { item: gold }, quantity: 0, exchangeRate: 1 }];
+  host.API.findSimilarItem = (items, template) => items.filter((i) => i.name === template.name);
+  hero.items.contents = [item];
+  host.Transaction.prototype.prepare = () => ({ itemsToCreate: [gold], itemsToUpdate: [], documentChanges: {} });
+  host.Transaction.prototype.commit = async function () {
+    gold.system.quantity = this.amount;
+    hero.items.contents = [gold];
+    return { itemDeltas: [{ item: gold, quantity: this.amount }] };
+  };
+  assert.equal(await run({ stock: 2 }), "done");
+  assert.equal(hero.items.has(item.id), false);
+  assert.equal(gold.system.quantity, 4);
+
+  data.composterRate = 100;
+  hero.items.set(item.id, item);
+  const unpriced = { stock: 2, rate: 100, unit: 0, value: 0 };
+  assert.equal(await run({ ...unpriced, discard: true }), "changed");
+  host.API.getPricesForItem = () => [];
+  assert.equal(await run(unpriced), "changed");
+  assert.equal(hero.items.has(item.id), true);
+  assert.equal(await run({ ...unpriced, discard: true }), "done");
+  assert.equal(hero.items.has(item.id), false);
+  assert.equal(gold.system.quantity, 4);
 });
 
 test("appraisal follows the current active GM and rejects requests made under stale approval rules", async (t) => {

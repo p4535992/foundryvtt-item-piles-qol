@@ -4,6 +4,7 @@ import { JSDOM } from "jsdom";
 import { sheetProtection } from "../src/scripts/features/sheet-protection/index.js";
 import { providerFor } from "../src/scripts/features/sheet-protection/integrations/registry.js";
 import { blocksActor, blocksItem } from "../src/scripts/features/sheet-protection/rules.js";
+import { inventoryBatch, reviewedInventory } from "../src/scripts/features/common/inventory-actions.js";
 
 const runtime = (id, active = false) => ({ system: { id }, modules: new Map([["tidy5e-sheet", { active }]]) });
 const dnd = providerFor(runtime("dnd5e"), "character");
@@ -132,18 +133,15 @@ test("GM controls, owner restrictions and live preference changes stay local to 
   };
   globalThis.ui = { windows: {}, notifications: { warn: () => {} } };
   globalThis.CONFIG = { Actor: { sheetClasses: { character: {} } } };
-  let locked = false;
+  let locked;
   const actor = {
     id: "hero",
     documentName: "Actor",
     type: "character",
     isOwner: true,
     getFlag: () => locked,
-    setFlag: () => {
-      locked = true;
-    },
-    unsetFlag: () => {
-      locked = false;
+    setFlag: (_module, _key, value) => {
+      locked = value;
     },
   };
   class CharacterActorSheet {}
@@ -170,7 +168,10 @@ test("GM controls, owner restrictions and live preference changes stay local to 
   sheetProtection.registerSettings();
   sheetProtection.activate();
   const lock = () => form.querySelector("[data-qol-sheet-lock]");
-  assert.equal(lock(), null);
+  assert.equal(settings.get("enableSheetProtection").default, true);
+  assert.equal(lock().getAttribute("aria-pressed"), "true");
+  lock().click();
+  assert.equal(locked, false);
   set("enableSheetProtection", true);
   assert.equal(lock().getAttribute("aria-pressed"), "false");
   lock().click();
@@ -195,7 +196,54 @@ test("GM controls, owner restrictions and live preference changes stay local to 
   assert.equal(hooks.preUpdateActor({ ...actor, pile: true }, gold), undefined);
   assert.equal(hooks.preUpdateActor({ ...actor, flags: { "beavers-party-stash": { stash: true } } }, gold), undefined);
   assert.equal(hooks.preUpdateItem({ type: "class", parent: actor }, { "system.levels": 2 }), false);
-  assert.equal(hooks.preCreateItem({ type: "consumable", parent: actor }), undefined);
+  const potion = {
+    id: "potion",
+    name: "Potion",
+    uuid: "Actor.test.Item.potion",
+    type: "consumable",
+    parent: actor,
+    system: { quantity: 2 },
+    _source: { system: { quantity: 2 } },
+  };
+  actor.items = new Map([[potion.id, potion]]);
+  assert.equal(hooks.preCreateItem(potion), false);
+  assert.equal(hooks.preDeleteItem(potion), false);
+  assert.equal(hooks.preUpdateActor(actor, { items: [] }), false);
+  assert.equal(hooks.preUpdateItem(potion, { "system.quantity": 3 }), false);
+  assert.equal(hooks.preUpdateItem(potion, { "system.quantity": 1 }), false);
+  assert.equal(hooks.preUpdateItem(potion, { "system.price.value": 50 }), false);
+  const product = { parent: actor, type: "loot", name: "Flask", system: { quantity: 1 } };
+  await reviewedInventory(actor, [{ name: potion.name, uuid: potion.uuid }], [{ name: product.name }], async () => {
+    assert.equal(hooks.preUpdateItem({ ...potion, uuid: "another" }, { "system.quantity": 1 }), false);
+    assert.equal(hooks.preDeleteItem(potion), false);
+    assert.equal(hooks.preUpdateItem(potion, { "system.quantity": 1 }), undefined);
+    assert.equal(hooks.preUpdateItem(potion, { "system.quantity": 1 }), false);
+    assert.equal(hooks.preCreateItem({ ...product, name: "Something else" }), false);
+    assert.equal(hooks.preCreateItem(product), undefined);
+    assert.equal(hooks.preCreateItem(product), false);
+  });
+  assert.equal(hooks.preCreateItem(product), false);
+  globalThis.foundry.utils = { randomID: () => "move" };
+  globalThis.foundry.documents = {
+    async modifyBatch([op]) {
+      assert.equal(hooks.preCreateItem(product, {}, op), undefined);
+      assert.equal(hooks.preCreateItem(potion, {}, op), false);
+      assert.equal(hooks.preDeleteItem(product, op), false);
+      assert.equal(hooks.preCreateItem(product, {}, {}), false);
+    },
+  };
+  await inventoryBatch([{ action: "create", documentName: "Item", parent: actor, data: [product] }]);
+  assert.equal(hooks.preCreateItem(product, {}, { qolBatch: "move" }), false);
+  assert.equal(hooks.preUpdateItem(potion, { "system.uses.spent": 1 }), undefined);
+  const activity = { actor },
+    spend = { item: [{ _id: potion.id, "system.quantity": 1 }] };
+  hooks["dnd5e.activityConsumption"](activity, {}, {}, spend);
+  assert.equal(hooks.preUpdateItem(potion, { "system.quantity": 1 }), undefined);
+  assert.equal(hooks.preUpdateItem(potion, { "system.quantity": 1 }), false);
+  hooks["dnd5e.postActivityConsumption"](activity, {}, {}, spend);
+  hooks["dnd5e.activityConsumption"](activity, {}, {}, { delete: [potion.id] });
+  assert.equal(hooks.preDeleteItem(potion), undefined);
+  assert.equal(hooks.preDeleteItem(potion), false);
   const element = document.createElement("section");
   element.innerHTML = `<nav><button data-tab="sockets"></button></nav>
     <input name="name"><div data-dropzone="socket-slot"><button data-action="removeGemFromSlot"></button></div>`;
@@ -222,6 +270,8 @@ test("GM controls, owner restrictions and live preference changes stay local to 
   };
   assert.deepEqual(menu(), ["DND5E.ItemView", "DND5E.ContextMenuActionPrepare"]);
   set("sheetProtectionInventory", false);
+  assert.equal(hooks.preCreateItem(potion), undefined);
+  assert.equal(hooks.preDeleteItem(potion), undefined);
   assert.equal(menu().length, 4);
   assert.ok(trigger("[data-action]"));
   assert.equal(element.querySelector("input").hasAttribute("inert"), false);

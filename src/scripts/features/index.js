@@ -11,6 +11,7 @@ import { auctioneer } from "./auctioneer/module.js";
 import { workbench } from "./workbench/index.js";
 import { enchanter } from "./enchanter/index.js";
 import { quartermaster } from "./quartermaster/index.js";
+import { composter } from "./composter/index.js";
 import { appraiser } from "./appraiser/index.js";
 import { identification } from "./identification/index.js";
 import { merchantQoL } from "./merchant-qol/index.js";
@@ -33,6 +34,7 @@ export const features = [
   enchanter,
   quartermaster,
   appraiser,
+  composter,
   identification,
   merchantQoL,
   containerQoL,

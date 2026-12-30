@@ -14,7 +14,7 @@ export function registerSettings(onChange) {
       type: Boolean,
       scope: "world",
       config: supported(),
-      default: key !== "enable",
+      default: true,
       onChange,
     });
   }

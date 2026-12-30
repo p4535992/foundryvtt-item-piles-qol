@@ -1,4 +1,5 @@
 import { MODULE_ID } from "../../../constants.ts";
+import { reviewedInventory } from "../../common/inventory-actions.js";
 import { usableItem } from "../../identification/index.js";
 import { protectRecipes, protectExperiments } from "../identification.js";
 import { SvelteApplication } from "../../../applications/svelte-application.ts";
@@ -207,7 +208,11 @@ class WorkbenchWindow extends SvelteApplication {
         if (!ingredients) return (await system.open()) === false ? changed() : true;
         if (!useCraftSheet() || !system.mix || !validateMix(option.components, system.components, ingredients))
           return changed();
-        const result = await system.mix(ingredients);
+        const parts = system.components.map((c) => ({
+          name: c.name,
+          quantity: ingredients.filter((id) => id === c.id).length,
+        }));
+        const result = await reviewedInventory(actor, parts, [], () => system.mix(ingredients));
         if (visiting() && canUse(station, actor, token) && experimentProviders(station).includes(option.provider.id))
           return result;
       },
@@ -336,14 +341,16 @@ class WorkbenchWindow extends SvelteApplication {
           return true;
         }
         if (preview.blocked) return changed();
+        const inputs = [...(preview.ingredients ?? []), ...(recipe.items ?? []).filter((i) => i.destroyedWhenSpent)];
+        const craft = (run) => reviewedInventory(actor, inputs, preview.result, run);
         if (client.craft) {
-          const result = await client.craft(context, recipeId, preview.continuation);
+          const result = await craft(() => client.craft(context, recipeId, preview.continuation));
           if (result === false) return changed();
           if (useCraftSheet() && visiting() && context.valid()) return outcomeOf(result);
           return;
         }
         if (!useCraftSheet() || !preview.start) return changed();
-        const response = await preview.start();
+        const response = await craft(() => preview.start());
         if (!visiting() || !context.valid()) return;
         // A provider with its own detailed report already handles notifications.
         if (response === "failure") ui.notifications.warn(label("craftFailed"));

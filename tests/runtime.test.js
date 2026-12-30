@@ -459,6 +459,7 @@ test("lifecycle exposes the public API and active socket after services are read
       "quartermaster-beavers-party-stash",
       "enableAppraiser",
       "appraiserRequireGMApproval",
+      "enableComposter",
       "allowUnidentifiedWorkbench",
       "allowUnidentifiedEnchanter",
       "enableMerchantQoL",

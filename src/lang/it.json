@@ -21,7 +21,7 @@
       "denied": "Il GM ha bloccato questa parte della scheda del personaggio.",
       "enable": {
         "Name": "Protezione schede",
-        "Hint": "Mostra al GM il lucchetto sulle schede supportate. La protezione vale solo per i personaggi bloccati dal GM. Disattivandola conservi i blocchi salvati."
+        "Hint": "I personaggi supportati sono protetti per impostazione predefinita. Il GM può sbloccare una scheda con il lucchetto. La disattivazione conserva le scelte salvate."
       },
       "abilities": {
         "Name": "Proteggi le caratteristiche",
@@ -53,7 +53,7 @@
       },
       "inventory": {
         "Name": "Limita i comandi dell'inventario",
-        "Hint": "Limita le modifiche manuali agli oggetti e il trascinamento dal mondo o dai compendi. In PF2e protegge anche la configurazione degli incantesimi e il massimo degli slot. Restano disponibili l’uso e il trasferimento degli oggetti e il lancio degli incantesimi."
+        "Hint": "Blocca aggiunte, rimozioni e modifiche dirette a quantità e prezzi anche da scorciatoie esterne. In PF2e protegge anche le configurazioni e i massimi degli slot. Per eliminare oggetti usa la Compostiera QoL."
       }
     },
     "Stacking": {
@@ -95,6 +95,41 @@
       "Funds": "Pagamento non riuscito. Controlla il saldo."
     },
     "Identification": { "unknown": "Oggetto non identificato" },
+    "Composter": {
+      "title": "Compostiera QoL",
+      "rate": "Percentuale riconosciuta",
+      "rateHint": "Numero intero da 0 a 100. Con 100 l’attore riceve il valore intero. Con 0 gli oggetti si eliminano senza ricavo.",
+      "character": "Personaggio",
+      "choose": "Scegli un personaggio che possa usare questa stazione.",
+      "items": "Oggetti disponibili",
+      "search": "Cerca per nome",
+      "noMatches": "Nessun risultato.",
+      "empty": "Nessun oggetto idoneo in questo inventario.",
+      "more": "Mostra altri",
+      "quantity": "Quantità",
+      "gross": "Valore degli oggetti",
+      "noPrice": "Senza prezzo",
+      "net": "Ricevi",
+      "permanent": "La quantità selezionata verrà rimossa definitivamente.",
+      "noReturn": "Perderai definitivamente questi oggetti senza ricevere denaro.",
+      "convert": "Converti in denaro",
+      "discard": "Elimina senza ricavo",
+      "hint": "Seleziona un oggetto per vedere il suo valore e quanto riceverai.",
+      "protected": "Prima identifica gli oggetti, toglili e rimuovi le gemme. Contenitori, contenuto e valute esclusi.",
+      "confirm": "Conferma rimozione definitiva",
+      "cancel": "Annulla",
+      "cancelled": "Operazione annullata.",
+      "working": "Operazione in corso…",
+      "done": "Completato.",
+      "invalidRate": "Il GM deve impostare una percentuale intera da 0 a 100.",
+      "invalid": "Controlla quantità e impostazioni delle valute.",
+      "changed": "L’offerta o l’accesso sono cambiati. Controlla l’inventario e riprova.",
+      "busy": "È già in corso una conversione per questo personaggio.",
+      "offline": "È necessario un GM connesso.",
+      "refused": "Pagamento rifiutato. L’oggetto è stato ripristinato.",
+      "inspect": "Esito incerto. Chiedi al GM di controllare oggetti e denaro prima di riprovare.",
+      "error": "Impossibile preparare la conversione."
+    },
     "Appraiser": {
       "title": "Perito QoL",
       "note": "Istruzioni del perito",
@@ -931,6 +966,10 @@
         "Name": "Contenitore · Better Rolltables",
         "Hint": "Usa Better Rolltables per le ricompense configurate. Richiede un riavvio."
       },
+      "enableComposter": {
+        "Name": "Abilita Compostiera QoL",
+        "Hint": "Consenti ai giocatori di convertire oggetti in denaro secondo la percentuale della compostiera."
+      },
       "enableAppraiser": {
         "Name": "Abilita Perito QoL",
         "Hint": "Abilita le stazioni di identificazione dopo il riavvio del mondo. Le protezioni degli oggetti rimangono indipendenti."
@@ -1110,6 +1149,7 @@
       "RequestTrade": "Richiedi uno scambio",
       "VisitMerchant": "Visita il mercante",
       "OpenBank": "Apri la banca",
+      "OpenComposter": "Usa la compostiera",
       "OpenAppraiser": "Visita il perito",
       "OpenQuartermaster": "Apri il quartiermastro",
       "OpenEnchanter": "Usa l’incantatore",
@@ -1144,6 +1184,7 @@
         "banker": "Banchiere",
         "banker-qol": "Banchiere QoL",
         "auctioneer": "Banditore",
+        "composter-qol": "Compostiera QoL",
         "appraiser-qol": "Perito QoL",
         "quartermaster-qol": "Quartiermastro QoL",
         "enchanter-qol": "Incantatore QoL",
@@ -1161,6 +1202,7 @@
       "NoUsers": "Non ci sono altri utenti collegati.",
       "Merchants": "Mercanti",
       "Banks": "Banche",
+      "Composters": "Compostiere",
       "Appraisers": "Periti",
       "GroupInventories": "Depositi di gruppo",
       "Enchanters": "Incantatori",

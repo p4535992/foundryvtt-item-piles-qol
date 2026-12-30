@@ -59,6 +59,7 @@ Each row starts with **scene tokens** (light blue) and **all scenes** (amber). B
 | [Enchanter](enchanter.md)         | Magic wand in violet or green                               | `fa-wand-magic-sparkles` | Enchanters          |
 | [Quartermaster](quartermaster.md) | Stacked boxes in violet or green                            | `fa-boxes-stacked`       | Group Inventories   |
 | [Appraiser](appraiser.md)         | Magnifying glass in violet or green                         | `fa-magnifying-glass`    | Appraisers          |
+| [Composter](composter.md)         | Recycling symbol in violet or green                         | `fa-recycle`             | Composters          |
 | Pile                              | ![Coins in two colors](../images/icons/pile.webp)           | `fa-coins`               | Loot and containers |
 | Container                         | ![Box in two colors](../images/icons/container.webp)        | `fa-box`                 | Loot and containers |
 | Vault                             | ![Safe in two colors](../images/icons/vault.webp)           | `fa-vault`               | Vaults              |
@@ -74,13 +75,13 @@ Banks and auction houses take their color from the registered type. Enabling [Me
 
 ### 7. Make a service available from any scene
 
-Right-click a world merchant, banker, auction house, workbench, enchanter, quartermaster, appraiser, pile, container or vault and choose **Item Piles QoL: Scene availability**. Select individual scenes and save. Request Trade shows **This scene** where the service is published, even without a token.
+Right-click a world merchant, banker, auction house, workbench, enchanter, quartermaster, appraiser, composter, pile, container or vault and choose **Item Piles QoL: Scene availability**. Select individual scenes and save. Request Trade shows **This scene** where the service is published, even without a token.
 
 Check **All Scenes** to publish everywhere. Clear it to resume the same selection. The two quick actions in the actor menu also preserve the list. With neither option selected, access follows the usual scene token rules. Local tokens keep their visibility and range checks outside the selected scenes. A published container keeps its lock and a vault keeps its Item Piles permissions.
 
 Only **All Scenes** includes a merchant or accessible vault in the [optional web app](../../webapp/README.md). Selecting every current scene individually keeps the service inside Foundry.
 
-In **Request Trade QoL**, both variants appear in the same panel. Piles and containers share **Loot and containers**. Merchants, banks, auction houses, workbenches, enchanters, group inventories, appraisers and vaults each have their own panel.
+In **Request Trade QoL**, both variants appear in the same panel. Piles and containers share **Loot and containers**. Merchants, banks, auction houses, workbenches, enchanters, group inventories, appraisers, composters and vaults each have their own panel.
 
 ![The GM’s Actors sidebar shows pile types and availability beside their names, with the QoL menu open on Harbor Forge.](../images/screenshots/transfers-gm-global.png)
 

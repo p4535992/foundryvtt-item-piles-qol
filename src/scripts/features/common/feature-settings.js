@@ -33,6 +33,7 @@ export function serviceEnabled(type) {
   if (type === "workbench-qol") return enabled("enableWorkbench");
   if (type === "enchanter-qol") return enabled("enableEnchanter");
   if (type === "quartermaster-qol") return enabled("enableQuartermaster");
+  if (type === "composter-qol") return enabled("enableComposter");
   if (type === "appraiser-qol") return enabled("enableAppraiser");
   if (type === "merchant-qol") return enabled("enableMerchantQoL");
   if (type === "container-qol") return enabled("enableContainerQoL");

@@ -1,6 +1,8 @@
 import { MODULE_ID } from "../../constants.ts";
 
 export const lockFlag = "sheetLocked";
+// No migration is needed. A GM's explicit unlock survives reloads and world setting changes.
+export const isLocked = (actor) => !!actor && actor.getFlag(MODULE_ID, lockFlag) !== false;
 const lockPath = "flags." + MODULE_ID + "." + lockFlag;
 
 // Foundry v14's ForcedDeletion has no enumerable keys. Only plain patches can be
@@ -33,6 +35,11 @@ function* paths(changes, source, prefix = "", removing = false) {
 export function blocksActor(provider, actor, changes, rules) {
   for (const path of paths(changes, actor._source)) {
     if (path === lockPath || path.startsWith(lockPath + ".")) return true;
+    if (
+      rules?.inventory &&
+      /^(items|type|flags\.item-piles\.data\.(enabled|type)|flags\.beavers-party-stash\.stash)(\.|$)/.test(path)
+    )
+      return true;
     if (rules && Object.entries(provider.fields).some(([key, pattern]) => rules[key] && pattern.test(path)))
       return true;
   }
@@ -40,16 +47,25 @@ export function blocksActor(provider, actor, changes, rules) {
 }
 
 /** Class hit dice, spell slots, ordinary item consumption and equipping must remain usable. */
-export function blocksItem(provider, item, changes, rules) {
+export function blocksItem(provider, item, changes, rules, allowed = false) {
   if (!rules) return false;
-  const money = rules.currency && provider.isCurrency?.(item);
+  const coin = provider.isCurrency?.(item);
+  const money = rules.currency && coin;
   const progression = rules.level && provider.progression.includes(item.type);
   const inventory = rules.inventory && provider.inventoryFields?.[item.type];
-  if (!changes) return Boolean(money || progression || inventory);
+  const restricted = rules.inventory && !coin && !provider.playItems?.includes(item.type);
+  if (!changes) return Boolean(money || progression || inventory || (restricted && !allowed));
   for (const path of paths(changes, item._source)) {
     if (inventory && inventory.test(path)) return true;
     if (money && /^(type|system\.(quantity|stackGroup|value|denomination|price))(\.|$)/.test(path)) return true;
     if (progression && /^(type|system\.(levels?|advancement))(\.|$)/.test(path)) return true;
+    if (restricted && !allowed && /^system\.quantity(\.|$)/.test(path)) return true;
+    if (
+      restricted &&
+      allowed !== "transfer" &&
+      /^(type|name|system\.(price|cost|denomination|stackGroup)|flags\.item-piles\.item)(\.|$)/.test(path)
+    )
+      return true;
   }
   return false;
 }

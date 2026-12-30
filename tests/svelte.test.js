@@ -190,6 +190,7 @@ test("the production bundle runs its Svelte interfaces in simulated Foundry wind
       "Enchanter QoL",
       "Quartermaster QoL",
       "Appraiser QoL",
+      "Composter QoL",
       "Merchant QoL",
       "Container QoL",
     ],
@@ -1133,7 +1134,7 @@ test("the production bundle runs its Svelte interfaces in simulated Foundry wind
     async (t) => {
       const api = game.itempiles.API;
       const visits = [];
-      const published = new Set(["Forge", "Atelier", "Guild", "Other", "Sage"]);
+      const published = new Set(["Forge", "Atelier", "Guild", "Other", "Sage", "Recycler"]);
       const actor = (id, type) => ({
         documentName: "Actor",
         id,
@@ -1157,6 +1158,7 @@ test("the production bundle runs its Svelte interfaces in simulated Foundry wind
         actor("Guild", "quartermaster-qol"),
         actor("Other", "workbench"),
         actor("Sage", "appraiser-qol"),
+        actor("Recycler", "composter-qol"),
       ];
       t.mock.method(api, "isValidItemPile", (doc) => !!doc.getFlag("item-piles", "data"));
       t.mock.method(foundry.utils, "fromUuidSync", (uuid) => actors.find((a) => a.uuid === uuid));
@@ -1189,6 +1191,7 @@ test("the production bundle runs its Svelte interfaces in simulated Foundry wind
       assert.match(panel("Workbenches").textContent, /Forge/);
       assert.match(panel("Enchanters").textContent, /Atelier/);
       assert.match(panel("GroupInventories").textContent, /Guild/);
+      assert.match(panel("Composters").textContent, /Recycler/);
       assert.match(panel("Appraisers").textContent, /Sage/);
       const filter = panel("Workbenches").querySelector('input[type="search"]');
       filter.value = "missing";
@@ -1205,6 +1208,11 @@ test("the production bundle runs its Svelte interfaces in simulated Foundry wind
       assert.equal(action().textContent.trim(), translations[MODULE_ID].Transfer.OpenWorkbench);
       action().click();
       await setImmediate();
+      await select("Rowan");
+      await select("Recycler");
+      assert.equal(action().textContent.trim(), translations[MODULE_ID].Transfer.OpenComposter);
+      action().click();
+      await setImmediate();
       await select("Mira");
       await select("Atelier");
       assert.equal(action().textContent.trim(), translations[MODULE_ID].Transfer.OpenEnchanter);
@@ -1212,6 +1220,7 @@ test("the production bundle runs its Svelte interfaces in simulated Foundry wind
       await setImmediate();
       assert.deepEqual(visits, [
         ["Forge", "Rowan"],
+        ["Recycler", "Rowan"],
         ["Atelier", "Mira"],
       ]);
       published.delete("Atelier");

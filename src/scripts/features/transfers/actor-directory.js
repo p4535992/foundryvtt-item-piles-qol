@@ -18,6 +18,7 @@ const icons = new Map([
   ["workbench", "fa-hammer"],
   ["enchanter", "fa-wand-magic-sparkles"],
   ["quartermaster", "fa-boxes-stacked"],
+  ["composter", "fa-recycle"],
   ["appraiser", "fa-magnifying-glass"],
 ]);
 

@@ -4,9 +4,9 @@ A GM can lock individual characters during play. Owners keep their Foundry permi
 
 ## Lock a character
 
-1. Open **Configure Settings → Item Piles QoL** and enable **Sheet Protection**. It starts off.
+1. Open **Configure Settings → Item Piles QoL** and check **Sheet Protection**. It starts enabled. An explicitly saved world setting still applies.
 2. Select the categories to protect for all locked characters. They start enabled.
-3. Open a character sheet as GM and click **Lock sheet for players** in the window header. Use the same button to unlock the character. The system’s own edit mode switch is a separate control.
+3. Supported characters without a saved choice start locked, including existing characters. Click **Unlock sheet for players** in the header to grant an exception. Click **Lock sheet for players** to protect the character again. The system’s edit mode switch is a separate control.
 
 On Tidy5e, use the padlock beside the three dots at the top right. Hover over the icon to see the next action.
 
@@ -20,16 +20,16 @@ Players see a lock indicator in the same position. Only a GM can use it to unloc
 
 The lock is saved on the world actor. Unlinked tokens follow their base character. Item Piles, party stashes, NPCs and compendium entries are excluded. Turning the feature off suspends all saved locks. Turning it back on restores them.
 
-| Setting                          | What the lock covers                                                                                                   |
-| -------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| Protect ability scores           | Ability scores and supported attribute boosts                                                                          |
-| Protect skills and proficiencies | Training, ranks and proficiencies                                                                                      |
-| Protect character level          | Level fields, class progression and class creation or removal                                                          |
-| Protect experience               | Experience points                                                                                                      |
-| Protect currency                 | Direct changes to balances or embedded coin items                                                                      |
-| Protect maximum HP               | Maximum HP fields and overrides                                                                                        |
-| Lock sheet edit mode             | The switch into edit mode on sheets that provide it                                                                    |
-| Restrict inventory controls      | Supported edit, creation and quantity controls, plus world and compendium item drops through the actor sheet drop hook |
+| Setting                          | What the lock covers                                                                                                            |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| Protect ability scores           | Ability scores and supported attribute boosts                                                                                   |
+| Protect skills and proficiencies | Training, ranks and proficiencies                                                                                               |
+| Protect character level          | Level fields, class progression and class creation or removal                                                                   |
+| Protect experience               | Experience points                                                                                                               |
+| Protect currency                 | Direct changes to balances or embedded coin items                                                                               |
+| Protect maximum HP               | Maximum HP fields and overrides                                                                                                 |
+| Lock sheet edit mode             | The switch into edit mode on sheets that provide it                                                                             |
+| Restrict inventory controls      | Direct item creation, deletion, stack quantity, price, name and type changes, plus sheet drops from world items and compendiums |
 
 To allow a field that the system shows only in edit mode, disable both **Lock sheet edit mode** and the relevant category. A system or another module may still impose its own restrictions.
 
@@ -39,7 +39,9 @@ On **Pathfinder 2e**, **Restrict inventory controls** also locks spellcasting en
 
 A locked character shows a lock indicator in the header. Players can roll, spend spell slots and charges, use ordinary consumables, equip gear, prepare eligible spells and change current or temporary HP. Ask a GM to make a protected change or unlock the character. A blocked update is cancelled as a whole, including any other fields submitted with it.
 
-Use Item Piles for purchases and transfers. Transactions executed by a GM can update locked balances. Automation that writes protected data directly as the player is subject to the same checks as a manual edit. A GM may need to complete that action.
+Use Item Piles for purchases and transfers. To remove an item, visit a [Composter](composter.md#recycle-an-item). The active GM verifies the request and applies the inventory and currency changes.
+
+Search shortcuts such as Quick Insert or Omnisearch may still appear. The checks run on the character and its embedded items, regardless of which window initiated the normal Foundry write. The lock is a client-side play aid. It leaves Foundry ownership unchanged and cannot veto writes that a separate module performs as a GM or outside the standard hooks. A provider that writes extra items directly as a player may need GM intervention.
 
 ## Supported sheets
 

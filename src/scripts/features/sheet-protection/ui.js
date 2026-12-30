@@ -1,6 +1,6 @@
 import { MODULE_ID, translationKey } from "../../constants.ts";
 import { providerFor } from "./integrations/registry.js";
-import { lockFlag } from "./rules.js";
+import { isLocked, lockFlag } from "./rules.js";
 import { enabled, preferences } from "./settings.js";
 
 const observers = new WeakMap();
@@ -56,7 +56,7 @@ function bindItem(sheet, root, item, character) {
   if (item.parent?.documentName !== "Actor" || item.sheet !== sheet) return;
   clear(sheet, root);
   if (game.user.isGM || !enabled() || !preferences().inventory) return;
-  if (!character(item.parent)?.getFlag(MODULE_ID, lockFlag)) return;
+  if (!isLocked(character(item.parent))) return;
   root.dataset.qolItemPreview = "";
   for (const event of itemEvents) root.addEventListener(event, viewOnly, true);
   // Inputs on a provider sheet can be replaced when a tab or a socket is rendered.
@@ -88,7 +88,7 @@ export function registerSheetControls(character) {
     if (!target) return;
     const provider = providerFor(game, actor.type, sheet, CONFIG.Actor.sheetClasses[actor.type]);
     if (!provider) return;
-    const locked = target.getFlag(MODULE_ID, lockFlag) === true;
+    const locked = isLocked(target);
     if (!game.user.isGM && !locked) return;
     const button = document.createElement(game.user.isGM ? "button" : "span");
     button.dataset.qolSheetLock = provider.id;
@@ -102,8 +102,7 @@ export function registerSheetControls(character) {
         event.stopPropagation();
         button.disabled = true;
         try {
-          if (locked) await target.unsetFlag(MODULE_ID, lockFlag);
-          else await target.setFlag(MODULE_ID, lockFlag, true);
+          await target.setFlag(MODULE_ID, lockFlag, !locked);
         } finally {
           button.disabled = false;
         }

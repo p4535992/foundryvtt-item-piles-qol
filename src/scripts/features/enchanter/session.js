@@ -1,6 +1,7 @@
 import { MODULE_ID } from "../../constants.ts";
 import { usableItem } from "../identification/index.js";
 import { searchableItem } from "../common/item-search.js";
+import { reviewedInventory } from "../common/inventory-actions.js";
 import { logger } from "../../logger.ts";
 import { hiddenPileItem, quantity } from "../common/documents.js";
 import { renderSheet } from "../common/document-sheet.ts";
@@ -235,7 +236,13 @@ export function session(station, actor, token, visiting) {
             if (!source?.items.includes(part) || !transferable(actor, source.vault, part)) return "storageChanged";
             return transferStacks(source.vault, actor, [{ _id: part.id, name: part.name, quantity: 1 }]);
           }
-          return p.apply(context, option, part);
+          const removed = after.view.slots?.find((slot) => slot.index === option.index && slot.filled);
+          return reviewedInventory(
+            actor,
+            part ? [{ name: part.name, uuid: part.uuid }] : [],
+            removed ? [removed] : [],
+            () => p.apply(context, option, part),
+          );
         });
       } finally {
         pending.delete(actor.uuid);

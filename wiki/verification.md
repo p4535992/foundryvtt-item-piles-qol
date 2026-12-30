@@ -53,7 +53,15 @@ With **Appraiser · Require GM approval** on, the GM declined a request for four
 
 ### Request Trade QoL and stations
 
-On 2026-12-29 a GM and a player opened Workbench, Enchanter and Quartermaster from [their separate panels](features/transfers-player.md#visit-a-workbench-enchanter-quartermaster-or-appraiser) in D&D 5e with Item Piles 3.4.0. Each service kept the selected character. Only the GM saw **Manage**. Filtering Workbenches left Enchanters visible. Removing the selected forge from all scenes cleared the selection and hid its empty panel. Publishing it again restored the panel without reopening the directory.
+On 2026-12-30 a GM and player tested [Composter QoL](features/composter.md) in Chromium with Foundry 14.371, D&D 5e 6.1.2, Tidy5e 15.2.0 and Item Piles 3.4.0. The unflagged character started locked. Player calls to create an item, change its quantity and price, or delete it left the inventory unchanged. Cancelling preserved the four ropes and 23 gp 8 sp. Recycling two ropes worth 3 gp each at 50% left two ropes and 26 gp 8 sp. Recycling the rest at 100% left 32 gp 8 sp.
+
+The same session excluded a sword with an installed SC gem and restored the rope stack after the GM client vetoed payment. Changing the rate during confirmation invalidated the offer. At 0%, cancelling kept the item and confirming removed it without payment. A native D&D 5e activity consumed one of four herbs. A direct player edit to consume another was blocked. The test exercised Foundry document operations directly, without installing Quick Insert or Omnisearch.
+
+At a D&D 5e station set to 100%, unpriced herbs showed **No price**, **0%** and **Discard without payment**. Cancelling preserved all four herbs. Confirming removed two and left the balance at 23 gp 8 sp. Selecting two priced ropes then paid 6 gp at the station’s full rate.
+
+On Pathfinder 2e 8.7.2 with Item Piles 3.4.0, the first payout created three gold pieces in an empty wallet and left two ropes. The second raised the coin stack to nine and removed the remaining ropes. The player could use two consumables down to the last charge while direct quantity edits and deletion remained blocked. The [browser steps](browser-regressions.md#inventory-lock-and-composter) cover both currency models.
+
+On 2026-12-29 a GM and a player opened Workbench, Enchanter and Quartermaster from [their separate panels](features/transfers-player.md#visit-a-workbench-enchanter-quartermaster-appraiser-or-composter) in D&D 5e with Item Piles 3.4.0. Each service kept the selected character. Only the GM saw **Manage**. Filtering Workbenches left Enchanters visible. Removing the selected forge from all scenes cleared the selection and hid its empty panel. Publishing it again restored the panel without reopening the directory.
 
 With token vision off and a range of one grid space, Mira could use the forge and Rowan could use the enchanter. Switching characters reversed which tile showed **Out of reach**. Hiding the enchanter token removed it for the player while the GM could still see it. Publishing the forge with its linked token on the scene produced one entry marked **All scenes**.
 

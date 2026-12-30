@@ -11,6 +11,7 @@ export const directoryPanels = new Map([
   ["enchanter", "Enchanters"],
   ["quartermaster", "GroupInventories"],
   ["appraiser", "Appraisers"],
+  ["composter", "Composters"],
   ["pile", "Loot"],
   ["container", "Loot"],
   ["vault", "Vaults"],
@@ -25,6 +26,7 @@ export function serviceFamily(type) {
     "enchanter-qol",
     "quartermaster-qol",
     "appraiser-qol",
+    "composter-qol",
     "merchant-qol",
     "container-qol",
   ].includes(type)
@@ -34,6 +36,6 @@ export function serviceFamily(type) {
 
 /** Other modules can own the unsuffixed station types. */
 export function directoryPanel(type) {
-  if (!["workbench", "enchanter", "quartermaster", "appraiser"].includes(type))
+  if (!["workbench", "enchanter", "quartermaster", "appraiser", "composter"].includes(type))
     return directoryPanels.get(serviceFamily(type));
 }
