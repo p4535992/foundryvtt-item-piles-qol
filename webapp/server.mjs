@@ -42,6 +42,12 @@ export function configure({
 
 const files = new Map([
   ["/", "index.html"],
+  ["/tabletop.js", "tabletop.js"],
+  ["/desk.js", "desk.js"],
+  ["/qol.js", "qol.js"],
+  ["/services.js", "services.js"],
+  ["/qol.css", "qol.css"],
+  ["/desk.css", "desk.css"],
   ["/app.js", "app.js"],
   ["/style.css", "style.css"],
   ["/mark.svg", "mark.svg"],
@@ -52,7 +58,9 @@ const types = {
   css: "text/css; charset=utf-8",
   svg: "image/svg+xml",
 };
-const actions = new Set(["login", "logout", "catalog", "quote", "confirm", "sheet"]);
+const tabletop = new Set(["scene","npcs","npcSheet","heroSheet","marketList","offer","dice","move","combat","deploy"]);
+const writes = new Set(["move","combat","deploy"]);
+const actions = new Set([...tabletop, "qol", "login", "logout", "catalog", "quote", "confirm", "sheet", "grant", "search"]);
 const validId = (id) => typeof id === "string" && /^[A-Za-z0-9_-]{1,64}$/.test(id);
 
 async function jsonBody(req) {
@@ -88,7 +96,7 @@ async function timed(promise, action) {
     return await Promise.race([
       promise,
       new Promise((_, reject) => {
-        timer = setTimeout(() => reject(new Problem(action === "confirm" ? "uncertain" : "session", 504)), 90000);
+        timer = setTimeout(() => reject(new Problem((writes.has(action)||["confirm","grant"].includes(action)) ? "uncertain" : "session", 504)), 90000);
       }),
     ]);
   } finally {
@@ -98,6 +106,9 @@ async function timed(promise, action) {
 
 export function createApp(config, adapters = {}) {
   const { origin, secure, idle, maxSessions, servers } = configure(config);
+  const { cookiePath = "/", language = "it" } = config ?? {};
+  if (!["/", "/companion/"].includes(cookiePath) || !["it", "en"].includes(language))
+    throw new Error("Invalid cookie path or language");
   const sessions = new Map();
   const locks = new Set();
   const attempts = new Map();
@@ -130,7 +141,7 @@ export function createApp(config, adapters = {}) {
     return (
       "qol_market=" +
       id +
-      "; Path=/; HttpOnly; SameSite=Strict" +
+      "; Path=" + cookiePath + "; HttpOnly; SameSite=Strict" +
       (secure ? "; Secure" : "") +
       (id ? "" : "; Max-Age=0")
     );
@@ -147,7 +158,8 @@ export function createApp(config, adapters = {}) {
   timer.unref();
 
   async function signIn(body, req, res) {
-    const { id, world, name, password } = body;
+    const { id, world, name, password, role = "player" } = body;
+    if (!["player","gm"].includes(role)) throw new Problem("request", 400);
     const instance = Number.isInteger(id) && servers[id];
     if (
       !instance ||
@@ -171,14 +183,16 @@ export function createApp(config, adapters = {}) {
     let client;
     try {
       if ((await probe(instance))?.world !== world) throw new Problem("world");
-      client = await connect(instance, { world, name, password });
+      client = await connect(instance, { world, name, password, role });
       const result = await timed(client.run({ action: "catalog", selection: { direction: "buy" } }), "catalog");
       if (res.destroyed || closing) throw new Problem("session", 401);
       const sid = randomUUID();
       res.setHeader("Set-Cookie", cookie(sid));
-      sessions.set(sid, { client, instance: id, until: Date.now() + idle });
+      const session = { client, role, instance: id, until: Date.now() + idle };
+      if (role === "gm") result.nonce = session.nonce = randomUUID();
+      sessions.set(sid, session);
       client = null;
-      return result;
+      return role === "player" && adapters.library ? {...result,library:true} : result;
     } finally {
       pending--;
       await client?.close().catch(() => {});
@@ -220,7 +234,7 @@ export function createApp(config, adapters = {}) {
   }
 
   async function handle(req, res) {
-    const path = req.url;
+    const path = req.method === "GET" ? req.url.split("?", 1)[0] : req.url;
     const reply = (type, data, status = 200) => {
       res.writeHead(status, { "Content-Type": type });
       res.end(data);
@@ -228,7 +242,13 @@ export function createApp(config, adapters = {}) {
     const json = (data) => reply("application/json; charset=utf-8", JSON.stringify(data));
     if (req.method === "GET" && files.has(path)) {
       const file = files.get(path);
-      return reply(types[file.split(".").pop()], await readFile(new URL("public/" + file, import.meta.url)));
+      const asset = await readFile(new URL("public/" + file, import.meta.url));
+      if (file === "index.html") {
+        res.setHeader("Content-Language", language);
+        return reply(types.html, asset.toString("utf8").replace(/\{\{([^{}|]*)\|([^{}|]*)\}\}/g,
+          (_, it, en) => language === "en" ? en : it));
+      }
+      return reply(types[file.split(".").pop()], asset);
     }
     if (req.method === "GET" && path === "/api/worlds") {
       if (Date.now() >= expires) {
@@ -264,8 +284,89 @@ export function createApp(config, adapters = {}) {
     }
     if (!session && action === "catalog" && body.resume === true) return json(null);
     if (!session || sessions.get(sid) !== session) throw new Problem("session", 401);
+    if (action === "search") {
+      if (session.role !== "player" || !adapters.library) throw new Problem("request", 404);
+      const { query, category = "" } = body;
+      if (typeof query !== "string" || query.length > 96 ||
+          typeof category !== "string" || category.length > 60) throw new Problem("request", 400);
+      const now = Date.now();
+      if (!session.search || now >= session.search.until) session.search = { until: now + 10000, left: 40 };
+      if (session.search.left-- <= 0) throw new Problem("slow", 429);
+      // A lookup is read-only and must not cancel an outstanding quote or run browser actions.
+      session.until = now + idle;
+      return json(adapters.library.search(query, category));
+    }
+    if(action==="qol" && body.selection?.op==="inbox"){
+      if(!session.inbox || session.inbox.expires<Date.now()){
+        session.inbox={expires:Date.now()+1500,pending:Promise.resolve(session.client.incoming?.()).catch(()=>false)};
+      }
+      return json({incoming:Boolean(await session.inbox.pending)});
+    }
     session.busy = true;
     try {
+      if (action==="qol") {
+        const input=body.selection;
+        if(!input || !["open","poll","back","close","field","select","click","offer","visit","scroll"].includes(input.op))
+          throw new Problem("request",400);
+        if(session.role==="gm" && (!session.nonce || session.nonce!==body.nonce))throw new Problem("changed");
+        if(input.merchant && session.role!=="gm")throw new Problem("request",403);
+        if(!["open","close"].includes(input.op) && !validId(input.key))throw new Problem("request",400);
+        if(["field","select","click","offer","visit","scroll"].includes(input.op) && !validId(input.id))throw new Problem("request",400);
+        const edit=["click","offer","visit"].includes(input.op);
+        if(edit && locks.has(session.instance))throw new Problem("retry");
+        if(edit)locks.add(session.instance);
+        try {
+          const result=await timed(session.client.run({action,selection:input}),edit?"confirm":action);
+          return json(result);
+        } finally { if(edit)locks.delete(session.instance); }
+      }
+      if (tabletop.has(action)) {
+        const gm=session.role==="gm";
+        if (!gm && action!=="scene") throw new Problem("request",403);
+        if (gm && action!=="scene" && (!session.nonce || session.nonce!==body.nonce))
+          throw new Problem("changed");
+        const edit=writes.has(action);
+        if (edit) {
+          if (locks.has(session.instance)) throw new Problem("retry");
+          locks.add(session.instance);
+          session.nonce=null;
+        }
+        try {
+          const result=await timed(session.client.run({action,selection:body.selection??{}}),action);
+          if (edit) result.nonce=session.nonce=randomUUID();
+          return json(result);
+        } finally {
+          if (edit) locks.delete(session.instance);
+        }
+      }
+      if (session.role === "gm") {
+        if (action !== "catalog" && action !== "grant") throw new Problem("request", 403);
+        const {player,actor,material,amount,nonce,currency,offer,mode} = body;
+        const request = {action};
+        if (action === "grant") {
+          if (!session.nonce || session.nonce !== nonce) throw new Problem("changed");
+          if ((offer !== undefined || mode !== undefined) &&
+              (!validId(offer) || !["buy","give"].includes(mode) || material !== null || currency !== undefined))
+            throw new Problem("request", 400);
+          if (!validId(player) || !validId(actor) || (material !== null && !validId(material)) ||
+              !Number.isSafeInteger(amount) || amount < 1 || amount > 10000) throw new Problem("request", 400);
+          if (locks.has(session.instance)) throw new Problem("retry");
+          session.nonce = null;
+          locks.add(session.instance);
+          request.selection = {player,actor,material,amount};
+          if (offer !== undefined) Object.assign(request.selection,{offer,mode});
+          if (currency!==undefined) request.selection.currency=currency;
+          request.interactionId = nonce;
+        }
+        try {
+          const data = await timed(session.client.run(request), action);
+          data.nonce = session.nonce = randomUUID();
+          return json(data);
+        } finally {
+          if (action === "grant") locks.delete(session.instance);
+        }
+      }
+      if (action === "grant") throw new Problem("request", 403);
       if (action === "sheet") {
         if (!validId(body.actor)) throw new Problem("request", 400);
         if (body.control != null && !validId(body.control)) throw new Problem("request", 400);
@@ -275,7 +376,8 @@ export function createApp(config, adapters = {}) {
         );
         return Buffer.isBuffer(image) ? reply("image/png", image) : json(image);
       }
-      json(await trade(session, action, body));
+      const result = await trade(session, action, body);
+      json(action === "catalog" && adapters.library ? { ...result, library: true } : result);
     } catch (error) {
       if (
         !(error instanceof Problem) ||
@@ -290,14 +392,14 @@ export function createApp(config, adapters = {}) {
       throw error;
     } finally {
       session.busy = false;
-      session.until = Date.now() + idle;
+      if(action!=="qol" || body.selection?.op!=="poll")session.until = Date.now() + idle;
     }
   }
   const server = createServer((req, res) => {
     res.setHeader("Cache-Control", "no-store");
     res.setHeader(
       "Content-Security-Policy",
-      "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
+      "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
     );
     res.setHeader("X-Content-Type-Options", "nosniff");
     res.setHeader("Cross-Origin-Resource-Policy", "same-origin");

@@ -109,6 +109,12 @@ async function signIn(t, options = {}) {
         body: '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"/>',
       });
     const body = route.request().postDataJSON();
+    if (action === "search") {
+      const items = body.category === "Oggetti" ? [] : [{
+        name: "Fireball <img src=x>", category: "Incantesimi", source: "PHB", page: 241, preview: "Example text",
+      }];
+      return route.fulfill({ json: { filters: ["Incantesimi", "Oggetti"], total: items.length, items } });
+    }
     if (action === "quote")
       return route.fulfill({
         json: {
@@ -117,11 +123,13 @@ async function signIn(t, options = {}) {
         },
       });
     if (action === "confirm") return route.fulfill({ json: { ok: true } });
-    return route.fulfill({ json: body.resume || action === "logout" ? null : catalog(body) });
+    return route.fulfill({ json: body.resume || action === "logout" ? null : { ...catalog(body), library: true } });
   });
   await page.goto("http://127.0.0.1:" + app.server.address().port);
+  await page.click("#asPlayer");
+  assert.equal(await page.inputValue("[name=username]"),"");
   await page.fill("[name=username]", "Player");
-  await page.click("#login button");
+  await page.click("#login button[type=submit]");
   await page.waitForSelector("#home");
   t.after(() => assert.deepEqual(errors, []));
   return page;
@@ -322,3 +330,27 @@ async function checkMobileNavigation(t, options) {
   await page.waitForSelector("#sheetControls [aria-pressed=true]");
   assert.equal(await page.locator("body").evaluate((b) => b.scrollWidth <= 320), true);
 }
+
+test("player library filters references, escapes data and resets on mobile", async (t) => {
+  const page = await signIn(t, { viewport: { width: 360, height: 800 } });
+  await page.click("#openLibrary");
+  await page.click("#libraryExamples button:first-child");
+  await page.waitForSelector("#libraryHits summary");
+  assert.equal(await page.locator("#libraryHits img").count(), 0);
+  assert.match(await page.textContent("#libraryHits"), /Fireball/);
+  await page.click("#libraryHits summary");
+  assert.equal(await page.isVisible("#libraryHits p"), true);
+  await page.selectOption("#libraryFilter", { label: "Oggetti" });
+  await page.getByText(/Nessuna voce trovata/).waitFor();
+  assert.ok(await page.locator("#library").evaluate((node) => node.scrollWidth <= node.clientWidth));
+  await page.focus("#libraryQuery");
+  await page.keyboard.press("Escape");
+  await page.waitForSelector("#library", { state: "hidden" });
+  await page.click("#openLibrary");
+  assert.equal(await page.inputValue("#libraryQuery"), "");
+  assert.equal(await page.textContent("#libraryHits"), "");
+  await page.click("#closeLibrary");
+  await page.click("#leave");
+  await page.waitForSelector("#entrance");
+  assert.equal(await page.isVisible("#openLibrary"), false);
+});

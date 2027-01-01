@@ -1,61 +1,121 @@
 <!doctype html>
-<html lang="it">
+<html lang="{{it|en}}">
     <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="theme-color" content="#101e27" />
-        <title>Item Piles Companion · Scheda e mercato</title>
-        <link rel="icon" href="/mark.svg" />
-        <link rel="stylesheet" href="/style.css" />
-        <script type="module" src="/app.js"></script>
+        <title>{{Item Piles Companion · Scheda e mercato|Item Piles Companion · Character sheet and market}}</title>
+        <link rel="icon" href="./mark.svg" />
+        <link rel="stylesheet" href="./style.css" />
+        <link rel="stylesheet" href="./desk.css" />
+        <link rel="stylesheet" href="./qol.css" />
+        <script type="module" src="./app.js"></script>
     </head>
     <body>
         <main class="wrap">
-            <nav id="session" aria-label="Sessione" hidden>
-                <button class="link" id="back" hidden>← Indietro</button>
+            <nav id="session" aria-label="{{Sessione|Session}}" hidden>
+                <button class="link" id="back" hidden>{{← Indietro|← Back}}</button>
                 <span id="world"></span>
                 <span id="identity"></span>
-                <button class="outline" id="refresh" hidden>↻ Aggiorna</button>
-                <button id="leave" class="outline">Esci</button>
+                <button class="outline" id="refresh" hidden>{{↻ Aggiorna|↻ Refresh}}</button>
+                <button type="button" class="outline" id="openServices">{{Servizi|Services}}</button>
+                <button type="button" class="outline" id="openQol" aria-live="polite">Request Trade QOL</button>
+                <button type="button" class="outline" id="openScene">{{Scena|Scene}}</button>
+                <button id="openLibrary" class="outline" hidden aria-label="Cerca nella biblioteca" aria-haspopup="dialog">
+                    <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>
+                    </svg>
+                    <span>Cerca</span>
+                </button>
+                <button id="leave" class="outline">{{Esci|Sign out}}</button>
             </nav>
+            <dialog id="library" aria-labelledby="libraryTitle">
+                <div class="line">
+                    <h2 id="libraryTitle">Biblioteca</h2>
+                    <button class="outline" type="button" id="closeLibrary" aria-label="Chiudi biblioteca">✕</button>
+                </div>
+                <form role="search" id="libraryForm">
+                    <div class="libraryField">
+                        <input id="libraryQuery" type="search" maxlength="96" autocomplete="off" autofocus
+                            aria-label="Cerca nella biblioteca" placeholder="Cerca per nome, tipo o manuale…" />
+                        <button type="submit" class="primary">Cerca</button>
+                    </div>
+                    <select id="libraryFilter" aria-label="Filtra per categoria">
+                        <option value="">Tutte le categorie</option>
+                    </select>
+                </form>
+                <div id="libraryExamples">
+                    <p class="muted">Usa i nomi inglesi dei manuali. Prova con</p>
+                    <div>
+                        <button class="outline" type="button">Fireball</button>
+                        <button class="outline" type="button">Longsword</button>
+                        <button class="outline" type="button">Shield PHB</button>
+                    </div>
+                </div>
+                <p id="libraryCount" role="status" aria-live="polite"></p>
+                <div id="libraryHits"></div>
+            </dialog>
             <div role="status" id="status" hidden></div>
             <section id="entrance" hidden>
                 <div class="welcome">
+                    <div class="campaign" id="campaign" hidden>
+                        <img id="panorama" alt="">
+                        <div class="caption">
+                            <span id="seal" aria-hidden="true"></span>
+                            <p id="edition"></p>
+                            <h2 id="storyTitle"></h2>
+                            <p id="story"></p>
+                        </div>
+                    </div>
+                    <div id="worldPicker">
                     <p class="label">Foundry VTT</p>
-                    <h1>Scegli il mondo</h1>
-                    <p>Accedi per consultare la scheda del tuo personaggio o visitare il mercato.</p>
+                    <h1>{{Scegli il mondo|Choose your world}}</h1>
+                    <p>{{Accedi per consultare la scheda del tuo personaggio o visitare il mercato.|Sign in to view your character sheet or visit the market.}}</p>
                     <div class="line">
                         <h2>
-                            Mondi attivi
+                            {{Mondi attivi|Active worlds}}
                             <span id="count"></span>
                         </h2>
-                        <button class="link" id="reload">↻ Aggiorna</button>
+                        <button class="link" id="reload">{{↻ Aggiorna|↻ Refresh}}</button>
                     </div>
-                    <div id="worlds"></div>
+                    <div id="worlds"></div></div>
                 </div>
-                <form class="card parchment" id="login">
-                    <p class="label">Accesso giocatore</p>
-                    <h2 id="destination">Scegli un mondo</h2>
+                <div class="card parchment" id="chooseRole" hidden>
+                    <p class="label online">{{Mondo attivo|World online}}</p>
+                    <h2 id="activeTitle"></h2>
+                    <p class="intro">{{Scegli il tuo ruolo e usa le credenziali del mondo.|Select a role and sign in with your world account.}}</p>
+                    <div class="role-options">
+                        <button id="asPlayer" class="primary">{{Accedi come player|Sign in as player}}</button>
+                        <small>{{Scheda, mercato e mappa|Character, market and map}}</small>
+                        <button id="asGM" class="outline">{{Accedi come GM|Sign in as GM}}</button>
+                        <small>{{Incontri, scena e ricompense|Encounters, scene and rewards}}</small>
+                    </div>
+                    <a class="portal-link" id="otherWorld" href="./" hidden>← {{Altri mondi|Other worlds}}</a>
+                </div>
+                <form class="card parchment" id="login" autocomplete="off" hidden>
+                    <button type="button" class="link" id="changeRole">{{← Cambia ruolo|← Change role}}</button>
+                    <p class="label" id="who"></p>
+                    <h2 id="destination">{{Scegli un mondo|Choose a world}}</h2>
                     <label>
-                        Nome utente Foundry
-                        <input name="username" autocomplete="username" maxlength="128" required />
+                        {{Nome utente Foundry|Foundry username}}
+                        <input name="username" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="128" required />
                     </label>
                     <label>
                         Password
-                        <input type="password" name="password" autocomplete="current-password" maxlength="512" />
+                        <input type="password" name="password" autocomplete="off" maxlength="512" />
                     </label>
                     <button class="primary" type="submit">
-                        Entra
+                        {{Entra|Sign in}}
                         <span>→</span>
                     </button>
                     <p class="muted">
-                        Usa un account Player o Trusted Player libero. Con
-                        <b>Esci</b>
-                        chiudi anche la sessione di gioco.
+                        {{Usa un account del mondo non già connesso. Con|Use an account that is not already connected. Selecting}}
+                        <b>{{Esci|Sign out}}</b>
+                        {{chiudi anche la sessione di gioco.|also closes your game session.}}
                     </p>
                 </form>
             </section>
-            <section id="home" hidden aria-label="Scegli una destinazione">
+            <section id="home" hidden aria-label="{{Scegli una destinazione|Choose a destination}}">
                 <button id="openSheet">
                     <svg aria-hidden="true" viewBox="0 0 96 96">
                         <g id="sheetIcon">
@@ -66,7 +126,7 @@
                             <path d="M34 57c2-15 30-15 32 0ZM35 66h31M35 73h19" />
                         </g>
                     </svg>
-                    <strong>Scheda</strong>
+                    <strong>{{Scheda|Sheet}}</strong>
                     <span id="heroName"></span>
                 </button>
                 <button id="openMarket">
@@ -77,27 +137,27 @@
                             />
                         </g>
                     </svg>
-                    <strong>Mercato</strong>
-                    <span>Mercanti e depositi</span>
+                    <strong>{{Mercato|Market}}</strong>
+                    <span>{{Mercanti e depositi|Merchants and vaults}}</span>
                 </button>
             </section>
-            <section id="market" hidden aria-label="Mercato">
-                <aside class="card" aria-label="Il mio personaggio">
+            <section id="market" hidden aria-label="{{Mercato|Market}}">
+                <aside class="card" aria-label="{{Il mio personaggio|My character}}">
                     <div class="line" id="person">
-                        <button id="actor" aria-haspopup="dialog" title="Cambia personaggio"></button>
-                        <button id="sheet" class="outline">Scheda</button>
+                        <button id="actor" aria-haspopup="dialog" title="{{Cambia personaggio|Switch character}}"></button>
+                        <button id="sheet" class="outline">{{Scheda|Sheet}}</button>
                     </div>
                     <div id="inventory">
                         <div class="line">
-                            <h2>Inventario</h2>
-                            <strong id="wallet" title="Borsello"></strong>
-                            <button id="closeBag" class="link" aria-controls="inventory">Chiudi ↑</button>
+                            <h2>{{Inventario|Inventory}}</h2>
+                            <strong id="wallet" title="{{Borsello|Purse}}"></strong>
+                            <button id="closeBag" class="link" aria-controls="inventory">{{Chiudi ↑|Close ↑}}</button>
                         </div>
                         <input
                             id="filterBag"
                             type="search"
-                            aria-label="Cerca nel tuo inventario"
-                            placeholder="Cerca nell’inventario"
+                            aria-label="{{Cerca nel tuo inventario|Search your inventory}}"
+                            placeholder="{{Cerca nell’inventario|Search inventory}}"
                         />
                         <div id="belongings"></div>
                     </div>
@@ -105,29 +165,29 @@
                 <article class="card parchment">
                     <div id="directory">
                         <div class="line toolbar">
-                            <div id="types" role="group" aria-label="Tipo di destinazione">
+                            <div id="types" role="group" aria-label="{{Tipo di destinazione|Destination type}}">
                                 <button id="merchant">
-                                    Mercanti
+                                    {{Mercanti|Merchants}}
                                     <span id="merchantCount"></span>
                                 </button>
                                 <button id="vault">
-                                    Depositi
+                                    {{Depositi|Vaults}}
                                     <span id="vaultCount"></span>
                                 </button>
                             </div>
                             <input
                                 id="filterShop"
                                 type="search"
-                                aria-label="Cerca per nome o descrizione"
-                                placeholder="Cerca per nome o descrizione"
+                                aria-label="{{Cerca per nome o descrizione|Search by name or description}}"
+                                placeholder="{{Cerca per nome o descrizione|Search by name or description}}"
                             />
-                            <div class="tabs" role="group" aria-label="Visualizzazione">
-                                <button id="grid" aria-pressed="true" title="Griglia" aria-label="Griglia">
+                            <div class="tabs" role="group" aria-label="{{Visualizzazione|View}}">
+                                <button id="grid" aria-pressed="true" title="{{Griglia|Grid}}" aria-label="{{Griglia|Grid}}">
                                     <svg aria-hidden="true" viewBox="0 0 20 20">
                                         <path d="M2 2h6v6H2ZM12 2h6v6h-6ZM2 12h6v6H2ZM12 12h6v6h-6Z" />
                                     </svg>
                                 </button>
-                                <button id="list" aria-pressed="false" title="Lista" aria-label="Lista">
+                                <button id="list" aria-pressed="false" title="{{Lista|List}}" aria-label="{{Lista|List}}">
                                     <svg aria-hidden="true" viewBox="0 0 20 20">
                                         <path d="M2 4h1m4 0h11M2 10h1m4 0h11M2 16h1m4 0h11" />
                                     </svg>
@@ -145,14 +205,14 @@
                                 <input
                                     id="filter"
                                     type="search"
-                                    aria-label="Cerca un oggetto"
-                                    placeholder="Cerca un oggetto"
+                                    aria-label="{{Cerca un oggetto|Find an item}}"
+                                    placeholder="{{Cerca un oggetto|Find an item}}"
                                 />
                                 <span class="muted" id="total"></span>
                             </div>
-                            <div class="tabs" id="direction" role="group" aria-label="Tipo di scambio">
-                                <button id="buy">Compra</button>
-                                <button id="sell">Vendi</button>
+                            <div class="tabs" id="direction" role="group" aria-label="{{Tipo di scambio|Trade type}}">
+                                <button id="buy">{{Compra|Buy}}</button>
+                                <button id="sell">{{Vendi|Sell}}</button>
                             </div>
                             <strong id="vaultFunds" hidden></strong>
                         </div>
@@ -161,31 +221,31 @@
                     </section>
                 </article>
             </section>
-            <section id="viewer" hidden aria-label="Scheda del personaggio">
+            <section id="viewer" hidden aria-label="{{Scheda del personaggio|Character sheet}}">
                 <div class="line">
                     <div id="sheetPerson">
                         <button
                             class="outline"
                             id="viewTitle"
                             aria-haspopup="dialog"
-                            title="Cambia personaggio"
+                            title="{{Cambia personaggio|Switch character}}"
                         ></button>
-                        <button class="outline" id="toMarket">Mercato</button>
+                        <button class="outline" id="toMarket">{{Mercato|Market}}</button>
                     </div>
                     <span id="sheetStatus" role="status"></span>
-                    <button class="outline" id="zoom" hidden aria-pressed="false">Ingrandisci</button>
+                    <button class="outline" id="zoom" hidden aria-pressed="false">{{Ingrandisci|Zoom in}}</button>
                 </div>
-                <nav id="sheetControls" aria-label="Navigazione della scheda originale" hidden></nav>
+                <nav id="sheetControls" aria-label="{{Navigazione della scheda originale|Original sheet navigation}}" hidden></nav>
                 <div id="sheetPage">
                     <div id="sheetSurface">
-                        <img alt="Scheda di gioco in sola lettura" id="largeSheet" hidden />
+                        <img alt="{{Scheda di gioco in sola lettura|Read-only character sheet}}" id="largeSheet" hidden />
                     </div>
                 </div>
             </section>
-            <nav id="mobileNav" aria-label="Navigazione del personaggio" hidden>
+            <nav id="mobileNav" aria-label="{{Navigazione del personaggio|Character navigation}}" hidden>
                 <button id="navSheet">
                     <svg aria-hidden="true" viewBox="0 0 96 96"><use href="#sheetIcon" /></svg>
-                    Scheda
+                    {{Scheda|Sheet}}
                 </button>
                 <button id="navBag" aria-expanded="false" aria-controls="inventory">
                     <svg aria-hidden="true" viewBox="0 0 24 24">
@@ -193,23 +253,23 @@
                             d="M9 5V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1M4 19v-8a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v8a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3ZM8 22v-6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v6M9 9h6"
                         />
                     </svg>
-                    Inventario
+                    {{Inventario|Inventory}}
                 </button>
                 <button id="navMarket">
                     <svg aria-hidden="true" viewBox="0 0 96 96"><use href="#marketIcon" /></svg>
-                    Mercato
+                    {{Mercato|Market}}
                 </button>
             </nav>
             <dialog id="picker" class="card" aria-labelledby="pickTitle">
                 <div class="line">
-                    <h2 id="pickTitle">Scegli il personaggio</h2>
-                    <button class="outline" id="closePick">Chiudi</button>
+                    <h2 id="pickTitle">{{Scegli il personaggio|Choose a character}}</h2>
+                    <button class="outline" id="closePick">{{Chiudi|Close}}</button>
                 </div>
                 <input
                     type="search"
                     id="filterActor"
-                    aria-label="Cerca per nome"
-                    placeholder="Cerca per nome"
+                    aria-label="{{Cerca per nome|Search by name}}"
+                    placeholder="{{Cerca per nome|Search by name}}"
                     autofocus
                 />
                 <div id="characters"></div>
@@ -220,11 +280,11 @@
                     <h2 id="product"></h2>
                     <p id="parties"></p>
                     <div class="line amount">
-                        <label for="quantity">Quantità</label>
+                        <label for="quantity">{{Quantità|Quantity}}</label>
                         <div>
-                            <button id="minus" type="button" aria-label="Diminuisci quantità">−</button>
+                            <button id="minus" type="button" aria-label="{{Diminuisci quantità|Decrease quantity}}">−</button>
                             <input id="quantity" type="number" step="1" min="1" required />
-                            <button id="plus" type="button" aria-label="Aumenta quantità">+</button>
+                            <button id="plus" type="button" aria-label="{{Aumenta quantità|Increase quantity}}">+</button>
                         </div>
                     </div>
                     <div class="line cost">
@@ -233,10 +293,185 @@
                     </div>
                     <p role="alert" id="error" hidden></p>
                     <div class="line controls">
-                        <button id="cancel" type="button">Annulla</button>
-                        <button class="primary" id="confirm">Conferma</button>
+                        <button id="cancel" type="button">{{Annulla|Cancel}}</button>
+                        <button class="primary" id="confirm">{{Conferma|Confirm}}</button>
                     </div>
                 </form>
+            </dialog>
+            <section id="rewards" hidden aria-labelledby="merchantTitle">
+                <header class="desk-heading">
+                    <div><p class="label">Item Piles QOL · GM</p>
+                        <h1 id="merchantTitle">{{Scambi e personaggi|Trade and characters}}</h1>
+                    </div>
+                    <div class="qol-actions">
+                        <button class="outline" type="button" id="quickGM" aria-controls="deskBody" aria-expanded="false">{{Vista compatta|Compact view}}</button>
+                        <button class="outline" type="button" id="reloadGM">↻ {{Aggiorna|Refresh}}</button>
+                    </div>
+                </header>
+                <div id="party" aria-label="{{Destinatario|Recipient}}"></div>
+                <p id="rewardHint" role="status"></p>
+                <div id="deskBody" hidden>
+                    <section class="recipient">
+                        <div id="recipient"></div>
+                        <button class="open-hero" type="button" id="heroSheet">{{Apri scheda Foundry|View Foundry sheet}} ↗</button>
+                        <div id="walletGM"></div>
+                        <details id="purse">
+                            <summary>{{Trasferisci monete|Transfer coins}}</summary>
+                            <form id="coins">
+                                <label>{{Quantità|Amount}}<input id="coinQty" type="number" inputmode="numeric" min="1" max="10000" value="1" required></label>
+                                <label>{{Moneta|Coin}}<select id="currency"></select></label>
+                                <button type="submit">{{Regala|Give}}</button>
+                            </form>
+                        </details>
+                        <details id="backpack" open>
+                            <summary id="bagCount"></summary>
+                            <div id="inventoryGM"></div>
+                        </details>
+                    </section>
+                    <section class="qolStart">
+                        <p class="eyebrow">Item Piles QOL</p>
+                        <h2>{{Mercante universale|Universal merchant}}</h2>
+                        <p>{{Scegli un personaggio, cerca nel mondo o nei compendi e regala un oggetto oppure acquistalo con le sue monete.|Choose a character, browse the world or its compendiums, then give an item or buy it with the character’s coins.}}</p>
+                        <button type="button" id="openUniversal">{{Apri il mercante|Open merchant}}</button>
+                        <p>{{Per uno scambio scegli chi interpretare, poi seleziona un utente online o un servizio.|To trade, choose who to act as, then select an online user or service.}}</p>
+                        <button type="button" id="tradeGM" class="outline">Request Trade QOL</button>
+                    </section>
+                    <section class="stock">
+                        <h2>{{Trasferisci oggetti|Transfer items}}</h2>
+                        <label class="searchGM">{{Cerca nel mondo e nei compendi|Search world and compendiums}}
+                            <input type="search" autocomplete="off" id="itemQuery" maxlength="160" placeholder="{{Nome dell’oggetto…|Item name…}}">
+                        </label>
+                        <div class="stock-filters">
+                            <select id="originGM" aria-label="{{Origine|Source}}"></select>
+                            <select id="typeGM" aria-label="{{Tipo|Type}}"></select>
+                        </div>
+                        <div id="hitCount" role="status"></div>
+                        <div id="stockRows"></div>
+                        <button type="button" id="moreGM" hidden>{{Mostra altri|Show more}}</button>
+                    </section>
+                    <section class="offerPane" id="purchase" aria-label="{{Dettagli trasferimento|Transfer details}}">
+                        <p id="offerHint">{{Seleziona un oggetto per vederne i dettagli.|Select an item to see its details.}}</p>
+                        <div id="offerDetails" hidden>
+                            <div id="productGM"></div>
+                            <div class="transfer-form">
+                                <div id="transferTo"></div>
+                                <div class="cost">
+                                    <label>{{Quantità|Quantity}}<input type="number" inputmode="numeric" id="itemQty" min="1" max="10000" value="1" required></label>
+                                    <strong id="priceGM" role="status"></strong>
+                                </div>
+                                <div class="deal">
+                                    <button type="button" id="give">{{Regala|Give}}</button>
+                                    <button type="button" id="purchaseGM">{{Acquista|Buy}}</button>
+                                </div>
+                            </div>
+                            <div id="descriptionGM"></div>
+                        </div>
+                    </section>
+                </div>
+            </section>
+        <dialog id="tabletop" aria-labelledby="mapTitle">
+  <header><h2 id="mapTitle">{{Scena|Scene}}</h2>
+    <button type="button" id="toggleTools" aria-controls="tools" aria-expanded="true" hidden>{{Pannello|Panel}}</button>
+    <button id="redraw" type="button">{{Aggiorna|Refresh}}</button>
+    <button id="closeMap" type="button">{{Chiudi|Close}} ×</button>
+  </header>
+  <div id="mapStatus" role="status"></div>
+  <section id="mapBody">
+    <div id="surface">
+      <div id="projection">
+        <img id="frame" draggable="false" alt="{{Mappa del mondo|World map}}" hidden>
+        <canvas id="marker" aria-hidden="true" hidden></canvas>
+      </div>
+    </div>
+    <aside id="tools" hidden>
+      <nav id="sceneTabs" aria-label="{{Strumenti GM|GM tools}}">
+        <button data-panel="actorsPane" aria-controls="actorsPane">{{Attori|Actors}}</button>
+        <button data-panel="battlePane" aria-controls="battlePane">{{Incontro|Encounter}}</button>
+        <button data-panel="packsPane" aria-controls="packsPane">{{Compendio|Compendium}}</button>
+      </nav>
+      <section id="actorsPane">
+        <p class="mapHint">{{Trascina un token per spostarlo. Doppio clic per aprire la scheda.|Drag a token to move it. Double-click to open its sheet.}}</p>
+        <div id="roster"></div>
+        <div id="inspector" hidden>
+        <div id="selectedName"></div>
+        <button id="fullSheet">{{Apri scheda|Open sheet}}</button>
+        <button id="movePiece">{{Sposta|Move}}</button>
+        <div id="abilities"></div>
+        <div class="rollline">
+          <label>{{Dadi|Dice}}<input type="number" id="diceCount" value="1" min="1" max="20"></label>
+          <label>{{Tipo|Type}}<select id="die"><option value="4">d4</option><option value="6">d6</option><option value="8">d8</option><option value="10">d10</option><option value="12">d12</option><option value="20" selected>d20</option><option value="100">d100</option></select></label>
+          <label>±<input id="bonus" type="number" value="0" min="-100" max="100"></label>
+          <button id="rollDie">{{Tira|Roll}}</button>
+        </div>
+        <output id="rolls" aria-live="polite"></output>
+        </div>
+      </section>
+      <section id="battlePane" hidden>
+        <div id="initiative"></div>
+        <label>{{Importa JSON di 5elibrary|Import 5elibrary JSON}}<input type="file" id="loadGroup" accept=".json,application/json"></label>
+        <button id="addRow">+ {{Aggiungi PNG|Add NPC}}</button>
+        <div id="cast"></div>
+        <button id="placeGroup">{{Schiera nella scena|Deploy on map}}</button>
+      </section>
+      <section id="packsPane" hidden>
+        <label>{{Cerca PNG|Find NPCs}}<input type="search" id="searchNPC" maxlength="150" autocomplete="off"></label>
+        <select id="packNPC" aria-label="{{Origine PNG|NPC source}}"></select>
+        <p id="packNote" class="mapHint" role="status"></p>
+        <div id="packRows"></div>
+        <button id="moreNPC" hidden>{{Mostra altri|Show more}}</button>
+      </section>
+    </aside>
+  </section>
+</dialog>
+<dialog id="tokenSheet" aria-labelledby="sheetTitle">
+    <header>
+        <h2 id="sheetTitle"></h2>
+        <button id="shutSheet">{{Chiudi scheda|Close sheet}} ×</button>
+        <div id="sheetNavigation"></div>
+        <div id="sheetNote" role="status"></div>
+    </header>
+    <img id="sheetImage" alt="{{Scheda di Foundry|Foundry sheet}}">
+</dialog>
+            <dialog id="qol" aria-labelledby="qolTitle" aria-describedby="qolHelp">
+                <div class="qol-bar">
+                    <h2 id="qolTitle">Request Trade QOL</h2>
+                    <button type="button" id="qolBack" hidden>← {{Indietro|Back}}</button>
+                    <button type="button" id="qolRefresh">{{Aggiorna|Refresh}}</button>
+                    <button type="button" id="qolZoom">100%</button>
+                    <button type="button" id="qolExit">{{Chiudi|Close}}</button>
+                </div>
+                <p id="qolStatus" role="status"></p>
+                <div id="svcState" hidden></div>
+                <div id="svcModes" hidden role="group" aria-label="{{Visualizzazione|View}}">
+                    <button id="svcShow" type="button">{{Servizi|Services}}</button>
+                    <button id="svcNative" type="button">Request Trade QOL</button>
+                </div>
+                <div id="svcList" hidden>
+                    <section id="svcWho">
+                        <h3>{{Con quale personaggio?|Choose a character}}</h3>
+                        <div id="svcActors"></div>
+                    </section>
+                    <div class="svcToolbar">
+                        <input id="svcSearch" type="search" autocomplete="off" maxlength="120"
+                            aria-label="{{Cerca un servizio|Find a service}}" placeholder="{{Cerca per nome o servizio…|Search by name or service…}}">
+                        <span id="svcCount" role="status"></span>
+                    </div>
+                    <p id="svcInfo"></p>
+                    <div id="svcCards"></div>
+                </div>
+                <div id="svcTabs" role="group" aria-label="{{Pagine del servizio|Service pages}}" hidden></div>
+                <div id="qolBag" hidden>
+                    <label for="qolItems">{{Dal tuo inventario|From your inventory}}</label>
+                    <select id="qolItems"></select>
+                    <button id="qolOffer" type="button">{{Aggiungi all’offerta|Add to offer}}</button>
+                </div>
+                <div class="qol-viewport">
+                    <div id="qolSurface" hidden>
+                        <img id="qolImage" alt="{{Finestra di Item Piles QOL|Item Piles QOL window}}" draggable="false">
+                        <div id="qolControls"></div>
+                    </div>
+                </div>
+                <p class="qol-help" id="qolHelp">{{Finestra del mondo attivo. Seleziona un destinatario e conferma con il pulsante di scambio. Usa 100% per ingrandire.|Live world window. Select a recipient and confirm with the trade button. Use 100% to zoom in.}}</p>
             </dialog>
         </main>
     </body>

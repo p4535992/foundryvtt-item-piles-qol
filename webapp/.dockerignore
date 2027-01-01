@@ -1,0 +1,15 @@
+*
+!package.json
+!package-lock.json
+!server.mjs
+!market.mjs
+!foundry.mjs
+!sheet.mjs
+!rewards.mjs
+!qol-window.mjs
+!external-scene.mjs
+!encounter-builder.mjs
+!library.mjs
+!container.mjs
+!public/
+!public/**

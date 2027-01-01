@@ -1,0 +1,109 @@
+/* Universal merchant. All imagery passes through the session's local asset map. */
+#rewards {max-width:1480px;margin:12px auto 28px;--paper:#f5efdf;--teal:#165354;--shade:#b4c9cd}
+#rewards :is(button,input,select), #tokenSheet button {font:600 .94rem/1.35 system-ui,sans-serif;min-height:42px;padding:9px 13px;border:1px solid #54747b;border-radius:9px;background:#1c3945;color:#f8f2e7;max-width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere}
+#rewards button:enabled:hover,#tokenSheet button:enabled:hover {background:#315666;border-color:#efcf97}
+#rewards :is(button,input,select):focus-visible,#tokenSheet button:focus-visible {outline:3px solid #e69b32;outline-offset:1px}
+#rewards button:disabled {opacity:.55;cursor:default}
+.desk-heading {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#rewards .label {color:var(--shade);font-size:.77rem;letter-spacing:.13em;margin-bottom:4px}
+#rewards h1 {font-size:clamp(1.7rem,3vw,2.4rem)}
+#rewards h2 {font-size:1.55rem}
+#party {display:flex;gap:9px;overflow-x:auto;padding:12px 3px 14px;scrollbar-width:thin}
+#party button,#recipient,#stockRows button,.bagRow,#productGM {display:flex;align-items:center;gap:12px;text-align:left}
+#party button {flex:0 0 auto;min-width:170px;max-width:min(280px,86vw)}
+#party button[aria-pressed=true],#stockRows button[aria-pressed=true],#tokenSheet [aria-pressed=true]{color:#102a34;background:#f0d7a4;border-color:#ffe8b7}
+#rewards .portrait {flex:none}
+.itemWords {display:block;min-width:0;overflow-wrap:anywhere;line-height:1.3}
+.itemWords small {font-size:.82rem;margin-top:3px;opacity:.86}
+#rewardHint:not(:empty) {padding:10px 14px;color:#ceffe6;background:#174846;border-radius:9px;margin:0 0 14px}
+#deskBody {display:grid;grid-template-columns:minmax(255px,.86fr) minmax(320px,1.3fr) minmax(280px,1fr);align-items:start;gap:14px}
+#deskBody>section {min-width:0;padding:clamp(14px,1.4vw,22px);border:1px solid #42616b;border-radius:16px;background:#122834;box-shadow:0 14px 32px #05131e32}
+#recipient .portrait {width:56px;height:56px;border-radius:50%}
+#recipient .itemWords strong,#productGM .itemWords strong {font:600 1.35rem/1.2 var(--serif)}
+#rewards .open-hero {width:100%;margin-top:14px;border:1px solid #dfbf8a;color:#ffe7bd}
+#walletGM {display:flex;gap:4px 12px;flex-wrap:wrap;color:#f8d697;font:600 .85rem/1.6 system-ui;margin:12px 0}
+#rewards summary {cursor:pointer;padding:12px 0;font-weight:600;border-top:1px solid #48616a;color:#f6e1ba}
+#rewards label {display:grid;gap:5px;font:500 .9rem/1.3 system-ui;min-width:0}
+#rewards :is(input,select) {margin:0;width:100%;font-size:1rem;font-weight:400;background:#0c202a;border-color:#506974;color:#f7f8f5}
+#coins,.stock-filters,.deal {display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+#coins button {grid-column:1/-1}
+#inventoryGM,#stockRows,#descriptionGM {max-height:clamp(270px,49dvh,630px);overflow:auto;scrollbar-width:thin;overscroll-behavior:contain}
+.bagRow {border-top:1px solid #ffffff20;padding:8px 0;font-size:.95rem}
+.bagRow b {margin-left:auto;color:#eed89b}
+#inventoryGM .portrait {width:36px;height:36px}
+#rewards .searchGM {margin:14px 0 6px;color:#c5d6dc}
+.stock-filters {grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}
+#hitCount {font-size:.88rem;color:#c4d6db;margin:8px 0;overflow-wrap:anywhere}
+#stockRows {display:grid;gap:5px;padding:3px}
+#stockRows button {border-color:transparent;padding:8px;background:#1b3441}
+#rewards #moreGM {margin-top:10px;width:100%}
+#deskBody .offerPane {color:var(--ink);background:var(--paper);border-color:#f7d8a2}
+#offerHint {text-align:center;padding:24px 12px;font:italic 1.1rem/1.6 var(--serif)}
+#productGM .portrait {width:clamp(52px,5vw,82px);height:clamp(52px,5vw,82px)}
+.transfer-form {margin-top:18px;border-top:1px solid #b8ac93;padding-top:12px;overflow-wrap:anywhere}
+#transferTo {font-weight:600;color:var(--teal)}
+.cost {display:flex;gap:10px;justify-content:space-between;align-items:end;margin:12px 0}
+.cost label {max-width:105px}
+#priceGM {font:600 1.15rem/1.3 var(--serif);padding-bottom:10px}
+#rewards #itemQty {background:#fffaf0;color:var(--ink);border-color:#a79879}
+#rewards #give,#rewards #coins button {background:#18605d;color:white;border-color:#508481}
+#rewards #give:enabled:hover,#rewards #coins button:hover {background:#10433f}
+#give:has(+ [hidden]) {grid-column:1/-1}
+#descriptionGM:not(:empty) {border-top:1px solid #b8ac93;margin-top:16px;padding-top:14px;white-space:pre-line;overflow-wrap:anywhere;font:1.04rem/1.58 var(--serif);max-height:38dvh}
+#tokenSheet {width:min(980px,98vw);overscroll-behavior:contain}
+#tokenSheet::backdrop {background:#010a12dd}
+#tokenSheet header {position:sticky;top:0;background:#132b3a;z-index:2;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:12px}
+#tokenSheet h2 {margin-right:auto;max-width:100%;font-size:1.3rem}
+#tokenSheet img {display:block;margin:0 auto;width:100%;max-width:100%}
+#tokenSheet img:not([src]) {display:none}
+#sheetNavigation {display:flex;flex-wrap:wrap;gap:4px;max-height:22dvh;overflow:auto;flex-basis:100%}
+#sheetNavigation:empty {display:none}
+#sheetNavigation button {font-size:.85rem;padding:6px 9px;min-height:36px}
+@media (max-width:1000px){
+  #deskBody {grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .recipient {grid-column:1/-1}
+  #inventoryGM {max-height:22dvh}
+}
+@media (max-width:695px){
+  #deskBody {grid-template-columns:minmax(0,1fr)}
+  #stockRows {max-height:39dvh}
+  #deskBody>section {padding:14px}
+  #party button {min-width:145px}
+  #tokenSheet header {padding:8px}
+  #tokenSheet h2 {font-size:1.1rem}
+  #tokenSheet #sheetImage {min-width:660px}
+  #tokenSheet header {left:0}
+}
+
+/* Scene. The marker layer shares the image's aspect ratio and never receives input. */
+#surface {display:grid;place-items:center;min-height:180px}
+#projection {position:relative;width:min(100%,calc((100dvh - 128px)*var(--aspect,1.77)));min-width:0}
+#frame.canMove {cursor:grab;touch-action:none}
+#frame.canMove:active {cursor:grabbing}
+#frame.placing {cursor:crosshair}
+#marker {position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#tools {padding:0 12px 12px;scrollbar-width:thin;max-height:calc(100dvh - 128px);overscroll-behavior:contain}
+#sceneTabs {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding-block:10px;position:sticky;top:0;background:#0b1c28;z-index:1}
+#tabletop #sceneTabs button {font-size:clamp(.78rem,1.05vw,.94rem);padding:6px 3px}
+#tabletop #tools section {min-width:0}
+.mapHint {font-size:.87rem;line-height:1.45;color:#bfd0d3;margin:0 0 12px}
+#roster {max-height:28dvh;overflow:auto;scrollbar-width:thin}
+#inspector {border-top:1px solid #536c74;margin-top:12px;padding-top:5px}
+#selectedName {color:#ffd995;font-weight:600}
+#packRows {display:grid;gap:6px}
+#tabletop #packRows button {text-align:left}
+#searchNPC,#packNPC,#placeGroup,#moreNPC {width:100%;margin-bottom:8px}
+#tabletop #placeGroup {color:#0e282c;background:#ebcb91;font-weight:600}
+#tabletop #tools .castRow {align-items:center}
+@media (max-width:850px) {
+  #tools {max-height:46dvh;overscroll-behavior:auto}
+  #tabletop #sceneTabs button {font-size:.88rem}
+  #tabletop h2 {flex-basis:100%}
+  #surface {min-height:0}
+}
+@media (max-height:520px) and (orientation:landscape) {
+  #mapBody {grid-template-columns:minmax(0,1fr) auto}
+  #tabletop h2 {flex-basis:auto}
+  #tools {width:280px;max-height:calc(100dvh - 96px)}
+  #projection {width:min(100%,calc((100dvh - 96px)*var(--aspect,1.77)))}
+}

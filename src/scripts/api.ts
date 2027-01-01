@@ -7,6 +7,8 @@ import type { ModuleSettingsApplication } from "./applications/module-settings.t
 import { getModuleVersion, MODULE_ID, MODULE_TITLE } from "./constants.ts";
 import { initiateTransfer } from "./features/transfers/service.js";
 import { sheetNavigation } from "./features/external-actor-viewer/navigation.js";
+import { externalScene } from "./features/external-scene/index.js";
+import { encounterBuilder } from "./features/encounter-builder/index.js";
 import { openMobileSheet } from "./features/external-actor-viewer/index.js";
 import { transitionService } from "./features/pile-windows/transition.js";
 import { moduleSocket } from "./socket/module-socket.ts";
@@ -32,6 +34,26 @@ export class ModuleApi {
     });
     // Startup reports failures even when no external consumer is waiting yet.
     void this.#whenReady.catch(() => {});
+  }
+
+  /** Use the same actor-bound catalog and transactions as the merchant window. */
+  async getUniversalMerchant(actor: Actor) {
+    if (!this.ready || game.user?.role !== 4 || game.actors?.get(actor.id) !== actor) throw Error("Unavailable");
+    const { catalog } = await import("./features/universal-merchant/catalog.js");
+    return catalog(actor);
+  }
+
+  /** Local client calls only. The actual Foundry user authorizes document operations. */
+  async runExternalScene(action: "scene" | "move" | "dice" | "combat" | "npcSheet", selection: Record<string, unknown> = {}) {
+    if (!this.ready || !game.user || !game.world) return { error: "session" };
+    return externalScene({ world: game.world.id, user: game.user.id,
+      role: game.user.role === 4 ? "gm" : "player", action, selection });
+  }
+
+  /** Only a fully authenticated GM can list and place actors. */
+  async runEncounterBuilder(action: "npcs" | "deploy", selection: Record<string, unknown> = {}) {
+    if (!this.ready || game.user?.role !== 4 || !game.world) return { error: "session" };
+    return encounterBuilder({ world: game.world.id, user: game.user.id, role: "gm", action, selection });
   }
 
   /** Foundry package identifier. */

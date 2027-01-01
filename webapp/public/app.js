@@ -1,21 +1,25 @@
+import { setupQol } from "./qol.js";
+import { setupDesk } from "./desk.js";
+import { setupTable } from "./tabletop.js";
 /* global history, location, window, document, URL, fetch, setTimeout, clearTimeout */
+const t = (it, en) => document.documentElement.lang === "en" ? en : it;
 const $ = (id) => document.getElementById(id);
 const errors = {
-  session: "Sessione scaduta o disconnessa. Accedi di nuovo.",
-  login: "Accesso non riuscito. Verifica nome, password e ruolo del giocatore.",
-  busy: "Account già collegato. Esci dalla sessione aperta prima di riprovare.",
-  world: "Il mondo attivo è cambiato. Aggiorna la lista dei mondi.",
-  disabled: "Il GM ha disattivato Request Trade QoL in questo mondo.",
-  modules: "Questo mondo richiede Item Piles e Item Piles QoL attivi.",
-  connection: "Impossibile raggiungere il mondo. Riprova tra poco.",
-  gm: "Serve un GM connesso per concludere lo scambio.",
-  changed: "Preventivo scaduto o disponibilità cambiata. Aggiorna la bottega e riprova.",
-  uncertain: "Esito non confermato. Controlla l’inventario in Foundry prima di ripetere lo scambio.",
-  full: "Tutte le sessioni sono occupate. Riprova tra poco.",
-  slow: "Troppi tentativi. Attendi un minuto prima di riprovare.",
-  retry: "Un altro scambio è in corso. Controlla il catalogo e riprova.",
-  origin: "L’indirizzo della webapp non coincide con quello configurato sul server.",
-  request: "Richiesta non valida. Aggiorna il catalogo.",
+  session: t("Sessione scaduta o disconnessa. Accedi di nuovo.", "Session expired or disconnected. Sign in again."),
+  login: t("Accesso non riuscito. Verifica nome, password e ruolo scelto.", "Sign-in failed. Check your username, password and selected role."),
+  busy: t("Account già collegato. Esci dalla sessione aperta prima di riprovare.", "This account is already signed in. Close the other session and try again."),
+  world: t("Il mondo attivo è cambiato. Aggiorna la lista dei mondi.", "The active world has changed. Refresh the world list."),
+  disabled: t("Il GM ha disattivato Request Trade QoL in questo mondo.", "The GM has disabled Request Trade QoL in this world."),
+  modules: t("Questo mondo richiede Item Piles e Item Piles QoL attivi.", "This world requires both Item Piles and Item Piles QoL to be active."),
+  connection: t("Impossibile raggiungere il mondo. Riprova tra poco.", "Cannot reach this world. Try again shortly."),
+  gm: t("Serve un GM connesso per concludere lo scambio.", "A GM must be online to complete this trade."),
+  changed: t("Preventivo scaduto o disponibilità cambiata. Aggiorna la bottega e riprova.", "The quote expired or stock changed. Refresh the shop and try again."),
+  uncertain: t("Esito non confermato. Controlla l’inventario in Foundry prima di ripetere lo scambio.", "Trade not confirmed. Check your inventory in Foundry before trying again."),
+  full: t("Tutte le sessioni sono occupate. Riprova tra poco.", "All sessions are in use. Try again shortly."),
+  slow: t("Troppi tentativi. Attendi un minuto prima di riprovare.", "Too many attempts. Wait a minute before trying again."),
+  retry: t("Un altro scambio è in corso. Controlla il catalogo e riprova.", "Another trade is in progress. Check the catalog and try again."),
+  origin: t("L’indirizzo della webapp non coincide con quello configurato sul server.", "The web app address does not match the server configuration."),
+  request: t("Richiesta non valida. Aggiorna il catalogo.", "Invalid request. Refresh the catalog."),
 };
 let selected,
   catalog,
@@ -25,13 +29,26 @@ let selected,
   revision = 0,
   committing = false;
 let pendingSheet;
-async function request(action, body = {}) {
+// A dialog can close while the isolated browser is still rendering a frame.
+// Wait for completion before using the same session, especially on sign out.
+let pendingView;
+function request(action, body = {}) {
+  const operation = send(action,body);
+  if (["scene","npcs","heroSheet","npcSheet","dice","move","combat","deploy"].includes(action)) {
+    const clear = () => { if (pendingView === operation) pendingView = null; };
+    pendingView = operation;
+    operation.then(clear,clear);
+  }
+  return operation;
+}
+async function send(action, body) {
+  if (pendingView) await pendingView.catch(()=>{});
   // A fast Back action may leave a sheet rendering in the player's single Foundry session.
   if (pendingSheet) await pendingSheet.catch(() => {});
   let data;
   try {
     const response = await fetch(
-      "/api/" + action,
+      "./api/" + action,
       action === "worlds"
         ? {}
         : { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) },
@@ -40,7 +57,7 @@ async function request(action, body = {}) {
       return await response.blob();
     data = await response.json();
   } catch {
-    throw new Error(action === "confirm" ? "uncertain" : "connection");
+    throw new Error(["grant","confirm"].includes(action) || (action==="qol" && ["click","offer","visit"].includes(body.selection?.op)) ? "uncertain" : "connection");
   }
   if (data?.error) throw new Error(data.error);
   return data;
@@ -72,7 +89,7 @@ function portrait(row) {
     image.onload = () => frame.classList.add("loaded");
     image.loading = "lazy";
     image.addEventListener("error", () => image.remove());
-    image.src = row.img;
+    image.src = row.img.startsWith("/image/") ? "." + row.img : row.img;
     frame.append(image);
   }
   return frame;
@@ -88,11 +105,106 @@ function choice(title, subtitle, active, select, row) {
 }
 let category = "merchant";
 let page = "home";
+const desk=setupDesk({$,el,t,request,portrait,fail,getCatalog:()=>catalog,setCatalog:data=>{catalog=data}});
+setupTable({$,el,t,request,getCatalog:()=>catalog,fail,showSheet:desk.showSheet});
+const library = $("library");
+const queryField = $("libraryQuery");
+const filter = $("libraryFilter");
+let searchTimer;
+let lookup = 0;
+function resetLibrary() {
+  clearTimeout(searchTimer);
+  lookup++;
+  $("libraryHits").replaceChildren();
+  $("libraryCount").textContent = "";
+  $("libraryExamples").hidden = false;
+  queryField.value = filter.value = "";
+}
+function queueSearch(delay) {
+  clearTimeout(searchTimer);
+  const number = ++lookup;
+  const query = queryField.value.trim();
+  const hits = $("libraryHits");
+  const count = $("libraryCount");
+  hits.replaceChildren();
+  $("libraryExamples").hidden = query.length >= 2;
+  count.textContent = query ? "Inserisci almeno due caratteri." : "";
+  if (query.length < 2) return;
+  count.textContent = "Ricerca in corso…";
+  searchTimer = setTimeout(async () => {
+    try {
+      const result = await request("search", { query, category: filter.value });
+      if (number !== lookup || !library.open) return;
+      if (filter.options.length === 1) {
+        for (const name of result.filters) filter.append(el("option", name));
+      }
+      count.textContent = !result.total ? "Nessuna voce trovata. Prova un nome inglese o cambia il filtro."
+        : result.total > result.items.length ? "Primi " + result.items.length + " di " + result.total + " risultati. Affina la ricerca."
+        : result.total === 1 ? "Una voce trovata" : result.total + " risultati";
+      for (const item of result.items) {
+        const row = el(item.preview ? "details" : "article");
+        const summary = el(item.preview ? "summary" : "div");
+        const ref = [item.category, item.source, item.page && "p. " + item.page].filter(Boolean).join(" · ");
+        summary.append(el("strong", item.name), el("span", ref));
+        if (item.stats) summary.append(el("small", item.stats));
+        row.append(summary);
+        if (item.preview) row.append(el("p", item.preview));
+        hits.append(row);
+      }
+    } catch (error) {
+      if (number !== lookup || !library.open) return;
+      if (error.message === "session") return fail(error);
+      count.textContent = errors[error.message] ?? "Biblioteca non disponibile. Riprova.";
+    }
+  }, delay);
+}
+$("openLibrary").onclick = () => {
+  library.showModal();
+  queryField.focus();
+};
+$("closeLibrary").onclick = () => library.close();
+library.onclose = resetLibrary;
+// Chromium otherwise consumes the first Escape to clear a populated search input.
+queryField.onkeydown = (event) => {
+  if (event.key === "Escape" && !event.isComposing) {
+    event.preventDefault();
+    library.close();
+  }
+};
+queryField.oninput = () => queueSearch(300);
+filter.onchange = () => queueSearch(0);
+$("libraryForm").onsubmit = (event) => {
+  event.preventDefault();
+  queueSearch(0);
+};
+for (const example of $("libraryExamples").querySelectorAll("button")) {
+  example.onclick = () => {
+    queryField.value = example.textContent;
+    filter.value = "";
+    queryField.focus();
+    queueSearch(0);
+  };
+}
+
+const qol=setupQol({$,el,t,request,getCatalog:()=>catalog,fail,refresh:async()=>{
+  if(catalog?.role==="gm")desk.render(await request("catalog"));
+  else if(catalog)await refresh();
+}});
 function showLogin() {
+  qol.reset();
+  library.close();
+  resetLibrary();
+  $("openLibrary").hidden = true;
+  if($("tabletop").open)$("tabletop").close();
   catalog = null;
+  $("rewards").hidden = true;
+  desk.reset();
+  pickRole(null);
   direction = "buy";
   category = "merchant";
-  history.replaceState(null, "", location.pathname);
+  const address = new URL(location.pathname,location.origin);
+  for (const key of ["server","world"]) if (target.has(key)) address.searchParams.set(key,target.get(key));
+  history.replaceState(null, "", address);
   $("entrance").hidden = false;
   $("picker").close();
   $("order").close();
@@ -126,9 +238,48 @@ function showLogin() {
   layout("grid");
   void worlds();
 }
+let role = null;
+const target = new URLSearchParams(location.search);
+function pickRole(next) {
+  role = next;
+  $("login").reset();
+  $("login").hidden = !role;
+  $("chooseRole").hidden = !!role || !selected;
+  if (!selected) {
+    $("campaign").hidden=true;
+    $("worldPicker").hidden=false;
+    return;
+  }
+  const cover=selected.cover;
+  $("activeTitle").textContent = cover?.title || selected.world;
+  const deep=target.has("server") && target.has("world");
+  $("campaign").hidden = !deep;
+  $("worldPicker").hidden = deep;
+  $("otherWorld").hidden = !deep;
+  if (deep) {
+    $("otherWorld").href="./";
+    $("panorama").onerror=()=>{ $("panorama").onerror=null; $("panorama").src="./mark.svg"; };
+    $("panorama").src=cover?.preview || "./mark.svg";
+    $("seal").textContent=cover?.icon || "✧";
+    $("edition").textContent=[selected.label, selected.system==="dnd5e"?"D&D 5e":selected.system].join("  ·  ");
+    $("storyTitle").textContent=cover?.title || selected.world;
+    $("story").textContent=cover?.description || t("La tua avventura inizia qui.","Your adventure starts here.");
+  }
+  $("who").textContent = role === "gm" ? t("Accesso GM","GM sign-in") : t("Accesso giocatore","Player sign-in");
+  if (role) $("login").elements.username.focus();
+}
+$("asPlayer").onclick = () => pickRole("player");
+$("asGM").onclick = () => pickRole("gm");
+$("changeRole").onclick = () => { message(); pickRole(null); };
+
 function start(data) {
+  $("openLibrary").hidden = !data.library;
   $("entrance").hidden = true;
   $("session").hidden = false;
+  if (data.role === "gm") {
+    history.replaceState({page:"rewards"},"",location.pathname);
+    return desk.render(data);
+  }
   category = data.shops.some((s) => s.type === "merchant") || !data.shops.length ? "merchant" : "vault";
   render(data);
   history.replaceState({ page: "home" }, "", location.pathname);
@@ -163,7 +314,7 @@ function visit(next) {
   window.scrollTo(0, 0);
 }
 window.onpopstate = () => {
-  if (!catalog) return;
+  if (!catalog || catalog.role === "gm") return;
   $("picker").close();
   if (!committing) $("order").close();
   showPage(history.state?.page ?? "home");
@@ -187,29 +338,42 @@ $("closeBag").onclick = () => {
 };
 async function worlds() {
   $("reload").disabled = true;
+  selected = null;
+  pickRole(null);
   $("login").inert = true;
-  $("worlds").replaceChildren(el("p", "Ricerca dei mondi attivi…"));
+  $("worlds").replaceChildren(el("p", t("Ricerca dei mondi attivi…", "Looking for active worlds…")));
   try {
     const rows = await request("worlds");
     function choose(row) {
       selected = row;
+      pickRole(null);
       $("count").textContent = rows.length;
-      $("destination").textContent = row?.label ?? "Scegli un mondo";
+      $("destination").textContent = row?.cover?.title || row?.label || t("Scegli un mondo", "Choose a world");
       $("login").reset();
       $("login").inert = !row;
       $("worlds").replaceChildren(
         ...rows.map((w) =>
           choice(
-            w.label,
-            [w.world, w.system?.toUpperCase(), "v" + w.version, w.users + " online"].join(" · "),
+            w.cover?.title || w.label,
+            [w.cover ? w.label : w.world, w.system==="dnd5e" ? "D&D 5e" : w.system?.toUpperCase(), "v" + w.version, w.users + " online"].join(" · "),
             row === w,
             () => choose(w),
           ),
         ),
       );
-      if (!row) $("worlds").append(el("p", "Nessun mondo attivo. Riprova tra poco."));
+      if (!row) $("worlds").append(el("p", t("Nessun mondo attivo. Riprova tra poco.", "No active worlds. Try again shortly.")));
     }
-    choose(rows.find((w) => w.id === selected?.id && w.world === selected.world) ?? rows[0]);
+    if (target.has("server") || target.has("world")) {
+      const match = rows.find(w => w.label === "Foundry " + target.get("server") && w.world === target.get("world"));
+      choose(match);
+      if (!match) {
+        $("worlds").replaceChildren(el("p",t("Il mondo selezionato non è più attivo.","The selected world is no longer active.")));
+        selected = null;
+      } else {
+        $("worlds").replaceChildren(el("p",match.label+" · "+match.world));
+        $("count").textContent = "1";
+      }
+    } else choose(rows.find((w) => w.id === selected?.id && w.world === selected.world) ?? rows[0]);
   } catch (error) {
     $("worlds").replaceChildren();
     fail(error);
@@ -223,12 +387,12 @@ $("reload").onclick = () => {
 };
 $("login").onsubmit = async (event) => {
   event.preventDefault();
-  if (!selected) return;
+  if (!selected || !role) return;
   const { username, password } = $("login").elements;
   $("entrance").inert = true;
-  message("Accesso a Foundry e caricamento del mondo…");
+  message(t("Accesso a Foundry e caricamento del mondo…", "Signing in to Foundry and loading the world…"));
   try {
-    const body = { id: selected.id, world: selected.world, name: username.value.trim(), password: password.value };
+    const body = { role, id: selected.id, world: selected.world, name: username.value.trim(), password: password.value };
     password.value = "";
     start(await request("login", body));
     message();
@@ -263,7 +427,7 @@ function characters() {
     ...rows.map((r) =>
       choice(
         r.name,
-        catalog.system || "Personaggio",
+        catalog.system || t("Personaggio", "Character"),
         r.id === catalog.actor,
         () => {
           $("picker").close();
@@ -273,7 +437,7 @@ function characters() {
       ),
     ),
   );
-  if (!rows.length) $("characters").append(el("p", "Nessuna corrispondenza."));
+  if (!rows.length) $("characters").append(el("p", t("Nessuna corrispondenza.", "No matches.")));
 }
 $("actor").onclick = $("viewTitle").onclick = () => {
   $("filterActor").value = "";
@@ -311,7 +475,7 @@ function directory() {
     info.append(el("strong", row.name));
     if (row.description) info.append(el("span", row.description, "description"));
     const state = el("span", null, "availability");
-    state.append(el("span", row.open ? "Aperto" : "Chiuso", row.open ? "open" : "closed"), el("span", "→"));
+    state.append(el("span", row.open ? t("Aperto", "Open") : t("Chiuso", "Closed"), row.open ? "open" : "closed"), el("span", "→"));
     button.append(portrait(row), info, state);
     button.onclick = () => refresh({ shop: row.id, direction: "buy" });
     return button;
@@ -322,10 +486,10 @@ function directory() {
       el(
         "p",
         query
-          ? "Nessuna corrispondenza."
+          ? t("Nessuna corrispondenza.", "No matches.")
           : category === "merchant"
-            ? "Nessun mercante disponibile su tutte le scene."
-            : "Nessun deposito accessibile a questo personaggio su tutte le scene.",
+            ? t("Nessun mercante disponibile su tutte le scene.", "No merchants are available in any scene.")
+            : t("Nessun deposito accessibile a questo personaggio su tutte le scene.", "This character cannot access any vaults in any scene."),
         "empty",
       ),
     );
@@ -348,7 +512,7 @@ function belongings() {
   $("belongings").replaceChildren(...rows.map(stockRow));
   if (!rows.length)
     $("belongings").append(
-      el("p", catalog.contents.length ? "Nessuna corrispondenza." : "Nessun oggetto visibile.", "muted"),
+      el("p", catalog.contents.length ? t("Nessuna corrispondenza.", "No matches.") : t("Nessun oggetto visibile.", "No visible items."), "muted"),
     );
 }
 $("filterBag").oninput = belongings;
@@ -356,7 +520,7 @@ let imageUrl;
 let sheetRevision = 0;
 function zoom(enlarged) {
   $("zoom").setAttribute("aria-pressed", enlarged);
-  $("zoom").textContent = enlarged ? "Adatta" : "Ingrandisci";
+  $("zoom").textContent = enlarged ? t("Adatta", "Fit to width") : t("Ingrandisci", "Zoom in");
   $("largeSheet").classList.toggle("enlarged", enlarged);
 }
 $("zoom").onclick = () => zoom(!$("largeSheet").classList.contains("enlarged"));
@@ -377,8 +541,8 @@ function navigation(controls) {
   const nav = $("sheetControls");
   const groups = new Map();
   const items = el("select");
-  items.setAttribute("aria-label", "Apri scheda oggetto");
-  items.append(el("option", "Apri scheda oggetto…"));
+  items.setAttribute("aria-label", t("Apri scheda oggetto", "Open item sheet"));
+  items.append(el("option", t("Apri scheda oggetto…", "Open item sheet…")));
   items.onchange = () => {
     if (items.selectedIndex > 0) void loadSheet(items.value);
   };
@@ -387,7 +551,7 @@ function navigation(controls) {
     if (entry.kind === "summary") {
       const [left, top, width, height] = entry.bounds.map((value) => value * 100 + "%");
       const target = el("button");
-      target.setAttribute("aria-label", "Mostra o nascondi la descrizione di " + entry.label);
+      target.setAttribute("aria-label", t("Mostra o nascondi la descrizione di ", "Show or hide the description for ") + entry.label);
       Object.assign(target.style, { left, top, width, height });
       target.onclick = () => loadSheet(entry.token);
       $("sheetSurface").append(target);
@@ -399,7 +563,7 @@ function navigation(controls) {
       items.append(option);
       continue;
     }
-    const button = el("button", entry.kind === "back" ? "← Personaggio" : entry.label, "outline");
+    const button = el("button", entry.kind === "back" ? t("← Personaggio", "← Character") : entry.label, "outline");
     button.onclick = () => loadSheet(entry.token);
     if (entry.kind === "tab" || entry.kind === "profile") {
       entry.group ??= 0;
@@ -407,7 +571,7 @@ function navigation(controls) {
       groups.get(entry.group).append(button);
       button.setAttribute("aria-pressed", entry.active);
     } else {
-      if (entry.kind === "scroll") button.setAttribute("aria-label", entry.label === "↑" ? "Scorri su" : "Scorri giù");
+      if (entry.kind === "scroll") button.setAttribute("aria-label", entry.label === "↑" ? t("Scorri su", "Scroll up") : t("Scorri giù", "Scroll down"));
       extra.append(button);
     }
   }
@@ -420,12 +584,12 @@ async function loadSheet(control) {
   const enlarged = control && $("largeSheet").classList.contains("enlarged");
   resetSheet();
   if (!catalog.actor) {
-    message("Nessun personaggio disponibile.", "sheetStatus");
+    message(t("Nessun personaggio disponibile.", "No character available."), "sheetStatus");
     return;
   }
   const current = sheetRevision;
   $("viewTitle").disabled = $("refresh").disabled = true;
-  message("Caricamento della scheda di gioco…", "sheetStatus");
+  message(t("Caricamento della scheda di gioco…", "Loading character sheet…"), "sheetStatus");
   try {
     const task = request("sheet", { actor: catalog.actor, control }).finally(() => {
       if (pendingSheet === task) pendingSheet = null;
@@ -444,10 +608,10 @@ async function loadSheet(control) {
     $("largeSheet").src = imageUrl;
     $("largeSheet").hidden = $("zoom").hidden = false;
     zoom(!!enlarged);
-    message("Sola lettura", "sheetStatus");
+    message(t("Sola lettura", "Read only"), "sheetStatus");
   } catch (error) {
     if (current !== sheetRevision) return;
-    message("Scheda non disponibile. Riprova con Aggiorna.", "sheetStatus");
+    message(t("Scheda non disponibile. Riprova con Aggiorna.", "Sheet unavailable. Select Refresh to try again."), "sheetStatus");
     if (!["changed", "sheet"].includes(error.message)) fail(error);
   } finally {
     if (!$("market").inert) $("viewTitle").disabled = $("refresh").disabled = false;
@@ -456,7 +620,7 @@ async function loadSheet(control) {
 function products() {
   const rows = catalog.items.filter((row) => matches(row, "filter"));
   const sell = direction === "sell";
-  $("total").textContent = rows.length === 1 ? "1 oggetto" : rows.length + " oggetti";
+  $("total").textContent = rows.length === 1 ? t("1 oggetto", "1 item") : rows.length + t(" oggetti", " items");
   $("items").replaceChildren();
   for (const row of rows) {
     if (isVault()) {
@@ -467,15 +631,15 @@ function products() {
     const info = el("div");
     info.append(
       el("strong", row.name),
-      el("small", row.stock === null ? "Disponibile" : (sell ? "In inventario" : "Disponibilità") + " · " + row.stock),
+      el("small", row.stock === null ? t("Disponibile", "Available") : (sell ? t("In inventario", "In inventory") : t("Disponibilità", "In stock")) + " · " + row.stock),
     );
-    if (!sell && row.carried) info.append(el("small", "Già in inventario · " + row.carried, "carried"));
-    const button = el("button", sell ? "Vendi" : "Compra", "primary");
+    if (!sell && row.carried) info.append(el("small", t("Già in inventario · ", "Already in inventory · ") + row.carried, "carried"));
+    const button = el("button", sell ? t("Vendi", "Sell") : t("Compra", "Buy"), "primary");
     button.disabled = !catalog.gm || !row.max;
     button.onclick = () => order(row);
     const cost = el("div", null, "unit");
     cost.append(el("strong", row.price));
-    if (!row.max) cost.append(el("small", sell ? "Fondi del negozio insufficienti" : "Fondi insufficienti"));
+    if (!row.max) cost.append(el("small", sell ? t("Fondi del negozio insufficienti", "The shop has insufficient funds") : t("Fondi insufficienti", "Insufficient funds")));
     product.append(portrait(row), info, cost, button);
     $("items").append(product);
   }
@@ -484,12 +648,12 @@ function products() {
       el(
         "p",
         catalog.items.length
-          ? "Nessun oggetto corrisponde alla ricerca."
+          ? t("Nessun oggetto corrisponde alla ricerca.", "No items match your search.")
           : isVault()
-            ? "Deposito vuoto."
+            ? t("Deposito vuoto.", "Empty vault.")
             : sell
-              ? "Non hai oggetti vendibili qui."
-              : "Nessun articolo disponibile.",
+              ? t("Non hai oggetti vendibili qui.", "You have no items to sell here.")
+              : t("Nessun articolo disponibile.", "No items available."),
         "empty",
       ),
     );
@@ -500,7 +664,7 @@ function render(data) {
   $("identity").textContent = data.player;
   $("world").textContent = data.world;
   const hero = selectedActor();
-  const name = hero?.name ?? "Nessun personaggio";
+  const name = hero?.name ?? t("Nessun personaggio", "No character");
   $("heroName").textContent = name;
   for (const id of ["openSheet", "sheet", "navSheet", "navBag", "actor"]) $(id).disabled = !hero;
   const balance = data.wallet.join(" · ") || "0";
@@ -508,8 +672,8 @@ function render(data) {
   for (const id of ["actor", "viewTitle"]) {
     const info = el("span", null, "heroInfo");
     info.append(el("strong", name), el("small", balance, "mobileWallet"));
-    $(id).setAttribute("aria-label", "Cambia personaggio, " + name);
-    $(id).setAttribute("aria-description", "Borsello, " + balance);
+    $(id).setAttribute("aria-label", t("Cambia personaggio, ", "Switch character, ") + name);
+    $(id).setAttribute("aria-description", t("Borsello, ", "Purse, ") + balance);
     $(id).replaceChildren(...(hero ? [portrait(hero)] : []), info, el("span", "▾"));
   }
   belongings();
@@ -523,7 +687,7 @@ function render(data) {
   }
   $("shops").replaceChildren();
   category = shop.type;
-  $("allShops").textContent = isVault() ? "← Tutti i depositi" : "← Tutti i mercanti";
+  $("allShops").textContent = isVault() ? t("← Tutti i depositi", "← All vaults") : t("← Tutti i mercanti", "← All merchants");
   const story = el("div");
   story.append(el("h2", shop.name));
   if (shop.description) story.append(el("p", shop.description));
@@ -531,21 +695,21 @@ function render(data) {
   $("direction").hidden = isVault();
   $("vaultFunds").hidden = !isVault() || !shop.open;
   $("vaultFunds").textContent = data.vaultFunds.join(" · ") || "0";
-  $("title").textContent = isVault() ? "Deposito" : direction === "sell" ? "I tuoi oggetti" : "In vendita";
+  $("title").textContent = isVault() ? t("Deposito", "Vault") : direction === "sell" ? t("I tuoi oggetti", "Your items") : t("In vendita", "For sale");
   $("sell").disabled = !data.canSell;
   $("buy").setAttribute("aria-pressed", direction === "buy");
   $("sell").setAttribute("aria-pressed", direction === "sell");
   message(
     !data.actor
-      ? "Non hai personaggi di proprietà disponibili in questo mondo."
+      ? t("Non hai personaggi di proprietà disponibili in questo mondo.", "You have no available characters in this world.")
       : !shop.open
-        ? "Il servizio è chiuso o gli orari non sono verificabili."
+        ? t("Il servizio è chiuso o gli orari non sono verificabili.", "This location is closed or its hours are unknown.")
         : isVault()
-          ? "Per depositare o prelevare apri il deposito in Foundry."
+          ? t("Per depositare o prelevare apri il deposito in Foundry.", "Open this vault in Foundry to deposit or withdraw items.")
           : !data.gm
             ? errors.gm
             : !data.canSell
-              ? "Questa bottega consente solo acquisti."
+              ? t("Questa bottega consente solo acquisti.", "You can only buy from this shop.")
               : "",
     "notice",
   );
@@ -557,7 +721,7 @@ function pick() {
 async function refresh(changes = {}) {
   $("market").inert = true;
   $("leave").disabled = $("refresh").disabled = $("viewTitle").disabled = true;
-  message("Aggiornamento…");
+  message(t("Aggiornamento…", "Refreshing…"));
   try {
     const query = { ...pick(), ...changes };
     let data = await request("catalog", query);
@@ -568,7 +732,7 @@ async function refresh(changes = {}) {
     direction = data.shop ? query.direction : "buy";
     if (Object.keys(changes).length) $("filter").value = "";
     render(data);
-    message(query.shop && !data.shop ? "La destinazione non è più disponibile per questo personaggio." : "");
+    message(query.shop && !data.shop ? t("La destinazione non è più disponibile per questo personaggio.", "This destination is no longer available to this character.") : "");
     return true;
   } catch (error) {
     fail(error);
@@ -586,11 +750,11 @@ for (const tab of ["buy", "sell"]) $(tab).onclick = () => refresh({ direction: t
 const amount = $("quantity");
 function order(item) {
   const sell = direction === "sell";
-  $("summary").textContent = sell ? "Vendita" : "Acquisto";
+  $("summary").textContent = sell ? t("Vendita", "Sale") : t("Acquisto", "Purchase");
   $("product").textContent = item.name;
   $("parties").textContent = selectedActor().name + " · " + selectedShop().name;
-  $("costLabel").textContent = sell ? "Ricevi" : "Totale";
-  $("confirm").textContent = sell ? "Conferma vendita" : "Conferma acquisto";
+  $("costLabel").textContent = sell ? t("Ricevi", "You receive") : t("Totale", "Total");
+  $("confirm").textContent = sell ? t("Conferma vendita", "Confirm sale") : t("Conferma acquisto", "Confirm purchase");
   amount.max = item.max;
   amount.value = 1;
   function quote(delay = 0) {
@@ -604,7 +768,7 @@ function order(item) {
     $("minus").disabled = quantity <= 1;
     $("plus").disabled = quantity >= item.max;
     if (!amount.validity.valid) {
-      message("Inserisci una quantità intera tra 1 e " + item.max + ".", "error");
+      message(t("Inserisci una quantità intera tra 1 e ", "Enter a whole number between 1 and ") + item.max + ".", "error");
       return;
     }
     quoteTimer = setTimeout(async () => {
@@ -651,11 +815,11 @@ $("trade").onsubmit = async (event) => {
   const body = { token };
   token = null;
   $("confirm").disabled = true;
-  message("Scambio in corso…", "error");
+  message(t("Scambio in corso…", "Trading…"), "error");
   const waiting = setTimeout(
     () =>
       message(
-        "Attendo Item Piles. Se ci sono pile omonime, il GM potrebbe dover scegliere come gestirle in Foundry.",
+        t("Attendo Item Piles. Se ci sono pile omonime, il GM potrebbe dover scegliere come gestirle in Foundry.", "Waiting for Item Piles. If piles share a name, the GM may need to choose how to handle them in Foundry."),
         "error",
       ),
     4000,
@@ -664,7 +828,7 @@ $("trade").onsubmit = async (event) => {
     await request("confirm", body);
     clearTimeout(waiting);
     $("order").close();
-    if (await refresh()) message(direction === "buy" ? "Acquisto completato." : "Vendita completata.");
+    if (await refresh()) message(direction === "buy" ? t("Acquisto completato.", "Purchase complete.") : t("Vendita completata.", "Sale complete."));
   } catch (error) {
     $("order").close();
     fail(error);
@@ -675,10 +839,13 @@ $("trade").onsubmit = async (event) => {
   }
 };
 
-message("Connessione…");
+message(t("Connessione…", "Connecting…"));
 try {
   const data = await request("catalog", { resume: true });
-  if (data) start(data);
+  if (data && target.has("world") && data.world !== target.get("world")) {
+    start(data);
+    message(t("Hai già una sessione. Esci per cambiare mondo.","Sign out of your current session to switch worlds."));
+  } else if (data) start(data);
   else showLogin();
   message();
 } catch (error) {

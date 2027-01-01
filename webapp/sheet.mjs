@@ -21,20 +21,22 @@ export function createSheetViewer(page) {
     }
   }
 
-  async function preview(id, token) {
+  async function preview(id, token, piece) {
     const command = token ? choices.get(token) : null;
-    if (token && (!command || current?.id !== id)) throw Error("stale");
-    if (current?.id !== id) {
+    if (token && (!command || current?.id !== id || current?.piece !== piece)) throw Error("stale");
+    if (current?.id !== id || current?.piece !== piece) {
       await close();
-      const view = await page.evaluateHandle(async (id) => {
-        const actor = globalThis.game.actors.get(id);
+      const view = await page.evaluateHandle(async ({id,piece}) => {
+        const game=globalThis.game;
+        const actor=piece && game.user.role===4 ? game.scenes.active?.tokens.get(piece)?.actor : game.actors.get(id);
+        if (actor?.id!==id) throw Error("sheet");
         if (!actor?.isOwner || !actor.sheet || actor.sheet.isVisible === false) throw Error("sheet");
         const sheet = actor.sheet;
         const api = globalThis.game.modules.get("item-piles-qol").api;
         if (!(await api.openMobileSheet?.(actor, { preview: true }))) await sheet.render({ force: true });
-        return { actor, sheet, item: null };
-      }, id);
-      current = { id, view };
+        return { actor, sheet, item: null, piece };
+      }, {id,piece});
+      current = { id, view, piece };
     }
     const { view } = current;
     const element = await page.evaluateHandle(
@@ -42,7 +44,7 @@ export function createSheetViewer(page) {
         const { game } = globalThis;
         const { actor, sheet } = state;
         const api = game.modules.get("item-piles-qol").api;
-        if (!actor.isOwner || game.actors.get(actor.id) !== actor || actor.sheet !== sheet || sheet.isVisible === false)
+        if (!actor.isOwner || (state.piece?game.scenes.active?.tokens.get(state.piece)?.actor:game.actors.get(actor.id)) !== actor || actor.sheet !== sheet || sheet.isVisible === false)
           throw Error("sheet");
         if (key) {
           const choice = api.getSheetNavigation?.(actor, state.item)?.find((c) => c.key === key);
@@ -88,9 +90,10 @@ export function createSheetViewer(page) {
           [data-qol-preview] { opacity:1 !important; }
         `,
       });
-      const entries = await view.evaluate(({ actor, sheet, item }) => {
+      const entries = await view.evaluate((state) => {
+        const { actor, sheet, item } = state;
         const { game } = globalThis;
-        if (!actor.isOwner || game.actors.get(actor.id) !== actor || actor.sheet !== sheet || sheet.isVisible === false)
+        if (!actor.isOwner || (state.piece?game.scenes.active?.tokens.get(state.piece)?.actor:game.actors.get(actor.id)) !== actor || actor.sheet !== sheet || sheet.isVisible === false)
           throw Error("sheet");
         const api = game.modules.get("item-piles-qol").api;
         const controls = api.getSheetNavigation?.(actor, item) ?? [];

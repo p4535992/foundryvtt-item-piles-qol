@@ -14,10 +14,11 @@ const config = {
 const credentials = { id: 0, world: "north", name: "Robin", password: "example" };
 const pick = { actor: "abc", shop: "def", direction: "sell", item: "tea", quantity: 2 };
 
-async function fixture(t) {
+async function fixture(t, library) {
   const calls = [];
   let closed = 0;
   const app = createApp(config, {
+    library,
     probe: async (instance) => ({ id: instance.id, world: "north" }),
     connect: async () => ({
       async run(request) {
@@ -85,4 +86,22 @@ test("a single-use quote stays bound to its session, server-selected documents a
   assert.equal(closed(), 1);
   assert.equal((await post("catalog", {}, cookie)).status, 401);
   assert.equal((await post("catalog", {}, other.cookie)).status, 200);
+});
+
+test("search needs a live session, same origin and bounded input and leaves trades alone", async (t) => {
+  const { calls, post } = await fixture(t, { search: (query) => ({ total: 1, items: [{ name: query }] }) });
+  const body = { query: "Shield" };
+  assert.equal((await post("search", body)).status, 401);
+  const login = await post("login", credentials);
+  assert.equal(login.data.library, true);
+  assert.equal((await post("search", body, login.cookie, "https://other.invalid")).status, 403);
+  assert.equal((await post("search", { query: "x".repeat(97) }, login.cookie)).status, 400);
+  assert.equal((await post("search", { query: [] }, login.cookie)).status, 400);
+  const quote = await post("quote", pick, login.cookie);
+  const results = await post("search", body, login.cookie);
+  assert.equal(results.data.items[0].name, "Shield");
+  assert.equal((await post("confirm", { token: quote.data.token }, login.cookie)).status, 200);
+  assert.deepEqual(calls.map((entry) => entry.action), ["catalog", "quote", "confirm"]);
+  await post("logout", {}, login.cookie);
+  assert.equal((await post("search", body, login.cookie)).status, 401);
 });

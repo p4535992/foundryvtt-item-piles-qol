@@ -1,6 +1,14 @@
 # Item Piles Companion
 
-An optional Italian web app for Foundry VTT 14. Players choose an active world, sign in with their existing account and open their character sheet or visit the market. The web server runs independently of the Foundry module.
+An optional web app for Foundry VTT 14. Players choose an active world, sign in with their existing account and open their character sheet or visit the market. The web server runs independently of the Foundry module.
+
+## Universal Merchant and quick scene
+
+Sign in with a free Game Master account in the active world. D&D 5e transfers require Item Piles and Item Piles QOL, with Universal Merchant enabled. Select a player with an assigned character they own. Check their balances, equipment and hit points or open their actual Foundry sheet for read-only inspection. Navigation depends on the system and module version.
+
+In **Compact view**, search visible world and compendium items. Choose the source, item and quantity. Give transfers an item for free. Buy charges the displayed total to the selected character after confirmation. Coin grants use the currency you choose. Quotes expire after two minutes. If a transfer is interrupted, check the sheet and refresh before retrying. QOL 14.0.4 uses the registered Universal Merchant window as an adapter. Newer builds can provide the same catalog directly through the module API.
+
+Scene shows periodic snapshots of the authenticated user's canvas. Players have a read-only view. GMs can double-click or double-tap a token to open its sheet and drag it to move it in the active world. Actors contains HP and rolls. Compendium lets you search world NPCs and system actor packs. Encounter holds a draft roster, including matches from a 5elibrary JSON export. Review up to 15 opponents before confirming deployment. Deployment imports missing actors and creates visible tokens. Combat controls affect the active encounter, including deletion when ending combat.
 
 ## Start the release
 
@@ -74,10 +82,34 @@ market.example.org {
 
 ## Player sessions and trades
 
-- Enter the exact **Player** or **Trusted Player** name and the world password for that account. Leave it empty for a passwordless user. GM and assistant accounts are excluded. An account already connected to Foundry must log out there first.
+- Enter the exact **Player** or **Trusted Player** name and the world password for that account. Leave it empty for a passwordless user. For GM tools, select GM and enter a full Game Master account. Assistant GMs cannot use these tools. An account already connected to Foundry must log out there first.
 - Each player occupies a real Foundry session in a separate, temporary Chromium context on the server. The game page runs the world's modules. Size `maxSessions` for the available memory and CPU. The app keeps the session in memory and sends the browser an opaque HttpOnly cookie. It does not save credentials to disk or retry login.
 - Choose a character and a shop. **Compra** lists merchant stock. **Vendi** lists eligible possessions. Use **Aggiorna** to refresh prices, hours and inventories. **Esci** closes the Foundry session. Closing the tab alone leaves it available until the idle timeout.
 - Item Piles supplies prices and applies changes through `tradeItems`. Each confirmation uses a single-use quote valid for 60 seconds. The app checks ownership, publication, opening, permissions, availability and price again. Item stacking decisions remain with the operator in Foundry. If the result is uncertain, check the inventory and the GM's dialogs before submitting another order.
 - This storefront handles standard, single-item monetary trades of up to 999 units per transaction. Use Foundry for services, custom payments, bundles, containers, unidentified items and Merchant QoL board objectives. Closing Time applies. Native automatic calendar hours that the storefront cannot verify keep the shop closed. Images must come from the configured Foundry origin. Other images use initials.
 
 In a source checkout, run `npm test` for the market rules and HTTP sessions. Run `npm run test:ui` after installing Chromium to exercise the sheet, market navigation and vault access changes in a browser. Both use fixtures and require no live world. The release ZIP omits the development tests.
+
+## Container deployment and optional library
+
+The container entrypoint is `container.mjs`. Build from this directory using the checked-in Dockerfile. The deployment supplies separate HTTPS values for `COMPANION_ORIGIN` and `FOUNDRY_ORIGIN`, the three `FOUNDRY01_ROUTE_PREFIX` through `FOUNDRY03_ROUTE_PREFIX` values and `MAX_SESSIONS` (default 2). Keep port 8787 behind the dedicated HTTPS reverse proxy. The Docker profile must support sandboxed Chromium as the non-root user.
+
+The separate static listener on port 5175 requires a read-only 5etools site and a read-only pages directory. Publish it on host loopback only. Its site root serves the private 5etools application. The apps path serves trusted additional HTML pages. The public Companion has no route to those files.
+
+Signed-in players can use **Cerca** for local name, category and source searches. The server indexes selected player categories and includes short previews for SRD entries. Results are limited to 24 and the lookup does not mutate trade state. A standalone `npm start` without the library adapter retains its original behavior. Run `npm test` and `npm run test:ui` in this directory to test the session, discovery, search and mobile interface using fixtures.
+
+## Request Trade QOL
+
+Sign in to a world and select **Request Trade QOL**. Choose the actor to act as, then an online user or service and the action offered by the directory. Both participants must be online in the same world. The session bar signals incoming requests. Accept or decline the invitation, then choose an owned item and click **Add to offer** or use the currency action. Check both sides before accepting the deal. For a GM, **Open merchant** starts the world's universal merchant for the selected character. Search the world and compendiums, filter items, review an offer and give or buy it. Close the window to refresh the inventory. **Compact view** keeps the alternative GM catalog available.
+
+Enable Item Piles, Item Piles QOL, transfers and the trade directory, plus the universal merchant for GM use. The original interface runs in the authenticated Foundry browser and follows its language, permissions and settings. The Companion sends the visible window and maps its controls to single-use identifiers. No client-supplied selectors, coordinates or scripts run in the world. The view refreshes periodically while open. Use **100%** to enlarge the dialog on a phone. After a lost connection, check the inventory before repeating a transaction. Third-party dialogs and unsupported gestures may require the full table.
+
+Run `node qol.spec.mjs` with the same Playwright installation as the app to test the window boundary and stale controls in isolation. Use `node merchant.spec.mjs` for the GM interface and `node --test test/*.test.mjs ui.spec.mjs` for the HTTP and player regressions.
+
+## World services
+
+Select **Services** to see a searchable list of the current character’s destinations from Request Trade QOL. Sources and availability come from the live module. Empty categories may need a published actor, a reachable token, opening hours or a GM in the same world. **Request Trade QOL** returns to the original directory. The status bar shows GM availability and the inventory and currency lock settings for supported D&D 5e characters.
+
+Use the native merchant tabs for buying and selling. The row above the window mirrors Auctioneer tabs and the available native view options. Open an auction row to bid or choose an owned item to prepare a listing. The teller checks account eligibility. In a vault, choose an owned item to deposit or tap a cell to request a withdrawal. The Quartermaster manages shared supplies. The Composter, appraisers, workbenches, enchanters and loot use their own rules and dialogs. External module windows can require the full table.
+
+GMs can configure the service on an Item Piles actor and select scene availability in Item Piles QOL or place an accessible token. Leave Lock Sheet, currency protection and inventory protection enabled. A connected relay counts only in its own world. The Companion acts in the current user’s session and never grants relay permissions to a player. Run `node services.spec.mjs` in the same test environment as the other browser checks.
