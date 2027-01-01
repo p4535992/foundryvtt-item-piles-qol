@@ -1,0 +1,852 @@
+name,name_key,item_type,price_cp,weight_lb,price_quantity,proposed_price_cp,proposed_weight_lb,price_evidence,weight_evidence,source_refs
+Abacus,abacus,loot,200,2,1,,,native,native,items.ea4xclqsksEQB1QF
+Acid (vial),acid (vial),consumable,2500,1,1,,,native,native,items.Sx5E6utixHdAbGNb
+Adamantine Breastplate,adamantine breastplate,equipment,40000,20,1,,,native,native,items.DevmObXWP9MfwE2c
+Adamantine Chain Mail,adamantine chain mail,equipment,40000,55,1,,,native,native,items.n7fm71CN7qDIBEKk
+Adamantine Chain Shirt,adamantine chain shirt,equipment,40000,20,1,,,native,native,items.kjTPoUeomTPWJ9h3
+Adamantine Half Plate Armor,adamantine half plate armor,equipment,40000,40,1,,,native,native,items.159agyOuBHCl2WKd
+Adamantine Plate Armor,adamantine plate armor,equipment,40000,65,1,,,native,native,items.sP8CV5VNEcY1Yh1Q
+Adamantine Ring Mail,adamantine ring mail,equipment,40000,40,1,,,native,native,items.UpHAWqwifZpiZzns
+Adamantine Scale Mail,adamantine scale mail,equipment,40000,45,1,,,native,native,items.LdAj2ES9EzfnWcA1
+Adamantine Splint Armor,adamantine splint armor,equipment,40000,60,1,,,native,native,items.LDuqUcosOK8Bf76S
+Alchemist's Fire,alchemist's fire,consumable,5000,1,1,,,native,native,items.FvNOwWbh5FXyX4xe
+Alchemist's Supplies,alchemist's supplies,tool,5000,8,1,,,native,native,items.SztwZhbhZeCqyAes
+Alchemy Jug,alchemy jug,consumable,40000,12,1,,,native,native,items.TZggpdbOYqOCG7mY
+Alms Box,alms box,container,10,2,1,,,native,native,items.ac8IamT5vDrH1ZT8|items.g8fQZ1WyTz2bTtvA
+Amulet,amulet,equipment,500,1,1,,,native,native,items.paqlMjggWkBIAeCe
+Amulet of Health,amulet of health,equipment,400000,0.1,1,,,native,native,items.iiQxTvDOhPGW5spF
+Amulet of Proof against Detection and Location,amulet of proof against detection and location,equipment,40000,0.1,1,,,native,native,items.50N8zf58FR4JWR05
+Amulet of the Planes,amulet of the planes,equipment,4000000,0.1,1,,,native,native,items.8ABk0XV76Hzq8Qul
+Animated Shield,animated shield,equipment,4000000,6,1,,,native,native,items.NG8BlE2nwYJxCjWO
+Antitoxin,antitoxin,consumable,5000,0.1,1,,,native,native,items.Fc6UfFNOnW80XMzi
+Apparatus of the Crab,apparatus of the crab,consumable,20000000,500,1,,,native,native,items.lSd5QHnIJbKvP1bh
+Armor of Invulnerability,armor of invulnerability,equipment,20000000,65,1,,,native,native,items.evSCq83oPhR0ZK4y
+Armor of Vulnerability,armor of vulnerability,equipment,400000,65,1,,,native,native,items.YwS4pESpfsiq0JZv
+Arrow,arrow,consumable,5,0.05,1,,,native,native,items.3c7JXOzsv55gqJS5
+Arrow +1,arrow +1,consumable,20000,0.05,1,,,native,native,items.tEWhsb2lYF4uvF0z
+Arrow +2,arrow +2,consumable,200000,0.05,1,,,native,native,items.gLkbbUtGhQgYANM8
+Arrow +3,arrow +3,consumable,2000000,0.05,1,,,native,native,items.IY5PveXrF7VoFlWg
+Arrow of Slaying,arrow of slaying,consumable,2000000,0.05,1,,,native,native,items.aXsfZvDCdpuv3Yvb
+Arrow-Catching Shield,arrow-catching shield,equipment,400000,6,1,,,native,native,items.uWUD93jwuO2Jxkti
+Assassin's Blood,assassin's blood,consumable,15000,0,1,,,native,review,items.Ak7k7JVu0iiI6N8r
+Backpack,backpack,container,200,5,1,,,native,native,items.H8YCd689ezlD26aT
+Bag of Beans,bag of beans,consumable,400000,3.5,1,,,native,native,items.F8QpasPjLrw2POzE
+Bag of Devouring,bag of devouring,container,4000000,15,1,,,native,native,items.YG9QW0flem4SLL6A
+Bag of Holding,bag of holding,container,40000,15,1,,,native,native,items.aDHRuUs29SrumWfq
+Bag of Sand,bag of sand,loot,10,0.5,1,,,native,native,items.f3eF8EYq1rkqFwDP|items.iOMRrzfzFCfPGuD6
+Bag of Tricks (Grey),bag of tricks (grey),consumable,40000,0.5,1,,,native,native,items.9Ifr8fGvJ1bArzOW
+Bag of Tricks (Rust),bag of tricks (rust),consumable,40000,0.5,1,,,native,native,items.DxIdfGoJEYQj8o3D
+Bag of Tricks (Tan),bag of tricks (tan),consumable,40000,0.5,1,,,native,native,items.LHaqMvrx3PfSzWMQ
+Bagpipes,bagpipes,tool,3000,6,1,,,native,native,items.yxHi57T5mmVt0oDr
+Ball Bearings,ball bearings,consumable,0.1,0.002,1,,,native,native,items.3YSUIp4eFo26YxJr|items.79zrBwqEp2MCJ1Bl
+Barrel,barrel,container,200,70,1,,,native,native,items.7Yqbqg5EtVW16wfT
+Basic Poison,basic poison,consumable,10000,0,1,,,native,review,items.eVbPkYjpl29RE2uW
+Basket,basket,container,40,2,1,,,native,native,items.Wv7HzD6dv1P0q78N
+Battleaxe,battleaxe,weapon,1000,4,1,,,native,native,items.I0WocDSuNpGJayPb
+Battleaxe +1,battleaxe +1,weapon,40000,4,1,,,native,native,items.UAXu4MNvAvaKz9JO
+Battleaxe +2,battleaxe +2,weapon,400000,4,1,,,native,native,items.cQ94oKUZN8FDAI8U
+Battleaxe +3,battleaxe +3,weapon,4000000,4,1,,,native,native,items.kNlvoSTcdMqxJPmI
+Bead of Force,bead of force,consumable,200000,0.06,1,,,native,native,items.SqTtbBCfiEsmZ36N
+Bedroll,bedroll,loot,100,7,1,,,native,native,items.DVXmyetZuvxbzAwW|items.DxfCBU7uBoRNAnDm|items.IGg1yAvcOyhIqzBi
+Bell,bell,loot,100,0,1,,0.5,native,Ryex #216,items.F6GwSqjErX1u35Re|items.KyW8s4pCgPAkgTXI
+Belt of Cloud Giant Strength,belt of cloud giant strength,equipment,20000000,1,1,,,native,native,items.NRj0lC3SM03s1YB3
+Belt of Dwarvenkind,belt of dwarvenkind,equipment,400000,1,1,,,native,native,items.j2ZGEwx8MhHZXds4
+Belt of Fire Giant Strength,belt of fire giant strength,equipment,4000000,1,1,,,native,native,items.bq9YKwEHLQ7p7ric
+Belt of Frost Giant Strength,belt of frost giant strength,equipment,4000000,1,1,,,native,native,items.ORKf6RRcalrdD6Qp
+Belt of Hill Giant Strength,belt of hill giant strength,equipment,400000,1,1,,,native,native,items.ER75WHewYN04Zp11
+Belt of Stone Giant Strength,belt of stone giant strength,equipment,4000000,1,1,,,native,native,items.fCUZ7h8YYrs16UhX
+Belt of Storm Giant Strength,belt of storm giant strength,equipment,20000000,1,1,,,native,native,items.wBYmPQG3nZfD88aP
+Berserker Battleaxe,berserker battleaxe,weapon,400000,4,1,,,native,native,items.dvNzJqb7vq6oJlA2
+Berserker Greataxe,berserker greataxe,weapon,400000,7,1,,,native,native,items.zSKorO6lwT7vs2uk
+Berserker Handaxe,berserker handaxe,weapon,400000,2,1,,,native,native,items.gwuffGC4JZ8BbStz
+Bit and Bridle,bit and bridle,equipment,200,1,1,,,native,native,items.8l7M3zeqrU2vkA5h
+Blanket,blanket,loot,50,3,1,,,native,native,items.419eNv7xp2p7Xlo5|items.uYniEJCeAuwUC4JY
+Block and Tackle,block and tackle,consumable,100,5,1,,,native,native,items.jlI44g90pp4VazBU
+Block of Incense,block of incense,loot,100,0.5,1,,,native,native,items.eJY20LOs3pOkRDPl|items.xxRC1qTIGzGEvmkg
+Blowgun,blowgun,weapon,1000,1,1,,,native,native,items.wNWK6yJMHG9ANqQV
+Blowgun +1,blowgun +1,weapon,40000,1,1,,,native,native,items.N8XNP3vjVZmM2r9S
+Blowgun +2,blowgun +2,weapon,400000,1,1,,,native,native,items.fu7DJcrYWfGMeVt9
+Blowgun +3,blowgun +3,weapon,4000000,1,1,,,native,native,items.HQJ8tiyyrJJSUSyF
+Blowgun Needle,blowgun needle,consumable,2,0.02,1,,,native,native,items.gBQ8xqTA5f8wP5iu
+Bolt of Slaying,bolt of slaying,consumable,2000000,0.075,1,,,native,native,items.6OIw31CDF6mAwFnd
+Book,book,loot,2500,5,1,,,native,native,items.RMi9efrW9ouHVLI2
+Book of Lore,book of lore,loot,2500,5,1,,,native,native,items.Bt7nIb37nU7Wxevx|items.l794iywHk8Wc6Uvi
+Book of Shadows,book of shadows,loot,4000000,3,1,,,native,native,items.CwWbeQ6XyqFzbMYw
+Boots of Elvenkind,boots of elvenkind,equipment,40000,1,1,,,native,native,items.KKWBLKQIWHtcpymp
+Boots of Levitation,boots of levitation,equipment,400000,1,1,,,native,native,items.HLhFCDGfI8EK7uV9
+Boots of Speed,boots of speed,equipment,400000,1,1,,,native,native,items.MCMSZrhcD40oMJ9v
+Boots of Striding and Springing,boots of striding and springing,equipment,40000,1,1,,,native,native,items.hSY1b8yi8JWw2blf
+Boots of the Winterlands,boots of the winterlands,equipment,40000,1,1,,,native,native,items.RDPFmUR9exTEXFc8
+Bowl of Commanding Water Elementals,bowl of commanding water elementals,consumable,400000,3,1,,,native,native,items.rRMaaGZ7qbzqMvoI
+Bracers of Archery,bracers of archery,equipment,40000,1,1,,,native,native,items.ZYEqOSY9BLZs2GPx
+Bracers of Defense,bracers of defense,equipment,400000,1,1,,,native,native,items.DSHi7yT6OUyDoCcu
+Brass Horn of Valhalla,brass horn of valhalla,consumable,400000,3,1,,,native,native,items.QYJyQCnIQeLiMrmJ
+Brazier of Commanding Fire Elementals,brazier of commanding fire elementals,consumable,400000,5,1,,,native,native,items.OcjcplcUWH07Kn9k
+Breastplate,breastplate,equipment,40000,20,1,,,native,native,items.SK2HATQ4abKUlV8i
+Breastplate +1,breastplate +1,equipment,400000,20,1,,,native,native,items.84z9mVy1mCipUWEY
+Breastplate +2,breastplate +2,equipment,4000000,20,1,,,native,native,items.ET8Oo5vaTZqyb7rN
+Breastplate +3,breastplate +3,equipment,20000000,20,1,,,native,native,items.JDTO996oInbiZGHW
+Breastplate Armor of Resistance,breastplate armor of resistance,equipment,400000,20,1,,,native,native,items.lccm5AjIk91aIHbi
+Brewer's Supplies,brewer's supplies,tool,2000,9,1,,,native,native,items.Y9S75go1hLMXUD48
+Bronze Horn of Valhalla,bronze horn of valhalla,consumable,4000000,3,1,,,native,native,items.sqcerAMszpe3hwyI
+Brooch of Shielding,brooch of shielding,equipment,40000,1,1,,,native,native,items.ZdcEtbtU3VkuxIFE
+Broom of Flying,broom of flying,consumable,40000,3,1,,,native,native,items.hFAVm9pTJDm0nu3g
+Bucket,bucket,container,5,2,1,,,native,native,items.mQVYcHmMSoCUnBnM
+Bullseye Lantern,bullseye lantern,consumable,1000,2,1,,,native,native,equipment24.KZUoiZrigDbovEu7|items.UkWdyJYQTfVX2cJW
+Burglar's Pack,burglar's pack,container,1600,5,1,,,native,native,items.xsB7Y2WI476kvOt4
+Burnt Othur Fumes,burnt othur fumes,consumable,50000,0,1,,,native,review,items.Neh9udRZHj0Bg9EH
+Calligrapher's Supplies,calligrapher's supplies,tool,1000,5,1,,,native,native,items.jhjo20QoiD5exf09
+Caltrops,caltrops,consumable,5,0.1,1,,,native,native,items.8tvhh5wqG5FRh3Sf
+Candle,candle,consumable,1,0,1,,0.02,native,Ryex #260,items.0NoBBP3MMkvJlwZY|items.CNVsvqfTbtcoHiEo|items.HgFNy16VK0iJgpFx|items.oylFuuS3t1nqNKsM
+Candle of Invocation,candle of invocation,consumable,2000000,0,1,,0.02,native,Ryex #261,items.ZoUVmRA3HfAK2eZy
+Canvas,canvas,loot,10,1.2,1,,,native,native,tradegoods.mFJkwdzb9IpLC3Ip
+Cape of the Mountebank,cape of the mountebank,equipment,400000,3,1,,,native,native,items.gpHgWLsD8k2yzbfR
+Carpenter's Tools,carpenter's tools,tool,800,6,1,,,native,native,items.8NS6MSOdXtUqD7Ib
+Carpet of Flying (3x5),carpet of flying (3x5),consumable,4000000,10,1,,,native,native,items.XwqNHyox5OQQio8q
+Carpet of Flying (4x6),carpet of flying (4x6),consumable,4000000,10,1,,,native,native,items.DeK9uQvNJj3JzFwe
+Carpet of Flying (5x7),carpet of flying (5x7),consumable,4000000,10,1,,,native,native,items.XAr1SR4POx5BAArk
+Carpet of Flying (6x9),carpet of flying (6x9),consumable,4000000,10,1,,,native,native,items.TjWk2mpNXjDdfIDM
+Cartographer's Tools,cartographer's tools,tool,1500,6,1,,,native,native,items.fC0lFK8P4RuhpfaU
+Censer,censer,loot,500,1,1,,,native,native,items.7ztvHyYJCcOOAWmR|items.lg6oohwQndZT4Z0m
+Censer of Controlling Air Elementals,censer of controlling air elementals,consumable,400000,1,1,,,native,native,items.sXEkkTDXWQDUMzsC
+Chain (10 feet),chain (10 feet),consumable,500,10,1,,,native,native,items.JvoufrTkSDMsS9Sm
+Chain Mail,chain mail,equipment,7500,55,1,,,native,native,items.rLMflzmxpe8JGTOA
+Chain Mail +1,chain mail +1,equipment,400000,55,1,,,native,native,items.Rn9gt6JGULtx9Zvz
+Chain Mail +2,chain mail +2,equipment,4000000,55,1,,,native,native,items.akjpaK4TYkUZbGrN
+Chain Mail +3,chain mail +3,equipment,20000000,55,1,,,native,native,items.eHGbr3rqRRxdBPLq
+Chain Mail Armor of Resistance,chain mail armor of resistance,equipment,400000,55,1,,,native,native,items.BQw5lyopqLmf8B6u
+Chain Shirt,chain shirt,equipment,5000,20,1,,,native,native,items.p2zChy24ZJdVqMSH
+Chain Shirt +1,chain shirt +1,equipment,400000,20,1,,,native,native,items.MSO3JxK8578xSh6x
+Chain Shirt +2,chain shirt +2,equipment,4000000,20,1,,,native,native,items.FLoBS3UnFnZTSsSx
+Chain Shirt +3,chain shirt +3,equipment,20000000,20,1,,,native,native,items.cI0UhWUux8gIzSHn
+Chain Shirt Armor of Resistance,chain shirt armor of resistance,equipment,400000,20,1,,,native,native,items.HF32aZSVw4P0MR4K
+Chalk,chalk,loot,1,0,1,,,native,review,items.5fJn3LQ2eQG7luEO
+Chess Set,chess set,tool,100,0.5,1,,,native,native,items.23y8FvWKf9YLcnBL
+Chest,chest,container,500,25,1,,,native,native,items.2YbuclKfhDL0bU4u
+Chicken,chicken,loot,2,8,1,,,native,native,tradegoods.l1YRv9sdhQPaSQop
+Chime of Opening,chime of opening,consumable,200000,1,1,,,native,native,items.vZdLYfHlLcZqQ8zc
+Cinnamon,cinnamon,loot,200,1,1,,,native,native,tradegoods.Pn04ySJYcG06Jc4a
+Circlet of Blasting,circlet of blasting,equipment,40000,0.1,1,,,native,native,items.9UvWQTY5yIgkJmmb
+Climber's Kit,climber's kit,consumable,2500,12,1,,,native,native,items.ugzwHl8vYaPu2GNd
+Cloak of Arachnida,cloak of arachnida,equipment,4000000,3,1,,,native,native,items.VwJjuNbBf2KHMPrY
+Cloak of Displacement,cloak of displacement,equipment,400000,3,1,,,native,native,items.LpD064ilKEeFzVI8
+Cloak of Elvenkind,cloak of elvenkind,equipment,40000,1,1,,,native,native,items.Jvf1NWFxcjfHnMQ5
+Cloak of Protection,cloak of protection,equipment,40000,3,1,,,native,native,items.lvaMqEhfidfHDGf5
+Cloak of the Bat,cloak of the bat,equipment,400000,3,1,,,native,native,items.Aq1rhgcgFnwu2T4I
+Cloak of the Manta Ray,cloak of the manta ray,equipment,40000,3,1,,,native,native,items.hGrxC676XmlnS9y0
+Cloves,cloves,loot,300,1,1,,,native,native,tradegoods.u753EokyA4vjksle
+Club,club,weapon,10,2,1,,,native,native,items.nfIRTECQIG81CvM4
+Club +1,club +1,weapon,40000,2,1,,,native,native,items.fCRftM4QxEDkeu0a
+Club +2,club +2,weapon,400000,2,1,,,native,native,items.gyJ0imAckcWtCjyv
+Club +3,club +3,weapon,4000000,2,1,,,native,native,items.HdC66U61pDOknaux
+Cobbler's Tools,cobbler's tools,tool,500,5,1,,,native,native,items.hM84pZnpCqKfi8XH
+Common Clothes,common clothes,equipment,50,3,1,,,native,native,items.8RXjiddJ6VGyE7vB
+Component Pouch,component pouch,container,2500,2,1,,,native,native,items.eZGmdOhaTWMicXPW
+Cook's Utensils,cook's utensils,tool,100,8,1,,,native,native,items.Gflnp29aEv5Lc1ZM
+Copper,copper,loot,50,1,1,,,native,native,tradegoods.aXWzDW0huOa0WuIO
+Costume Clothes,costume clothes,equipment,500,4,1,,,native,native,items.E2h6sEe6FU2tnU96|items.ug9bTGmTTEN7JwmP
+Cotton,cotton,loot,50,0.5,1,,,native,native,tradegoods.ZcAgZHJ1hhqbedLF
+Cow,cow,loot,1000,1400,1,,,native,native,tradegoods.W6pJovmnVyjbk0fA
+Crawler Mucus,crawler mucus,consumable,20000,0,1,,,native,review,items.B018Yhz1M7Np8JCW
+Crossbow Bolt,crossbow bolt,consumable,2,0.075,1,,,native,native,items.SItCnYBqhzqBoaWG
+Crossbow Bolt +1,crossbow bolt +1,consumable,20000,0.075,1,,,native,native,items.ZjUOHSyND2VFXQeP
+Crossbow Bolt +2,crossbow bolt +2,consumable,200000,0.075,1,,,native,native,items.x1GUgZYjMubaFavx
+Crossbow Bolt +3,crossbow bolt +3,consumable,2000000,0.075,1,,,native,native,items.XXLznzi3rlanMhTM
+Crossbow Bolt Case,crossbow bolt case,container,100,1,1,,,native,native,items.eJtPBiZtr2pp6ynt
+Crowbar,crowbar,loot,200,5,1,,,native,native,items.AkyQyonZMVcvOrXU|items.V5UAjT3ed6sDNtgm|items.yUGNrsXMfsUKwsUg
+Crystal,crystal,equipment,1000,1,1,,,native,native,items.uXOT4fYbgPY8DGdd
+Crystal Ball,crystal ball,consumable,4000000,7,1,,,native,native,items.ItoGjtOtDOQ2noNM
+Crystal Ball of Mind Reading,crystal ball of mind reading,consumable,20000000,7,1,,,native,native,items.TwYeck6buBZ602mg
+Crystal Ball of Telepathy,crystal ball of telepathy,consumable,20000000,7,1,,,native,native,items.5KiRtMMSTnJmMtBr
+Crystal Ball of True Seeing,crystal ball of true seeing,consumable,20000000,7,1,,,native,native,items.ADH0UZ8bf7Op0dgf
+Cube of Force,cube of force,consumable,400000,0.1,1,,,native,native,items.s4fR8bxQGSt4wbH7
+Cubic Gate,cubic gate,consumable,20000000,0.1,1,,,native,native,items.6ai1pEde3iQX30Fr
+Dagger,dagger,weapon,200,1,1,,,native,native,items.0E565kQUBmndJ1a2
+Dagger +1,dagger +1,weapon,40000,1,1,,,native,native,items.59pjg8FGM4GG4Fdd
+Dagger +2,dagger +2,weapon,400000,1,1,,,native,native,items.Lr8aRsnia8hftPAb
+Dagger +3,dagger +3,weapon,4000000,1,1,,,native,native,items.bWI5i4RbyGKT6Eiq
+Dagger of Venom,dagger of venom,weapon,400000,1,1,,,native,native,items.7i4s9msZWpAw4Ynv
+Dancing Greatsword,dancing greatsword,weapon,4000000,6,1,,,native,native,items.zWSB0NCllWaSVoNT
+Dancing Longsword,dancing longsword,weapon,4000000,3,1,,,native,native,items.sIiUbRJItYAs5gtA
+Dancing Rapier,dancing rapier,weapon,4000000,2,1,,,native,native,items.6n8J07mFo8xs11vS
+Dancing Scimitar,dancing scimitar,weapon,4000000,3,1,,,native,native,items.kOYXMf4GTtD7OqbD
+Dancing Shortsword,dancing shortsword,weapon,4000000,2,1,,,native,native,items.stlFCpqW3ZuAftTi
+Dart,dart,weapon,5,0.25,1,,,native,native,items.3rCO8MTIdPGSW6IJ
+Dart +1,dart +1,weapon,40000,0.25,1,,,native,native,items.giU3yyZXvErjf78D
+Dart +2,dart +2,weapon,400000,0.25,1,,,native,native,items.EWdfUQriSabqDESm
+Dart +3,dart +3,weapon,4000000,0.25,1,,,native,native,items.izF3kmyFEVI5TWhp
+Decanter of Endless Water,decanter of endless water,consumable,40000,2,1,,,native,native,items.qXcUKfCVxEvV3VU8
+Deck of Illusions,deck of illusions,consumable,40000,0.1,1,,,native,native,items.Wk7EOYoY3b2tgGoS
+Deck of Many Things,deck of many things,consumable,20000000,0.1,1,,,native,native,items.oSarKEU8x1AupB6z
+Defender Greatsword,defender greatsword,weapon,20000000,6,1,,,native,native,items.nSNhjX5F7f86AW1a
+Defender Longsword,defender longsword,weapon,20000000,3,1,,,native,native,items.ukcKemEoTTRB9yLC
+Defender Rapier,defender rapier,weapon,20000000,2,1,,,native,native,items.YrkkHa6KN8a9o35k
+Defender Scimitar,defender scimitar,weapon,20000000,3,1,,,native,native,items.Ilyv71AeobM6AvIn
+Defender Shortsword,defender shortsword,weapon,20000000,2,1,,,native,native,items.d58CvI0Fiav9Jjt1
+Demon Armor,demon armor,equipment,4000000,65,1,,,native,native,items.ejEt6hLQxOux04lS
+Dice Set,dice set,tool,10,0,1,,,native,review,items.iBuTM09KD9IoM5L8
+Dimensional Shackles,dimensional shackles,consumable,400000,5,1,,,native,native,items.wGKykLRS8UqChNXI
+Diplomat's Pack,diplomat's pack,container,3900,25,1,,,native,native,items.Qy2aRjl4iQ8EmaT5
+Disguise Kit,disguise kit,tool,2500,3,1,,,native,native,items.IBhDAr7WkhWPYLVn|items.kj5DNiBKasYWyuj6
+Dragon Scale Mail,dragon scale mail,equipment,4000000,45,1,,,native,native,items.tIwoSAGJlcuyiwaQ
+Dragon Slayer Greatsword,dragon slayer greatsword,weapon,400000,6,1,,,native,native,items.orHjq3XDPz4eXcov
+Dragon Slayer Longsword,dragon slayer longsword,weapon,400000,3,1,,,native,native,items.SXjs8JghAPBv7d6j
+Dragon Slayer Rapier,dragon slayer rapier,weapon,400000,2,1,,,native,native,items.S7TrIOlE600KIOUx
+Dragon Slayer Scimitar,dragon slayer scimitar,weapon,400000,3,1,,,native,native,items.feKHv3JUWZdSNKf0
+Dragon Slayer Shortsword,dragon slayer shortsword,weapon,400000,2,1,,,native,native,items.MFd96UkSs5g9QO78
+Drow Poison,drow poison,consumable,20000,0,1,,,native,review,items.rT5Hhe7uISNTZK18
+Drum,drum,tool,600,3,1,,,native,native,items.69Dpr25pf4BjkHKb
+Dulcimer,dulcimer,tool,2500,10,1,,,native,native,items.NtdDkjmpdIMiX7I2
+Dungeoneer's Pack,dungeoneer's pack,container,1200,5,1,,,native,native,items.XY8b594Dn7plACLL
+Dust of Disappearance,dust of disappearance,consumable,20000,0,1,,0.02,native,Ryex #460,items.cGUPm15mLfhGDz2b
+Dust of Dryness,dust of dryness,consumable,20000,0,1,,0.02,native,Ryex #461,items.eMR6B4bIoJPUDJG8
+Dust of Sneezing and Choking,dust of sneezing and choking,consumable,40000,0,1,,0.02,native,Ryex #462,items.9eyZY9tL3fXD1Mbm
+Dwarven Plate,dwarven plate,equipment,4000000,65,1,,,native,native,items.OwqRt1pVLhdMQa0d
+Dwarven Thrower,dwarven thrower,weapon,4000000,2,1,,,native,native,items.kvD4ElYCfCKpjDeg
+Efficient Quiver,efficient quiver,container,40000,2,1,,,native,native,items.MLNzQUsVUi0PEV3i
+Efreeti Bottle,efreeti bottle,consumable,4000000,1,1,,,native,native,items.fbcQsOgWCjhEAGY7
+Elemental Gem of Air,elemental gem of air,consumable,20000,0,1,,,native,review,items.zDJ4oEt5HArN1xmP
+Elemental Gem of Earth,elemental gem of earth,consumable,20000,0,1,,,native,review,items.IGwDN9gtYxCrlrCr
+Elemental Gem of Fire,elemental gem of fire,consumable,20000,0,1,,,native,review,items.dsjke4vPPsc9gsxH
+Elemental Gem of Water,elemental gem of water,consumable,20000,0,1,,,native,review,items.HLEhnzLbpRbYdAHo
+Elven Chain,elven chain,equipment,400000,20,1,,,native,native,items.6067acDZGv7KNOkP
+Emblem,emblem,equipment,500,0,1,,0.5,native,Ryex #480,items.laVqttkGMW4B9654
+Entertainer's Pack,entertainer's pack,container,4000,5,1,,,native,native,items.6OYR11aJX2dEVtOj
+Essence of Ether,essence of ether,consumable,30000,0,1,,,native,review,items.9HhPykgxpzgHjfak
+Eversmoking Bottle,eversmoking bottle,consumable,40000,1,1,,,native,native,items.CvzjhUy9ekRieR1A
+Exotic Saddle,exotic saddle,equipment,6000,40,1,,,native,native,items.4932CLHvjZYxOm4g
+Explorer's Pack,explorer's pack,container,1000,5,1,,,native,native,items.8KWz5DJbWUpNWniP
+Eyes of Charming,eyes of charming,equipment,40000,0.01,1,,,native,native,items.8dfhaa1g3VDjhtm3
+Eyes of Minute Seeing,eyes of minute seeing,equipment,40000,0.01,1,,,native,native,items.BsyPV6eTNghT3Fho
+Eyes of the Eagle,eyes of the eagle,equipment,40000,0.01,1,,,native,native,items.U4PI6l96QJUk6TGb
+Feather Token Anchor,feather token anchor,consumable,400000,0,1,,,native,review,items.DnlQkH6Bpwkd5n5Y
+Feather Token Bird,feather token bird,consumable,400000,0,1,,,native,review,items.hWqImieUaLo08l9l
+Feather Token Fan,feather token fan,consumable,400000,0,1,,,native,review,items.e98hfROZjztt7ccO
+Feather Token Swan Boat,feather token swan boat,consumable,400000,0,1,,,native,review,items.UgnUJhu0tW1tLt7g
+Feather Token Tree,feather token tree,consumable,400000,0,1,,,native,review,items.NjTgPn2o0M1TGk93
+Feather Token Whip,feather token whip,consumable,400000,0,1,,,native,review,items.Fgkj11diTJJ7H3JC
+Feed,feed,consumable,5,10,1,,,native,native,items.KJuLguMZCThrQOEx
+Figurine of Wondrous Power (Bronze Griffon),figurine of wondrous power (bronze griffon),consumable,400000,0.1,1,,,native,native,items.CI58LNiwrTpmWYMp
+Figurine of Wondrous Power (Ebony Fly),figurine of wondrous power (ebony fly),consumable,400000,0.1,1,,,native,native,items.s2kQs21J3cFg7ZSs
+Figurine of Wondrous Power (Golden Lions),figurine of wondrous power (golden lions),consumable,400000,0.1,1,,,native,native,items.Minr6xegwoHFvAjG
+Figurine of Wondrous Power (Ivory Goat of Terror),figurine of wondrous power (ivory goat of terror),consumable,400000,0.1,1,,,native,native,items.8CaODbNQtxHGuVjn
+Figurine of Wondrous Power (Ivory Goat of Travail),figurine of wondrous power (ivory goat of travail),consumable,400000,0.1,1,,,native,native,items.41kYCmKq0PbGVKaM
+Figurine of Wondrous Power (Ivory Goat of Traveling),figurine of wondrous power (ivory goat of traveling),consumable,400000,0.1,1,,,native,native,items.iLt7wTWr4cJnQulJ
+Figurine of Wondrous Power (Marble Elephant),figurine of wondrous power (marble elephant),consumable,400000,0.1,1,,,native,native,items.GP2bvHlxVi30OEmo
+Figurine of Wondrous Power (Obsidian Steed),figurine of wondrous power (obsidian steed),consumable,4000000,0.1,1,,,native,native,items.M5qkJ7erLqWYUHa0
+Figurine of Wondrous Power (Onyx Dog),figurine of wondrous power (onyx dog),consumable,400000,0.1,1,,,native,native,items.9nxSHbqlDdngtuuz
+Figurine of Wondrous Power (Serpentine Owl),figurine of wondrous power (serpentine owl),consumable,400000,0.1,1,,,native,native,items.XEH5YErAN1WSytln
+Figurine of Wondrous Power (Silver Raven),figurine of wondrous power (silver raven),consumable,40000,0.1,1,,,native,native,items.nMtmxeYrbyFdv0bg
+Fine Clothes,fine clothes,equipment,1500,6,1,,,native,native,equipment24.pjxpIVbJEfOvM240|items.3OXueEpvDDCVfGFA|items.FqFmdzIBUSxFKKfi
+Fishing Tackle,fishing tackle,loot,100,4,1,,,native,native,items.hOzuSDqmOIOx8z3Z
+Flail,flail,weapon,1000,2,1,,,native,native,items.UrH3sMdnUDckIHJ6
+Flail +1,flail +1,weapon,40000,2,1,,,native,native,items.0LVFLPmsu1b2vf8E
+Flail +2,flail +2,weapon,400000,2,1,,,native,native,items.z0lIRURcyDYt1kLK
+Flail +3,flail +3,weapon,4000000,2,1,,,native,native,items.wgBKZNeRN1XsE9I7
+Flame Tongue Greatsword,flame tongue greatsword,weapon,400000,6,1,,,native,native,items.WWb4vAmh18sMAxfY
+Flame Tongue Longsword,flame tongue longsword,weapon,400000,3,1,,,native,native,items.ducaFdrqwLZ0l3c7
+Flame Tongue Rapier,flame tongue rapier,weapon,400000,2,1,,,native,native,items.CoUFHk5keIihsbYL
+Flame Tongue Scimitar,flame tongue scimitar,weapon,400000,3,1,,,native,native,items.qVHCzgVvOZAtuk4N
+Flame Tongue Shortsword,flame tongue shortsword,weapon,400000,2,1,,,native,native,items.Z9FBwEoMi6daDGRj
+Flask,flask,container,2,1,1,,,native,native,items.lHS63sC6bypENNlR
+Flask of Holy Water,flask of holy water,consumable,2500,1,1,,,native,native,items.WPWszFTGzmdIuDRJ
+Flour,flour,loot,2,1,1,,,native,native,tradegoods.CrcfT5jwcJTPTsfQ
+Flute,flute,tool,200,1,1,,,native,native,items.eJOrPcAz9EcquyRQ
+Folding Boat,folding boat,consumable,400000,4,1,,,native,native,items.u4ewpAFZjLrWrmQv
+Forgery Kit,forgery kit,tool,1500,5,1,,,native,native,items.cG3m4YlHfbQlLEOx
+Frost Brand Greatsword,frost brand greatsword,weapon,4000000,6,1,,,native,native,items.ykB6UKv5BuQnSRSL
+Frost Brand Longsword,frost brand longsword,weapon,4000000,3,1,,,native,native,items.NmZMx2u6bHpRyGUa
+Frost Brand Rapier,frost brand rapier,weapon,4000000,2,1,,,native,native,items.efluRemOguW2YeZY
+Frost Brand Scimitar,frost brand scimitar,weapon,4000000,3,1,,,native,native,items.07R6JFioylOCpVoL
+Frost Brand Shortsword,frost brand shortsword,weapon,4000000,2,1,,,native,native,items.DT02xK1DzxLNlVaI
+Gauntlets of Ogre Power,gauntlets of ogre power,equipment,40000,2,1,,,native,native,items.3TWT5bv3z5zGUZCe
+Gem of Brightness,gem of brightness,consumable,20000,0,1,,1,native,Ryex #1107,items.thkvJ5QBRORIwkkV
+Gem of Seeing,gem of seeing,consumable,400000,0,1,,1,native,Ryex #1108,items.jJU8vFhHLQeKe2wu
+Giant Slayer Battleaxe,giant slayer battleaxe,weapon,400000,4,1,,,native,native,items.YM6bZNmpync83VFa
+Giant Slayer Greataxe,giant slayer greataxe,weapon,400000,7,1,,,native,native,items.jmSC8I5awCoxNVv7
+Giant Slayer Greatsword,giant slayer greatsword,weapon,400000,6,1,,,native,native,items.nBFr5xTWeChM7xrb
+Giant Slayer Handaxe,giant slayer handaxe,weapon,400000,2,1,,,native,native,items.F3rQcaZvElNEiudk
+Giant Slayer Longsword,giant slayer longsword,weapon,400000,3,1,,,native,native,items.xw2kL7Puwg4wfjW3
+Giant Slayer Rapier,giant slayer rapier,weapon,400000,2,1,,,native,native,items.I5PWgE4IF40Iv9h4
+Giant Slayer Scimitar,giant slayer scimitar,weapon,400000,3,1,,,native,native,items.ZLpj1bpnWlAFUEHE
+Giant Slayer Shortsword,giant slayer shortsword,weapon,400000,2,1,,,native,native,items.tTqixDDmzAfs995G
+Ginger,ginger,loot,100,1,1,,,native,native,tradegoods.VcHmykfFBurKzCO6
+Glaive,glaive,weapon,2000,6,1,,,native,native,items.rOG1OM2ihgPjOvFW
+Glaive +1,glaive +1,weapon,40000,6,1,,,native,native,items.09i8r1UmzDSKiZ9g
+Glaive +2,glaive +2,weapon,400000,6,1,,,native,native,items.Mt2WB1W9nDWO4d16
+Glaive +3,glaive +3,weapon,4000000,6,1,,,native,native,items.rc9nkN6YOD7ogtEi
+Glamoured Studded Leather,glamoured studded leather,equipment,400000,13,1,,,native,native,items.SypSoinJkES0o5FB
+Glass Bottle,glass bottle,container,200,2,1,,,native,native,items.HZp69hhyNZUUCipF
+Glassblower's Tools,glassblower's tools,tool,3000,5,1,,,native,native,items.rTbVrNcwApnuTz5E
+Gloves of Missile Snaring,gloves of missile snaring,equipment,40000,0.1,1,,,native,native,items.otYAEwhsANKHZAmk
+Gloves of Swimming and Climbing,gloves of swimming and climbing,equipment,40000,2,1,,,native,native,items.PRhtLbRLb9LjHZG7
+Goat,goat,loot,100,175,1,,,native,native,tradegoods.pMj0mA1wyEhoO6zP
+Goggles of Night,goggles of night,equipment,40000,0.3,1,,,native,native,items.XGAWqtmhK6SYBL6A
+Gold,gold,loot,5000,1,1,,,native,native,tradegoods.HHh7Ihuk8ToxJzQX
+Grappling Hook,grappling hook,loot,200,4,1,,,native,native,items.tfDxZIKDpOkz6pbx
+Greataxe,greataxe,weapon,3000,7,1,,,native,native,items.1Lxk6kmoRhG8qQ0u
+Greataxe +1,greataxe +1,weapon,40000,7,1,,,native,native,items.qhdGVfT5j6u46mtk
+Greataxe +2,greataxe +2,weapon,400000,7,1,,,native,native,items.hdUzXzVPonOQzW81
+Greataxe +3,greataxe +3,weapon,4000000,7,1,,,native,native,items.PAa2EG5kzmqxcp46
+Greatclub,greatclub,weapon,20,10,1,,,native,native,items.QRCsxkCwWNwswL9o
+Greatclub +1,greatclub +1,weapon,40000,10,1,,,native,native,items.dwGxrGqkn2ppNaqs
+Greatclub +2,greatclub +2,weapon,400000,10,1,,,native,native,items.Or3kVfJ0Fbr33ARS
+Greatclub +3,greatclub +3,weapon,4000000,10,1,,,native,native,items.mkyltDYnuzNU3kmF
+Greatsword,greatsword,weapon,5000,6,1,,,native,native,items.xMkP8BmFzElcsMaR
+Greatsword +1,greatsword +1,weapon,40000,6,1,,,native,native,items.kBVK2IiZYRkEYtcM
+Greatsword +2,greatsword +2,weapon,400000,6,1,,,native,native,items.8LZBOY5USLZ4ngDq
+Greatsword +3,greatsword +3,weapon,4000000,6,1,,,native,native,items.RfEZvwcLwe6Ih0LQ
+Greatsword of Life Stealing,greatsword of life stealing,weapon,400000,6,1,,,native,native,items.sdHSbitJxgTX6aDG
+Greatsword of Sharpness,greatsword of sharpness,weapon,4000000,6,1,,,native,native,items.QB4CFMTLR6JlD7Kq
+Greatsword of Wounding,greatsword of wounding,weapon,400000,6,1,,,native,native,items.JpwuGtFkfrGibQpP
+Halberd,halberd,weapon,2000,6,1,,,native,native,items.DMejWAc8r8YvDPP1
+Halberd +1,halberd +1,weapon,40000,6,1,,,native,native,items.nl7cc7Z1HpSHbUdQ
+Halberd +2,halberd +2,weapon,400000,6,1,,,native,native,items.6ndqUhOySYVVQ5on
+Halberd +3,halberd +3,weapon,4000000,6,1,,,native,native,items.EU78dSbnr91QWZ7g
+Half Plate Armor,half plate armor,equipment,75000,40,1,,,native,native,items.vsgmACFYINloIdPm
+Half Plate Armor +1,half plate armor +1,equipment,400000,40,1,,,native,native,items.dOZkW5MwvsMhnd08
+Half Plate Armor +2,half plate armor +2,equipment,4000000,40,1,,,native,native,items.YFarUKR3OrM5raf5
+Half Plate Armor +3,half plate armor +3,equipment,20000000,40,1,,,native,native,items.xbVpKtrQ6tJsPhXX
+Half Plate Armor of Resistance,half plate armor of resistance,equipment,400000,40,1,,,native,native,items.lN1VbnGFo3HNZXNb
+Hammer,hammer,loot,100,3,1,,,native,native,items.14pNRT4sZy9rgvhb|items.nmuGH3OKdoMOwJqj|items.xWQopgOHbS6LjsZm
+Hammer of Thunderbolts,hammer of thunderbolts,weapon,20000000,10,1,,,native,native,items.wGDDt17DpBcXPuUD
+Hand Crossbow,hand crossbow,weapon,7500,3,1,,,native,native,items.qaSro7kFhxD6INbZ
+Hand Crossbow +1,hand crossbow +1,weapon,40000,3,1,,,native,native,items.MnX9soPEMNsCtpv7
+Hand Crossbow +2,hand crossbow +2,weapon,400000,3,1,,,native,native,items.3Q6rw9kAMf6F1SW5
+Hand Crossbow +3,hand crossbow +3,weapon,4000000,3,1,,,native,native,items.oG4rvCuMstgl4Nez
+Handaxe,handaxe,weapon,500,2,1,,,native,native,items.eO7Fbv5WBk5zvGOc
+Handaxe +1,handaxe +1,weapon,40000,2,1,,,native,native,items.Qfi5Rsuun3reqYmf
+Handaxe +2,handaxe +2,weapon,400000,2,1,,,native,native,items.LZcpcR21nte4Yoe2
+Handaxe +3,handaxe +3,weapon,4000000,2,1,,,native,native,items.cmnBssaWWzWWm70C
+Handy Haversack,handy haversack,container,400000,5,1,,,native,native,items.7vqs5AqI4VCmuszx
+Hat of Disguise,hat of disguise,equipment,40000,0.1,1,,,native,native,items.dQxqcjDm0IxYusCV
+Headband of Intellect,headband of intellect,equipment,40000,0.01,1,,,native,native,items.a26LjC4QxP1oorXC
+Healer's Kit,healer's kit,consumable,500,3,1,,,native,native,items.6rocoBx5jdzG1QQH
+Heavy Crossbow,heavy crossbow,weapon,5000,18,1,,,native,native,items.RmP0mYRn2J7K26rX
+Heavy Crossbow +1,heavy crossbow +1,weapon,40000,18,1,,,native,native,items.ijDzcDXfJAdj2uED
+Heavy Crossbow +2,heavy crossbow +2,weapon,400000,18,1,,,native,native,items.8wXB18E0oPAYFkqc
+Heavy Crossbow +3,heavy crossbow +3,weapon,4000000,18,1,,,native,native,items.Sj4zEvuGcSV6anKm
+Helm of Brilliance,helm of brilliance,equipment,4000000,2,1,,,native,native,items.rhGulc3gEJhnuP31
+Helm of Comprehending Languages,helm of comprehending languages,equipment,40000,2,1,,,native,native,items.rY9sRFQp5CFSfsat
+Helm of Telepathy,helm of telepathy,equipment,40000,2,1,,,native,native,items.EJVaAvNfCq6gn6VG
+Helm of Teleportation,helm of teleportation,equipment,400000,2,1,,,native,native,items.DEQkJiQdGyfmSNkV
+Hempen Rope (50 ft.),hempen rope (50 ft.),consumable,100,10,1,,,native,native,items.QXmaarJ4X8P0C1HV|items.U5fRz04JWgNS1WvK|items.bDZFQqLQE73cFB8c|items.oRrNK2H2vcN4Kp74
+Herbalism Kit,herbalism kit,tool,500,3,1,,,native,native,items.i89okN7GFTWHsvPy
+Hide Armor,hide armor,equipment,1000,12,1,,,native,native,items.n1V07puo0RQxPGuF
+Hide Armor +1,hide armor +1,equipment,400000,12,1,,,native,native,items.k2B9P3gm2NGjJ1m0
+Hide Armor +2,hide armor +2,equipment,4000000,12,1,,,native,native,items.XJFqU9COdk4ycFa2
+Hide Armor +3,hide armor +3,equipment,20000000,12,1,,,native,native,items.IeM5Ha2cg0RA99q3
+Hide Armor of Resistance,hide armor of resistance,equipment,400000,12,1,,,native,native,items.VRT5GEusTFstOZdF
+Holy Avenger Greatsword,holy avenger greatsword,weapon,20000000,6,1,,,native,native,items.FCxG64QUxsnF4Lis
+Holy Avenger Longsword,holy avenger longsword,weapon,20000000,3,1,,,native,native,items.dZ9zWfhsIlabadKL
+Holy Avenger Rapier,holy avenger rapier,weapon,20000000,2,1,,,native,native,items.kTxi62RTrrdrIBr9
+Holy Avenger Scimitar,holy avenger scimitar,weapon,20000000,3,1,,,native,native,items.ULL5nkyN3WzazI4l
+Holy Avenger Shortsword,holy avenger shortsword,weapon,20000000,2,1,,,native,native,items.bHbbIhbTzu4lYMRz
+Hooded Lantern,hooded lantern,consumable,1000,2,1,,,native,native,equipment24.DKYzehYrMUKiFDxt|items.trmWAdUoR6Y2B7rA|items.wjHtGnd05SPdURqE
+Horn,horn,tool,300,2,1,,,native,native,items.aa9KuBy4dst7WIW9
+Horn of Blasting,horn of blasting,consumable,400000,3,1,,,native,native,items.t7GfyRp3dB3lqS9i
+Horseshoes of a Zephyr,horseshoes of a zephyr,consumable,4000000,8,1,,,native,native,items.2mvXGvDmHHhzbT04
+Horseshoes of Speed,horseshoes of speed,consumable,400000,8,1,,,native,native,items.nAqDwI9GyXS1diiz
+Hourglass,hourglass,loot,2500,1,1,,,native,native,items.G7LqGzKR5ts0WlJ9
+Hunting Trap,hunting trap,consumable,500,25,1,,,native,native,items.LiOD83I4MIZlpoQQ
+Immovable Rod,immovable rod,equipment,40000,5,1,,,native,native,items.eQNXan0zp279jDtk
+Ink Bottle,ink bottle,loot,1000,0.06,1,,,native,native,items.UICmOXUKBmHp9o4y|items.dP7jMKyHTTgVb3ii|items.qGfu1070HAllkO4W
+Ink Pen,ink pen,loot,2,0,1,,0.01,native,Ryex #1255,items.8Fe9YSSe4ymQq8UM|items.uVm7MiB71QblfnoY|items.ybeLtyIloDvKhDz8
+Instant Fortress,instant fortress,consumable,400000,0.1,1,,,native,native,items.9stfX2i2I1YPo8vx
+Ioun Stone of Absorption,ioun stone of absorption,equipment,4000000,0,1,,0.5,native,Ryex #1265,items.NGVEouqK0I6J6jV5
+Ioun Stone of Agility,ioun stone of agility,equipment,4000000,0,1,,0.5,native,Ryex #1266,items.Q4Iy6hqREsbk9yG7
+Ioun Stone of Awareness,ioun stone of awareness,equipment,400000,0,1,,0.5,native,Ryex #1267,items.h8rS84jKsMHl9J1i
+Ioun Stone of Fortitude,ioun stone of fortitude,equipment,4000000,0,1,,0.5,native,Ryex #1268,items.ig5DOQtQYJPXJId4
+Ioun Stone of Greater Absorption,ioun stone of greater absorption,equipment,4000000,0,1,,0.5,native,Ryex #1269,items.7FEcfqz1piPHN1tV
+Ioun Stone of Insight,ioun stone of insight,equipment,4000000,0,1,,0.5,native,Ryex #1270,items.9jMQEm99q1ttAV1Q
+Ioun Stone of Intellect,ioun stone of intellect,equipment,4000000,0,1,,0.5,native,Ryex #1271,items.YeLz5OxRNxmvHJId
+Ioun Stone of Leadership,ioun stone of leadership,equipment,4000000,0,1,,0.5,native,Ryex #1272,items.hDF4RSCzMO8iI14x
+Ioun Stone of Mastery,ioun stone of mastery,equipment,20000000,0,1,,0.5,native,Ryex #1273,items.nk2MH16KcZmKp7FQ
+Ioun Stone of Protection,ioun stone of protection,equipment,400000,0,1,,0.5,native,Ryex #1274,items.v4uNbmiz4ECTI89n
+Ioun Stone of Regeneration,ioun stone of regeneration,equipment,20000000,0,1,,0.5,native,Ryex #1275,items.szNhDWpks5BhEXhT
+Ioun Stone of Reserve,ioun stone of reserve,equipment,400000,0,1,,0.5,native,Ryex #1276,items.jvKmgJYL33E8gev5
+Ioun Stone of Strength,ioun stone of strength,equipment,4000000,0,1,,0.5,native,Ryex #1277,items.0G5LSgbb5NTV4XC7
+Ioun Stone of Sustenance,ioun stone of sustenance,equipment,400000,0,1,,0.5,native,Ryex #1278,items.6MDTnMG4Hcw7qZsy
+Iron,iron,loot,10,1,1,,,native,native,tradegoods.V3uxNwciT4Ln7S4k
+Iron Bands of Binding,iron bands of binding,consumable,400000,1,1,,,native,native,items.E9G4jALlSA96fKAN
+Iron Flask,iron flask,consumable,20000000,0.1,1,,,native,native,items.lvLrkAR7k8DS7J3W
+Iron Horn of Valhalla,iron horn of valhalla,consumable,20000000,3,1,,,native,native,items.qVuZznv0MnIjDU70
+Iron Pot,iron pot,container,200,10,1,,,native,native,items.M8xM8BLK4tpUayEE
+Iron Spike,iron spike,consumable,10,0.5,1,,,native,native,items.RiOeHR2qaYktz5Ys
+Javelin,javelin,weapon,50,2,1,,,native,native,items.DWLMnODrnHn8IbAG
+Javelin +1,javelin +1,weapon,40000,2,1,,,native,native,items.idtlcnIWgwVdvp31
+Javelin +2,javelin +2,weapon,400000,2,1,,,native,native,items.gV671PZGnYoVZefN
+Javelin +3,javelin +3,weapon,4000000,2,1,,,native,native,items.FhtjbeBeP4q5vTyc
+Javelin of Lightning,javelin of lightning,weapon,40000,2,1,,,native,native,items.LEC1wkaAUnWzDPDD
+Jeweler's Tools,jeweler's tools,tool,2500,2,1,,,native,native,items.YfBwELTgPFHmQdHh
+Jug,jug,container,2,4,1,,,native,native,items.0ZBWwjFz3nIAXMLW
+Ladder (10-foot),ladder (10-foot),loot,10,25,1,,,native,native,items.eQTKbhnpkrtXUfwN
+Lamp,lamp,consumable,50,0,1,,1,native,2014 gear,items.qMzHmlmha8qMDnEF|items.vmymwrmE730l3pKh
+Lance,lance,weapon,1000,6,1,,,native,native,items.RnuxdHUAIgxccVwj
+Lance +1,lance +1,weapon,40000,6,1,,,native,native,items.l88FXiodYofrJT8a
+Lance +2,lance +2,weapon,400000,6,1,,,native,native,items.CVMGOJWTO6TCybrH
+Lance +3,lance +3,weapon,4000000,6,1,,,native,native,items.r97KnMO7Zxgfdh3P
+Lantern of Revealing,lantern of revealing,consumable,40000,2,1,,,native,native,items.7FLs8qIGdOFnz9oL
+Leather Armor,leather armor,equipment,1000,10,1,,,native,native,items.WwdpHLXGX5r8uZu5
+Leather Armor +1,leather armor +1,equipment,400000,10,1,,,native,native,items.dXtZxlh2VKLCo1nA
+Leather Armor +2,leather armor +2,equipment,4000000,10,1,,,native,native,items.UT8zCwmdXVQlBiyl
+Leather Armor +3,leather armor +3,equipment,20000000,10,1,,,native,native,items.ZwFCZDgQljlidzns
+Leather Armor of Resistance,leather armor of resistance,equipment,400000,10,1,,,native,native,items.dRtb9Tg34NKX9mGF
+Leatherworker's Tools,leatherworker's tools,tool,500,5,1,,,native,native,items.PUMfwyVUbtyxgYbD
+Light Crossbow,light crossbow,weapon,2500,5,1,,,native,native,items.ddWvQRLmnnIS0eLF
+Light Crossbow +1,light crossbow +1,weapon,40000,5,1,,,native,native,items.kHjpHTKex95ULxUX
+Light Crossbow +2,light crossbow +2,weapon,400000,5,1,,,native,native,items.x12sDhylcf8843fT
+Light Crossbow +3,light crossbow +3,weapon,4000000,5,1,,,native,native,items.amRx3jOYlPeXEiAN
+Light Hammer,light hammer,weapon,200,2,1,,,native,native,items.XVK6TOL4sGItssAE
+Light Hammer +1,light hammer +1,weapon,40000,2,1,,,native,native,items.q24QnImAicnT9Byd
+Light Hammer +2,light hammer +2,weapon,400000,2,1,,,native,native,items.XIpJkxbySJxm6hoU
+Light Hammer +3,light hammer +3,weapon,4000000,2,1,,,native,native,items.Y08Al2dMN8he1hFK
+Linen,linen,loot,500,0.6,1,,,native,native,tradegoods.Gh1JxTlM9aRGNrUH
+Lock,lock,consumable,1000,1,1,,,native,native,items.xwUWrV15s9jLnmfZ
+Longbow,longbow,weapon,5000,2,1,,,native,native,items.3cymOVja8jXbzrdT
+Longbow +1,longbow +1,weapon,40000,2,1,,,native,native,items.A2i08i8gAFscm6hZ
+Longbow +2,longbow +2,weapon,400000,2,1,,,native,native,items.ZcvU9rRb573NOywv
+Longbow +3,longbow +3,weapon,4000000,2,1,,,native,native,items.8W6ULfSqzuHh6Peg
+Longsword,longsword,weapon,1500,3,1,,,native,native,items.10ZP2Bu3vnCuYMIB
+Longsword +1,longsword +1,weapon,40000,3,1,,,native,native,items.IPkf0XNowClwXnjQ
+Longsword +2,longsword +2,weapon,400000,3,1,,,native,native,items.bcv7J9culilK68zp
+Longsword +3,longsword +3,weapon,4000000,3,1,,,native,native,items.H6SIiRIig7OMM2Z0
+Longsword of Life Stealing,longsword of life stealing,weapon,400000,3,1,,,native,native,items.wtctR6tCcYbQPiS0
+Longsword of Sharpness,longsword of sharpness,weapon,4000000,3,1,,,native,native,items.8MNDhKb1Q87QszOJ
+Longsword of Wounding,longsword of wounding,weapon,400000,3,1,,,native,native,items.pG6dddIcb9NmPrdt
+Luck Blade Greatsword,luck blade greatsword,weapon,20000000,6,1,,,native,native,items.fWR9EFEjR0JtFdCC
+Luck Blade Longsword,luck blade longsword,weapon,20000000,3,1,,,native,native,items.X6PHssSGnwiJRgcx
+Luck Blade Rapier,luck blade rapier,weapon,20000000,3,1,,,native,native,items.qGH7YqWhi0tHisMi
+Luck Blade Scimitar,luck blade scimitar,weapon,20000000,3,1,,,native,native,items.E7c4zpWdYgkKDHGo
+Luck Blade Shortsword,luck blade shortsword,weapon,20000000,2,1,,,native,native,items.nL0Y0X8SjF58OmBM
+Lute,lute,tool,3500,2,1,,,native,native,items.qBydtUUIkv520DT7
+Lyre,lyre,tool,3000,2,1,,,native,native,items.EwG1EtmbgR3bM68U
+Mace,mace,weapon,500,4,1,,,native,native,items.Ajyq6nGwF7FtLhDQ
+Mace +1,mace +1,weapon,40000,4,1,,,native,native,items.jf0XMx2vfEZzZuD7
+Mace +2,mace +2,weapon,400000,4,1,,,native,native,items.m1hJnK7CHsaJB26v
+Mace +3,mace +3,weapon,4000000,4,1,,,native,native,items.2CQnAvn06bncXPBt
+Mace of Disruption,mace of disruption,weapon,400000,4,1,,,native,native,items.m7RubLd1lUcMjYgY
+Mace of Smiting,mace of smiting,weapon,400000,4,1,,,native,native,items.w56FIjFafs2rN6iK
+Mace of Terror,mace of terror,weapon,400000,4,1,,,native,native,items.b46t42bMruQf9v3O
+Magnifying Glass,magnifying glass,loot,10000,0,1,,0.25,native,Ryex #1319,items.PV0sn2Nlr8CNn4W9
+Malice,malice,consumable,25000,0,1,,,native,review,items.nxGKQlAdf0TMUKNa
+Manacles,manacles,consumable,200,6,1,,,native,native,items.tWJLHIL6ZIZUez9k
+Mantle of Spell Resistance,mantle of spell resistance,equipment,400000,3,1,,,native,native,items.oxzUb5j1TMsccGW4
+Manual of Bodily Health,manual of bodily health,consumable,4000000,1,1,,,native,native,items.BjyTJn9oGvURWKJR
+Manual of Gainful Exercise,manual of gainful exercise,consumable,4000000,1,1,,,native,native,items.ykefWXBjq3y6y9Se
+Manual of Golems,manual of golems,consumable,4000000,1,1,,,native,native,items.UxkP6FvDzPbsIY6o
+Manual of Quickness of Action,manual of quickness of action,consumable,4000000,1,1,,,native,native,items.Q4jmng3i9Lb2nL5F
+Map Case,map case,container,100,1,1,,,native,native,items.u5GmRCvAsCYoacLj
+Map or Scroll Case,map or scroll case,container,100,1,1,,,native,native,equipment24.SKDkrz7KSUIfOnHE|items.5mIeX824uMklU3xq
+Marvelous Pigments,marvelous pigments,consumable,2000000,1,1,,,native,native,items.e3XQygrXkzNvkDGF
+Mason's Tools,mason's tools,tool,1000,8,1,,,native,native,items.skUih6tBvcBbORzA
+Maul,maul,weapon,1000,10,1,,,native,native,items.DizirD7eqjh8n95A
+Maul +1,maul +1,weapon,40000,10,1,,,native,native,items.EveBprZPBjfZqXLt
+Maul +2,maul +2,weapon,400000,10,1,,,native,native,items.1kihEfn9QppB34ee
+Maul +3,maul +3,weapon,4000000,10,1,,,native,native,items.P8f9o36qxagW2uRW
+Medallion of Thoughts,medallion of thoughts,equipment,40000,0.01,1,,,native,native,items.skoUe223EvRYGPL6
+Merchant's Scale,merchant's scale,loot,500,3,1,,,native,native,items.vJvb6fx3JVPmhG8x
+Mess Kit,mess kit,loot,20,1,1,,,native,native,items.V13fjV5oSmvbRdgP|items.lBg9CPRdpRhn4DO4
+Midnight Tears,midnight tears,consumable,150000,0,1,,,native,review,items.9YyfarjYlV1QXvGi
+Military Saddle,military saddle,equipment,2000,30,1,,,native,native,items.PLkzJ310FzBnRrI5
+Miner's Pick,miner's pick,loot,200,10,1,,,native,native,items.X5knPtrQAT8GePJ4
+Mirror of Life Trapping,mirror of life trapping,consumable,40000,50,1,,,native,native,items.hf5j1meGsA33HkUj
+Mithral Breastplate,mithral breastplate,equipment,40000,20,1,,,native,native,items.CcTGZzQHejxEVLK1
+Mithral Chain Mail,mithral chain mail,equipment,40000,55,1,,,native,native,items.YS9CRHg2yQlOVi3j
+Mithral Chain Shirt,mithral chain shirt,equipment,40000,20,1,,,native,native,items.3h3ZU6qmQs18FfkA
+Mithral Half Plate Armor,mithral half plate armor,equipment,40000,40,1,,,native,native,items.qRMQH8lRE42JkugE
+Mithral Plate Armor,mithral plate armor,equipment,40000,65,1,,,native,native,items.HVpXIU0zZw0a4Fb7
+Mithral Ring Mail,mithral ring mail,equipment,40000,40,1,,,native,native,items.tJQXAJx92wL6GM1v
+Mithral Scale Mail,mithral scale mail,equipment,40000,45,1,,,native,native,items.iRDmig2qZ7LdP0ug
+Mithral Splint Armor,mithral splint armor,equipment,40000,60,1,,,native,native,items.GKQSxYvS3m9qKVac
+Morningstar,morningstar,weapon,1500,4,1,,,native,native,items.dX8AxCh9o0A9CkT3
+Morningstar +1,morningstar +1,weapon,40000,4,1,,,native,native,items.PKpftwMAn88gfLi7
+Morningstar +2,morningstar +2,weapon,400000,4,1,,,native,native,items.NrHboku9vJO5FGiY
+Morningstar +3,morningstar +3,weapon,4000000,4,1,,,native,native,items.dghpiMWDSUXtQf6X
+Navigator's Tools,navigator's tools,tool,2500,2,1,,,native,native,items.YHCmjsiXxZ9UdUhU
+Necklace of Adaptation,necklace of adaptation,equipment,40000,0.01,1,,,native,native,items.wwNpAz2KMukovewN
+Necklace of Fireballs,necklace of fireballs,consumable,400000,0.01,1,,,native,native,items.3ALOhh6JNInIK4o7
+Necklace of Prayer Beads,necklace of prayer beads,equipment,400000,0.01,1,,,native,native,items.wqVSRfkcTjuhvDyx
+Net,net,weapon,100,3,1,,,native,native,items.aEiM49V8vWpWw7rU
+Net +1,net +1,weapon,40000,3,1,,,native,native,items.rJKXDPikXSYXYgb5
+Net +2,net +2,weapon,400000,3,1,,,native,native,items.hHX5qXva1ScCpBpL
+Net +3,net +3,weapon,4000000,3,1,,,native,native,items.iIuNqnpWCHrLEKWj
+Nine Lives Stealer Greatsword,nine lives stealer greatsword,weapon,4000000,6,1,,,native,native,items.tFLmAPUDLxBY8jFO
+Nine Lives Stealer Longsword,nine lives stealer longsword,weapon,4000000,3,1,,,native,native,items.BefbYlWbRYyy6R8s
+Nine Lives Stealer Rapier,nine lives stealer rapier,weapon,4000000,2,1,,,native,native,items.OUGMoQYeJzxEcRvm
+Nine Lives Stealer Scimitar,nine lives stealer scimitar,weapon,4000000,3,1,,,native,native,items.9Mdes2tKt0cqsNTw
+Nine Lives Stealer Shortsword,nine lives stealer shortsword,weapon,4000000,2,1,,,native,native,items.2Lkub0qIwucWEfp3
+Oathbow,oathbow,weapon,4000000,2,1,,,native,native,items.mGIwk9FwTAJB6qTn
+Oil Flask,oil flask,consumable,10,1,1,,,native,native,items.j01YDOu2AolsRvdN|items.jDTM1RjtZMu9YYL9|items.psoZaItkOScMVaHL
+Oil of Etherealness,oil of etherealness,consumable,200000,0.1,1,,,native,native,items.Xbq8CyXSRV358SfP
+Oil of Sharpness,oil of sharpness,consumable,2000000,0.1,1,,,native,native,items.C0MNXWA81ufzGlp5
+Oil of Slipperiness,oil of slipperiness,consumable,20000,0.1,1,,,native,native,items.FIDyR0kZnxGy7bj8
+Oil of Taggit,oil of taggit,consumable,40000,0,1,,,native,review,items.0R4VzaAY99facLlm
+Orb,orb,equipment,2000,3,1,,,native,native,items.tH5Rn0JVRG1zdmPa
+Orb of Dragonkind,orb of dragonkind,equipment,50000000,5,1,,,native,native,items.1RwJWOAeyoideLKe
+Ox,ox,loot,1500,2250,1,,,native,native,tradegoods.WCbKUQcahzQQX0pL
+Pack Saddle,pack saddle,equipment,500,15,1,,,native,native,items.ecz2fVDyAg8YgJGe
+Padded Armor,padded armor,equipment,500,8,1,,,native,native,items.GtKV1b5uqFQqpEni
+Padded Armor +1,padded armor +1,equipment,400000,8,1,,,native,native,items.twRJhPtDQe1HceFt
+Padded Armor +2,padded armor +2,equipment,4000000,8,1,,,native,native,items.G9XQPNLlDXkpVxn1
+Padded Armor +3,padded armor +3,equipment,20000000,8,1,,,native,native,items.XKnDE8DTrJxIkVCF
+Padded Armor of Resistance,padded armor of resistance,equipment,400000,8,1,,,native,native,items.698gLyJ4JKVVMF53
+Painter's Supplies,painter's supplies,tool,1000,5,1,,,native,native,items.ccm5xlWhx74d6lsK
+Pale Tincture,pale tincture,consumable,25000,0,1,,,native,review,items.hmzXexBpLXFhmzEu
+Pan Flute,pan flute,tool,1200,2,1,,,native,native,items.G5m5gYIx9VAUWC3J
+Paper,paper,loot,20,0,1,,0.1,native,Ryex #1498,items.0huCWvOncUsme84v|items.fNMkFCOvMiW2Rh3t
+Parchment,parchment,loot,10,0,1,,0.1,native,Ryex #1499,items.9c0CHs90xqPw81iP|items.WFQS2vT8ddrFjTJg
+Pearl of Power,pearl of power,consumable,40000,0.1,1,,,native,native,items.44XNWmMGnwXn7bNW
+Pepper,pepper,loot,200,1,1,,,native,native,tradegoods.8SQ7vyE6gevpfJvn
+Perfume,perfume,loot,500,0,1,,,native,review,items.LECtCKWa0mt0Vy1U|items.uuh4UH3Jx5CsFjdA
+Periapt of Health,periapt of health,equipment,40000,0.01,1,,,native,native,items.9v0TPDXNa9S7aNB4
+Periapt of Proof against Poison,periapt of proof against poison,equipment,400000,0.01,1,,,native,native,items.oYZNXHth1UYxPwVi
+Periapt of Wound Closure,periapt of wound closure,equipment,400000,0.01,1,,,native,native,items.DWwBkOFuYf5VN3M2
+Philter of Love,philter of love,consumable,20000,0.1,1,,,native,native,items.63nb14yQRJMc4bIn
+Pig,pig,loot,300,260,1,,,native,native,tradegoods.YJ2pBio6uEg5vhgN
+Pike,pike,weapon,500,18,1,,,native,native,items.tC0kcqZT9HHAO0PD
+Pike +1,pike +1,weapon,40000,18,1,,,native,native,items.yoFff2zdTloKx1if
+Pike +2,pike +2,weapon,400000,18,1,,,native,native,items.qcEiSj67zfbLvYdJ
+Pike +3,pike +3,weapon,4000000,18,1,,,native,native,items.3YH1o1Wa4gcdN3fh
+Pipes of Haunting,pipes of haunting,consumable,40000,1,1,,,native,native,items.oNLfJNRQgUHpU8c7
+Pipes of the Sewers,pipes of the sewers,consumable,40000,1,1,,,native,native,items.nvhk1quD0Dg1ZtSH
+Pitcher,pitcher,container,2,4,1,,,native,native,items.nXWdGtzi8DXDLLsL
+Piton,piton,consumable,5,0.25,1,,,native,native,items.P31t6tGgt9aLAdYt|items.TqyvIglHDj5kfohR|items.wmedRPNenLVSUaT5
+Plate Armor,plate armor,equipment,150000,65,1,,,native,native,items.OjkIqlW2UpgFcjZa
+Plate Armor +1,plate armor +1,equipment,400000,65,1,,,native,native,items.fStHPOhuJvwEjzQh
+Plate Armor +2,plate armor +2,equipment,4000000,65,1,,,native,native,items.VTc5McIjCm40KPIz
+Plate Armor +3,plate armor +3,equipment,20000000,65,1,,,native,native,items.466j8hy4AiENMHVQ
+Plate Armor of Etherealness,plate armor of etherealness,equipment,20000000,65,1,,,native,native,items.dJjdWdaZU30r1zx4
+Plate Armor of Resistance,plate armor of resistance,equipment,400000,65,1,,,native,native,items.azxwKFHrNmG3HpVy
+Platinum,platinum,loot,50000,1,1,,,native,native,tradegoods.Eyl9QYZcM9CYIqbA
+Playing Cards Set,playing cards set,tool,50,0,1,,,native,review,items.YwlHI3BVJapz4a3E
+Poisoner's Kit,poisoner's kit,tool,5000,2,1,,,native,native,items.il2GNi8C0DvGLL9P
+Pole,pole,loot,5,7,1,,,native,native,items.tut1jbW3UCsrUjCG
+Portable Hole,portable hole,consumable,400000,0,1,,,native,review,items.rvxGvcUzoQXVNbAu
+Portable Ram,portable ram,consumable,400,35,1,,,native,native,items.srTRzwTfWKO5opOo
+Potion of Acid Resistance,potion of acid resistance,consumable,20000,0.1,1,,,native,native,items.zgZkJAyFAfYmyn11
+Potion of Animal Friendship,potion of animal friendship,consumable,20000,0.1,1,,,native,native,items.nXWevqtV6p484N59
+Potion of Clairvoyance,potion of clairvoyance,consumable,200000,0.1,1,,,native,native,items.bAyr7j5Peq9wIJTa
+Potion of Climbing,potion of climbing,consumable,5000,0.1,1,,,native,native,items.aMnWi1WXWpxRHq4r
+Potion of Cloud Giant Strength,potion of cloud giant strength,consumable,2000000,0.1,1,,,native,native,items.lAcTZgNtpmks2Mo5
+Potion of Cold Resistance,potion of cold resistance,consumable,20000,0.1,1,,,native,native,items.34YKlIJVVWLeBv7R
+Potion of Diminution,potion of diminution,consumable,200000,0.1,1,,,native,native,items.HY8duCwmvlXOruTG
+Potion of Fire Giant Strength,potion of fire giant strength,consumable,200000,0.1,1,,,native,native,items.bEZOY6uvHRweMM56
+Potion of Fire Resistance,potion of fire resistance,consumable,20000,0.1,1,,,native,native,items.Jj4iFQQGvckx8Wsj
+Potion of Flying,potion of flying,consumable,2000000,0.1,1,,,native,native,items.eTNc8XPtvZNe3yQs
+Potion of Force Resistance,potion of force resistance,consumable,20000,0.1,1,,,native,native,items.kKGJjVVlJVoakWgQ
+Potion of Frost Giant Strength,potion of frost giant strength,consumable,200000,0.1,1,,,native,native,items.TevMHicE3A70AlmP
+Potion of Gaseous Form,potion of gaseous form,consumable,200000,0.1,1,,,native,native,items.bqZ6NTLDCUB98YjV
+Potion of Greater Healing,potion of greater healing,consumable,20000,0.1,1,,,native,native,items.L887NdWEP5NqHCrQ
+Potion of Growth,potion of growth,consumable,20000,0.1,1,,,native,native,items.gTRFQLdVD1gsKtPi
+Potion of Healing,potion of healing,consumable,5000,0.1,1,,,native,native,items.ytlsBjYsZ7OBSEBs
+Potion of Heroism,potion of heroism,consumable,200000,0.1,1,,,native,native,items.wNKYbKYwOHbA7SH8
+Potion of Hill Giant Strength,potion of hill giant strength,consumable,20000,0.1,1,,,native,native,items.mhFBTY0egW8AeCHe
+Potion of Invisibility,potion of invisibility,consumable,2000000,0.1,1,,,native,native,items.rTn4p9nJr4Aq2GPB
+Potion of Lightning Resistance,potion of lightning resistance,consumable,20000,0.1,1,,,native,native,items.8MPnSrvEeZhPhtTi
+Potion of Mind Reading,potion of mind reading,consumable,200000,0.1,1,,,native,native,items.Ct9LR9Ft1FG4a6Y1
+Potion of Necrotic Resistance,potion of necrotic resistance,consumable,20000,0.1,1,,,native,native,items.xw99pcqPBVwtMOLw
+Potion of Poison,potion of poison,consumable,20000,0.1,1,,,native,native,items.qBSEGJyHxdKIlBfj
+Potion of Poison Resistance,potion of poison resistance,consumable,20000,0.1,1,,,native,native,items.f5chGcpQCi1HYPQw
+Potion of Psychic Resistance,potion of psychic resistance,consumable,20000,0.1,1,,,native,native,items.c0luemOP0iW8L23R
+Potion of Radiant Resistance,potion of radiant resistance,consumable,20000,0.1,1,,,native,native,items.LBQWNqX6hZOKhQ8a
+Potion of Speed,potion of speed,consumable,2000000,0.1,1,,,native,native,items.ctKfjHjk9gs9UtZI
+Potion of Stone Giant Strength,potion of stone giant strength,consumable,200000,0.1,1,,,native,native,items.4ZiJsDTRA1GgcWKP
+Potion of Storm Giant Strength,potion of storm giant strength,consumable,10000000,0.1,1,,,native,native,items.1KMSpOSU0EliUBm2
+Potion of Superior Healing,potion of superior healing,consumable,200000,0.1,1,,,native,native,items.5m9ErO9In8Uc5yyf
+Potion of Supreme Healing,potion of supreme healing,consumable,2000000,0.1,1,,,native,native,items.JFiSlgcm3uSSBM5t
+Potion of Thunder Resistance,potion of thunder resistance,consumable,20000,0.1,1,,,native,native,items.zBX8LLC2CjC89Dzl
+Potion of Water Breathing,potion of water breathing,consumable,20000,0.1,1,,,native,native,items.CAZMwFBWp9VC0ZCg
+Potter's Tools,potter's tools,tool,1000,3,1,,,native,native,items.hJS8yEVkqgJjwfWa
+Pouch,pouch,container,50,1,1,,,native,native,items.9bWTRRDym06PzSAf
+Prayer Book,prayer book,loot,2500,5,1,,,native,native,items.odV5cq2HSLSCH69k
+Prayer Wheel,prayer wheel,loot,100,0.5,1,,,native,native,items.Nd4r4hocpfu6fYDP
+Priest's Pack,priest's pack,container,1900,5,1,,,native,native,items.6BybWxK5GcEzqcOV
+Purple Worm Poison,purple worm poison,consumable,200000,0,1,,,native,review,items.PWUGVaKaYHkvNMDr
+Quarterstaff,quarterstaff,weapon,20,4,1,,,native,native,items.g2dWN7PQiMRYWzyk
+Quarterstaff +1,quarterstaff +1,weapon,40000,4,1,,,native,native,items.t8L7B0JWamsvxhui
+Quarterstaff +2,quarterstaff +2,weapon,400000,4,1,,,native,native,items.7kVZo4DLBq22406E
+Quarterstaff +3,quarterstaff +3,weapon,4000000,4,1,,,native,native,items.BmWnprrj0QWQ1BL3
+Quiver,quiver,container,100,1,1,,,native,native,items.4MtQKPn9qMWCFjDA
+Rapier,rapier,weapon,2500,2,1,,,native,native,items.Tobce1hexTnDk4sV
+Rapier +1,rapier +1,weapon,40000,2,1,,,native,native,items.S7AhpCPDBGUBbg7b
+Rapier +2,rapier +2,weapon,400000,2,1,,,native,native,items.uLY74ppOrTaWKwer
+Rapier +3,rapier +3,weapon,4000000,2,1,,,native,native,items.YevPP0DZXgAcLmzv
+Rapier of Life Stealing,rapier of life stealing,weapon,400000,2,1,,,native,native,items.p01JzD9RpIOkJiqK
+Rapier of Wounding,rapier of wounding,weapon,400000,2,1,,,native,native,items.KJYqNZgdkRwPmPMl
+Rations,rations,consumable,50,2,1,,,native,native,items.8d95YV1jHcxPygJ9|items.EC6ugXsfJZmjMNAj|items.JwJf6M6HCSSMgKx3|items.P5UuhUBZL59wZiCY|items.YM4QueTsF3DL77mH|items.f4w4GxBi0nYXmhX4
+Reliquary,reliquary,equipment,500,2,1,,,native,native,items.gP1URGq3kVIIFHJ7
+Restorative Ointment,restorative ointment,consumable,20000,0.5,1,,,native,native,items.VmcgAIsRCyrjBguC
+Riding Saddle,riding saddle,equipment,1000,25,1,,,native,native,items.N0in6FE8DQdZrHei
+Ring Mail,ring mail,equipment,3000,40,1,,,native,native,items.nsXZejlmgalj4he9
+Ring Mail +1,ring mail +1,equipment,400000,40,1,,,native,native,items.NM1dPyKwHw2DyUWA
+Ring Mail +2,ring mail +2,equipment,4000000,40,1,,,native,native,items.M28HYDCueaK7J8u8
+Ring Mail +3,ring mail +3,equipment,20000000,40,1,,,native,native,items.KhRhwADrTpol3yTx
+Ring Mail Armor of Resistance,ring mail armor of resistance,equipment,400000,40,1,,,native,native,items.Wo2Dkh191C4VmLmg
+Ring of Acid Resistance,ring of acid resistance,equipment,400000,0,1,,,native,review,items.WO8DLfz3G2QZ5njs
+Ring of Air Elemental Command,ring of air elemental command,equipment,20000000,0,1,,,native,review,items.XZWHQ20ynJBK6xmU
+Ring of Animal Influence,ring of animal influence,equipment,400000,0,1,,0.2,native,Ryex #1589,items.ElLfmohtIFMagr5f
+Ring of Cold Resistance,ring of cold resistance,equipment,400000,0,1,,,native,review,items.fvezXwRJ5PqUf5NN
+Ring of Djinni Summoning,ring of djinni summoning,equipment,20000000,0,1,,0.2,native,Ryex #1590,items.hdlBOEbEjiwUjTW5
+Ring of Earth Elemental Command,ring of earth elemental command,equipment,20000000,0,1,,,native,review,items.Zf7kBZa5f4WBepn1
+Ring of Evasion,ring of evasion,equipment,400000,0,1,,0.2,native,Ryex #1595,items.2wxqnjpnPmkpPCC5
+Ring of Feather Falling,ring of feather falling,equipment,400000,0,1,,0.2,native,Ryex #1596,items.JyYwliYiWEw2g0yJ
+Ring of Fire Elemental Command,ring of fire elemental command,equipment,20000000,0,1,,,native,review,items.L9KBLub5vfb3mTDz
+Ring of Fire Resistance,ring of fire resistance,equipment,400000,0,1,,,native,review,items.3X7vdOjnCSpi40yn
+Ring of Force Resistance,ring of force resistance,equipment,400000,0,1,,,native,review,items.ScxK8YNU5dWELhlQ
+Ring of Free Action,ring of free action,equipment,400000,0,1,,0.2,native,Ryex #1597,items.i2puCDRaTxkuFfB4
+Ring of Invisibility,ring of invisibility,equipment,20000000,0,1,,0.2,native,Ryex #1598,items.1J0dsxyKRhVXYQf5
+Ring of Jumping,ring of jumping,equipment,40000,0,1,,0.2,native,Ryex #1599,items.x7LfMrLafLKfemGH
+Ring of Lightning Resistance,ring of lightning resistance,equipment,400000,0,1,,,native,review,items.XJ8CG4UvLELCmOi2
+Ring of Mind Shielding,ring of mind shielding,equipment,40000,0,1,,0.2,native,Ryex #1600,items.dGnkwePemh7ovuDv
+Ring of Necrotic Resistance,ring of necrotic resistance,equipment,400000,0,1,,,native,review,items.qMGkmzfLHfXd7DiJ
+Ring of Poison Resistance,ring of poison resistance,equipment,400000,0,1,,,native,review,items.5SorTMl8NKDO9Yge
+Ring of Protection,ring of protection,equipment,400000,0,1,,0.2,native,Ryex #1601,items.QtmVEreNIWEVOoLR
+Ring of Psychic Resistance,ring of psychic resistance,equipment,400000,0,1,,,native,review,items.Q7E6MgPzVkwBeZ6l
+Ring of Radiant Resistance,ring of radiant resistance,equipment,400000,0,1,,,native,review,items.IrC5LPbWNxlAQoK7
+Ring of Regeneration,ring of regeneration,equipment,4000000,0,1,,0.2,native,Ryex #1602,items.AweD4kpKGM7Ilu3n
+Ring of Shooting Stars,ring of shooting stars,equipment,4000000,0,1,,0.2,native,Ryex #1614,items.etA2SBgWwduCLgLT
+Ring of Spell Storing,ring of spell storing,equipment,400000,0,1,,0.2,native,Ryex #1615,items.9cIlRtKDtDXQtElf
+Ring of Spell Turning,ring of spell turning,equipment,20000000,0,1,,0.2,native,Ryex #1616,items.8PI1EL8xHLq4tXKr
+Ring of Swimming,ring of swimming,equipment,40000,0,1,,0.2,native,Ryex #1617,items.aA7MbjnpHYoYvmuW
+Ring of Telekinesis,ring of telekinesis,equipment,4000000,0,1,,0.2,native,Ryex #1618,items.hxfOtvFrY1PXHQN1
+Ring of the Ram,ring of the ram,equipment,400000,1,1,,,native,native,items.qw05Om9XWqTMoio2
+Ring of Three Wishes,ring of three wishes,equipment,20000000,0,1,,0.2,native,Ryex #1620,items.ewXgnWiYQhS8KArS
+Ring of Thunder Resistance,ring of thunder resistance,equipment,400000,0,1,,,native,review,items.IpBBqr0r7JanyVn0
+Ring of Warmth,ring of warmth,equipment,40000,0,1,,0.2,native,Ryex #1621,items.2veAOEyfbDJuxR8Y
+Ring of Water Elemental Command,ring of water elemental command,equipment,20000000,0,1,,,native,review,items.HnIERWmmra74hSCw
+Ring of Water Walking,ring of water walking,equipment,40000,0,1,,0.2,native,Ryex #1622,items.LC5LsQOPwoHQW9Mi
+Ring of X-ray Vision,ring of x-ray vision,equipment,400000,0,1,,0.2,native,Ryex #1623,items.i3njMqHc689GvHDn
+Robe of Eyes,robe of eyes,equipment,400000,1,1,,,native,native,items.U74TPNQLJZbHJyCk
+Robe of Scintillating Colors,robe of scintillating colors,equipment,4000000,1,1,,,native,native,items.JRJpKZyamkpa7awv
+Robe of Stars,robe of stars,equipment,4000000,1,1,,,native,native,items.66UkbfH0PVwo4HgA
+Robe of the Archmagi,robe of the archmagi,equipment,20000000,1,1,,,native,native,items.mr96Z8YTI490ExhP
+Robe of Useful Items,robe of useful items,equipment,40000,1,1,,,native,native,items.2ksm2KXCY3vBHTAx
+Robes,robes,equipment,100,4,1,,,native,native,items.8GCEodUsTEEpBlO6
+Rod,rod,equipment,1000,2,1,,,native,native,items.OojyyGfh91iViuMF
+Rod of Absorption,rod of absorption,equipment,20000000,5,1,,,native,native,items.6pjaQzbtxQTuQ4RW
+Rod of Alertness,rod of alertness,equipment,4000000,5,1,,,native,native,items.Do3qeSHtBjUsmfvz
+Rod of Lordly Might,rod of lordly might,equipment,20000000,5,1,,,native,native,items.d5HNCmLIPCpPoX2w
+Rod of Rulership,rod of rulership,equipment,400000,5,1,,,native,native,items.vmbB2SK6pQU2Vkzb
+Rod of Security,rod of security,equipment,4000000,5,1,,,native,native,items.9kfMsSweOBui0SC4
+Rope of Climbing,rope of climbing,consumable,40000,3,1,,,native,native,items.29e6gHwWKNLaRUoz
+Rope of Entanglement,rope of entanglement,consumable,400000,3,1,,,native,native,items.J8gQdJJi5e8LmD7H
+Sack,sack,container,1,0.5,1,,,native,native,items.CNdDj8dsXVpRVpXt
+Saddlebags,saddlebags,container,400,8,1,,,native,native,items.TmfaFUSZJAotndn9
+Saffron,saffron,loot,1500,1,1,,,native,native,tradegoods.Mrmkw4uaWX6UKpbn
+Salt,salt,loot,5,1,1,,,native,native,tradegoods.eDVTXE3qv28DwvPl
+Scale Mail,scale mail,equipment,5000,45,1,,,native,native,items.XmnlF5fgIO3tg6TG
+Scale Mail +1,scale mail +1,equipment,400000,45,1,,,native,native,items.aDEAwKwttl35dWaB
+Scale Mail +2,scale mail +2,equipment,4000000,45,1,,,native,native,items.fO1PuSOtZWLzEHqu
+Scale Mail +3,scale mail +3,equipment,20000000,45,1,,,native,native,items.9uT9SXy1Gb1jiiZX
+Scale Mail Armor of Resistance,scale mail armor of resistance,equipment,400000,45,1,,,native,native,items.f0I81P9k29Q1lV4S
+Scarab of Protection,scarab of protection,consumable,20000000,1,1,,,native,native,items.xjRSY2ECcc9viSz3
+Scholar's Pack,scholar's pack,container,4000,5,1,,,native,native,items.UOE8RGOpgv2oWIvM
+Scimitar,scimitar,weapon,2500,3,1,,,native,native,items.fbC0Mg1a73wdFbqO
+Scimitar +1,scimitar +1,weapon,40000,3,1,,,native,native,items.VGtyTdVLoWls8FL5
+Scimitar +2,scimitar +2,weapon,400000,3,1,,,native,native,items.VHYy3ZsJNPUo1SIx
+Scimitar +3,scimitar +3,weapon,4000000,3,1,,,native,native,items.2wK9ImkAeG3Lzxa0
+Scimitar of Life Stealing,scimitar of life stealing,weapon,400000,3,1,,,native,native,items.sfegfmo59MHJg2YC
+Scimitar of Sharpness,scimitar of sharpness,weapon,4000000,3,1,,,native,native,items.ZKyhkS8ud2NpV7ng
+Scimitar of Speed,scimitar of speed,weapon,4000000,3,1,,,native,native,items.7wY0389wscheFkIa
+Scimitar of Wounding,scimitar of wounding,weapon,400000,3,1,,,native,native,items.L4PxYPtYca283sju
+Scroll Case,scroll case,container,100,1,1,,,native,native,items.6eMHIQ2CGKpjTtWC
+Sealing Wax,sealing wax,loot,50,0,1,,,native,review,items.3uEyuCfnAzGkwAn5|items.HqM7xtEgwV1l3HTZ
+Serpent Venom,serpent venom,consumable,20000,0,1,,,native,review,items.TQRezUN0WtdZX5ae
+Shawm,shawm,tool,200,1,1,,,native,native,items.G3cqbejJpfB91VhP
+Sheep,sheep,loot,200,225,1,,,native,native,tradegoods.P29EeDJQrJJXOIuK
+Shield,shield,equipment,1000,6,1,,,native,native,items.sSs3hSzkKBMNBgTs
+Shield +1,shield +1,equipment,40000,6,1,,,native,native,items.NgwrqNa6kkgoPW2Q
+Shield +2,shield +2,equipment,400000,6,1,,,native,native,items.xzZQIIxXjNJwNqnp
+Shield +3,shield +3,equipment,4000000,6,1,,,native,native,items.WfqBg3yBNoJQtVEB
+Shield of Missile Attraction,shield of missile attraction,equipment,400000,6,1,,,native,native,items.M5APnDW8bKQb7fHI
+Shortbow,shortbow,weapon,2500,2,1,,,native,native,items.GJv6WkD7D2J6rP6M
+Shortbow +1,shortbow +1,weapon,40000,2,1,,,native,native,items.gYDMk3LWikIP5PmA
+Shortbow +2,shortbow +2,weapon,400000,2,1,,,native,native,items.tt4WokZBZMGqgYm5
+Shortbow +3,shortbow +3,weapon,4000000,2,1,,,native,native,items.egJhGFU3v5OfjPNS
+Shortsword,shortsword,weapon,1000,2,1,,,native,native,items.osLzOwQdPtrK3rQH
+Shortsword +1,shortsword +1,weapon,40000,2,1,,,native,native,items.sl6yiYSlqkHiVVSN
+Shortsword +2,shortsword +2,weapon,400000,2,1,,,native,native,items.b2l2ubCGSnmiTrm8
+Shortsword +3,shortsword +3,weapon,4000000,2,1,,,native,native,items.uIHXYhnOwETlA5lT
+Shortsword of Life Stealing,shortsword of life stealing,weapon,400000,2,1,,,native,native,items.902yxeFDwavpm6cv
+Shortsword of Wounding,shortsword of wounding,weapon,400000,2,1,,,native,native,items.SpbjbMMoJiva2zOa
+Shovel,shovel,loot,200,5,1,,,native,native,items.qWlXDEgqdmdZWoab
+Sickle,sickle,weapon,100,2,1,,,native,native,items.i4NeNZ30ycwPDHMx
+Sickle +1,sickle +1,weapon,40000,2,1,,,native,native,items.asUgQFrF1xYeNhtW
+Sickle +2,sickle +2,weapon,400000,2,1,,,native,native,items.uRoHwk1c8e5xJjkV
+Sickle +3,sickle +3,weapon,4000000,2,1,,,native,native,items.AHn15T1TOuDFS0GH
+Signal Whistle,signal whistle,loot,5,0,1,,0.02,native,Ryex #1688,items.z67d1DZzqDPmgEwP
+Signet Ring,signet ring,loot,500,0,1,,,native,review,items.kdkpSZMUHGXGM15H
+Silk,silk,loot,1000,0.2,1,,,native,native,tradegoods.jad5oFMDv21mPvJP
+Silk Rope (50 ft.),silk rope (50 ft.),consumable,1000,5,1,,,native,native,items.oY8KbpGmB5H2Deoy
+Silver,silver,loot,500,1,1,,,native,native,tradegoods.9t5X9HG9ou6YMSdJ
+Silver Horn of Valhalla,silver horn of valhalla,consumable,400000,3,1,,,native,native,items.lTfo6OVvAY2iJ4oq
+Sledgehammer,sledgehammer,loot,200,10,1,,,native,native,items.9G9QGSPgpZDSsm37
+Sling,sling,weapon,10,0,1,,0.5,native,Ryex #1737,items.3gynWO9sN4OLGMWD
+Sling +1,sling +1,weapon,40000,0,1,,,native,review,items.6I5lt8KheTsAE4Zr
+Sling +2,sling +2,weapon,400000,0,1,,,native,review,items.9qOAoFw9dTXhJ1w0
+Sling +3,sling +3,weapon,4000000,0,1,,,native,review,items.q3WqP3r2emnumyUF
+Sling Bullet,sling bullet,consumable,0.2,0.075,1,,,native,native,items.z9SbsMIBZzuhZOqT
+Sling Bullet +1,sling bullet +1,consumable,20000,0.075,1,,,native,native,items.NYIib9KEYDUFe9GY
+Sling Bullet +2,sling bullet +2,consumable,200000,0.075,1,,,native,native,items.BNJmdttKvIwC08Pd
+Sling Bullet +3,sling bullet +3,consumable,2000000,0.075,1,,,native,native,items.x9I9vdo4kafHDjcO
+Sling Bullet of Slaying,sling bullet of slaying,consumable,2000000,0.075,1,,,native,native,items.Mj8fTo5VZKJJ7uMv
+Slippers of Spider Climbing,slippers of spider climbing,equipment,40000,0.5,1,,,native,native,items.ZgXJE9pjvZLMCeHg
+Small Knife,small knife,loot,50,0.5,1,,,native,native,items.3nVvaHVfHsgwGlkL|items.C05ytVXByOG8uBAc
+Smith's Tools,smith's tools,tool,2000,8,1,,,native,native,items.KndVe2insuctjIaj
+Soap,soap,loot,2,0,1,,,native,review,items.REBWkTKe6lJaIkpn|items.sJ9gfQnz2jdT6GAB
+Sovereign Glue,sovereign glue,consumable,10000000,0.25,1,,,native,native,items.zJ5LhDvTxYKzPIx4
+Spear,spear,weapon,100,3,1,,,native,native,items.OG4nBBydvmfWYXIk
+Spear +1,spear +1,weapon,40000,3,1,,,native,native,items.WNdN2mBF3O7ZNcMp
+Spear +2,spear +2,weapon,400000,3,1,,,native,native,items.HeDP6dL9daVT3uj2
+Spear +3,spear +3,weapon,4000000,3,1,,,native,native,items.62EaozKvcA0aSy2q
+Spell Scroll 1st Level,spell scroll 1st level,consumable,5000,0,1,,,native,review,items.9GSfMg0VOA2b4uFN
+Spell Scroll 2nd Level,spell scroll 2nd level,consumable,20000,0,1,,,native,review,items.XdDp6CKh9qEvPTuS
+Spell Scroll 3rd Level,spell scroll 3rd level,consumable,20000,0,1,,,native,review,items.hqVKZie7x9w3Kqds
+Spell Scroll 4th Level,spell scroll 4th level,consumable,200000,0,1,,,native,review,items.DM7hzgL836ZyUFB1
+Spell Scroll 5th Level,spell scroll 5th level,consumable,200000,0,1,,,native,review,items.wa1VF8TXHmkrrR35
+Spell Scroll 6th Level,spell scroll 6th level,consumable,2000000,0,1,,,native,review,items.tI3rWx4bxefNCexS
+Spell Scroll 7th Level,spell scroll 7th level,consumable,2000000,0,1,,,native,review,items.mtyw4NS1s7j2EJaD
+Spell Scroll 8th Level,spell scroll 8th level,consumable,2000000,0,1,,,native,review,items.aOrinPg7yuDZEuWr
+Spell Scroll 9th Level,spell scroll 9th level,consumable,10000000,0,1,,,native,review,items.O4YbkJkLlnsgUszZ
+Spell Scroll Cantrip,spell scroll cantrip,consumable,5000,0,1,,,native,review,items.rQ6sO7HDWzqMhSI3
+Spellbook,spellbook,loot,5000,3,1,,,native,native,items.LBajgahniRJbAgDr
+Spellguard Shield,spellguard shield,equipment,4000000,6,1,,,native,native,items.kpDbCYgUivh7NApp
+Sphere of Annihilation,sphere of annihilation,consumable,20000000,0,1,,,native,review,items.2YNqk5zm9jDTvd7q
+Splint Armor,splint armor,equipment,20000,60,1,,,native,native,items.cKpJmsJmU8YaiuqG
+Splint Armor +1,splint armor +1,equipment,400000,60,1,,,native,native,items.HpEEfZg9PRkXnMi4
+Splint Armor +2,splint armor +2,equipment,4000000,60,1,,,native,native,items.zIpNJyuOxp2raizE
+Splint Armor +3,splint armor +3,equipment,20000000,60,1,,,native,native,items.BwC8hZaNjO7IQc6K
+Splint Armor of Resistance,splint armor of resistance,equipment,400000,60,1,,,native,native,items.JNkjtTxYmEC7W34O
+Sprig of Mistletoe,sprig of mistletoe,equipment,100,0,1,,0.01,native,Ryex #1771,items.xDK9GQd2iqOGH8Sd
+Spyglass,spyglass,loot,100000,1,1,,,native,native,items.WCafDVKITxwnlf2x
+Staff,staff,weapon,500,4,1,,,native,native,items.BeKIrNIvNHRPQ4t5
+Staff of Charming,staff of charming,weapon,400000,4,1,,,native,native,items.FeouSUPUlUhfgeRp
+Staff of Fire,staff of fire,weapon,4000000,4,1,,,native,native,items.lsiR1hVfISlC5YoB
+Staff of Frost,staff of frost,weapon,4000000,4,1,,,native,native,items.xEtBeZjJnkDXojQM
+Staff of Healing,staff of healing,weapon,4000000,4,1,,,native,native,items.WLVQJVpCWiPkCAtZ
+Staff of Power,staff of power,weapon,4000000,4,1,,,native,native,items.eM5gEe4SEOvA2Y9t
+Staff of Striking,staff of striking,weapon,4000000,4,1,,,native,native,items.URun3vYrXKJJdAJe
+Staff of Swarming Insects,staff of swarming insects,weapon,400000,4,1,,,native,native,items.bod1dKzbAkAm21Ho
+Staff of the Magi,staff of the magi,weapon,20000000,4,1,,,native,native,items.l3V7V8VCXpmAAysQ
+Staff of the Python,staff of the python,weapon,40000,4,1,,,native,native,items.MOeFq5MLAQzVQC7z
+Staff of the Woodlands,staff of the woodlands,weapon,400000,4,1,,,native,native,items.caEn3ixCUFBnHTx6
+Staff of Thunder and Lightning,staff of thunder and lightning,weapon,4000000,4,1,,,native,native,items.F6v3Q7dz1SlpLTMf
+Staff of Withering,staff of withering,weapon,400000,4,1,,,native,native,items.uHL99JKLUpTKAbz8
+Steel Mirror,steel mirror,loot,500,0.5,1,,,native,native,items.HZsvDPmvysQKGzGy
+Stick of Incense,stick of incense,loot,20,0,1,,,native,review,items.3b0RvGi0TnTYpIxn
+Stone of Controlling Earth Elementals,stone of controlling earth elementals,consumable,400000,5,1,,,native,native,items.TWFS1BtruQeE10BY
+Stone of Good Luck (Luckstone),stone of good luck (luckstone),equipment,40000,0.1,1,,,native,native,items.296Zgo9RhltWShE1
+"String, 10 ft.","string, 10 ft.",loot,0,0,,,,review,review,items.Ij6x7481ch3Z0rff
+Studded Leather Armor,studded leather armor,equipment,4500,13,1,,,native,native,items.TIV3B1vbrVHIhQAm
+Studded Leather Armor +1,studded leather armor +1,equipment,400000,13,1,,,native,native,items.STxsp9Ao3pS2T4gt
+Studded Leather Armor +2,studded leather armor +2,equipment,4000000,13,1,,,native,native,items.FZixEM5voQkH84xP
+Studded Leather Armor +3,studded leather armor +3,equipment,20000000,13,1,,,native,native,items.00BggOkChWztQx6R
+Studded Leather Armor of Resistance,studded leather armor of resistance,equipment,400000,13,1,,,native,native,items.W1kDsFekjroIywuz
+Sun Blade,sun blade,weapon,400000,3,1,,,native,native,items.yiYCqmD5n08NftYk
+Talisman of Pure Good,talisman of pure good,consumable,20000000,0.1,1,,,native,native,items.iB3gunzgxZ8xK6Z5
+Talisman of the Sphere,talisman of the sphere,equipment,20000000,0.1,1,,,native,native,items.46ikeR4RrSim6DsN
+Talisman of Ultimate Evil,talisman of ultimate evil,consumable,20000000,0.1,1,,,native,native,items.PAXfmZ2ErDlCVy0N
+Tankard,tankard,container,2,1,1,,,native,native,items.uw6fINSmZ2j2o57A
+Thieves' Tools,thieves' tools,tool,2500,1,1,,,native,native,items.woWZ1sO5IUVGzo58
+Tinderbox,tinderbox,loot,50,1,1,,,native,native,items.1FSubnBpSTDmVaYV|items.CG0LhGQtc3KOAeE1|items.DNOSEAvF4Oh1DlWy|items.DSWvkerPQsusbqzJ|items.m7I2KkwIWttQSElS
+Tinker's Tools,tinker's tools,tool,5000,10,1,,,native,native,items.0d08g1i5WXnNrCNA
+Tome of Clear Thought,tome of clear thought,consumable,4000000,1,1,,,native,native,items.2BYm8to5KldN8eYu
+Tome of Leadership and Influence,tome of leadership and influence,consumable,4000000,1,1,,,native,native,items.oN4Glcmi4BhdAI3k
+Tome of Understanding,tome of understanding,consumable,4000000,1,1,,,native,native,items.WnKWD1FuAFUE7f4v
+Torch,torch,consumable,1,1,1,,,native,native,items.29ZLE8PERtFVD3QU|items.BnOCLuNWhVvzHLjl|items.ltbDV5OitV0yrDFU
+Torpor,torpor,consumable,60000,0,1,,,native,review,items.BTBhiXNbSnkW8HP3
+Totem,totem,equipment,100,0,1,,,native,review,items.PGL6aaM0wE5h0VN5
+Traveler's Clothes,traveler's clothes,equipment,200,4,1,,,native,native,items.SsAmWV6YBqeOFihT
+Trident,trident,weapon,500,4,1,,,native,native,items.F65ANO66ckP8FDMa
+Trident +1,trident +1,weapon,40000,4,1,,,native,native,items.vuThcmO7MYlw5b9f
+Trident +2,trident +2,weapon,400000,4,1,,,native,native,items.EkTpM4Wbsrdqflzl
+Trident +3,trident +3,weapon,4000000,4,1,,,native,native,items.z9fFB1uaGJvcXTf7
+Trident of Fish Command,trident of fish command,weapon,40000,4,1,,,native,native,items.o4Irx3hHiD3FnPbL
+Trinket,trinket,loot,0,0,,,,review,review,items.vpenjFjUyEBLLlUc
+Truth Serum,truth serum,consumable,15000,0,1,,,native,review,items.a86F565Pjdzym1jH
+Two-Person Tent,two-person tent,loot,200,20,1,,,native,native,items.PanSr5EbqlfpSvwK
+Unarmed Strike,unarmed strike,weapon,0,0,,,,out of scope,out of scope,items.GsuvwoekKZatfKwF
+Universal Solvent,universal solvent,consumable,10000000,0.1,1,,,native,native,items.MAwoj2suj6cvb9Ti
+Vestments,vestments,equipment,100,4,1,,,native,native,items.irtqrzaUCeshmTZp|items.mE6rsbIJXAd4tr4e
+Vial,vial,container,100,0,1,,,native,review,items.meJEfX3gZgtMX4x2
+Vicious Battleaxe,vicious battleaxe,weapon,400000,4,1,,,native,native,items.dG7iFak1YH1nXRpC
+Vicious Blowgun,vicious blowgun,weapon,400000,1,1,,,native,native,items.ozYrQ5N4s81h35Fa
+Vicious Club,vicious club,weapon,400000,2,1,,,native,native,items.UctSPehpKb4lJQGr
+Vicious Dagger,vicious dagger,weapon,400000,1,1,,,native,native,items.5Jz5w7XJxgtlsx6K
+Vicious Dart,vicious dart,weapon,400000,0.25,1,,,native,native,items.jeoZmDD9fuQdvC77
+Vicious Flail,vicious flail,weapon,400000,2,1,,,native,native,items.qmuOeNsOKwkn6K8W
+Vicious Glaive,vicious glaive,weapon,400000,6,1,,,native,native,items.eKip69fExSYN661B
+Vicious Greataxe,vicious greataxe,weapon,400000,7,1,,,native,native,items.nY6CnKEHyJ5STgt5
+Vicious Greatclub,vicious greatclub,weapon,400000,10,1,,,native,native,items.p9dtQU9wEZGumHSb
+Vicious Greatsword,vicious greatsword,weapon,400000,6,1,,,native,native,items.FpLaviCom3XR1ckP
+Vicious Halberd,vicious halberd,weapon,400000,6,1,,,native,native,items.isKR904LkLaH4i6M
+Vicious Hand Crossbow,vicious hand crossbow,weapon,400000,3,1,,,native,native,items.K7h4LT03SNt2807z
+Vicious Handaxe,vicious handaxe,weapon,400000,2,1,,,native,native,items.QM3gdsL0eaAus7XT
+Vicious Heavy Crossbow,vicious heavy crossbow,weapon,400000,18,1,,,native,native,items.Fk78kNmp3OLX5EMC
+Vicious Javelin,vicious javelin,weapon,400000,2,1,,,native,native,items.lM5uo6R4gy8rJG5Y
+Vicious Lance,vicious lance,weapon,400000,6,1,,,native,native,items.r8yK6SrWOz4hqF01
+Vicious Light Crossbow,vicious light crossbow,weapon,400000,5,1,,,native,native,items.VQAUcjn1qdwW3MeU
+Vicious Light Hammer,vicious light hammer,weapon,400000,2,1,,,native,native,items.4MeSq8KcF7KK7emF
+Vicious Longbow,vicious longbow,weapon,400000,2,1,,,native,native,items.gVo3UbvwjFIiFR0c
+Vicious Longsword,vicious longsword,weapon,400000,3,1,,,native,native,items.pC3202gDTy8G5i4r
+Vicious Mace,vicious mace,weapon,400000,4,1,,,native,native,items.gSwpQacBLOJeLWrK
+Vicious Maul,vicious maul,weapon,400000,10,1,,,native,native,items.6JbrdSg5YYbs9ANm
+Vicious Morningstar,vicious morningstar,weapon,400000,4,1,,,native,native,items.Vm6SuX6TkDvSIVGr
+Vicious Pike,vicious pike,weapon,400000,18,1,,,native,native,items.zibIgdxPz8QHSCg6
+Vicious Quarterstaff,vicious quarterstaff,weapon,400000,4,1,,,native,native,items.Z7xno2zMzRtqqUIQ
+Vicious Rapier,vicious rapier,weapon,400000,2,1,,,native,native,items.h0XLhuUQ0vSnW3DU
+Vicious Scimitar,vicious scimitar,weapon,400000,3,1,,,native,native,items.FHUDEygUW7EWCDgA
+Vicious Shortbow,vicious shortbow,weapon,400000,2,1,,,native,native,items.Z0eO3TTpYA2hjwdd
+Vicious Shortsword,vicious shortsword,weapon,400000,2,1,,,native,native,items.1PMaZR6CX8fUnOZd
+Vicious Sickle,vicious sickle,weapon,400000,2,1,,,native,native,items.AChuumAYmts5uGFT
+Vicious Sling,vicious sling,weapon,400000,0,1,,,native,review,items.qGRN4wvZLJ8uITf2
+Vicious Spear,vicious spear,weapon,400000,3,1,,,native,native,items.e7JpVX2549vp9mgF
+Vicious Trident,vicious trident,weapon,400000,4,1,,,native,native,items.TMqS62qjBCveT1Ss
+Vicious War Pick,vicious war pick,weapon,400000,2,1,,,native,native,items.g8DG0jXlvfP3uTtZ
+Vicious Warhammer,vicious warhammer,weapon,400000,2,1,,,native,native,items.HnJqfKkYXIWo2sp9
+Vicious Whip,vicious whip,weapon,400000,3,1,,,native,native,items.luTJgPXN5n0EN7iy
+Viol,viol,tool,3000,1,1,,,native,native,items.baoe3U5BfMMMxhCU
+Vorpal Greatsword,vorpal greatsword,weapon,20000000,6,1,,,native,native,items.3FNyS6DeCBZzFbqU
+Vorpal Longsword,vorpal longsword,weapon,20000000,3,1,,,native,native,items.HokQ1loVJTFxt27u
+Vorpal Scimitar,vorpal scimitar,weapon,20000000,3,1,,,native,native,items.I7cOsXsklWkzouHA
+Wand,wand,equipment,1000,1,1,,,native,native,items.KA2P6I48iOWlnboO
+Wand of Binding,wand of binding,equipment,400000,1,1,,,native,native,items.7jEKkA9qbwJ3IuCb
+Wand of Enemy Detection,wand of enemy detection,equipment,400000,1,1,,,native,native,items.5Rxo4K9cgpwgW9vZ
+Wand of Fear,wand of fear,equipment,400000,1,1,,,native,native,items.EJFql4aNWHHJSxT9
+Wand of Fireballs,wand of fireballs,equipment,400000,1,1,,,native,native,items.DoSvjhRARhRqWZXg
+Wand of Lightning Bolts,wand of lightning bolts,equipment,400000,1,1,,,native,native,items.bPFVfq81EsMNu6OQ
+Wand of Magic Detection,wand of magic detection,equipment,40000,1,1,,,native,native,items.18fbyArtidKzON01
+Wand of Magic Missiles,wand of magic missiles,equipment,40000,1,1,,,native,native,items.1taRIMF9w7jpnonN
+Wand of Paralysis,wand of paralysis,equipment,400000,1,1,,,native,native,items.GcpXNc4dKUNw0Tk6
+Wand of Polymorph,wand of polymorph,equipment,4000000,1,1,,,native,native,items.khyjT3dKyoEOf4eA
+Wand of Secrets,wand of secrets,equipment,40000,1,1,,,native,native,items.VQ6NWjWV37wiB29O
+Wand of the War Mage +1,wand of the war mage +1,equipment,40000,1,1,,,native,native,items.OPbdSlrhkUDNpgcS
+Wand of the War Mage +2,wand of the war mage +2,equipment,400000,1,1,,,native,native,items.k3T7tpcdzDyVKlF4
+Wand of the War Mage +3,wand of the war mage +3,equipment,4000000,1,1,,,native,native,items.IuVaBrq17AqxpXc4
+Wand of Web,wand of web,equipment,40000,1,1,,,native,native,items.4sR5HOah6KwVPHOb
+Wand of Wonder,wand of wonder,equipment,400000,1,1,,,native,native,items.lPsueMv4ZoXqCYf9
+War Pick,war pick,weapon,500,2,1,,,native,native,items.2YdfjN1PIIrSHZii
+War Pick +1,war pick +1,weapon,40000,2,1,,,native,native,items.l2T46xCqUbJvKE7A
+War Pick +2,war pick +2,weapon,400000,2,1,,,native,native,items.RbC0UCqAnQcIPIXZ
+War Pick +3,war pick +3,weapon,4000000,2,1,,,native,native,items.nrvAo3TznyQrHS1t
+Warhammer,warhammer,weapon,1500,2,1,,,native,native,items.F0Df164Xv1gWcYt0
+Warhammer +1,warhammer +1,weapon,40000,2,1,,,native,native,items.8N1GqcdroUpmM9dS
+Warhammer +2,warhammer +2,weapon,400000,2,1,,,native,native,items.KvIlZssYEtQ4bvSE
+Warhammer +3,warhammer +3,weapon,4000000,2,1,,,native,native,items.setcTdSZ09rmsqMn
+Waterskin,waterskin,consumable,20,5,1,,,native,native,items.1L5wkmbw0fmNAr38|items.2cKJTN5Ki77oCrQn|items.Uv0ilmzbWvqmlCVH|items.a8fe9d81BRW86cvP|items.kx8DGQizmR5UI21R|items.q4RcCLeKviqgckqt
+Weaver's Tools,weaver's tools,tool,100,5,1,,,native,native,items.ap9prThUB2y9lDyj
+Well of Many Worlds,well of many worlds,consumable,20000000,0,1,,,native,review,items.xjme5oSQZmdAy1fc
+Wheat,wheat,loot,1,1,1,,,native,native,tradegoods.WdPAGBRUWYaS0TNQ
+Whetstone,whetstone,loot,1,1,1,,,native,native,items.SuQmsJfxyJl2hPcM
+Whip,whip,weapon,200,3,1,,,native,native,items.QKTyxoO0YDnAsbYe
+Whip +1,whip +1,weapon,40000,3,1,,,native,native,items.lcqqW2vGF6P8nJ77
+Whip +2,whip +2,weapon,400000,3,1,,,native,native,items.WlPzuxaVnYzxzDEC
+Whip +3,whip +3,weapon,4000000,3,1,,,native,native,items.jcQqI0pxLD2nNNQ4
+Wind Fan,wind fan,consumable,40000,0,1,,1,native,Ryex #2134,items.mYFfH24uzuKh4IPS
+Winged Boots,winged boots,equipment,40000,1,1,,,native,native,items.YjImJ3cVnArHH4ES
+Wings of Flying,wings of flying,equipment,400000,3,1,,,native,native,items.FkDyLSpiynKTQZdi
+Woodcarver's Tools,woodcarver's tools,tool,100,5,1,,,native,native,items.xKErqkLo4ASYr5EP
+Wooden Staff,wooden staff,weapon,500,4,1,,,native,native,items.FF1ktpb2YSiyv896
+Wyvern Poison,wyvern poison,consumable,120000,0,1,,,native,review,items.tJC6SG4kAO2Vt4Qd
+Yew Wand,yew wand,equipment,1000,1,1,,,native,native,items.t5yP0d7YaKwuKKiH

@@ -13,6 +13,8 @@ import { openMobileSheet } from "./features/external-actor-viewer/index.js";
 import { transitionService } from "./features/pile-windows/transition.js";
 import { moduleSocket } from "./socket/module-socket.ts";
 
+export type { ItemValuation, ValuationField } from "./features/item-valuation/index.js";
+
 /** Expose module readiness, configuration and the query service. */
 export class ModuleApi {
   #status: "initializing" | "ready" | "failed" = "initializing";
@@ -34,6 +36,13 @@ export class ModuleApi {
     });
     // Startup reports failures even when no external consumer is waiting yet.
     void this.#whenReady.catch(() => {});
+  }
+
+  /** Preview separate price and weight proposals for a physical item. Only a GM can approve changes. */
+  async estimateItem(item: Item, options?: { denomination?: string; weightUnit?: string }) {
+    if (!this.ready || !game.user?.isGM) throw Error("Unavailable");
+    const { estimateItem } = await import("./features/item-valuation/index.js");
+    return estimateItem(item, options);
   }
 
   /** Use the same actor-bound catalog and transactions as the merchant window. */

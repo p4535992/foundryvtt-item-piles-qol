@@ -92,3 +92,11 @@ This license, or a link to its text, must be included with all copies of the sof
 Any modification to the software submitted to the authors may be incorporated into the software under the terms of this license.
 
 The software is provided "as is", without warranty of any kind, including but not limited to the warranties of title, fitness, merchantability and non-infringement. The authors have no obligation to provide support or updates for the software, and may not be held liable for any damages, claims or other liability arising from its use.
+
+## Item Valuation
+
+The catalogs group equivalent entries from the [D&D Fifth Edition](https://github.com/foundryvtt/dnd5e) and [Black Flag Roleplaying](https://github.com/koboldpress/black-flag) Foundry compendiums. They normalize names, prices and weights. [Ryex’s Item Prices](https://www.patreon.com/ryex/posts/ryexs-item-120934928) supplied the marked D&D weight estimates.
+
+This work includes material from [System Reference Documents 5.1 and 5.2](https://www.dndbeyond.com/srd) by Wizards of the Coast LLC, licensed under [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/).
+
+**ORC notice for the Black Flag material.** Black Flag Roleplaying Reference Document v0.1, © Open Design, LLC d/b/a Kobold Press. The Black Flag material is licensed under the [ORC License](https://www.azoralaw.com/orclicense), Library of Congress TX 9-307-067. All warranties are disclaimed as set forth therein.

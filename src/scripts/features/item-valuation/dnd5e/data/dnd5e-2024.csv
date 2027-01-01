@@ -1,0 +1,571 @@
+name,name_key,item_type,price_cp,weight_lb,price_quantity,proposed_price_cp,proposed_weight_lb,price_evidence,weight_evidence,source_refs
+Acid,acid,consumable,2500,1,1,,,native,native,equipment24.phbagAcid0000000
+Activate Folding Boat,activate folding boat,equipment,0,0,,,,review,review,equipment24.dmgBoatUtility00
+Adamantine Armor,adamantine armor,equipment,40000,0,1,,,native,review,equipment24.dmgAdamantineArm
+Air Ring of Elemental Command,air ring of elemental command,equipment,20000000,0,1,,,native,review,equipment24.dmgAirRingOfElem
+Alchemist's Fire,alchemist's fire,consumable,5000,1,1,,,native,native,equipment24.phbagAlchemistsF
+Alchemist's Supplies,alchemist's supplies,tool,5000,8,1,,,native,native,equipment24.phbtulAlchemists
+Ammunition (Varies),ammunition (varies),loot,0,0,,,,review,review,equipment24.phbagAmmunitionV
+Ammunition of Slaying,ammunition of slaying,consumable,0,0.02,,,,review,native,equipment24.dmgSlayingAmmuni
+"Ammunition, +1, +2, or +3","ammunition, +1, +2, or +3",consumable,0,0,,,,review,review,equipment24.dmgAmmunition12o
+Amulet,amulet,equipment,500,1,1,,,native,native,equipment24.phbhsyAmuletworn
+Amulet of Health,amulet of health,equipment,400000,0,1,,1,native,Ryex #72,equipment24.dmgAmuletOfHealt
+Amulet of Proof against Detection and Location,amulet of proof against detection and location,equipment,40000,0,1,,1,native,Ryex #73,equipment24.dmgAmuletOfProof
+Amulet of the Planes,amulet of the planes,equipment,4000000,0,1,,1,native,Ryex #74,equipment24.dmgAmuletOfThePl
+Animated Shield,animated shield,equipment,4001000,6,1,,,native,native,equipment24.dmgAnimatedShiel
+Antitoxin,antitoxin,consumable,5000,0,1,,0.2,native,Ryex #77,equipment24.phbagAntitoxin00
+Apparatus of the Crab,apparatus of the crab,equipment,20000000,500,1,,,native,native,equipment24.dmgApparatusOfKw
+Arcane Focus (Varies),arcane focus (varies),loot,0,0,,,,review,review,equipment24.phbagArcaneFocus
+Armor of Invulnerability,armor of invulnerability,equipment,20150000,65,1,,,native,native,equipment24.dmgArmorOfInvuln
+Armor of Resistance,armor of resistance,equipment,400000,0,1,,,native,review,equipment24.dmgArmorOfResist
+Armor of Vulnerability,armor of vulnerability,equipment,400000,0,1,,,native,review,equipment24.dmgArmorOfVulner
+"Armor, +1, +2, or +3","armor, +1, +2, or +3",equipment,0,0,,,,review,review,equipment24.dmgArmor12or3000
+Arrow-Catching Shield,arrow-catching shield,equipment,400000,6,1,,,native,native,equipment24.dmgArrowcatching
+Arrows,arrows,consumable,100,0.05,20,,,native,native,equipment24.phbamoArrows0000
+Assassin's Blood,assassin's blood,consumable,15000,0,1,,,native,review,equipment24.dmgAssassinsBloo
+Backpack,backpack,container,200,5,1,,,native,native,equipment24.phbagBackpack000
+Bag of Beans,bag of beans,equipment,200000,0.5,1,,,native,native,equipment24.dmgBagOfBeans000
+Bag of Devouring,bag of devouring,container,4000000,5,1,,,native,native,equipment24.dmgBagOfDevourin
+Bag of Holding,bag of holding,container,40000,5,1,,,native,native,equipment24.dmgBagOfHolding0
+Bagpipes,bagpipes,tool,3000,1,1,,,native,native,equipment24.phbmusBagpipes00
+Balance,balance,consumable,0,0,,,,review,review,equipment24.dmgDmtBalance000
+Ball Bearings,ball bearings,consumable,100,2,1,,,native,native,equipment24.KbVt56CK4ud3FUk3|equipment24.phbagBallBearing
+Barrel,barrel,container,200,70,1,,,native,native,equipment24.phbagBarrel00000
+Basket,basket,container,40,2,1,,,native,native,equipment24.phbagBasket00000
+Battleaxe,battleaxe,weapon,1000,4,1,,,native,native,equipment24.phbwepBattleaxe0
+Bead of Force,bead of force,consumable,200000,0.06,,,,check lot,native,equipment24.dmgBeadOfForce00
+Bead of Nourishment,bead of nourishment,consumable,5000,0,1,,,native,review,equipment24.dmgBeadOfNourish
+Bedroll,bedroll,loot,100,7,1,,,native,native,equipment24.ABjsMdpDnWlkjbMq|equipment24.KH8g5hD7Q6ZX1YqV|equipment24.phbagBedroll0000
+Bell,bell,equipment,100,0,1,,0.5,native,Ryex #216,equipment24.GDF2kmAUO8B5UEEJ|equipment24.NmDigoAOjCENDrea|equipment24.phbagBell0000000
+Belt of Dwarvenkind,belt of dwarvenkind,equipment,400000,0,1,,1,native,Ryex #217,equipment24.dmgBeltOfDwarven
+Belt of Giant Strength,belt of giant strength,equipment,0,0,,,,review,review,equipment24.dmgBeltOfGiantSt
+Belt of Giant Strength (cloud),belt of giant strength (cloud),equipment,20000000,0,1,,1,native,Ryex #218,equipment24.dmgcloBeltofGian
+Belt of Giant Strength (fire),belt of giant strength (fire),equipment,4000000,0,1,,1,native,Ryex #219,equipment24.dmgfirBeltofGian
+Belt of Giant Strength (frost),belt of giant strength (frost),equipment,4000000,0,1,,1,native,Ryex #220,equipment24.dmgfroBeltofGian
+Belt of Giant Strength (hill),belt of giant strength (hill),equipment,400000,0,1,,1,native,Ryex #221,equipment24.dmghilBeltofGian
+Belt of Giant Strength (stone),belt of giant strength (stone),equipment,4000000,0,1,,1,native,Ryex #222,equipment24.dmgstoBeltofGian
+Belt of Giant Strength (storm),belt of giant strength (storm),equipment,20000000,0,1,,1,native,Ryex #223,equipment24.dmgstmBeltofGian
+Berserker Axe,berserker axe,weapon,400000,0,1,,,native,review,equipment24.dmgBerserkerAxe0
+Blanket,blanket,loot,50,3,1,,,native,native,equipment24.1NwTdI5LHEH5WThq|equipment24.phbagBlanket0000
+Block and Tackle,block and tackle,loot,100,5,1,,,native,native,equipment24.phbagBlockandTac
+Blowgun,blowgun,weapon,1000,1,1,,,native,native,equipment24.phbwepBlowgun000
+Bolts,bolts,consumable,100,0.075,20,,,native,native,equipment24.phbamoBolts00000
+Book,book,loot,2500,5,1,,,native,native,equipment24.phbagBook0000000|equipment24.phiPN9UzkXk3i5xh
+Boots of Elvenkind,boots of elvenkind,equipment,40000,0,1,,2,native,Ryex #239,equipment24.dmgBootsOfElvenk
+Boots of Levitation,boots of levitation,equipment,400000,0,1,,2,native,Ryex #241,equipment24.dmgBootsOfLevita
+Boots of Speed,boots of speed,equipment,400000,0,1,,2,native,Ryex #242,equipment24.dmgBootsOfSpeed0
+Boots of Striding and Springing,boots of striding and springing,equipment,40000,0,1,,2,native,Ryex #243,equipment24.dmgBootsOfStridi
+Boots of the Winterlands,boots of the winterlands,equipment,40000,0,1,,2,native,Ryex #244,equipment24.dmgBootsOfTheWin
+"Bottle, Glass","bottle, glass",container,200,2,1,,,native,native,equipment24.phbagBottleGlass
+Bowl of Commanding Water Elementals,bowl of commanding water elementals,equipment,400000,1,1,,,native,native,equipment24.dmgBowlOfCommand
+Bracers of Archery,bracers of archery,equipment,40000,1,1,,,native,native,equipment24.dmgBracersOfArch
+Bracers of Defense,bracers of defense,equipment,400000,1,1,,,native,native,equipment24.dmgBracersOfDefe
+Brass Horn of Valhalla,brass horn of valhalla,equipment,400000,2,1,,,native,native,equipment24.dmgBrassHornOfVa
+Brazier of Commanding Fire Elementals,brazier of commanding fire elementals,equipment,400000,1,1,,,native,native,equipment24.dmgBrazierOfComm
+Breastplate,breastplate,equipment,40000,20,1,,,native,native,equipment24.phbarmBreastplat
+Brewer's Supplies,brewer's supplies,tool,2000,9,1,,,native,native,equipment24.phbtulBrewersSup
+Bronze Griffon,bronze griffon,equipment,400000,0,1,,,native,review,equipment24.dmgFwpBronzeGrif
+Bronze Horn of Valhalla,bronze horn of valhalla,equipment,4000000,2,1,,,native,native,equipment24.dmgBronzeHornOfV
+Brooch of Shielding,brooch of shielding,equipment,40000,0.2,1,,,native,native,equipment24.dmgBroochOfShiel
+Broom of Flying,broom of flying,equipment,40000,2,1,,,native,native,equipment24.dmgBroomOfFlying
+Bucket,bucket,container,5,2,1,,,native,native,equipment24.phbagBucket00000
+"Bullets, Firearm","bullets, firearm",consumable,300,0.2,10,,,native,native,equipment24.phbamoBulletsFir
+"Bullets, Sling","bullets, sling",consumable,4,0.075,20,,,native,native,equipment24.phbamoBulletsSli
+Burglar's Pack,burglar's pack,container,1600,5,1,,,native,native,equipment24.phbagBurglarsPac
+Burnt Othur Fumes,burnt othur fumes,consumable,50000,0,1,,,native,review,equipment24.dmgBurntOthurFum
+Calligrapher's Supplies,calligrapher's supplies,tool,1000,5,1,,,native,native,equipment24.phbtulCalligraph
+Caltrops,caltrops,consumable,100,2,1,,,native,native,equipment24.iYwrPPLmuVD9eqfa|equipment24.phbagCaltrops000
+Candle,candle,consumable,1,0,1,,0.02,native,Ryex #260,equipment24.phbagCandle00000|equipment24.ts2DfyhdfsR092Td
+Candle of Invocation,candle of invocation,consumable,2000000,0,1,,0.02,native,Ryex #261,equipment24.dmgCandleOfInvoc
+Cape of the Mountebank,cape of the mountebank,equipment,400000,2,1,,,native,native,equipment24.dmgCapeOfTheMoun
+Carpenter's Tools,carpenter's tools,tool,800,6,1,,,native,native,equipment24.phbtulCarpenters
+Carpet of Flying,carpet of flying,equipment,4000000,5,1,,,native,native,equipment24.dmgCarpetOfFlyin
+Cartographer's Tools,cartographer's tools,tool,1500,6,1,,,native,native,equipment24.phbtulCartograph
+"Case, Crossbow Bolt","case, crossbow bolt",container,100,1,1,,,native,native,equipment24.phbagCaseCrossbo
+"Case, Map or Scroll","case, map or scroll",container,100,1,1,,,native,native,equipment24.phbagCaseMaporSc
+Censer of Controlling Air Elementals,censer of controlling air elementals,equipment,400000,0,1,,1,native,Ryex #285,equipment24.dmgCenserOfContr
+Central Pouch,central pouch,container,0,0,,,,review,review,equipment24.dmgCentralPouch0
+Chain,chain,consumable,500,0,1,,10,native,2024 gear,equipment24.phbagChain000000
+Chain Mail,chain mail,equipment,7500,55,1,,,native,native,equipment24.phbarmChainMail0
+Chain Shirt,chain shirt,equipment,5000,20,1,,,native,native,equipment24.phbarmChainShirt
+Chest,chest,container,500,25,1,,,native,native,equipment24.phbagChest000000
+Chime of Opening,chime of opening,equipment,400000,1,1,,,native,native,equipment24.dmgChimeOfOpenin
+Circlet of Blasting,circlet of blasting,equipment,40000,0.2,1,,,native,native,equipment24.dmgCircletOfBlas
+Clawed Gauntlet,clawed gauntlet,weapon,0,0,,,,review,review,equipment24.dmgClawedGauntle
+Climber's Kit,climber's kit,equipment,2500,12,1,,,native,native,equipment24.phbagClimbersKit
+Cloak of Arachnida,cloak of arachnida,equipment,4000000,2,1,,,native,native,equipment24.dmgCloakOfArachn
+Cloak of Displacement,cloak of displacement,equipment,400000,2,1,,,native,native,equipment24.dmgCloakOfDispla
+Cloak of Elvenkind,cloak of elvenkind,equipment,40000,2,1,,,native,native,equipment24.dmgCloakOfElvenk
+Cloak of Invisibility,cloak of invisibility,equipment,20000000,2,1,,,native,native,equipment24.dmgCloakOfInvisi
+Cloak of Protection,cloak of protection,equipment,40000,2,1,,,native,native,equipment24.dmgCloakOfProtec
+Cloak of the Bat,cloak of the bat,equipment,400000,2,1,,,native,native,equipment24.dmgCloakOfTheBat
+Cloak of the Manta Ray,cloak of the manta ray,equipment,40000,2,1,,,native,native,equipment24.dmgCloakOfTheMan
+"Clothes, Fine","clothes, fine",equipment,1500,6,1,,,native,native,equipment24.phbagClothesFine
+"Clothes, Traveler's","clothes, traveler's",equipment,200,4,1,,,native,native,equipment24.phbagClothesTrav
+Club,club,weapon,10,2,1,,,native,native,equipment24.phbwepClub000000
+Cobbler's Tools,cobbler's tools,tool,500,5,1,,,native,native,equipment24.phbtulCobblersTo
+Collapsing Roof,collapsing roof,equipment,0,0,,,,review,review,equipment24.dmgCollapsingRoo
+Comet,comet,consumable,0,0,,,,review,review,equipment24.dmgDmtComet00000
+Component Pouch,component pouch,container,2500,2,1,,,native,native,equipment24.phbagComponentPo
+Cook's Utensils,cook's utensils,tool,100,8,1,,,native,native,equipment24.phbtulCooksUtens
+Costume,costume,equipment,500,4,1,,,native,native,equipment24.oQRUfRQQjsMMXJhD|equipment24.phbagCostume0000
+Crawler Mucus,crawler mucus,consumable,20000,0,1,,,native,review,equipment24.dmgCarrionCrawle
+Crowbar,crowbar,loot,200,5,1,,,native,native,equipment24.QjcMSfmrMwjPoWKn|equipment24.phbagCrowbar0000|equipment24.rvz6gQc3OcOMgIQz
+Crystal,crystal,equipment,1000,1,1,,,native,native,equipment24.phbafcCrystal000
+Crystal Ball,crystal ball,equipment,4000000,0,1,,4,native,Ryex #326,equipment24.dmgCrystalBall00
+Crystal Ball of Mind Reading,crystal ball of mind reading,equipment,20000000,1,1,,,native,native,equipment24.dmgMindReadingCr
+Crystal Ball of Telepathy,crystal ball of telepathy,equipment,20000000,1,1,,,native,native,equipment24.dmgTelepathyCrys
+Crystal Ball of True Seeing,crystal ball of true seeing,equipment,20000000,1,1,,,native,native,equipment24.dmgTrueSeeingCry
+Cube of Force,cube of force,equipment,400000,0,1,,3,native,Ryex #330,equipment24.dmgCubeOfForce00
+Cubic Gate,cubic gate,equipment,20000000,0.1,1,,,native,native,equipment24.dmgCubicGate0000
+Dagger,dagger,weapon,200,1,1,,,native,native,equipment24.phbwepDagger0000
+Dagger of Venom,dagger of venom,weapon,400000,1,1,,,native,native,equipment24.dmgDaggerOfVenom
+Dancing Sword,dancing sword,weapon,4000000,0,1,,,native,review,equipment24.dmgDancingSword0
+Dart,dart,weapon,5,0.25,1,,,native,native,equipment24.phbwepDart000000
+Decanter of Endless Water,decanter of endless water,equipment,40000,2,1,,,native,native,equipment24.dmgDecanterOfEnd
+Deck of Illusions,deck of illusions,equipment,40000,0,1,,0.25,native,Ryex #345,equipment24.dmgDeckOfIllusio
+Defender,defender,weapon,20000000,0,1,,,native,review,equipment24.dmgDefender00000
+Demon Armor,demon armor,equipment,4000000,0,1,,,native,review,equipment24.dmgDemonArmor000
+Dice,dice,tool,10,0,1,,0.1,native,Ryex #390,equipment24.phbgstDice000000
+Dimensional Shackles,dimensional shackles,equipment,400000,6,1,,,native,native,equipment24.dmgDimensionalSh
+Diplomat's Pack,diplomat's pack,container,3900,25,1,,,native,native,equipment24.phbagDiplomatsPa
+Disguise Kit,disguise kit,tool,2500,3,1,,,native,native,equipment24.phbtulDisguiseKi
+Donjon,donjon,consumable,0,0,,,,review,review,equipment24.dmgDmtDonjon0000
+Dragon Orb,dragon orb,equipment,0,0,,,,priceless,review,equipment24.dmgOrbOfDragonki
+Dragon Scale Mail,dragon scale mail,equipment,4005000,45,1,,,native,native,equipment24.dmgDragonScaleMa
+Dragon Slayer,dragon slayer,weapon,400000,0,1,,,native,review,equipment24.dmgDragonSlayer0
+Dragonchess,dragonchess,tool,100,0,1,,0.5,native,Ryex #453,equipment24.phbgstDragonches
+Druidic Focus (Varies),druidic focus (varies),loot,0,0,,,,review,review,equipment24.phbagDruidicFocu
+Drum,drum,tool,600,3,1,,,native,native,equipment24.phbmusDrum000000
+Dulcimer,dulcimer,tool,2500,10,1,,,native,native,equipment24.phbmusDulcimer00
+Dungeoneer's Pack,dungeoneer's pack,container,1200,5,1,,,native,native,equipment24.phbagDungeoneers
+Dust of Disappearance,dust of disappearance,consumable,20000,0,1,,0.02,native,Ryex #460,equipment24.dmgDustOfDisappe
+Dust of Dryness,dust of dryness,consumable,20000,0,1,,0.02,native,Ryex #461,equipment24.dmgDustOfDryness
+Dust of Sneezing and Choking,dust of sneezing and choking,consumable,20000,0,1,,0.02,native,Ryex #462,equipment24.dmgDustOfSneezin
+Dwarven Plate,dwarven plate,equipment,4000000,65,1,,,native,native,equipment24.dmgDwarvenPlate0
+Dwarven Thrower,dwarven thrower,weapon,4001500,5,1,,,native,native,equipment24.dmgDwarvenThrowe
+Earth Ring of Elemental Command,earth ring of elemental command,equipment,0,0,1,20000000,,2024 legendary,review,equipment24.dmgEarthRingOfEl
+Ebony Fly,ebony fly,equipment,400000,0,1,,,native,review,equipment24.dmgFwpEbonyFlyRa
+Efficient Quiver,efficient quiver,container,40000,2,1,,,native,native,equipment24.dmgQuiverOfEhlon
+Efreeti Bottle,efreeti bottle,consumable,4000000,1,1,,,native,native,equipment24.dmgEfreetiBottle
+Efreeti Chain,efreeti chain,equipment,20000000,0,1,,55,native,Ryex #470,equipment24.dmgEfreetiChain0
+Elemental Gem,elemental gem,consumable,40000,0,1,,,native,review,equipment24.dmgElementalGem0
+Elemental Gem (Blue Sapphire),elemental gem (blue sapphire),consumable,40000,0,1,,1,native,Ryex #472,equipment24.dmgBlueElemental
+Elemental Gem (Emerald),elemental gem (emerald),consumable,40000,0,1,,1,native,Ryex #473,equipment24.dmgEmeraldElemen
+Elemental Gem (Red Corundum),elemental gem (red corundum),consumable,40000,0,1,,1,native,Ryex #474,equipment24.dmgRedElementalG
+Elemental Gem (Yellow Diamond),elemental gem (yellow diamond),consumable,40000,0,1,,1,native,Ryex #475,equipment24.dmgYellowElement
+Elixir of Health,elixir of health,consumable,200000,0.5,1,,,native,native,equipment24.dmgElixirOfHealt
+Elven Chain,elven chain,equipment,400000,0,1,,,native,review,equipment24.dmgElvenChain000
+Emblem,emblem,equipment,500,0,1,,0.5,native,Ryex #480,equipment24.phbhsyEmblemborn
+Energy Bow,energy bow,weapon,4000000,0,1,,2,native,base: Longbow,equipment24.dmgEnergyBow0000
+Entertainer's Pack,entertainer's pack,container,4000,5,1,,,native,native,equipment24.phbagEntertainer
+Essence of Ether,essence of ether,consumable,30000,0,1,,,native,review,equipment24.dmgEssenceOfEthe
+Euryale,euryale,consumable,0,0,,,,review,review,equipment24.dmgDmtEuryale000
+Eversmoking Bottle,eversmoking bottle,equipment,40000,0,1,,,native,review,equipment24.dmgEversmokingBo
+Explorer's Pack,explorer's pack,container,1000,5,1,,,native,native,equipment24.phbagExplorersPa
+Eyes of Charming,eyes of charming,equipment,40000,0,1,,1,native,Ryex #1047,equipment24.dmgEyesOfCharmin
+Eyes of Minute Seeing,eyes of minute seeing,equipment,40000,0,1,,1,native,Ryex #1048,equipment24.dmgEyesOfMinuteS
+Eyes of the Eagle,eyes of the eagle,equipment,40000,0,1,,1,native,Ryex #1049,equipment24.dmgEyesOfTheEagl
+Falling Net,falling net,equipment,0,0,,,,review,review,equipment24.dmgFallingNet000
+Fates,fates,consumable,0,0,,,,review,review,equipment24.dmgDmtFates00000
+Feather Token,feather token,consumable,0,0,,,,review,review,equipment24.dmgQuaalsFeather
+Feather Token (Anchor),feather token (anchor),consumable,20000,0,1,,,native,review,equipment24.dmgAnchorQuaalsF
+Feather Token (Bird),feather token (bird),consumable,200000,0,1,,,native,review,equipment24.dmgBirdQuaalsFea
+Feather Token (Fan),feather token (fan),consumable,20000,0,1,,,native,review,equipment24.dmgFanQuaalsFeat
+Feather Token (Swan Boat),feather token (swan boat),consumable,200000,0,1,,,native,review,equipment24.dmgSwanBoatQuaal
+Feather Token (Tree),feather token (tree),consumable,20000,0,1,,,native,review,equipment24.dmgTreeQuaalsFea
+Feather Token (Whip),feather token (whip),consumable,200000,0,1,,,native,review,equipment24.dmgWhipQuaalsFea
+Figurine of Wondrous Power,figurine of wondrous power,equipment,0,0,,,,review,review,equipment24.dmgFigurineOfWon
+Fire Ring of Elemental Command,fire ring of elemental command,equipment,20000000,0,1,,,native,review,equipment24.dmgFireRingOfEle
+Fire-Casting Statue,fire-casting statue,equipment,0,0,,,,review,review,equipment24.dmgFirecastingSt
+Flail,flail,weapon,1000,2,1,,,native,native,equipment24.phbwepFlail00000
+Flame Tongue,flame tongue,weapon,400000,0,1,,,native,review,equipment24.dmgFlameTongue00
+Flames,flames,consumable,0,0,,,,review,review,equipment24.dmgDmtFlames0000
+Flask,flask,container,2,1,1,,,native,native,equipment24.phbagFlask000000
+Flute,flute,tool,200,1,1,,,native,native,equipment24.phbmusFlute00000
+Folding Boat,folding boat,container,700000,4,1,,,native,native,equipment24.dmgFoldingBoat00
+Fool,fool,consumable,0,0,,,,review,review,equipment24.dmgDmtFool000000
+Forgery Kit,forgery kit,tool,1500,5,1,,,native,native,equipment24.phbtulForgeryKit
+Frost Brand,frost brand,weapon,4000000,0,1,,,native,review,equipment24.dmgFrostBrand000
+Gauntlets of Ogre Power,gauntlets of ogre power,equipment,40000,0,1,,2,native,Ryex #1106,equipment24.dmgGauntletsOfOg
+Gem,gem,consumable,0,0,,,,review,review,equipment24.dmgDmtGem0000000
+Gem of Brightness,gem of brightness,equipment,20000,0,1,,1,native,Ryex #1107,equipment24.dmgGemOfBrightne
+Gem of Seeing,gem of seeing,equipment,400000,0,1,,1,native,Ryex #1108,equipment24.dmgGemOfSeeing00
+Giant Slayer,giant slayer,weapon,400000,0,1,,,native,review,equipment24.dmgGiantSlayer00
+Glaive,glaive,weapon,2000,6,1,,,native,native,equipment24.phbwepGlaive0000
+Glamoured Studded Leather,glamoured studded leather,equipment,0,13,1,404500,,2024 rare + Studded Leather Armor,native,equipment24.dmgGlamouredStud
+Glassblower's Tools,glassblower's tools,tool,3000,5,1,,,native,native,equipment24.phbtulGlassblowe
+Gloves of Missile Snaring,gloves of missile snaring,equipment,40000,0,1,,2,native,Ryex #1160,equipment24.dmgGlovesOfMissi
+Gloves of Swimming and Climbing,gloves of swimming and climbing,equipment,40000,0,1,,2,native,Ryex #1161,equipment24.dmgGlovesOfSwimm
+Gloves of Thievery,gloves of thievery,equipment,40000,0,1,,2,native,Ryex #1162,equipment24.dmgGlovesOfThiev
+Goggles of Night,goggles of night,equipment,40000,0,1,,1,native,Ryex #1163,equipment24.dmgGogglesOfNigh
+Golden Lions,golden lions,equipment,400000,0,1,,,native,review,equipment24.dmgFwpGoldenLion
+Grappling Hook,grappling hook,equipment,200,4,1,,,native,native,equipment24.phbagGrapplingHo
+Gray Bag of Tricks,gray bag of tricks,equipment,40000,0,1,,,native,review,equipment24.dmgBagOfTricks00
+Greataxe,greataxe,weapon,3000,7,1,,,native,native,equipment24.phbwepGreataxe00
+Greatclub,greatclub,weapon,20,10,1,,,native,native,equipment24.phbwepGreatclub0
+Greatsword,greatsword,weapon,5000,6,1,,,native,native,equipment24.phbwepGreatsword
+Halberd,halberd,weapon,2000,6,1,,,native,native,equipment24.phbwepHalberd000
+Half Plate Armor,half plate armor,equipment,75000,40,1,,,native,native,equipment24.phbarmHalfPlateA
+Hammer of Thunderbolts,hammer of thunderbolts,weapon,20000000,0,1,,,native,review,equipment24.dmgHammerOfThund
+Hand Crossbow,hand crossbow,weapon,7500,3,1,,,native,native,equipment24.phbwepHandCrossb
+Handaxe,handaxe,weapon,500,2,1,,,native,native,equipment24.phbwepHandaxe000
+Handy Haversack,handy haversack,container,400000,5,1,,,native,native,equipment24.dmgHewardsHandyH
+Hat of Disguise,hat of disguise,equipment,40000,0,1,,2,native,Ryex #1179,equipment24.dmgHatOfDisguise
+Hat of Many Spells,hat of many spells,equipment,4000000,0,1,,2,native,Ryex #1180,equipment24.dmgHatOfManySpel
+Headband of Intellect,headband of intellect,equipment,0,0,1,40000,2,2024 uncommon,Ryex #1183,equipment24.dmgHeadbandOfInt
+Healer's Kit,healer's kit,consumable,500,3,1,,,native,native,equipment24.phbagHealersKit0
+Heavy Crossbow,heavy crossbow,weapon,5000,18,1,,,native,native,equipment24.phbwepHeavyCross
+Helm of Brilliance,helm of brilliance,equipment,0,0,1,4000000,2,2024 veryRare,Ryex #1185,equipment24.dmgHelmOfBrillia
+Helm of Comprehending Languages,helm of comprehending languages,equipment,40000,0,1,,2,native,Ryex #1186,equipment24.dmgHelmOfCompreh
+Helm of Telepathy,helm of telepathy,equipment,40000,0,1,,2,native,Ryex #1187,equipment24.dmgHelmOfTelepat
+Helm of Teleportation,helm of teleportation,equipment,400000,0,1,,2,native,Ryex #1188,equipment24.dmgHelmOfTelepor
+Herbalism Kit,herbalism kit,tool,500,8,1,,,native,native,equipment24.phbtulHerbalismK
+Hidden Pit,hidden pit,equipment,0,0,,,,review,review,equipment24.dmgHiddenPit0000
+Hide Armor,hide armor,equipment,1000,12,1,,,native,native,equipment24.phbarmHideArmor0
+Holy Avenger,holy avenger,weapon,20000000,0,1,,,native,review,equipment24.dmgHolyAvenger00
+Holy Symbol (Varies),holy symbol (varies),loot,0,0,,,,review,review,equipment24.phbagHolySymbolV
+Holy Water,holy water,consumable,2500,1,1,,,native,native,equipment24.nshr9PBVyB03T7wB|equipment24.phbagHolyWater00
+Horn,horn,tool,300,2,1,,,native,native,equipment24.phbmusHorn000000
+Horn of Blasting,horn of blasting,equipment,400000,0,1,,2,native,Ryex #1244,equipment24.dmgHornOfBlastin
+Horn of Valhalla,horn of valhalla,equipment,0,2,,,,review,native,equipment24.dmgHornofValhall
+Horseshoes of a Zephyr,horseshoes of a zephyr,equipment,4000000,0,1,,,native,review,equipment24.dmgHorseshoesOfA
+Horseshoes of Speed,horseshoes of speed,equipment,400000,0,1,,,native,review,equipment24.dmgHorseshoesOfS
+Hunting Trap,hunting trap,consumable,500,25,1,,,native,native,equipment24.phbagHuntingTrap
+Immovable Rod,immovable rod,equipment,0,0,1,40000,2,2024 uncommon,Ryex #1253,equipment24.dmgImmovableRod0
+Ink,ink,consumable,1000,0,1,,,native,review,equipment24.UEH4xJlj50S9ztbH|equipment24.phbagInk00000000|equipment24.vi0j4PYnO596a2L1
+Ink Pen,ink pen,equipment,2,0,1,,0.01,native,Ryex #1255,equipment24.phbagInkPen00000|equipment24.uBvsyY44RP4LJLzp|equipment24.x9BzTUcsOj6K6OJE
+Instant Fortress,instant fortress,equipment,400000,0.1,1,,,native,native,equipment24.dmgDaernsInstant
+Ioun Stone,ioun stone,equipment,0,0,,,,review,review,equipment24.dmgIounStone0000
+Ioun Stone of Absorption,ioun stone of absorption,equipment,4000000,0,1,,0.5,native,Ryex #1265,equipment24.dmgAbsorptionIou
+Ioun Stone of Agility,ioun stone of agility,equipment,4000000,0,1,,0.5,native,Ryex #1266,equipment24.dmgAgilityIounSt
+Ioun Stone of Awareness,ioun stone of awareness,equipment,400000,0,1,,0.5,native,Ryex #1267,equipment24.dmgAwarenessIoun
+Ioun Stone of Fortitude,ioun stone of fortitude,equipment,4000000,0,1,,0.5,native,Ryex #1268,equipment24.dmgFortitudeIoun
+Ioun Stone of Greater Absorption,ioun stone of greater absorption,equipment,20000000,0,1,,0.5,native,Ryex #1269,equipment24.dmgGreaterAbsorp
+Ioun Stone of Insight,ioun stone of insight,equipment,4000000,0,1,,0.5,native,Ryex #1270,equipment24.dmgInsightIounSt
+Ioun Stone of Intellect,ioun stone of intellect,equipment,4000000,0,1,,0.5,native,Ryex #1271,equipment24.dmgIntellectIoun
+Ioun Stone of Leadership,ioun stone of leadership,equipment,4000000,0,1,,0.5,native,Ryex #1272,equipment24.dmgLeadershipIou
+Ioun Stone of Mastery,ioun stone of mastery,equipment,20000000,0,1,,0.5,native,Ryex #1273,equipment24.dmgMasteryIounSt
+Ioun Stone of Protection,ioun stone of protection,equipment,400000,0,1,,0.5,native,Ryex #1274,equipment24.dmgProtectionIou
+Ioun Stone of Regeneration,ioun stone of regeneration,equipment,20000000,0,1,,0.5,native,Ryex #1275,equipment24.dmgRegnerationIo
+Ioun Stone of Reserve,ioun stone of reserve,equipment,400000,0,1,,0.5,native,Ryex #1276,equipment24.dmgReserveIounSt
+Ioun Stone of Strength,ioun stone of strength,equipment,4000000,0,1,,0.5,native,Ryex #1277,equipment24.dmgStrengthIounS
+Ioun Stone of Sustenance,ioun stone of sustenance,equipment,400000,0,1,,0.5,native,Ryex #1278,equipment24.dmgSustenanceIou
+Iron Bands,iron bands,equipment,400000,0,1,,1,native,item text,equipment24.dmgIronBandsOfBi
+Iron Flask,iron flask,equipment,20000000,0,1,,,native,review,equipment24.dmgIronFlask0000
+Iron Horn of Valhalla,iron horn of valhalla,equipment,20000000,2,1,,,native,native,equipment24.dmgIronHornOfVal
+Ivory Goats,ivory goats,equipment,400000,0,1,,,native,review,equipment24.dmgFwpIvoryGoats
+Javelin,javelin,weapon,50,2,1,,,native,native,equipment24.phbwepJavelin000
+Javelin of Lightning,javelin of lightning,weapon,40050,2,1,,,native,native,equipment24.dmgJavelinOfLigh
+Jester,jester,consumable,0,0,,,,review,review,equipment24.dmgDmtJester0000
+Jeweler's Tools,jeweler's tools,tool,2500,2,1,,,native,native,equipment24.phbtulJewelersTo
+Jug,jug,container,2,4,1,,,native,native,equipment24.phbagJug00000000
+Key,key,consumable,0,0,,,,review,review,equipment24.dmgDmtKey0000000
+Knight,knight,consumable,0,0,,,,review,review,equipment24.dmgDmtKnight0000
+Ladder,ladder,loot,10,25,1,,,native,native,equipment24.phbagLadder00000
+Lamp,lamp,equipment,50,1,1,,,native,native,equipment24.Ekz3r0UKJ261oBJj|equipment24.KUlBAAjJ9KmOCSsC|equipment24.SMj5QHHkDCdvkx35|equipment24.phbagLamp0000000
+Lance,lance,weapon,1000,6,1,,,native,native,equipment24.phbwepLance00000
+Lantern of Revealing,lantern of revealing,equipment,40000,0,1,,2,native,Ryex #1292,equipment24.dmgLanternOfReve
+"Lantern, Bullseye","lantern, bullseye",equipment,1000,2,1,,,native,native,equipment24.phbagLanternBull
+"Lantern, Hooded","lantern, hooded",equipment,500,2,1,,,native,native,equipment24.phbagLanternHood
+Leather Armor,leather armor,equipment,1000,10,1,,,native,native,equipment24.phbarmLeatherArm
+Leatherworker's Tools,leatherworker's tools,tool,500,5,1,,,native,native,equipment24.phbtulLeatherwor
+Left Pouch,left pouch,container,0,0,,,,review,review,equipment24.dmgLeftPouch0000
+Light Crossbow,light crossbow,weapon,2500,5,1,,,native,native,equipment24.phbwepLightCross
+Light Hammer,light hammer,weapon,200,2,1,,,native,native,equipment24.phbwepLightHamme
+Lock,lock,loot,1000,1,1,,,native,native,equipment24.phbagLock0000000
+Long Compartment,long compartment,container,0,0,,,,review,review,equipment24.dmgLongCompartme
+Longbow,longbow,weapon,5000,2,1,,,native,native,equipment24.phbwepLongbow000
+Longsword,longsword,weapon,1500,3,1,,,native,native,equipment24.phbwepLongsword0
+Luck Blade,luck blade,weapon,20000000,0,1,,,native,review,equipment24.dmgLuckBlade0000
+Lute,lute,tool,3500,2,1,,,native,native,equipment24.phbmusLute000000
+Lyre,lyre,tool,3000,2,1,,,native,native,equipment24.phbmusLyre000000
+Mace,mace,weapon,500,4,1,,,native,native,equipment24.phbwepMace000000
+Mace of Disruption,mace of disruption,weapon,400000,4,1,,,native,native,equipment24.dmgMaceOfDisrupt
+Mace of Smiting,mace of smiting,weapon,400000,4,1,,,native,native,equipment24.dmgMaceOfSmiting
+Mace of Terror,mace of terror,weapon,0,4,1,400500,,2024 rare + Mace,native,equipment24.dmgMaceOfTerror0
+Magnifying Glass,magnifying glass,loot,10000,0,1,,0.25,native,Ryex #1319,equipment24.phbagMagnifyingG
+Malice,malice,consumable,25000,0,1,,,native,review,equipment24.dmgMalice0000000
+Manacles,manacles,consumable,200,6,1,,,native,native,equipment24.phbagManacles000
+Mantle of Spell Resistance,mantle of spell resistance,equipment,400000,0,1,,2,native,Ryex #1322,equipment24.dmgMantleOfSpell
+Manual of Bodily Health,manual of bodily health,equipment,0,0,1,4000000,5,2024 veryRare,Ryex #1323,equipment24.dmgManualOfBodil
+Manual of Gainful Exercise,manual of gainful exercise,equipment,4000000,0,1,,5,native,Ryex #1324,equipment24.dmgManualOfGainf
+Manual of Golems,manual of golems,equipment,4000000,5,1,,,native,native,equipment24.dmgManualOfGolem
+Manual of Quickness of Action,manual of quickness of action,equipment,0,0,1,4000000,5,2024 veryRare,Ryex #1326,equipment24.dmgManualOfQuick
+Map,map,loot,100,0,1,,0.1,native,Ryex #1327,equipment24.phbagMap00000000
+Marble Elephant,marble elephant,equipment,400000,0,1,,,native,review,equipment24.dmgFwpMarbleElep
+Marvelous Pigments,marvelous pigments,equipment,2000000,1,1,,,native,native,equipment24.dmgNolzursMarvel
+Mason's Tools,mason's tools,tool,1000,8,1,,,native,native,equipment24.phbtulMasonsTool
+Maul,maul,weapon,1000,10,1,,,native,native,equipment24.phbwepMaul000000
+Medallion of Thoughts,medallion of thoughts,equipment,40000,0,1,,1,native,Ryex #1398,equipment24.dmgMedallionOfTh
+Midnight Tears,midnight tears,consumable,150000,0,1,,,native,review,equipment24.dmgMidnightTears
+Midsize Compartment,midsize compartment,container,0,0,,,,review,review,equipment24.dmgMidsizeCompar
+Mirror,mirror,loot,500,0.5,1,,,native,native,equipment24.SoNpADeVEx2DDZgB|equipment24.phbagMirror00000
+Mirror of Life Trapping,mirror of life trapping,equipment,4000000,0,1,,50,native,item text,equipment24.dmgMirrorOfLifeT
+Mithral Armor,mithral armor,equipment,40000,0,1,,,native,review,equipment24.dmgMithralArmor0
+Moon,moon,consumable,0,0,,,,review,review,equipment24.dmgDmtMoon000000
+Morningstar,morningstar,weapon,1500,4,1,,,native,native,equipment24.phbwepMorningsta
+Musket,musket,weapon,50000,10,1,,,native,native,equipment24.phbwepMusket0000
+Mysterious Deck,mysterious deck,equipment,20000000,0,1,,,native,review,equipment24.dmgDeckOfManyThi
+Navigator's Tools,navigator's tools,tool,2500,2,1,,,native,native,equipment24.phbtulNavigators
+Necklace of Adaptation,necklace of adaptation,equipment,40000,0,1,,1,native,Ryex #1429,equipment24.dmgNecklaceOfAda
+Necklace of Fireballs,necklace of fireballs,equipment,200000,0,1,,1,native,Ryex #1430,equipment24.dmgNecklaceOfFir
+Necklace of Prayer Beads,necklace of prayer beads,equipment,400000,0,1,,1,native,Ryex #1431,equipment24.dmgNecklaceOfPra
+Needles,needles,consumable,100,0.02,50,,,native,native,equipment24.phbamoNeedles000
+Net,net,equipment,100,3,1,,,native,native,equipment24.phbagNet00000000
+Nine Lives Stealer,nine lives stealer,weapon,4000000,0,1,,,native,review,equipment24.dmgNineLivesStea
+Oathbow,oathbow,weapon,4000000,0,1,,,native,review,equipment24.dmgOathbow000000
+Obsidian Steed,obsidian steed,equipment,4000000,0,1,,,native,review,equipment24.dmgFwpObsidianSt
+Oil,oil,consumable,10,1,1,,,native,native,equipment24.8dJcpxveaFEzjK5C|equipment24.JpE7eqjwXw95Sai5|equipment24.Ur2LYFqSdOgeWWF0|equipment24.VczW1tStT5y7No3b|equipment24.phbagOil00000000|equipment24.q6nVEb4XnTWxqA81|equipment24.rwITntQ6OAy0neX8
+Oil of Etherealness,oil of etherealness,consumable,200000,0,1,,,native,review,equipment24.dmgOilOfEthereal
+Oil of Sharpness,oil of sharpness,consumable,2000000,0,1,,,native,review,equipment24.dmgOilOfSharpnes
+Oil of Slipperiness,oil of slipperiness,consumable,20000,0,1,,,native,review,equipment24.dmgOilOfSlipperi
+Oil of Taggit,oil of taggit,consumable,40000,0,1,,,native,review,equipment24.dmgOilOfTaggit00
+Onyx Dog,onyx dog,equipment,400000,0,1,,,native,review,equipment24.dmgFwpOnyxDogRar
+Orb,orb,equipment,2000,3,1,,,native,native,equipment24.phbafcOrb0000000
+Padded Armor,padded armor,equipment,500,8,1,,,native,native,equipment24.phbarmPaddedArmo
+Painter's Supplies,painter's supplies,tool,1000,5,1,,,native,native,equipment24.phbtulPaintersSu
+Pale Tincture,pale tincture,consumable,25000,0,1,,,native,review,equipment24.dmgPaleTincture0
+Pan Flute,pan flute,tool,1200,2,1,,,native,native,equipment24.phbmusPanflute00
+Paper,paper,loot,20,0,1,,0.1,native,Ryex #1498,equipment24.phbagPaper000000|equipment24.rZATMqE6y9uD3uzz
+Parchment,parchment,loot,10,0,1,,0.1,native,Ryex #1499,equipment24.D0567EygDF0Akvux|equipment24.I6wPnS0Z1qcpXjdL|equipment24.phbagParchment00
+Pearl of Power,pearl of power,equipment,40000,0,1,,1,native,Ryex #1500,equipment24.dmgPearlOfPower0
+Perfume,perfume,loot,500,0,1,,,native,review,equipment24.phbagPerfume0000|equipment24.yoRKNd2QddQp1XuX
+Periapt of Health,periapt of health,equipment,40000,0,1,,1,native,Ryex #1503,equipment24.dmgPeriaptOfHeal
+Periapt of Proof against Poison,periapt of proof against poison,equipment,400000,0,1,,1,native,Ryex #1504,equipment24.dmgPeriaptOfProo
+Periapt of Wound Closure,periapt of wound closure,equipment,40000,0,1,,1,native,Ryex #1505,equipment24.dmgPeriaptOfWoun
+Philter of Love,philter of love,consumable,20000,0.5,1,,,native,native,equipment24.dmgPhilterOfLove
+Pike,pike,weapon,500,18,1,,,native,native,equipment24.phbwepPike000000
+Pipe of Smoke Monsters,pipe of smoke monsters,equipment,10000,0,1,,0.5,native,Ryex #1508,equipment24.dmgPipeOfSmokeMo
+Pipes of Haunting,pipes of haunting,equipment,40000,0,1,,0.5,native,Ryex #1509,equipment24.dmgPipesOfHaunti
+Pipes of the Sewers,pipes of the sewers,equipment,40000,0,1,,0.5,native,Ryex #1510,equipment24.dmgPipesOfTheSew
+Pistol,pistol,weapon,25000,3,1,,,native,native,equipment24.phbwepPistol0000
+Plate Armor,plate armor,equipment,150000,65,1,,,native,native,equipment24.phbarmPlateArmor
+Plate Armor of Etherealness,plate armor of etherealness,equipment,20000000,0,1,,,native,review,equipment24.dmgPlateArmorOfE
+Playing Cards,playing cards,tool,50,0,1,,0.25,native,Ryex #1516,equipment24.phbgstPlayingcar
+"Poison, Basic","poison, basic",consumable,10000,0,1,,,native,review,equipment24.phbagPoisonBasic
+Poisoned Darts,poisoned darts,equipment,0,0,,,,review,review,equipment24.dmgPoisonedDarts
+Poisoned Needle,poisoned needle,equipment,0,0,,,,review,review,equipment24.dmgPoisonedNeedl
+Poisoner's Kit,poisoner's kit,tool,5000,2,1,,,native,native,equipment24.phbtulPoisonersK
+Pole,pole,loot,5,7,1,,,native,native,equipment24.phbagPole0000000
+Portable Hole,portable hole,equipment,400000,0,1,,,native,review,equipment24.dmgPortableHole0
+"Pot, Iron","pot, iron",container,200,10,1,,,native,native,equipment24.phbagPotIron0000
+Potion of Animal Friendship,potion of animal friendship,consumable,20000,0.5,1,,,native,native,equipment24.dmgPotionOfAnima
+Potion of Clairvoyance,potion of clairvoyance,consumable,200000,0.5,1,,,native,native,equipment24.dmgPotionOfClair
+Potion of Climbing,potion of climbing,consumable,5000,0.5,1,,,native,native,equipment24.dmgPotionOfClimb
+Potion of Diminution,potion of diminution,consumable,200000,0.5,1,,,native,native,equipment24.dmgPotionOfDimin
+Potion of Flying,potion of flying,consumable,2000000,0.5,1,,,native,native,equipment24.dmgPotionOfFlyin
+Potion of Gaseous Form,potion of gaseous form,consumable,200000,0.5,1,,,native,native,equipment24.dmgPotionOfGaseo
+Potion of Giant Strength,potion of giant strength,consumable,0,0,,,,review,review,equipment24.dmgPotionofGiant
+Potion of Giant Strength (Cloud),potion of giant strength (cloud),consumable,2000000,0.5,1,,,native,native,equipment24.dmgCloudPotionOf
+Potion of Giant Strength (Fire),potion of giant strength (fire),consumable,200000,0.5,1,,,native,native,equipment24.dmgFirePotionOfG
+Potion of Giant Strength (Frost),potion of giant strength (frost),consumable,200000,0.5,1,,,native,native,equipment24.dmgFrostPotionOf
+Potion of Giant Strength (Hill),potion of giant strength (hill),consumable,20000,0.5,1,,,native,native,equipment24.dmgHillPotionOfG
+Potion of Giant Strength (Stone),potion of giant strength (stone),consumable,200000,0.5,1,,,native,native,equipment24.dmgStonePotionOf
+Potion of Giant Strength (Storm),potion of giant strength (storm),consumable,10000000,0.5,1,,,native,native,equipment24.dmgStormPotionOf
+Potion of Growth,potion of growth,consumable,20000,0.5,1,,,native,native,equipment24.dmgPotionOfGrowt
+Potion of Healing,potion of healing,consumable,5000,0.5,1,,,native,native,equipment24.dmgPotionOfHeali|equipment24.phbagPotionofHea
+Potion of Healing (Greater),potion of healing (greater),consumable,20000,0.5,1,,,native,native,equipment24.dmgGreaterPotion
+Potion of Healing (Superior),potion of healing (superior),consumable,200000,0.5,1,,,native,native,equipment24.dmgSuperiorPotio
+Potion of Healing (Supreme),potion of healing (supreme),consumable,2000000,0.5,1,,,native,native,equipment24.dmgSupremePotion
+Potion of Heroism,potion of heroism,consumable,200000,0.5,1,,,native,native,equipment24.dmgPotionOfHeroi
+Potion of Invisibility,potion of invisibility,consumable,200000,0.5,1,,,native,native,equipment24.dmgPotionOfInvis
+Potion of Invulnerability,potion of invulnerability,consumable,200000,0.5,1,,,native,native,equipment24.dmgPotionOfInvul
+Potion of Longevity,potion of longevity,consumable,2000000,0.5,1,,,native,native,equipment24.dmgPotionOfLonge
+Potion of Mind Reading,potion of mind reading,consumable,200000,0.5,1,,,native,native,equipment24.dmgPotionOfMindR
+Potion of Poison,potion of poison,consumable,20000,0.5,1,,,native,native,equipment24.dmgPotionOfPoiso
+Potion of Resistance,potion of resistance,consumable,20000,0.5,1,,,native,native,equipment24.dmgPotionOfResis
+Potion of Speed,potion of speed,consumable,2000000,0.5,1,,,native,native,equipment24.dmgPotionOfSpeed
+Potion of Vitality,potion of vitality,consumable,2000000,0.5,1,,,native,native,equipment24.dmgPotionOfVital
+Potion of Water Breathing,potion of water breathing,consumable,20000,0.5,1,,,native,native,equipment24.dmgPotionOfWater
+Potter's Tools,potter's tools,tool,1000,3,1,,,native,native,equipment24.phbtulPottersToo
+Pouch,pouch,container,50,1,1,,,native,native,equipment24.phbagPouch000000
+Priest's Pack,priest's pack,container,3300,5,1,,,native,native,equipment24.phbagPriestsPack
+Purple Worm Poison,purple worm poison,consumable,200000,0,1,,,native,review,equipment24.dmgPurpleWormPoi
+Puzzle,puzzle,consumable,0,0,,,,review,review,equipment24.dmgDmtPuzzle0000
+Quarterstaff,quarterstaff,weapon,20,4,1,,,native,native,equipment24.phbwepQuartersta
+Quarterstaff of the Acrobat,quarterstaff of the acrobat,weapon,4000000,4,1,,,native,native,equipment24.dmgQuarterstaffO
+Quiver,quiver,container,100,1,1,,,native,native,equipment24.phbagQuiver00000
+"Ram, Portable","ram, portable",loot,400,35,1,,,native,native,equipment24.phbagRamPortable
+Rapier,rapier,weapon,2500,2,1,,,native,native,equipment24.phbwepRapier0000
+Rations,rations,consumable,50,2,1,,,native,native,equipment24.6SKwUOHlYMst7M2z|equipment24.UPfmTzNgqi9QblZR|equipment24.llmXULupnKVHUGuE|equipment24.nFFc8hnpFeiIhQWa|equipment24.phbagRations0000|equipment24.xP6OWuEaxQbDUfJV
+Reliquary,reliquary,equipment,500,2,1,,,native,native,equipment24.phbhsyReliquaryh
+Right Pouch,right pouch,container,0,0,,,,review,review,equipment24.dmgRightPouch000
+Ring,ring,equipment,0,0,,,,review,review,equipment24.dmgsupRingofResi
+Ring Mail,ring mail,equipment,3000,40,1,,,native,native,equipment24.phbarmRingMail00
+Ring of Animal Influence,ring of animal influence,equipment,400000,0,1,,0.2,native,Ryex #1589,equipment24.dmgRingOfAnimalI
+Ring of Djinni Summoning,ring of djinni summoning,equipment,20000000,0,1,,0.2,native,Ryex #1590,equipment24.dmgRingOfDjinniS
+Ring of Elemental Command,ring of elemental command,equipment,0,0,,,,review,review,equipment24.dmgRingOfElement
+Ring of Evasion,ring of evasion,equipment,400000,0,1,,0.2,native,Ryex #1595,equipment24.dmgRingOfEvasion
+Ring of Feather Falling,ring of feather falling,equipment,400000,0,1,,0.2,native,Ryex #1596,equipment24.dmgRingOfFeather
+Ring of Free Action,ring of free action,equipment,400000,0,1,,0.2,native,Ryex #1597,equipment24.dmgRingOfFreeAct
+Ring of Invisibility,ring of invisibility,equipment,20000000,0,1,,0.2,native,Ryex #1598,equipment24.dmgRingOfInvisib
+Ring of Jumping,ring of jumping,equipment,40000,0,1,,0.2,native,Ryex #1599,equipment24.dmgRingOfJumping
+Ring of Mind Shielding,ring of mind shielding,equipment,40000,0,1,,0.2,native,Ryex #1600,equipment24.dmgRingOfMindShi
+Ring of Protection,ring of protection,equipment,400000,0,1,,0.2,native,Ryex #1601,equipment24.dmgRingOfProtect
+Ring of Regeneration,ring of regeneration,equipment,4000000,0,1,,0.2,native,Ryex #1602,equipment24.dmgRingOfRegener
+Ring of Resistance,ring of resistance,equipment,0,0,,,,review,review,equipment24.dmgRingOfResista
+Ring of Shooting Stars,ring of shooting stars,equipment,4000000,0,1,,0.2,native,Ryex #1614,equipment24.dmgRingOfShootin
+Ring of Spell Storing,ring of spell storing,equipment,400000,0,1,,0.2,native,Ryex #1615,equipment24.dmgRingOfSpellSt
+Ring of Spell Turning,ring of spell turning,equipment,20000000,0,1,,0.2,native,Ryex #1616,equipment24.dmgRingOfSpellTu
+Ring of Swimming,ring of swimming,equipment,40000,0,1,,0.2,native,Ryex #1617,equipment24.dmgRingOfSwimmin
+Ring of Telekinesis,ring of telekinesis,equipment,4000000,0,1,,0.2,native,Ryex #1618,equipment24.dmgRingOfTelekin
+Ring of the Ram,ring of the ram,equipment,400000,0,1,,0.2,native,Ryex #1619,equipment24.dmgRingOfTheRam0
+Ring of Three Wishes,ring of three wishes,equipment,20000000,0,1,,0.2,native,Ryex #1620,equipment24.dmgRingOfThreeWi
+Ring of Warmth,ring of warmth,equipment,40000,0,1,,0.2,native,Ryex #1621,equipment24.dmgRingOfWarmth0
+Ring of Water Walking,ring of water walking,equipment,40000,0,1,,0.2,native,Ryex #1622,equipment24.dmgRingOfWaterWa
+Ring of X-ray Vision,ring of x-ray vision,equipment,400000,0,1,,0.2,native,Ryex #1623,equipment24.dmgRingOfXrayVis
+Robe,robe,equipment,100,4,1,,,native,native,equipment24.jLcAY4Oph8ZEniG2|equipment24.phbagRobe0000000
+Robe of Eyes,robe of eyes,equipment,400000,0,1,,4,native,Ryex #1626,equipment24.dmgRobeOfEyes000
+Robe of Scintillating Colors,robe of scintillating colors,equipment,4000000,0,1,,4,native,Ryex #1627,equipment24.dmgRobeOfScintil
+Robe of Stars,robe of stars,equipment,4000000,0,1,,4,native,Ryex #1628,equipment24.dmgRobeOfStars00
+Robe of the Archmagi,robe of the archmagi,equipment,20000000,0,1,,4,native,Ryex #1629,equipment24.dmgRobeOfTheArch
+Robe of Useful Items,robe of useful items,equipment,40000,0,1,,4,native,Ryex #1630,equipment24.dmgRobeOfUsefulI
+Rod,rod,equipment,1000,2,1,,,native,native,equipment24.phbafcRod0000000
+Rod of Absorption,rod of absorption,equipment,4000000,3,1,,,native,native,equipment24.dmgRodOfAbsorpti
+Rod of Alertness,rod of alertness,equipment,4000000,3,1,,,native,native,equipment24.dmgRodOfAlertnes
+Rod of Lordly Might,rod of lordly might,weapon,20000000,3,1,,,native,native,equipment24.dmgRodOfLordlyMi
+Rod of Resurrection,rod of resurrection,equipment,20000000,3,1,,,native,native,equipment24.dmgRodOfResurrec
+Rod of Rulership,rod of rulership,equipment,400000,3,1,,,native,native,equipment24.dmgRodOfRulershi
+Rod of Security,rod of security,equipment,4000000,3,1,,,native,native,equipment24.dmgRodOfSecurity
+Rogue,rogue,consumable,0,0,,,,review,review,equipment24.dmgDmtRogue00000
+Rolling Stone,rolling stone,equipment,0,0,,,,review,review,equipment24.dmgRollingStone0
+Rope,rope,consumable,100,5,1,,,native,native,equipment24.5KMKEV07I25SVth0|equipment24.LfDewuKszszreg6i|equipment24.phbagRope0000000|equipment24.x8jC9e00t4cUYiKR
+Rope of Climbing,rope of climbing,equipment,40000,5,1,,,native,native,equipment24.dmgRopeOfClimbin
+Rope of Entanglement,rope of entanglement,equipment,400000,5,1,,,native,native,equipment24.dmgRopeOfEntangl
+Ruin,ruin,consumable,0,0,,,,review,review,equipment24.dmgDmtRuin000000
+Rust Bag of Tricks,rust bag of tricks,equipment,40000,0,1,,,native,review,equipment24.dmgRustBagofTric
+Sack,sack,container,1,0.5,1,,,native,native,equipment24.phbagSack0000000
+Sage,sage,consumable,0,0,,,,review,review,equipment24.dmgDmtSage000000
+Scale Mail,scale mail,equipment,5000,45,1,,,native,native,equipment24.phbarmScaleMail0
+Scarab of Protection,scarab of protection,equipment,20000000,0,1,,1,native,Ryex #1651,equipment24.dmgScarabOfProte
+Scholar's Pack,scholar's pack,container,4000,5,1,,,native,native,equipment24.phbagScholarsPac
+Scimitar,scimitar,weapon,2500,3,1,,,native,native,equipment24.phbwepScimitar00
+Scimitar of Speed,scimitar of speed,weapon,4002500,3,1,,,native,native,equipment24.dmgScimitarOfSpe
+Scroll,scroll,consumable,0,0,,,,review,review,equipment24.dmgsupBasicScrol
+Sending Stones,sending stones,equipment,40000,0,1,,,native,review,equipment24.dmgSendingStones
+Sentinel Shield,sentinel shield,equipment,0,6,1,41000,,2024 uncommon + Shield,native,equipment24.dmgSentinelShiel
+Serpent Venom,serpent venom,consumable,20000,0,1,,,native,review,equipment24.dmgSerpentVenom0
+Serpentine Owl,serpentine owl,equipment,400000,0,1,,,native,review,equipment24.dmgFwpSerpentine
+Shawm,shawm,tool,200,1,1,,,native,native,equipment24.phbmusShawm00000
+Shield,shield,equipment,1000,6,1,,,native,native,equipment24.phbarmShield0000
+Shield of Missile Attraction,shield of missile attraction,equipment,0,6,1,401000,,2024 rare + Shield,native,equipment24.dmgShieldOfMissi
+Shield of the Cavalier,shield of the cavalier,equipment,0,6,1,4001000,,2024 veryRare + Shield,native,equipment24.dmgShieldOfTheCa
+"Shield, +1, +2, or +3","shield, +1, +2, or +3",equipment,0,0,,,,review,review,equipment24.dmgShield12or300
+Short Compartment,short compartment,container,0,0,,,,review,review,equipment24.dmgShortCompartm
+Shortbow,shortbow,weapon,2500,2,1,,,native,native,equipment24.phbwepShortbow00
+Shortsword,shortsword,weapon,1000,2,1,,,native,native,equipment24.phbwepShortsword
+Shovel,shovel,loot,200,5,1,,,native,native,equipment24.phbagShovel00000
+Sickle,sickle,weapon,100,2,1,,,native,native,equipment24.phbwepSickle0000
+Signal Whistle,signal whistle,equipment,5,0,1,,0.02,native,Ryex #1688,equipment24.phbagSignalWhist
+Silver Horn of Valhalla,silver horn of valhalla,equipment,400000,2,1,,,native,native,equipment24.dmgSilverHornOfV
+Silver Raven,silver raven,equipment,0,0,1,40000,,2024 uncommon,review,equipment24.dmgFwpSilverRave
+Skull,skull,consumable,0,0,,,,review,review,equipment24.dmgDmtSkull00000
+Sling,sling,weapon,10,0,1,,0.5,native,Ryex #1737,equipment24.phbwepSling00000
+Slippers of Spider Climbing,slippers of spider climbing,equipment,40000,0,1,,2,native,Ryex #1739,equipment24.dmgSlippersOfSpi
+Smith's Tools,smith's tools,tool,2000,8,1,,,native,native,equipment24.phbtulSmithsTool
+Sovereign Glue,sovereign glue,equipment,10000000,0,1,,,native,review,equipment24.dmgSovereignGlue
+Spear,spear,weapon,100,3,1,,,native,native,equipment24.phbwepSpear00000
+Spell Scroll,spell scroll,consumable,0,0,,,,review,review,equipment24.dmgSpellScroll00
+"Spell Scroll, 1st Level","spell scroll, 1st level",consumable,5000,0,1,,,native,review,equipment24.dmgSpellScroll1s
+"Spell Scroll, 2nd Level","spell scroll, 2nd level",consumable,20000,0,1,,,native,review,equipment24.dmgSpellScroll2n
+"Spell Scroll, 3rd Level","spell scroll, 3rd level",consumable,30000,0,1,,,native,review,equipment24.dmgSpellScroll3r
+"Spell Scroll, 4th Level","spell scroll, 4th level",consumable,200000,0,1,,,native,review,equipment24.dmgSpellScroll4t
+"Spell Scroll, 5th Level","spell scroll, 5th level",consumable,300000,0,1,,,native,review,equipment24.dmgSpellScroll5t
+"Spell Scroll, 6th Level","spell scroll, 6th level",consumable,2000000,0,1,,,native,review,equipment24.dmgSpellScroll6t
+"Spell Scroll, 7th Level","spell scroll, 7th level",consumable,2500000,0,1,,,native,review,equipment24.dmgSpellScroll7t
+"Spell Scroll, 8th Level","spell scroll, 8th level",consumable,3000000,0,1,,,native,review,equipment24.dmgSpellScroll8t
+"Spell Scroll, 9th Level","spell scroll, 9th level",consumable,10000000,0,1,,,native,review,equipment24.dmgSpellScroll9t
+"Spell Scroll, Cantrip","spell scroll, cantrip",consumable,3000,0,1,,,native,review,equipment24.dmgSpellScrollCa|equipment24.phbagCantripScro
+"Spell Scroll, Level 1","spell scroll, level 1",consumable,5000,0,1,,,native,review,equipment24.phbagSpellScroll
+Spellguard Shield,spellguard shield,equipment,0,6,1,4001000,,2024 veryRare + Shield,native,equipment24.dmgSpellguardShi
+Sphere of Annihilation,sphere of annihilation,equipment,20000000,0,1,,,native,review,equipment24.dmgSphereOfAnnih
+Spider's Sting,spider's sting,consumable,20000,0,1,,,native,review,equipment24.dmgLolthsSting00
+Spiked Pit,spiked pit,equipment,0,0,,,,review,review,equipment24.dmgSpikedPit0000
+"Spikes, Iron","spikes, iron",loot,100,0.5,10,,,native,native,equipment24.phbagSpikesIron0
+Splint Armor,splint armor,equipment,20000,60,1,,,native,native,equipment24.phbarmSplintArmo
+Sprig of mistletoe,sprig of mistletoe,equipment,100,0,1,,0.01,native,Ryex #1771,equipment24.phbdfcSprigofmis
+Spyglass,spyglass,loot,100000,1,1,,,native,native,equipment24.phbagSpyglass100
+Staff,staff,weapon,500,4,1,,,native,native,equipment24.phbafcStaffalsoa
+Staff of Charming,staff of charming,weapon,400000,4,1,,,native,native,equipment24.dmgStaffOfCharmi
+Staff of Fire,staff of fire,weapon,4000000,4,1,,,native,native,equipment24.dmgStaffOfFire00
+Staff of Frost,staff of frost,weapon,4000000,4,1,,,native,native,equipment24.dmgStaffOfFrost0
+Staff of Healing,staff of healing,weapon,400000,4,1,,,native,native,equipment24.dmgStaffOfHealin
+Staff of Power,staff of power,weapon,4000000,4,1,,,native,native,equipment24.dmgStaffOfPower0
+Staff of Striking,staff of striking,weapon,4000000,4,1,,,native,native,equipment24.dmgStaffOfStriki
+Staff of Swarming Insects,staff of swarming insects,weapon,400000,4,1,,,native,native,equipment24.dmgStaffOfSwarmi
+Staff of the Magi,staff of the magi,weapon,20000000,4,1,,,native,native,equipment24.dmgStaffOfTheMag
+Staff of the Python,staff of the python,weapon,40000,4,1,,,native,native,equipment24.dmgStaffOfThePyt
+Staff of the Woodlands,staff of the woodlands,weapon,400000,4,1,,,native,native,equipment24.dmgStaffOfTheWoo
+Staff of Thunder and Lightning,staff of thunder and lightning,weapon,4000000,4,1,,,native,native,equipment24.dmgStaffOfThunde
+Staff of Withering,staff of withering,weapon,400000,4,1,,,native,native,equipment24.dmgStaffOfWither
+Star,star,consumable,0,0,,,,review,review,equipment24.dmgDmtStar000000
+Stone of Controlling Earth Elementals,stone of controlling earth elementals,equipment,400000,0,1,,5,native,item text,equipment24.dmgStoneOfContro
+Stone of Good Luck (Luckstone),stone of good luck (luckstone),equipment,40000,0,1,,0.5,native,Ryex #1791,equipment24.dmgStoneOfGoodLu
+String,string,loot,10,0,1,,,native,review,equipment24.phbagString00000
+Studded Leather Armor,studded leather armor,equipment,4500,13,1,,,native,native,equipment24.phbarmStuddedLea
+Sun,sun,consumable,0,0,,,,review,review,equipment24.dmgDmtSun0000000
+Sun Blade,sun blade,weapon,400000,3,1,,,native,native,equipment24.dmgSunBlade00000
+Sword of Life Stealing,sword of life stealing,weapon,400000,0,1,,,native,review,equipment24.dmgSwordOfLifeSt
+Sword of Sharpness,sword of sharpness,weapon,4000000,0,1,,,native,review,equipment24.dmgSwordOfSharpn
+Sword of Wounding,sword of wounding,weapon,400000,0,1,,,native,review,equipment24.dmgSwordOfWoundi
+Talisman of Pure Good,talisman of pure good,equipment,20000000,0,1,,1,native,Ryex #1829,equipment24.dmgTalismanOfPur
+Talisman of the Sphere,talisman of the sphere,equipment,20000000,0,1,,1,native,Ryex #1830,equipment24.dmgTalismanOfThe
+Talisman of Ultimate Evil,talisman of ultimate evil,equipment,20000000,0,1,,1,native,Ryex #1831,equipment24.dmgTalismanOfUlt
+Talons,talons,consumable,0,0,,,,review,review,equipment24.dmgDmtTalons0000
+Tan Bag of Tricks,tan bag of tricks,equipment,40000,0,1,,,native,review,equipment24.dmgTanBagofTrick
+Tent,tent,loot,200,20,1,,,native,native,equipment24.phbagTent0000000
+Thieves' Tools,thieves' tools,tool,2500,1,1,,,native,native,equipment24.phbtulThievesToo
+Three-dragon ante,three-dragon ante,tool,100,0,1,,0.25,native,Ryex #1837,equipment24.phbgstThreedrago
+Throne,throne,consumable,0,0,,,,review,review,equipment24.dmgDmtThrone0000
+Thunderous Greatclub,thunderous greatclub,weapon,4000000,10,1,,,native,native,equipment24.dmgThunderousGre
+Tinderbox,tinderbox,equipment,50,1,1,,,native,native,equipment24.367bsHMaHI1II4k9|equipment24.EGuDt2xpscYtalmV|equipment24.RqrWyXa9XkriaxTP|equipment24.YAXBQxHMEtJx6OuQ|equipment24.etKzfLUMWikSsi3R|equipment24.gHOs5HRZJdnUwfng|equipment24.phbagTinderbox00|equipment24.rIuY5ZDJh6ctfUwG
+Tinker's Tools,tinker's tools,tool,5000,10,1,,,native,native,equipment24.phbtulTinkersToo
+Tome of Clear Thought,tome of clear thought,equipment,4000000,0,1,,5,native,Ryex #1841,equipment24.dmgTomeOfClearTh
+Tome of Leadership and Influence,tome of leadership and influence,equipment,4000000,0,1,,5,native,Ryex #1842,equipment24.dmgTomeOfLeaders
+Tome of Understanding,tome of understanding,equipment,4000000,0,1,,5,native,Ryex #1844,equipment24.dmgTomeOfUnderst
+Torch,torch,consumable,1,1,1,,,native,native,equipment24.PKHfz87DirOHUBHn|equipment24.gYKSyS7STTresmnS|equipment24.phbagTorch000000
+Torpor,torpor,consumable,60000,0,1,,,native,review,equipment24.dmgTorpor0000000
+Trident,trident,weapon,500,4,1,,,native,native,equipment24.phbwepTrident000
+Trident of Fish Command,trident of fish command,weapon,40000,4,1,,,native,native,equipment24.dmgTridentOfFish
+Truth Serum,truth serum,consumable,15000,0,1,,,native,review,equipment24.dmgTruthSerum000
+Unarmed Strike,unarmed strike,weapon,0,0,,,,out of scope,out of scope,equipment24.dmgUnarmedStrike|equipment24.phbUnarmedStrike
+Universal Solvent,universal solvent,equipment,10000000,0,1,,,native,review,equipment24.dmgUniversalSolv
+Vial,vial,container,100,0,1,,,native,review,equipment24.phbagVial0000000
+Vicious Weapon,vicious weapon,weapon,400000,0,1,,,native,review,equipment24.dmgViciousWeapon
+Viol,viol,tool,3000,1,1,,,native,native,equipment24.phbmusViol000000
+Void,void,consumable,0,0,,,,review,review,equipment24.dmgDmtVoid000000
+Vorpal Sword,vorpal sword,weapon,20000000,0,1,,,native,review,equipment24.dmgVorpalSword00
+Wand,wand,equipment,1000,1,1,,,native,native,equipment24.phbafcWand000000
+Wand of Binding,wand of binding,equipment,400000,0,1,,1,native,Ryex #1914,equipment24.dmgWandOfBinding
+Wand of Enemy Detection,wand of enemy detection,equipment,400000,0,1,,1,native,Ryex #1916,equipment24.dmgWandOfEnemyDe
+Wand of Fear,wand of fear,equipment,400000,0,1,,1,native,Ryex #1917,equipment24.dmgWandOfFear000
+Wand of Fireballs,wand of fireballs,equipment,400000,0,1,,1,native,Ryex #1918,equipment24.dmgWandOfFirebal
+Wand of Lightning Bolts,wand of lightning bolts,equipment,400000,0,1,,1,native,Ryex #1919,equipment24.dmgWandOfLightni
+Wand of Magic Detection,wand of magic detection,equipment,40000,0,1,,1,native,Ryex #1920,equipment24.dmgWandOfMagicDe
+Wand of Magic Missiles,wand of magic missiles,equipment,40000,0,1,,1,native,Ryex #1921,equipment24.dmgWandOfMagicMi
+Wand of Paralysis,wand of paralysis,equipment,400000,0,1,,1,native,Ryex #1923,equipment24.dmgWandOfParalys
+Wand of Polymorph,wand of polymorph,equipment,4000000,0,1,,1,native,Ryex #1924,equipment24.dmgWandOfPolymor
+Wand of Secrets,wand of secrets,equipment,40000,0,1,,1,native,Ryex #1926,equipment24.dmgWandOfSecrets
+"Wand of the War Mage, +1, +2, or +3","wand of the war mage, +1, +2, or +3",equipment,0,0,,,,review,review,equipment24.dmg1WandOfTheWar
+Wand of Web,wand of web,equipment,40000,0,1,,1,native,Ryex #1930,equipment24.dmgWandOfWeb0000
+Wand of Wonder,wand of wonder,equipment,400000,0,1,,1,native,Ryex #1931,equipment24.dmgWandOfWonder0
+War Pick,war pick,weapon,500,2,1,,,native,native,equipment24.phbwepWarPick000
+Warhammer,warhammer,weapon,1500,5,1,,,native,native,equipment24.phbwepWarhammer0
+Water (Pint),water (pint),consumable,0,1,,,,review,native,equipment24.2nlARB78sJo8Z2W6|equipment24.67ScUFYRuMU0J2Wt|equipment24.It6m0vGGZwCf9E7r|equipment24.Qgekp4euuB5S9tpe|equipment24.aWEY8Xh0wfn69Q1w|equipment24.phbWaterpint0000
+Water Ring of Elemental Command,water ring of elemental command,equipment,20000000,0,1,,,native,review,equipment24.dmgWaterRingOfEl
+"Water, fresh (Pint)","water, fresh (pint)",consumable,0,1,,,,review,native,equipment24.dmgspWaterfresh0
+"Water, salt (Pint)","water, salt (pint)",consumable,0,1,,,,review,native,equipment24.dmgspWatersalt00
+Waterskin,waterskin,container,20,1,1,,,native,native,equipment24.5tEPJK0TLcjPvPNF|equipment24.LuLBFWwxjbNKU9FF|equipment24.UOiM3icOTVhR3llN|equipment24.X5XgogJLLydoKdrJ|equipment24.phbagWaterskin00
+Weapon of Warning,weapon of warning,weapon,40000,0,1,,,native,review,equipment24.dmgWeaponOfWarni
+"Weapon, +1, +2, or +3","weapon, +1, +2, or +3",weapon,0,0,,,,review,review,equipment24.dmgWeapon12or300
+Weaver's Tools,weaver's tools,tool,100,5,1,,,native,native,equipment24.phbtulWeaversToo
+Well of Many Worlds,well of many worlds,equipment,20000000,0,1,,,native,review,equipment24.dmgWellOfManyWor
+Whip,whip,weapon,200,3,1,,,native,native,equipment24.phbwepWhip000000
+Wind Fan,wind fan,equipment,40000,0,1,,1,native,Ryex #2134,equipment24.dmgWindFan000000
+Winged Boots,winged boots,equipment,40000,0,1,,2,native,Ryex #2135,equipment24.dmgWingedBoots00
+Wings of Flying,wings of flying,equipment,400000,0,1,,2,native,Ryex #2136,equipment24.dmgWingsOfFlying
+Woodcarver's Tools,woodcarver's tools,tool,100,5,1,,,native,native,equipment24.phbtulWoodcarver
+Wooden staff,wooden staff,weapon,500,4,1,,,native,native,equipment24.phbdfcWoodenstaf
+Wyvern Poison,wyvern poison,consumable,120000,0,1,,,native,review,equipment24.dmgWyvernPoison0
+Yew wand,yew wand,equipment,1000,1,1,,,native,native,equipment24.phbdfcYewwand000
