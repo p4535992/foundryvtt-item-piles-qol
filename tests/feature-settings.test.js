@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { registerHooks } from "node:module";
 import test from "node:test";
 import { JSDOM } from "jsdom";
 import { MODULE_ID } from "../src/scripts/constants.ts";
@@ -111,6 +113,126 @@ function fixture(t) {
   }
   return { settings, values, hooks, notices, host, actor };
 }
+
+test("Item Valuation exposes GM world preferences and reads the active system's current units", async (t) => {
+  const { settings, hooks } = fixture(t);
+  const { game, CONFIG } = globalThis;
+  const { itemValuation } = await import("../src/scripts/features/item-valuation/settings.js");
+  game.system = { id: "pf2e" };
+  itemValuation.registerSettings();
+  assert.equal(settings.size, 0);
+  game.system.id = "dnd5e";
+  itemValuation.registerSettings();
+  assert.deepEqual(Object.fromEntries([...settings].map(([key, spec]) => [key, spec.default])), {
+    enableItemValuation: false,
+    itemValuationPrices: true,
+    itemValuationWeights: true,
+    itemValuationHomebrew: true,
+    itemValuationCurrency: "auto",
+    itemValuationWeightUnit: "auto",
+    itemValuationEstimates: true,
+    itemValuationOverwrite: false,
+  });
+  assert.ok([...settings.values()].every((s) => s.config && s.scope === "world"));
+  const unit = { label: "Gold", conversion: 1 };
+  CONFIG.DND5E = { currencies: { gp: unit, unusable: { conversion: 0 } }, weightUnits: { kg: unit } };
+  const coins = settings.get("itemValuationCurrency");
+  assert.deepEqual(Object.keys(coins.choices), ["auto", "gp"]);
+  CONFIG.DND5E.currencies.sp = { label: "Silver", conversion: 10 };
+  assert.deepEqual(Object.keys(coins.choices), ["auto", "gp", "sp"]);
+  assert.deepEqual(Object.keys(settings.get("itemValuationWeightUnit").choices), ["auto", "kg"]);
+  const { document } = new JSDOM(
+    [...settings].map(([key]) => `<div class="form-group"><input name="${MODULE_ID}.${key}"></div>`).join(""),
+  ).window;
+  for (let i = 0; i < 2; i++) for (const render of hooks.get("renderSettingsConfig")) render({}, document.body);
+  assert.equal(document.querySelectorAll("fieldset legend").length, 1);
+  assert.equal(document.querySelectorAll("fieldset input").length, 8);
+  game.user.isGM = false;
+  assert.ok([...settings.values()].every((s) => !s.config));
+});
+
+test("Item Valuation applies saved policies to the preview and rechecks them before any update", async (t) => {
+  const { values } = fixture(t);
+  const { game } = globalThis;
+  game.system = { id: "dnd5e" };
+  const get = game.settings.get;
+  game.settings.get = (scope, key) => (scope === "dnd5e" && key === "metricWeightUnits" ? false : get(scope, key));
+  const { itemValuation } = await import("../src/scripts/features/item-valuation/settings.js");
+  const { estimateItem } = await import("../src/scripts/features/item-valuation/index.js");
+  itemValuation.registerSettings();
+  // Load the same CSV modules Vite imports in Foundry.
+  const loader = registerHooks({
+    load(url, context, next) {
+      if (!url.endsWith(".csv?raw")) return next(url, context);
+      return {
+        shortCircuit: true,
+        format: "module",
+        source: "export default " + JSON.stringify(readFileSync(new URL(url), "utf8")),
+      };
+    },
+  });
+  t.after(() => loader.deregister());
+  const item = {
+    id: "world",
+    name: "Blanket",
+    type: "loot",
+    system: { source: { rules: "2014" } },
+    canUserModify: () => true,
+    update: (changes) => changes,
+  };
+  game.items = new Map([[item.id, item]]);
+  await assert.rejects(estimateItem(item), /disabled/i);
+  values.set("enableItemValuation", true);
+  values.set("itemValuationCurrency", "sp");
+  values.set("itemValuationWeightUnit", "kg");
+  const review = await estimateItem(item);
+  assert.deepEqual(review.price.native, { value: 5, denomination: "sp" });
+  assert.deepEqual(review.weight.native, { value: 1.2, unit: "kg" });
+  const manual = await estimateItem(item, { denomination: "ep", weightUnit: "lb" });
+  assert.deepEqual(manual.price.native, { value: 1, denomination: "ep" });
+  assert.deepEqual(manual.weight.native, { value: 3, unit: "lb" });
+  values.set("itemValuationPrices", false);
+  await assert.rejects(review.apply({ price: true }), /changed/);
+  const weightOnly = await estimateItem(item);
+  assert.equal(weightOnly.price.proposed, null);
+  assert.deepEqual(await weightOnly.apply({ weight: true }), {
+    "system.weight.value": 1.2,
+    "system.weight.units": "kg",
+  });
+  values.set("itemValuationWeights", false);
+  values.set("itemValuationPrices", true);
+  assert.equal((await estimateItem(item)).weight.proposed, null);
+  values.set("itemValuationWeights", true);
+  item.system.price = { value: 7, denomination: "gp" };
+  assert.equal((await estimateItem(item)).price.status, "existing");
+  values.set("itemValuationOverwrite", true);
+  const overwrite = await estimateItem(item);
+  assert.equal((await overwrite.apply({ price: true }))["system.price.value"], 5);
+  item.system.price.value = 8;
+  await assert.rejects(overwrite.apply({ price: true }), /changed/);
+  item.flags = { "item-piles": { item: { free: true } } };
+  assert.equal((await estimateItem(item)).price.status, "protected");
+  delete item.flags;
+  item.system.price.value = "1d20";
+  assert.equal((await estimateItem(item)).price.status, "existing");
+  delete item.system.price;
+  Object.assign(item, {
+    name: "Test longsword",
+    type: "weapon",
+    system: { type: { baseItem: "longsword" }, source: { rules: "2024" } },
+  });
+  assert.equal((await estimateItem(item)).price.proposed, 1500);
+  values.set("itemValuationHomebrew", false);
+  assert.equal((await estimateItem(item)).price.proposed, null);
+  Object.assign(item, { name: "Sentinel Shield", type: "equipment" });
+  assert.equal((await estimateItem(item)).price.proposed, 41000);
+  values.set("itemValuationEstimates", false);
+  const exact = await estimateItem(item);
+  assert.equal(exact.price.proposed, null);
+  assert.equal(exact.weight.proposed, 6);
+  values.set("enableItemValuation", false);
+  await assert.rejects(exact.apply({ weight: true }), /disabled/i);
+});
 
 test("disabled financial services skip type, vault and archive setup, keep official types independent and refuse conversion", async (t) => {
   const { settings, values, hooks, notices, host, actor } = fixture(t);

@@ -1,10 +1,10 @@
 // Bind encounter names to authorized Foundry actors or actor packs. The uploaded
 // JSON stays in the browser. Only explicit, bounded references cross the bridge.
-export async function encounterBuilder({world,user,role,action,selection:p={}}) {
+export async function encounterBuilder({moduleId,world,user,role,action,selection:p={}}) {
   const {game}=globalThis;
   if(role!=="gm"||!game?.ready||!game.socket?.connected||game.world.id!==world||
      game.user.id!==user||game.user.role!==4) return {error:"session"};
-  if(!game.modules.get("item-piles-qol")?.api?.ready) return {error:"modules"};
+  if(!game.modules.get(moduleId)?.api?.ready) return {error:"modules"};
   const allowed=a=>a && a.type!=="character" && !a.hasPlayerOwner && !game.itempiles?.API?.isValidItemPile?.(a);
   const packs=game.packs.filter(b=>b.documentName==="Actor" && b.visible && b.metadata.packageName===game.system.id);
   const scene=game.scenes.active;

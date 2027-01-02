@@ -1,5 +1,41 @@
 {
   "item-piles-qol": {
+    "ItemValuation": {
+      "Title": "Item Valuation",
+      "Automatic": "Automatic",
+      "enableItemValuation": {
+        "Name": "Enable Item Valuation",
+        "Hint": "Let GMs preview prices and weights on request. Only the fields a GM approves are saved."
+      },
+      "itemValuationPrices": {
+        "Name": "Estimate missing prices",
+        "Hint": "Look up a price when the item price is empty or zero. Respect the sale quantity and special pricing."
+      },
+      "itemValuationWeights": {
+        "Name": "Estimate missing weights",
+        "Hint": "Look up the weight of one inventory unit when its weight is empty or zero."
+      },
+      "itemValuationHomebrew": {
+        "Name": "Estimate homebrew items",
+        "Hint": "For items outside the catalog, use the system’s rules and a known base item. Requires estimated values."
+      },
+      "itemValuationCurrency": {
+        "Name": "Preferred currency",
+        "Hint": "Choose a coin for item prices. Automatic tries the item’s denomination first. Prices must convert exactly."
+      },
+      "itemValuationWeightUnit": {
+        "Name": "Preferred weight unit",
+        "Hint": "Choose the unit to save. Automatic follows the item and world. Character sheets may display another unit."
+      },
+      "itemValuationEstimates": {
+        "Name": "Allow estimated values",
+        "Hint": "Allow suggested catalog values and homebrew estimates. Turn this off to use only amounts recorded in the source compendium."
+      },
+      "itemValuationOverwrite": {
+        "Name": "Overwrite existing values",
+        "Hint": "Allow a GM to replace a positive numeric price or weight after review. Formulas and special prices remain protected."
+      }
+    },
     "Audit": {
       "history": "Explore log",
       "unknownUser": "Unknown user",

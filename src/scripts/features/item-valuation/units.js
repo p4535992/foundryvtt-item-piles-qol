@@ -20,7 +20,12 @@ function exact(value, step) {
 
 /** Preserve the total. Never round a price to fit a denomination. */
 function price(amount, settings, current, requested) {
-  const { rates, preferred, step } = settings;
+  const { rates, preferred, step, world } = settings;
+  if (!requested && rates.has(world)) {
+    const converted = amount / rates.get(world);
+    const value = step ? exact(converted, step) : converted;
+    if (value > 0 && Number.isFinite(value)) return { value, denomination: world };
+  }
   const coins = [...rates.keys()].sort((a, b) => rates.get(b) - rates.get(a));
   if (!requested) {
     for (const denomination of [current, preferred, ...coins]) {
@@ -39,7 +44,7 @@ function price(amount, settings, current, requested) {
 
 function weight(amount, settings, current, requested) {
   const { rates, preferred, step, smaller } = settings;
-  const unit = requested ?? current ?? preferred;
+  const unit = requested ?? (rates.has(settings.world) ? settings.world : (current ?? preferred));
   if (!rates.has(unit)) return;
   const converted = amount / rates.get(unit);
   if (!Number.isFinite(converted) || converted <= 0) return;

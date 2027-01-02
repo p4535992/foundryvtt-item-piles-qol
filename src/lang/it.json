@@ -1,5 +1,41 @@
 {
   "item-piles-qol": {
+    "ItemValuation": {
+      "Title": "Item Valuation",
+      "Automatic": "Automatica",
+      "enableItemValuation": {
+        "Name": "Abilita Item Valuation",
+        "Hint": "Consente al GM di richiedere un’anteprima di prezzi e pesi. Vengono salvati solo i campi approvati dal GM."
+      },
+      "itemValuationPrices": {
+        "Name": "Stima i prezzi mancanti",
+        "Hint": "Cerca il prezzo quando è assente o pari a zero. Rispetta la quantità di vendita e i prezzi speciali."
+      },
+      "itemValuationWeights": {
+        "Name": "Stima i pesi mancanti",
+        "Hint": "Cerca il peso di una singola unità quando è assente o pari a zero."
+      },
+      "itemValuationHomebrew": {
+        "Name": "Stima gli oggetti homebrew",
+        "Hint": "Per gli oggetti fuori catalogo usa le regole del sistema e un eventuale oggetto base. Richiede l’opzione Consenti valori stimati."
+      },
+      "itemValuationCurrency": {
+        "Name": "Valuta preferita",
+        "Hint": "Scegli la moneta per i prezzi. La scelta automatica prova prima la moneta dell’oggetto. Il prezzo deve essere convertibile senza arrotondamenti."
+      },
+      "itemValuationWeightUnit": {
+        "Name": "Unità di peso preferita",
+        "Hint": "Scegli l’unità da salvare. La scelta automatica segue l’oggetto e il mondo. La scheda può mostrare un’unità diversa."
+      },
+      "itemValuationEstimates": {
+        "Name": "Consenti valori stimati",
+        "Hint": "Include le proposte del catalogo e le stime homebrew. Disattiva per usare solo i valori registrati nel compendio originale."
+      },
+      "itemValuationOverwrite": {
+        "Name": "Sovrascrivi i valori esistenti",
+        "Hint": "Consente al GM di sostituire prezzi e pesi numerici positivi dopo la verifica. Formule e prezzi speciali restano protetti."
+      }
+    },
     "Audit": {
       "history": "Esplora registro",
       "unknownUser": "Utente sconosciuto",

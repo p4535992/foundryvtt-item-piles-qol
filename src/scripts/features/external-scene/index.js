@@ -1,11 +1,11 @@
 // Portable Item Piles QoL feature. This function also runs inside the authenticated
 // Companion page of older modules. Keep it independent of bundled imports.
-export async function externalScene({world,user,role,action,selection:p={}}) {
+export async function externalScene({moduleId,world,user,role,action,selection:p={}}) {
   const {game,canvas:c}=globalThis;
   const gm=role==="gm";
   if(!game?.ready || !game.socket?.connected || game.world.id!==world || game.user.id!==user ||
       !(gm?game.user.role===4:[1,2].includes(game.user.role))) return {error:"session"};
-  if(!game.modules.get("item-piles-qol")?.api?.ready) return {error:"modules"};
+  if(!game.modules.get(moduleId)?.api?.ready) return {error:"modules"};
   const scene=game.scenes.active;
   const changed={error:"changed"};
   if(!scene || !c?.ready || c.scene?.id!==scene.id)

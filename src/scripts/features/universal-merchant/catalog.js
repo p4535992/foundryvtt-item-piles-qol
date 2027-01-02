@@ -142,7 +142,9 @@ export async function catalog(actor) {
   }
   return {
     skipped: search.skipped,
+    /** Search the catalog by name or alias. Pass an empty string to list all indexed items. */
     browse: search.browse,
+    /** Resolve a UUID from this catalog and return item details and a quote function for the selected actor. */
     async inspect(uuid) {
       const row = rows.get(uuid);
       const item = await resolve(actor, row);

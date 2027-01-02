@@ -20,6 +20,7 @@ import { nativeViews } from "./pile-windows/native-controls.js";
 import { pileBuilder } from "./pile-builder/index.js";
 import { auditLog } from "./audit-log/index.js";
 import { universalMerchant } from "./universal-merchant/index.js";
+import { itemValuation } from "./item-valuation/settings.js";
 
 /** @type {ReadonlyArray<{registerSettings?(): void, activate?(host: import("../integrations/index.ts").ItemPilesHost): void | Promise<void>}>} */
 export const features = [
@@ -42,5 +43,6 @@ export const features = [
   nativeViews,
   pileBuilder,
   universalMerchant,
+  itemValuation,
   auditLog,
 ];

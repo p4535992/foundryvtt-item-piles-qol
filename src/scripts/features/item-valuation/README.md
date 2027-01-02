@@ -7,9 +7,26 @@ Use the [workbook](item-valuation.xlsx) to compare the original English names. G
 | D&D 5e               | [D&D source priorities](dnd5e/data/README.md)             | [2014](dnd5e/data/dnd5e-2014.csv) · [2024](dnd5e/data/dnd5e-2024.csv) |
 | Tales of the Valiant | [Black Flag source priorities](black-flag/data/README.md) | [Black Flag](black-flag/data/black-flag.csv)                          |
 
+## World settings
+
+As a GM, open **Configure Settings → Item Piles QoL → Item Valuation**, enable the feature and save. These preferences belong to the current world and take effect on the next preview. Enabling the feature does not scan or change documents. The module's reset action restores the defaults below.
+
+| Setting                   | Default   | Effect                                                                                                                  |
+| ------------------------- | --------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Enable Item Valuation     | Off       | Allow GM previews and approved updates in this world.                                                                   |
+| Estimate missing prices   | On        | Offer a price for an empty or zero field when the sale quantity is known.                                               |
+| Estimate missing weights  | On        | Offer the weight of a single inventory unit.                                                                            |
+| Estimate homebrew items   | On        | Use the system's base-item and rarity rules for unmatched items. Requires estimated values.                             |
+| Preferred currency        | Automatic | Request one of the coins currently registered by the game system.                                                       |
+| Preferred weight unit     | Automatic | Choose a native unit for stored weights. The sheet may convert it for display.                                          |
+| Allow estimated values    | On        | Include catalog proposals and homebrew estimates. Turn this off to use only amounts recorded in the source compendium.  |
+| Overwrite existing values | Off       | Allow a GM to replace a positive numeric value in an enabled field. Check `previous` against `native` before approving. |
+
+Per-call unit options take precedence over the world preferences. If a preferred world coin is no longer available or cannot represent the price exactly, the module uses automatic selection. Invalid explicit requests fail. Neither kind of option bypasses a disabled field. Special Item Piles prices, non-numeric expressions and read-only documents remain protected. After changing a setting, request a fresh preview before applying any values.
+
 ## GM macro
 
-The API loads the current system’s catalog locally on demand. There is no world setting or automatic update. Each D&D item has its own edition, so a single world can use both editions. Run this example as a GM with the name of a world item. A preview makes no document changes.
+The API loads the current system’s catalog locally on demand. Each D&D item has its own edition, so a single world can use both editions. Run this example as a GM with the name of a world item. A preview makes no document changes.
 
 ```js
 const api = game.modules.get("item-piles-qol").api;
@@ -19,7 +36,7 @@ const review = await api.estimateItem(item);
 console.log(review.edition, review.match, review.price, review.weight);
 ```
 
-A field with status `existing` or `protected` is preserved. A `review` can offer a positive `proposed` value or a `range`. An `unknown` field has no usable estimate. Prices use copper pieces for the indicated `quantity`. Weights use pounds per inventory unit.
+A field with status `existing` or `protected` is preserved. A `review` can offer a positive `proposed` value or a `range`. A `disabled` field is excluded by a world preference. An `unknown` field has no usable estimate. Prices use copper pieces for the indicated `quantity`. Weights use pounds per inventory unit.
 
 After confirming the identity, edition, lot and zero fields, explicitly call `await review.apply({ price: true })`, `await review.apply({ weight: true })` or select both fields. Only fixed positive proposals can be applied. Use an editable world item or actor item. Compendiums are read-only. Request a fresh review after an edit. No estimate runs automatically during a trade or import.
 
@@ -32,9 +49,9 @@ The CSV keeps the original price and weight amounts independent of the displayed
 | D&D 2014 and 2024 | `pp`, `gp`, `ep`, `sp`, `cp` | `lb`, `kg`, `tn`, `Mg`                                  | `system.weight.units` |
 | Black Flag        | `pp`, `gp`, `sp`, `cp`       | `pound`, `ounce`, `ton`, `kilogram`, `gram`, `megagram` | `system.weight.unit`  |
 
-Both systems store one denomination per item price. For an empty price the API first tries the item's selected denomination, then the system preference, then the highest-value available coin that gives an exact whole amount. If necessary it tries a fraction of the smallest coin. For example, a 50 cp blanket with the standard gold preference gives 1 ep in D&D and 5 sp in Black Flag. It never rounds a price to fit a denomination.
+Both systems store one denomination per item price. In automatic mode the API first tries the item's selected denomination, then the system preference, then the highest-value available coin that gives an exact whole amount. If necessary it tries a fraction of the smallest coin. For example, a 50 cp blanket with the standard gold preference gives 1 ep in D&D and 5 sp in Black Flag. It never rounds a price to fit a denomination.
 
-For weight the API uses the item's prepared unit or the world's preferred unit. Foundry may display the saved amount in the world's measurement system. For example, with the default conversion an imperial world displays 1.2 kg as 3 lb. The preview shows the value to be saved. To request specific units for one preview, supply one or both options. This example uses a D&D world item with empty fields.
+For automatic weight selection the API uses the item's prepared unit or the world's preferred unit. Foundry may display the saved amount in the world's measurement system. For example, with the default conversion an imperial world displays 1.2 kg as 3 lb. The preview shows the value to be saved. To request specific units for one preview, supply one or both options. This example uses a D&D world item with empty fields.
 
 ```js
 const api = game.modules.get("item-piles-qol").api;

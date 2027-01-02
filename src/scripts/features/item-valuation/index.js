@@ -1,11 +1,13 @@
 import { babeleNames } from "../../lib/babele.js";
 import { nameKey } from "./catalog.js";
+import { preferences } from "./settings.js";
 import { nativeAmount } from "./units.js";
 
 /**
  * @template NativeAmount
  * @typedef {object} ValuationField
- * @property {"review"|"existing"|"protected"|"unknown"} status
+ * @property {"review"|"existing"|"protected"|"unknown"|"disabled"} status
+ * @property {{value: number, unit?: string}} [previous] Existing numeric amount that would be replaced.
  * @property {number|null} proposed Amount in catalog units.
  * @property {string} [unit] Unit of the proposed amount or range.
  * @property {NativeAmount} [native] Converted amount for the document.
@@ -66,17 +68,24 @@ function read(document, path) {
 }
 
 // Check both the stored and prepared fields, including non-numeric price expressions.
-function field(item, key, candidate, spec, settings, requested) {
+function field(item, key, candidate, spec, settings, requested, policy) {
+  if (!policy[key]) return { status: "disabled", proposed: null, evidence: "setting" };
   if (requested !== undefined && !settings.rates.has(requested))
     throw new Error("Unsupported " + key + " unit: " + requested);
   const prepared = read(item, spec.path);
   const stored = read(item._source, spec.path);
-  for (const raw of [prepared, stored]) {
+  let previous;
+  for (const raw of [stored, prepared]) {
     const value = typeof raw === "object" && raw && "value" in raw ? raw.value : raw;
-    if (value != null && value !== 0 && value !== "") return { status: "existing", proposed: null, evidence: "item" };
+    if (value == null || value === 0 || value === "") continue;
+    if (!policy.overwrite || !Number.isFinite(value) || value < 0)
+      return { status: "existing", proposed: null, evidence: "item" };
+    previous ??= { value, unit: raw?.[spec.unitKey] };
   }
   if (key === "price" && protectedPrice(item)) return { status: "protected", proposed: null, evidence: "item-piles" };
   if (settings.restriction) return { status: "unknown", proposed: null, evidence: settings.restriction };
+  if (!policy.estimates && candidate?.estimated)
+    return { status: "disabled", proposed: null, evidence: "estimates disabled" };
   const { proposed = null, evidence = "unresolved", quantity, range } = candidate ?? {};
   const current = prepared?.[spec.unitKey] ?? stored?.[spec.unitKey];
   const native = nativeAmount(key, proposed, settings, current, requested);
@@ -85,23 +94,26 @@ function field(item, key, candidate, spec, settings, requested) {
     proposed,
     unit: spec.unit,
     native,
+    ...(previous && native ? { previous } : {}),
     evidence,
     ...(quantity ? { quantity } : {}),
     ...(range ? { range: [...range] } : {}),
   };
 }
 
-function preview(item, systemId, system, options) {
+function preview(item, systemId, system, options, policy) {
   const settings = system.settings(item);
   const { table, row, match } = identify(item, system.catalogs, settings.edition);
-  const estimate = row ?? (table && system.infer(item, table));
+  const estimate = row ?? (table && policy.homebrew && policy.estimates ? system.infer(item, table) : undefined);
+  settings.price.world = policy.denomination;
+  settings.weight.world = policy.weightUnit;
   return {
     systemId,
     edition: table?.edition,
     match,
     name: row?.name ?? item.name,
-    price: field(item, "price", estimate?.price, system.fields.price, settings.price, options.denomination),
-    weight: field(item, "weight", estimate?.weight, system.fields.weight, settings.weight, options.weightUnit),
+    price: field(item, "price", estimate?.price, system.fields.price, settings.price, options.denomination, policy),
+    weight: field(item, "weight", estimate?.weight, system.fields.weight, settings.weight, options.weightUnit, policy),
   };
 }
 
@@ -148,6 +160,7 @@ export async function estimateItem(item, { denomination, weightUnit } = {}) {
   const options = { denomination, weightUnit };
   const systemId = game.system.id;
   if (!game.user?.isGM) throw Error("Unavailable");
+  const policy = preferences();
   const system =
     systemId === "dnd5e"
       ? await import("./dnd5e/index.js")
@@ -156,9 +169,9 @@ export async function estimateItem(item, { denomination, weightUnit } = {}) {
         : null;
   if (!system) throw Error("Unsupported valuation system");
   checkItem(item, systemId, system.catalogs);
-  const result = preview(item, systemId, system, options);
+  const result = preview(item, systemId, system, options, policy);
   const version = item._stats?.modifiedTime;
-  const snapshot = JSON.stringify(result);
+  const snapshot = JSON.stringify([policy, result]);
   return {
     ...result,
     /** Recheck the live document before writing only the fields explicitly approved by the GM. */
@@ -173,8 +186,9 @@ export async function estimateItem(item, { denomination, weightUnit } = {}) {
         item._stats?.modifiedTime !== version
       )
         throw Error("Item unavailable or changed");
-      const current = preview(item, systemId, system, options);
-      if (JSON.stringify(current) !== snapshot) throw Error("Item valuation changed");
+      const active = preferences();
+      const current = preview(item, systemId, system, options, active);
+      if (JSON.stringify([active, current]) !== snapshot) throw Error("Item valuation changed");
       return item.update(edits(item, current, selection, system.fields));
     },
   };

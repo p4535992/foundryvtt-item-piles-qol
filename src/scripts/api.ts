@@ -45,7 +45,14 @@ export class ModuleApi {
     return estimateItem(item, options);
   }
 
-  /** Use the same actor-bound catalog and transactions as the merchant window. */
+  /**
+   * Load the catalog for an editable world actor. The caller must be a GM with Universal Merchant enabled.
+   *
+   * Use `browse(query)` to search by name or alias, or `browse("")` to list all indexed items.
+   * The `skipped` array lists packs that could not be indexed. Pass a result's UUID to `inspect(uuid)`
+   * and await the item details before calling `quote(quantity)`. To grant or purchase the item,
+   * call `give()` or, when available, `buy()` on the quote.
+   */
   async getUniversalMerchant(actor: Actor) {
     if (!this.ready || game.user?.role !== 4 || game.actors?.get(actor.id) !== actor) throw Error("Unavailable");
     const { catalog } = await import("./features/universal-merchant/catalog.js");
@@ -55,14 +62,27 @@ export class ModuleApi {
   /** Local client calls only. The actual Foundry user authorizes document operations. */
   async runExternalScene(action: "scene" | "move" | "dice" | "combat" | "npcSheet", selection: Record<string, unknown> = {}) {
     if (!this.ready || !game.user || !game.world) return { error: "session" };
-    return externalScene({ world: game.world.id, user: game.user.id,
-      role: game.user.role === 4 ? "gm" : "player", action, selection });
+    return externalScene({
+      moduleId: MODULE_ID,
+      world: game.world.id,
+      user: game.user.id,
+      role: game.user.role === 4 ? "gm" : "player",
+      action,
+      selection,
+    });
   }
 
   /** Only a fully authenticated GM can list and place actors. */
   async runEncounterBuilder(action: "npcs" | "deploy", selection: Record<string, unknown> = {}) {
     if (!this.ready || game.user?.role !== 4 || !game.world) return { error: "session" };
-    return encounterBuilder({ world: game.world.id, user: game.user.id, role: "gm", action, selection });
+    return encounterBuilder({
+      moduleId: MODULE_ID,
+      world: game.world.id,
+      user: game.user.id,
+      role: "gm",
+      action,
+      selection,
+    });
   }
 
   /** Foundry package identifier. */

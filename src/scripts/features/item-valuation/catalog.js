@@ -67,17 +67,21 @@ export function catalog(system, edition, csv, { price, weight }) {
     const quantity = number(record.price_quantity);
     if (quantity !== null && (!Number.isSafeInteger(quantity) || quantity < 1))
       throw new Error("Invalid sale quantity for " + name);
+    const storedPrice = number(record[cost]);
+    const storedWeight = number(record[mass]);
     const row = {
       name,
       type,
       edition,
       price: {
-        proposed: quantity ? number(record[cost]) || number(record["proposed_" + cost]) : null,
+        proposed: quantity ? storedPrice || number(record["proposed_" + cost]) : null,
+        estimated: !storedPrice && !!record["proposed_" + cost],
         quantity,
         evidence: record.price_evidence,
       },
       weight: {
-        proposed: number(record[mass]) || number(record["proposed_" + mass]),
+        proposed: storedWeight || number(record["proposed_" + mass]),
+        estimated: !storedWeight && !!record["proposed_" + mass],
         evidence: record.weight_evidence,
       },
     };
