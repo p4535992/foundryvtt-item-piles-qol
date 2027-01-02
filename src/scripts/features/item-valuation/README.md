@@ -1,11 +1,23 @@
 # Item Valuation
 
-Use the [workbook](item-valuation.xlsx) to compare the original English names. Go to **By name** and select a link to jump to a catalog entry. The snapshots contain 1,906 entries covering 2,084 Foundry documents and 1,158 distinct name keys. The module loads the active system's catalogs on demand. D&D has one CSV per edition.
+Use the [workbook](item-valuation.xlsx) to compare the original English names. Go to **By name** and select a link to jump to a catalog entry. The snapshots contain 1,906 entries covering 2,084 Foundry documents and 1,158 distinct name keys. The module loads the active system's catalogs and bonus indexes on demand. Each D&D edition has its own files.
 
 | System               | Resources and sources                                     | Active CSV                                                            |
 | -------------------- | --------------------------------------------------------- | --------------------------------------------------------------------- |
 | D&D 5e               | [D&D source priorities](dnd5e/data/README.md)             | [2014](dnd5e/data/dnd5e-2014.csv) · [2024](dnd5e/data/dnd5e-2024.csv) |
 | Tales of the Valiant | [Black Flag source priorities](black-flag/data/README.md) | [Black Flag](black-flag/data/black-flag.csv)                          |
+
+## Which value wins?
+
+Item Valuation checks price and weight separately. It keeps existing item values by default. A GM must explicitly approve any update.
+
+1. Read the matching official Foundry entry for the active system, edition, item type and bonus. Prefer the linked document, then the catalog's document IDs, then exact names in visible official pack indexes. A live amount shows its compendium UUID in `evidence`.
+2. For each missing, zero or unusable amount, use the positive native value in the bundled CSV for that edition. This also covers offline or inaccessible packs. The CSV's `native` label identifies a snapshot.
+3. If **Allow estimated values** is enabled, consider the CSV proposals. **Estimate homebrew items** also enables system rules for unmatched items and bonus variants. Turning off both options still allows official quotes.
+
+For example, the 2014 compendium lists a +1 longsword at 400 gp. Without a specific 2024 quote the 2024 estimate is 415 gp. A 2024 quote for that exact +1 sword replaces the estimate without adding another 15 gp. A template for several grades cannot supply the finished sword's price.
+
+The module reads visible Item packs only. It never writes to a compendium. Applying a selection repeats the lookup and rejects a changed valuation. Unknown sale lots still require review.
 
 ## World settings
 
@@ -78,11 +90,19 @@ function nameKey(name) {
 
 For example, `bag of holding` points to 400 gp and 15 lb in the 2014 snapshot, 400 gp and 5 lb in 2024, and 1,000 gp and 15 lb in Black Flag. These are stored compendium values. A compendium price can reflect an editorial choice.
 
+## Bonus names
+
+The [2014](dnd5e/data/dnd5e-2014-bonuses.csv), [2024](dnd5e/data/dnd5e-2024-bonuses.csv) and [Black Flag](black-flag/data/black-flag-bonuses.csv) indexes pair the names used by Foundry and 5etools. For each grade from +1 to +4, the prefix, suffix and comma forms identify the same variant. For example, `+1 Longsword`, `Longsword +1` and `Longsword, +1` share a quote. A different grade has a separate lookup.
+
+Each row contains the physical `base_name` when known, the Foundry `item_type`, the item `family` and four pairs of `prefix_N` and `suffix_N` names. The index adds spellings without duplicating prices or source IDs. A named variant can retain the source ID of its physical base or its matching 2024 template. A source pointing to another specific grade stops the lookup.
+
+Direct catalog entries keep their own values. For variants without a direct record, enable both homebrew and estimated values to use the system's estimates. The +4 names allow a GM to review the physical weight without assigning a standard price. Unknown grades, multiple bonuses and inconsistent names must be resolved before setting a price.
+
 ## Read the CSV files
 
 All files use UTF-8, comma separators, a header row and a decimal point. Use a CSV reader that handles quoted names such as `"Bullets, Firearm"`. Blank fields carry no number. Preserve fractional copper pieces and pounds.
 
-The same columns apply to all three catalogs. See [how to edit a D&D valuation](dnd5e/data/README.md#edit-a-valuation). Run `npm run build` at the project root after editing a CSV, deploy the updated module and reload Foundry. The Excel workbook is a research snapshot and does not change the module.
+The following columns apply to all three price and weight catalogs. See [how to edit a D&D valuation](dnd5e/data/README.md#edit-a-valuation). Run `npm run build` at the project root after editing a CSV, deploy the updated module and reload Foundry. The Excel workbook is a research snapshot and does not change the module.
 
 | Column                                    | Meaning                                                                                                                             |
 | ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |

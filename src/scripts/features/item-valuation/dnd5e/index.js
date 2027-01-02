@@ -1,15 +1,33 @@
 import legacy from "./data/dnd5e-2014.csv?raw";
 import modern from "./data/dnd5e-2024.csv?raw";
+import legacyBonuses from "./data/dnd5e-2014-bonuses.csv?raw";
+import modernBonuses from "./data/dnd5e-2024-bonuses.csv?raw";
 import { catalog, hasSpecialEffects, physicalBase } from "../catalog.js";
 import { rates } from "../units.js";
 
 const copperPerGold = 100;
+export const officialPacks = new Map([
+  ["dnd5e.items", "2014"],
+  ["dnd5e.tradegoods", "2014"],
+  ["dnd5e.equipment24", "2024"],
+]);
+export const officialModules = new Map([
+  ["dnd-players-handbook", "2024"],
+  ["dnd-dungeon-masters-guide", "2024"],
+]);
+export function sourceEdition(data, fallback) {
+  return data.source?.rules || fallback;
+}
+
 export const fields = {
   price: { path: "system.price", unitKey: "denomination", unit: "cp" },
   weight: { path: "system.weight", unitKey: "units", unit: "lb" },
 };
 
-export const catalogs = [catalog("dnd5e", "2014", legacy, fields), catalog("dnd5e", "2024", modern, fields)];
+export const catalogs = [
+  catalog("dnd5e", "2014", legacy, fields, legacyBonuses),
+  catalog("dnd5e", "2024", modern, fields, modernBonuses),
+];
 for (const uuid of catalogs[0].sources.keys()) {
   if (catalogs[1].sources.has(uuid)) throw new Error("Conflicting D&D editions for " + uuid);
 }
@@ -55,10 +73,25 @@ const modernValues = new Map([
   ["legendary", 200000],
 ]);
 
-export function infer(item, table) {
+// 2024 DMG grades have different rarities for armor and shields. Ammunition needs a confirmed lot.
+export function bonusPrice({ grade, family, base }, edition) {
+  const wand = family === "Wand of the War Mage";
+  if (edition !== "2024" || grade > 3 || (!wand && !["Weapon", "Shield", "Armor"].includes(family))) return;
+  const rarities = family === "Armor" ? ["rare", "veryRare", "legendary"] : ["uncommon", "rare", "veryRare"];
+  const rarity = rarities[grade - 1];
+  if (!wand && (!base?.price.proposed || base.price.quantity !== 1)) return;
+  return {
+    proposed: modernValues.get(rarity) * copperPerGold + (wand ? 0 : base.price.proposed),
+    quantity: 1,
+    estimated: true,
+    evidence: "2024 " + rarity + (wand ? "" : " + " + base.name),
+  };
+}
+
+export async function infer(item, table, lookup) {
   const { type, system } = item;
   const id = system.type?.baseItem;
-  const base = physicalBase(table, type, id === "studded" ? "studdedleather" : id);
+  const base = await physicalBase(table, type, id === "studded" ? "studdedleather" : id, lookup);
   const rarities = system.rarities ? [...system.rarities] : [];
   const rarity = rarities[0] || system.rarity;
   const subtype = system.type?.value;

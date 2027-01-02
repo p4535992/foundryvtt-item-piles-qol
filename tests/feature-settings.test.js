@@ -151,12 +151,12 @@ test("Item Valuation exposes GM world preferences and reads the active system's 
   assert.ok([...settings.values()].every((s) => !s.config));
 });
 
-test("Item Valuation applies saved policies to the preview and rechecks them before any update", async (t) => {
+async function valuationFixture(t, id = "dnd5e") {
   const { values } = fixture(t);
   const { game } = globalThis;
-  game.system = { id: "dnd5e" };
+  game.system = { id };
   const get = game.settings.get;
-  game.settings.get = (scope, key) => (scope === "dnd5e" && key === "metricWeightUnits" ? false : get(scope, key));
+  game.settings.get = (scope, key) => (scope === id ? undefined : get(scope, key));
   const { itemValuation } = await import("../src/scripts/features/item-valuation/settings.js");
   const { estimateItem } = await import("../src/scripts/features/item-valuation/index.js");
   itemValuation.registerSettings();
@@ -172,6 +172,11 @@ test("Item Valuation applies saved policies to the preview and rechecks them bef
     },
   });
   t.after(() => loader.deregister());
+  return { game, values, estimateItem };
+}
+
+test("Item Valuation applies saved policies to the preview and rechecks them before any update", async (t) => {
+  const { game, values, estimateItem } = await valuationFixture(t);
   const item = {
     id: "world",
     name: "Blanket",
@@ -232,6 +237,232 @@ test("Item Valuation applies saved policies to the preview and rechecks them bef
   assert.equal(exact.weight.proposed, 6);
   values.set("enableItemValuation", false);
   await assert.rejects(exact.apply({ weight: true }), /disabled/i);
+});
+
+test("Item Valuation matches both bonus positions without mixing grades, sources or D&D editions", async (t) => {
+  const { game, values, estimateItem } = await valuationFixture(t);
+  values.set("enableItemValuation", true);
+  const weapon = (name, rules, source) => ({
+    name,
+    type: "weapon",
+    system: { source: { rules }, type: { baseItem: "longsword" } },
+    _stats: { compendiumSource: source },
+  });
+  for (const [year, prices] of [
+    ["2014", [40000, 400000, 4000000, null]],
+    ["2024", [41500, 401500, 4001500, null]],
+  ]) {
+    for (const [index, price] of prices.entries()) {
+      const bonus = "+" + (index + 1);
+      for (const name of [bonus + " Longsword", "Longsword " + bonus, "LONGSWORD,  " + bonus]) {
+        const result = await estimateItem(weapon(name, year));
+        assert.equal(result.match, "name");
+        assert.equal(result.price.proposed, price);
+        assert.equal(result.weight.proposed, 3);
+      }
+    }
+  }
+  const plain = "Compendium.dnd5e.items.Item.10ZP2Bu3vnCuYMIB";
+  assert.equal((await estimateItem(weapon("Longsword", "2014"))).price.proposed, 1500);
+  assert.equal((await estimateItem(weapon("+4 Longsword", "2014", plain))).price.proposed, null);
+  assert.equal(
+    (await estimateItem(weapon("+1 Longsword", "2024", "Compendium.dnd5e.equipment24.Item.dmgWeapon12or300"))).price
+      .proposed,
+    41500,
+  );
+  assert.equal(
+    (await estimateItem(weapon("+2 Longsword", "2014", "Compendium.dnd5e.items.Item.IPkf0XNowClwXnjQ"))).match,
+    "conflict",
+  );
+  assert.equal((await estimateItem(weapon("+1 Longsword +2", "2024"))).price.proposed, null);
+  assert.equal((await estimateItem(weapon("Longsword +10", "2024"))).price.proposed, null);
+  assert.equal((await estimateItem(weapon("+1 Longsword", undefined))).match, "ambiguous");
+  const armor = { name: "Plate Armor +1", type: "equipment", system: { source: { rules: "2024" } } };
+  assert.equal((await estimateItem(armor)).price.proposed, 550000);
+  assert.equal((await estimateItem({ ...armor, name: "+1 Shield" })).price.proposed, 41000);
+  game.modules = new Map([["babele", { active: true }]]);
+  assert.equal(
+    (await estimateItem({ ...weapon("Spada lunga +1", "2014"), originalName: "+1 Longsword" })).price.proposed,
+    40000,
+  );
+  assert.equal(
+    (await estimateItem({ ...weapon("Longsword +2", "2014"), originalName: "+1 Longsword" })).match,
+    "ambiguous",
+  );
+  values.set("itemValuationEstimates", false);
+  assert.equal((await estimateItem(weapon("+1 Longsword", "2024"))).price.proposed, null);
+  assert.equal((await estimateItem(weapon("+1 Longsword", "2014"))).price.proposed, 40000);
+});
+
+function valuationPack(collection, documents) {
+  const index = new Map(documents.map((doc) => [doc._id, doc]));
+  return [
+    collection,
+    { collection, documentName: "Item", visible: true, index, getDocument: async (id) => index.get(id) },
+  ];
+}
+
+test("Item Valuation prefers official values per field and checks the source again before saving", async (t) => {
+  const { game, values, estimateItem } = await valuationFixture(t);
+  values.set("enableItemValuation", true);
+  values.set("itemValuationEstimates", false);
+  const sword = {
+    _id: "IPkf0XNowClwXnjQ",
+    name: "Longsword +1",
+    type: "weapon",
+    system: { source: { rules: "2014" }, price: { value: 45, denomination: "pp" }, weight: { value: 0, units: "lb" } },
+  };
+  game.packs = new Map([valuationPack("dnd5e.items", [sword])]);
+  const item = {
+    id: "sword",
+    name: "+1 Longsword",
+    type: "weapon",
+    system: { source: { rules: "2014" } },
+    canUserModify: () => true,
+    update: (changes) => changes,
+  };
+  game.items = new Map([[item.id, item]]);
+  const review = await estimateItem(item);
+  assert.equal(review.price.proposed, 45000);
+  assert.match(review.price.evidence, /Compendium\.dnd5e\.items\.Item\.IPkf0XNowClwXnjQ/);
+  assert.equal(review.weight.proposed, 3);
+  sword.system.price.value = 0;
+  sword.system.weight = { value: 2, units: "kg" };
+  await assert.rejects(review.apply({ price: true }), /valuation changed/i);
+  const changed = await estimateItem(item);
+  assert.equal(changed.price.proposed, 40000);
+  assert.equal(changed.weight.proposed, 5);
+  item.system.weight = { value: 4, units: "lb" };
+  assert.equal((await estimateItem(item)).weight.status, "existing");
+  game.packs.get("dnd5e.items").getDocument = async () => {
+    throw new Error("Offline");
+  };
+  assert.equal((await estimateItem(item)).price.proposed, 40000);
+});
+
+test("Item Valuation uses only the official pack, edition, type and grade for bonus quotes", async (t) => {
+  const { game, values, estimateItem } = await valuationFixture(t);
+  values.set("enableItemValuation", true);
+  const item = { name: "Longsword +1", type: "weapon", system: { source: { rules: "2024" } } };
+  const quoted = (id, name, gp, rules = "2024") => ({
+    _id: id,
+    name,
+    type: "weapon",
+    system: { source: { rules }, price: { value: gp, denomination: "gp" } },
+  });
+  const premium = "dnd-dungeon-masters-guide.equipment";
+  game.packs = new Map([
+    valuationPack("world.items", [quoted("custom", "+1 Longsword", 1)]),
+    valuationPack("dnd5e.equipment24", [
+      quoted("old", "+1 Longsword", 400, "2014"),
+      quoted("higher", "Longsword +2", 4000),
+      { ...quoted("other", "Longsword +1", 1), type: "equipment" },
+      quoted("phbwepLongsword0", "Longsword", 15),
+      quoted("dmgWeapon12or300", "Weapon, +1, +2, or +3", 60),
+    ]),
+  ]);
+  assert.equal((await estimateItem(item)).price.proposed, 41500);
+  const core = game.packs.get("dnd5e.equipment24");
+  core.index.get("phbwepLongsword0").system.price.value = 20;
+  assert.equal((await estimateItem(item)).price.proposed, 42000);
+  const custom = {
+    ...item,
+    name: "Scouting Sword",
+    system: { ...item.system, type: { baseItem: "longsword" }, rarity: "uncommon" },
+  };
+  assert.equal((await estimateItem(custom)).price.proposed, 42000);
+  game.packs.set(...valuationPack(premium, [quoted("sword", "+1 Longsword", 430)]));
+  const live = await estimateItem(item);
+  assert.equal(live.price.proposed, 43000);
+  assert.equal(live.weight.proposed, 3);
+  values.set("itemValuationEstimates", false);
+  values.set("itemValuationHomebrew", false);
+  assert.equal((await estimateItem(item)).price.proposed, 43000);
+  core.index.set("another", quoted("another", "Longsword +1", 470));
+  const linked = { ...item, _stats: { compendiumSource: "Compendium." + premium + ".Item.sword" } };
+  assert.equal((await estimateItem(linked)).price.proposed, 43000);
+  assert.equal((await estimateItem({ ...linked, name: "Longsword +2" })).match, "conflict");
+  core.index.delete("another");
+  game.packs.get(premium).visible = false;
+  assert.equal((await estimateItem(item)).price.proposed, null);
+});
+
+test("Item Valuation honors sale quantities and rejects edits if the item changes during a pack read", async (t) => {
+  const { game, values, estimateItem } = await valuationFixture(t);
+  values.set("enableItemValuation", true);
+  const arrows = {
+    _id: "phbamoArrows0000",
+    name: "Arrows",
+    type: "consumable",
+    system: { source: { rules: "2024" }, price: { value: 2, denomination: "gp" } },
+  };
+  const bead = { ...arrows, _id: "dmgBeadOfForce00", name: "Bead of Force" };
+  game.packs = new Map([valuationPack("dnd5e.equipment24", [arrows, bead])]);
+  const item = {
+    id: "lot",
+    name: "Arrows",
+    type: "consumable",
+    system: { source: { rules: "2024" } },
+    _stats: { modifiedTime: 1 },
+    canUserModify: () => true,
+    update: (changes) => changes,
+  };
+  game.items = new Map([[item.id, item]]);
+  assert.equal((await estimateItem({ ...item, name: bead.name })).price.proposed, null);
+  const review = await estimateItem(item);
+  assert.equal(review.price.quantity, 20);
+  assert.equal(review.price.proposed, 200);
+  await assert.rejects(review.apply({ price: true }), /sale quantity/i);
+  item.flags = { "item-piles": { system: { quantityForPrice: 20 } } };
+  const checked = await estimateItem(item);
+  assert.equal((await checked.apply({ price: true }))["system.price.value"], 2);
+  game.packs.get("dnd5e.equipment24").getDocument = async () => {
+    item._stats.modifiedTime++;
+    return arrows;
+  };
+  await assert.rejects(checked.apply({ price: true }), /unavailable or changed/i);
+});
+
+test("Item Valuation uses Black Flag units for a live quote ahead of BFRD estimates", async (t) => {
+  const { game, values, estimateItem } = await valuationFixture(t, "black-flag");
+  values.set("enableItemValuation", true);
+  const item = { name: "Fishing Tackle", type: "gear", system: {} };
+  const source = {
+    ...item,
+    _id: "JzAY67DXkzOP4fF4",
+    system: {
+      price: { value: 25, denomination: "sp" },
+      weight: { value: 8, unit: "ounce" },
+    },
+  };
+  game.packs = new Map([valuationPack("black-flag.items", [source])]);
+  const review = await estimateItem(item);
+  assert.equal(review.price.proposed, 250);
+  assert.equal(review.weight.proposed, 0.5);
+});
+
+test("Item Valuation preserves Black Flag wand prices and never prices a +4 as mundane gear", async (t) => {
+  const { values, estimateItem } = await valuationFixture(t, "black-flag");
+  values.set("enableItemValuation", true);
+  for (const [grade, price] of [
+    [1, 100000],
+    [2, 500000],
+    [3, 1500000],
+    [4, null],
+  ]) {
+    for (const name of [
+      "+" + grade + " Wand of the War Mage",
+      "Wand of the War Mage +" + grade,
+      "Wand of the War Mage, +" + grade,
+    ]) {
+      const review = await estimateItem({ name, type: "gear", system: {} });
+      assert.equal(review.match, "name");
+      assert.equal(review.price.proposed, price);
+    }
+  }
+  const sword = await estimateItem({ name: "+4 Longsword", type: "weapon", system: { type: { base: "longsword" } } });
+  assert.equal(sword.price.proposed, null);
+  assert.equal(sword.weight.proposed, 3);
 });
 
 test("disabled financial services skip type, vault and archive setup, keep official types independent and refuse conversion", async (t) => {

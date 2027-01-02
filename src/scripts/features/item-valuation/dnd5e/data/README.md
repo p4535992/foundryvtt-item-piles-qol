@@ -14,6 +14,12 @@ See the [shared field definitions and macro example](../../README.md) and [workb
 
 Use `price_cp` for the price of `price_quantity` units and `weight_lb` for the weight of one unit. If the stored number is zero, use the corresponding `proposed_price_cp` or `proposed_weight_lb` for an estimate. Record the source or house rule in the evidence column. Rebuild and reload the module after editing. These changes affect future previews only.
 
+## Bonus variants
+
+The [2014 index](dnd5e-2014-bonuses.csv) and [2024 index](dnd5e-2024-bonuses.csv) accept both orders of +1 through +4, including a comma before a trailing bonus. The 2014 catalog supplies a direct price of 400 gp and a weight of 3 lb for `Longsword +1`. Its alternate name `+1 Longsword` uses that same record.
+
+When the exact variant lacks a quote, the 2024 Dungeon Master's Guide entries for Weapon, Shield and Wand of the War Mage use uncommon, rare and very rare for +1 through +3. Armor uses rare, very rare and legendary. Add the mundane weapon, armor or shield cost once. For example, the estimates are 400 + 15 = 415 gp for a +1 longsword and 4,000 + 1,500 = 5,500 gp for +1 plate armor. The wand uses the rarity value alone. Ammunition requires a separate lot check. A +4 name has no automatic rarity or price.
+
 ## Foundry units
 
 At preview time, the D&D implementation reads `CONFIG.DND5E.currencies`. Each conversion is the number of coins equivalent to one gold piece. The catalog value per coin is 100 divided by that conversion. Standard rates are 1,000 cp per platinum, 100 per gold, 50 per electrum, 10 per silver and 1 per copper. The preferred coin comes from `CONFIG.DND5E.defaultCurrency`, normally `gp`.
@@ -42,16 +48,19 @@ For an unmatched homebrew item, a known base can suggest a weight and a mundane 
 
 ## Source priority
 
-### P0 · System and edition
+### P0 · Official Foundry compendiums
+
+Use the positive price and weight of the specific item in [Foundry D&D Fifth Edition](https://github.com/foundryvtt/dnd5e) first. The module checks `dnd5e.items`, `dnd5e.tradegoods`, `dnd5e.equipment24` and visible Item packs from `dnd-players-handbook` and `dnd-dungeon-masters-guide`. The source's rules year takes precedence over the pack's default year. Prefer the linked document when several copies exist. The 6.1.2 CSV snapshots supply missing native amounts before any estimate. A recorded compendium quote can differ from a printed rarity range.
+
+### Official rules for missing values
 
 | Scope                                                                        | Reference                                                                  | Role                                                                                                |
 | ---------------------------------------------------------------------------- | -------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
 | [D&D 2014](https://www.dndbeyond.com/sources/dnd/basic-rules-2014/equipment) | Player’s Handbook, ch. 5 · Dungeon Master’s Guide, ch. 7, p. 135 · SRD 5.1 | Start with the listed price, weight and sale quantity. Rarity sets a range for magic items.         |
 | [D&D 2024](https://www.dndbeyond.com/sources/dnd/br-2024/magic-items)        | Player’s Handbook, ch. 6 · Dungeon Master’s Guide, ch. 7 · SRD 5.2.1       | Use the 2024 equipment tables, rarity values, base equipment costs and exceptions.                  |
-| [D&D compendiums](https://github.com/foundryvtt/dnd5e)                       | Foundry D&D Fifth Edition 6.1.2                                            | Use the original item and its rules field to resolve names, variants and physical bases.            |
 | D&D supplements                                                              | Xanathar’s Guide to Everything · Tasha’s Cauldron of Everything            | Check specific exceptions for the matching supplement. Keep asking prices separate from base value. |
 
-Start with the item's own edition and any explicit exception in the originating book. For homebrew, preserve the author's values first. Keep production cost, asking price and resale value separate.
+For each remaining gap, check the item's own edition and any explicit exception in the originating book. For homebrew, preserve the author's values first. Keep production cost, asking price and resale value separate.
 
 The 2014 DMG uses ranges by rarity. The [2024 magic item rules](https://www.dndbeyond.com/sources/dnd/br-2024/magic-items) give reference amounts and special rules for consumables, spell scrolls and equipment.
 

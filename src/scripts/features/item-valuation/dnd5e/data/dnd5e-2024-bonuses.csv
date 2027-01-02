@@ -1,0 +1,63 @@
+base_name,item_type,family,prefix_1,suffix_1,prefix_2,suffix_2,prefix_3,suffix_3,prefix_4,suffix_4
+Arrows,consumable,Ammunition,+1 Arrow,Arrow +1,+2 Arrow,Arrow +2,+3 Arrow,Arrow +3,+4 Arrow,Arrow +4
+Arrows,consumable,Ammunition,+1 Arrows,Arrows +1,+2 Arrows,Arrows +2,+3 Arrows,Arrows +3,+4 Arrows,Arrows +4
+Battleaxe,weapon,Weapon,+1 Battleaxe,Battleaxe +1,+2 Battleaxe,Battleaxe +2,+3 Battleaxe,Battleaxe +3,+4 Battleaxe,Battleaxe +4
+Blowgun,weapon,Weapon,+1 Blowgun,Blowgun +1,+2 Blowgun,Blowgun +2,+3 Blowgun,Blowgun +3,+4 Blowgun,Blowgun +4
+Bolts,consumable,Ammunition,+1 Bolt,Bolt +1,+2 Bolt,Bolt +2,+3 Bolt,Bolt +3,+4 Bolt,Bolt +4
+Bolts,consumable,Ammunition,+1 Bolts,Bolts +1,+2 Bolts,Bolts +2,+3 Bolts,Bolts +3,+4 Bolts,Bolts +4
+Breastplate,equipment,Armor,+1 Breastplate,Breastplate +1,+2 Breastplate,Breastplate +2,+3 Breastplate,Breastplate +3,+4 Breastplate,Breastplate +4
+"Bullets, Firearm",consumable,Ammunition,"+1 Bullets, Firearm","Bullets, Firearm +1","+2 Bullets, Firearm","Bullets, Firearm +2","+3 Bullets, Firearm","Bullets, Firearm +3","+4 Bullets, Firearm","Bullets, Firearm +4"
+"Bullets, Sling",consumable,Ammunition,"+1 Bullets, Sling","Bullets, Sling +1","+2 Bullets, Sling","Bullets, Sling +2","+3 Bullets, Sling","Bullets, Sling +3","+4 Bullets, Sling","Bullets, Sling +4"
+Chain Mail,equipment,Armor,+1 Chain Mail,Chain Mail +1,+2 Chain Mail,Chain Mail +2,+3 Chain Mail,Chain Mail +3,+4 Chain Mail,Chain Mail +4
+Chain Shirt,equipment,Armor,+1 Chain Shirt,Chain Shirt +1,+2 Chain Shirt,Chain Shirt +2,+3 Chain Shirt,Chain Shirt +3,+4 Chain Shirt,Chain Shirt +4
+Club,weapon,Weapon,+1 Club,Club +1,+2 Club,Club +2,+3 Club,Club +3,+4 Club,Club +4
+Dagger,weapon,Weapon,+1 Dagger,Dagger +1,+2 Dagger,Dagger +2,+3 Dagger,Dagger +3,+4 Dagger,Dagger +4
+Dart,weapon,Weapon,+1 Dart,Dart +1,+2 Dart,Dart +2,+3 Dart,Dart +3,+4 Dart,Dart +4
+"Bullets, Firearm",consumable,Ammunition,+1 Firearm Bullet,Firearm Bullet +1,+2 Firearm Bullet,Firearm Bullet +2,+3 Firearm Bullet,Firearm Bullet +3,+4 Firearm Bullet,Firearm Bullet +4
+Flail,weapon,Weapon,+1 Flail,Flail +1,+2 Flail,Flail +2,+3 Flail,Flail +3,+4 Flail,Flail +4
+Glaive,weapon,Weapon,+1 Glaive,Glaive +1,+2 Glaive,Glaive +2,+3 Glaive,Glaive +3,+4 Glaive,Glaive +4
+Greataxe,weapon,Weapon,+1 Greataxe,Greataxe +1,+2 Greataxe,Greataxe +2,+3 Greataxe,Greataxe +3,+4 Greataxe,Greataxe +4
+Greatclub,weapon,Weapon,+1 Greatclub,Greatclub +1,+2 Greatclub,Greatclub +2,+3 Greatclub,Greatclub +3,+4 Greatclub,Greatclub +4
+Greatsword,weapon,Weapon,+1 Greatsword,Greatsword +1,+2 Greatsword,Greatsword +2,+3 Greatsword,Greatsword +3,+4 Greatsword,Greatsword +4
+Halberd,weapon,Weapon,+1 Halberd,Halberd +1,+2 Halberd,Halberd +2,+3 Halberd,Halberd +3,+4 Halberd,Halberd +4
+Half Plate Armor,equipment,Armor,+1 Half Plate Armor,Half Plate Armor +1,+2 Half Plate Armor,Half Plate Armor +2,+3 Half Plate Armor,Half Plate Armor +3,+4 Half Plate Armor,Half Plate Armor +4
+Hand Crossbow,weapon,Weapon,+1 Hand Crossbow,Hand Crossbow +1,+2 Hand Crossbow,Hand Crossbow +2,+3 Hand Crossbow,Hand Crossbow +3,+4 Hand Crossbow,Hand Crossbow +4
+Handaxe,weapon,Weapon,+1 Handaxe,Handaxe +1,+2 Handaxe,Handaxe +2,+3 Handaxe,Handaxe +3,+4 Handaxe,Handaxe +4
+Heavy Crossbow,weapon,Weapon,+1 Heavy Crossbow,Heavy Crossbow +1,+2 Heavy Crossbow,Heavy Crossbow +2,+3 Heavy Crossbow,Heavy Crossbow +3,+4 Heavy Crossbow,Heavy Crossbow +4
+Hide Armor,equipment,Armor,+1 Hide Armor,Hide Armor +1,+2 Hide Armor,Hide Armor +2,+3 Hide Armor,Hide Armor +3,+4 Hide Armor,Hide Armor +4
+Javelin,weapon,Weapon,+1 Javelin,Javelin +1,+2 Javelin,Javelin +2,+3 Javelin,Javelin +3,+4 Javelin,Javelin +4
+Lance,weapon,Weapon,+1 Lance,Lance +1,+2 Lance,Lance +2,+3 Lance,Lance +3,+4 Lance,Lance +4
+Leather Armor,equipment,Armor,+1 Leather Armor,Leather Armor +1,+2 Leather Armor,Leather Armor +2,+3 Leather Armor,Leather Armor +3,+4 Leather Armor,Leather Armor +4
+Light Crossbow,weapon,Weapon,+1 Light Crossbow,Light Crossbow +1,+2 Light Crossbow,Light Crossbow +2,+3 Light Crossbow,Light Crossbow +3,+4 Light Crossbow,Light Crossbow +4
+Light Hammer,weapon,Weapon,+1 Light Hammer,Light Hammer +1,+2 Light Hammer,Light Hammer +2,+3 Light Hammer,Light Hammer +3,+4 Light Hammer,Light Hammer +4
+Longbow,weapon,Weapon,+1 Longbow,Longbow +1,+2 Longbow,Longbow +2,+3 Longbow,Longbow +3,+4 Longbow,Longbow +4
+Longsword,weapon,Weapon,+1 Longsword,Longsword +1,+2 Longsword,Longsword +2,+3 Longsword,Longsword +3,+4 Longsword,Longsword +4
+Mace,weapon,Weapon,+1 Mace,Mace +1,+2 Mace,Mace +2,+3 Mace,Mace +3,+4 Mace,Mace +4
+Maul,weapon,Weapon,+1 Maul,Maul +1,+2 Maul,Maul +2,+3 Maul,Maul +3,+4 Maul,Maul +4
+Morningstar,weapon,Weapon,+1 Morningstar,Morningstar +1,+2 Morningstar,Morningstar +2,+3 Morningstar,Morningstar +3,+4 Morningstar,Morningstar +4
+Musket,weapon,Weapon,+1 Musket,Musket +1,+2 Musket,Musket +2,+3 Musket,Musket +3,+4 Musket,Musket +4
+Needles,consumable,Ammunition,+1 Needle,Needle +1,+2 Needle,Needle +2,+3 Needle,Needle +3,+4 Needle,Needle +4
+Needles,consumable,Ammunition,+1 Needles,Needles +1,+2 Needles,Needles +2,+3 Needles,Needles +3,+4 Needles,Needles +4
+Padded Armor,equipment,Armor,+1 Padded Armor,Padded Armor +1,+2 Padded Armor,Padded Armor +2,+3 Padded Armor,Padded Armor +3,+4 Padded Armor,Padded Armor +4
+Pike,weapon,Weapon,+1 Pike,Pike +1,+2 Pike,Pike +2,+3 Pike,Pike +3,+4 Pike,Pike +4
+Pistol,weapon,Weapon,+1 Pistol,Pistol +1,+2 Pistol,Pistol +2,+3 Pistol,Pistol +3,+4 Pistol,Pistol +4
+Plate Armor,equipment,Armor,+1 Plate Armor,Plate Armor +1,+2 Plate Armor,Plate Armor +2,+3 Plate Armor,Plate Armor +3,+4 Plate Armor,Plate Armor +4
+Quarterstaff,weapon,Weapon,+1 Quarterstaff,Quarterstaff +1,+2 Quarterstaff,Quarterstaff +2,+3 Quarterstaff,Quarterstaff +3,+4 Quarterstaff,Quarterstaff +4
+Rapier,weapon,Weapon,+1 Rapier,Rapier +1,+2 Rapier,Rapier +2,+3 Rapier,Rapier +3,+4 Rapier,Rapier +4
+Ring Mail,equipment,Armor,+1 Ring Mail,Ring Mail +1,+2 Ring Mail,Ring Mail +2,+3 Ring Mail,Ring Mail +3,+4 Ring Mail,Ring Mail +4
+Scale Mail,equipment,Armor,+1 Scale Mail,Scale Mail +1,+2 Scale Mail,Scale Mail +2,+3 Scale Mail,Scale Mail +3,+4 Scale Mail,Scale Mail +4
+Scimitar,weapon,Weapon,+1 Scimitar,Scimitar +1,+2 Scimitar,Scimitar +2,+3 Scimitar,Scimitar +3,+4 Scimitar,Scimitar +4
+Shield,equipment,Shield,+1 Shield,Shield +1,+2 Shield,Shield +2,+3 Shield,Shield +3,+4 Shield,Shield +4
+Shortbow,weapon,Weapon,+1 Shortbow,Shortbow +1,+2 Shortbow,Shortbow +2,+3 Shortbow,Shortbow +3,+4 Shortbow,Shortbow +4
+Shortsword,weapon,Weapon,+1 Shortsword,Shortsword +1,+2 Shortsword,Shortsword +2,+3 Shortsword,Shortsword +3,+4 Shortsword,Shortsword +4
+Sickle,weapon,Weapon,+1 Sickle,Sickle +1,+2 Sickle,Sickle +2,+3 Sickle,Sickle +3,+4 Sickle,Sickle +4
+Sling,weapon,Weapon,+1 Sling,Sling +1,+2 Sling,Sling +2,+3 Sling,Sling +3,+4 Sling,Sling +4
+"Bullets, Sling",consumable,Ammunition,+1 Sling Bullet,Sling Bullet +1,+2 Sling Bullet,Sling Bullet +2,+3 Sling Bullet,Sling Bullet +3,+4 Sling Bullet,Sling Bullet +4
+Spear,weapon,Weapon,+1 Spear,Spear +1,+2 Spear,Spear +2,+3 Spear,Spear +3,+4 Spear,Spear +4
+Splint Armor,equipment,Armor,+1 Splint Armor,Splint Armor +1,+2 Splint Armor,Splint Armor +2,+3 Splint Armor,Splint Armor +3,+4 Splint Armor,Splint Armor +4
+Studded Leather Armor,equipment,Armor,+1 Studded Leather Armor,Studded Leather Armor +1,+2 Studded Leather Armor,Studded Leather Armor +2,+3 Studded Leather Armor,Studded Leather Armor +3,+4 Studded Leather Armor,Studded Leather Armor +4
+Trident,weapon,Weapon,+1 Trident,Trident +1,+2 Trident,Trident +2,+3 Trident,Trident +3,+4 Trident,Trident +4
+Wand,equipment,Wand of the War Mage,+1 Wand of the War Mage,Wand of the War Mage +1,+2 Wand of the War Mage,Wand of the War Mage +2,+3 Wand of the War Mage,Wand of the War Mage +3,+4 Wand of the War Mage,Wand of the War Mage +4
+War Pick,weapon,Weapon,+1 War Pick,War Pick +1,+2 War Pick,War Pick +2,+3 War Pick,War Pick +3,+4 War Pick,War Pick +4
+Warhammer,weapon,Weapon,+1 Warhammer,Warhammer +1,+2 Warhammer,Warhammer +2,+3 Warhammer,Warhammer +3,+4 Warhammer,Warhammer +4
+Whip,weapon,Weapon,+1 Whip,Whip +1,+2 Whip,Whip +2,+3 Whip,Whip +3,+4 Whip,Whip +4

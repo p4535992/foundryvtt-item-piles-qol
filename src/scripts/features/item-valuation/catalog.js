@@ -40,7 +40,38 @@ function readRows(csv, columns) {
   });
 }
 
-export function catalog(system, edition, csv, { price, weight }) {
+// Index spellings separately so physicalBase still visits each compendium item exactly once.
+function bonusIndex(csv, names) {
+  const grades = [1, 2, 3, 4];
+  const variants = new Map();
+  const rows = readRows(csv, [
+    "base_name",
+    "item_type",
+    "family",
+    ...grades.flatMap((n) => ["prefix_" + n, "suffix_" + n]),
+  ]);
+  for (const record of rows) {
+    const { base_name: name, item_type: type, family } = record;
+    const base = names.get(nameKey(name));
+    if (!type || !family || (name && base?.type !== type)) throw Error("Invalid bonus base: " + name);
+    for (const grade of grades) {
+      const prefix = record["prefix_" + grade];
+      const suffix = record["suffix_" + grade];
+      const stem = prefix.slice(3);
+      if (!stem || !prefix.startsWith("+" + grade + " ") || suffix !== stem + " +" + grade)
+        throw Error("Invalid bonus names: " + prefix);
+      const keys = [prefix, suffix, stem + ", +" + grade].map(nameKey);
+      const direct = keys.map((k) => names.get(k)).filter(Boolean);
+      if (direct.length > 1 || (direct.length && direct[0].type !== type) || keys.some((k) => variants.has(k)))
+        throw Error("Conflicting bonus names: " + prefix);
+      const variant = { type, name: suffix, grade, family, base, row: direct[0] };
+      for (const k of keys) variants.set(k, variant);
+    }
+  }
+  return variants;
+}
+
+export function catalog(system, edition, csv, { price, weight }, bonuses) {
   const cost = "price_" + price.unit;
   const mass = "weight_" + weight.unit;
   const rows = readRows(csv, [
@@ -73,6 +104,7 @@ export function catalog(system, edition, csv, { price, weight }) {
       name,
       type,
       edition,
+      uuids: [],
       price: {
         proposed: quantity ? storedPrice || number(record["proposed_" + cost]) : null,
         estimated: !storedPrice && !!record["proposed_" + cost],
@@ -91,10 +123,11 @@ export function catalog(system, edition, csv, { price, weight }) {
       const [pack, id] = ref.split(".");
       const uuid = "Compendium." + system + "." + pack + ".Item." + id;
       if (!id || sources.has(uuid)) throw new Error("Invalid Item Valuation source: " + ref);
+      row.uuids.push(uuid);
       sources.set(uuid, row);
     }
   }
-  return { edition, names, sources, types };
+  return { edition, names, sources, types, bonuses: bonusIndex(bonuses, names) };
 }
 
 /** A normal weapon attack alone is compatible with a mundane base item. */
@@ -105,7 +138,7 @@ export function hasSpecialEffects(item) {
 }
 
 /** Match a documented base identifier, keeping variant names distinct from their base. */
-export function physicalBase(table, type, id) {
+export async function physicalBase(table, type, id, lookup) {
   if (!id || typeof id !== "string") return;
   const matches = [];
   for (const [key, row] of table.names) {
@@ -115,10 +148,11 @@ export function physicalBase(table, type, id) {
   }
   if (matches.length !== 1) return;
   const [base] = matches;
+  const live = await lookup.quote({ table, row: base }, base);
   const evidence = "base: " + base.name;
   return {
     name: base.name,
-    price: { ...base.price, evidence },
-    weight: { ...base.weight, evidence },
+    price: { ...(live.price ?? base.price), evidence },
+    weight: { ...(live.weight ?? base.weight), evidence },
   };
 }

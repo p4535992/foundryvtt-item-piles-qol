@@ -1,12 +1,23 @@
 import equipment from "./data/black-flag.csv?raw";
+import bonuses from "./data/black-flag-bonuses.csv?raw";
 import { catalog, hasSpecialEffects, physicalBase } from "../catalog.js";
 import { rates } from "../units.js";
+
+export const officialPacks = new Map([["black-flag.items", "BFRD"]]);
+export const officialModules = new Map([
+  ["kp-tov-players-guide", "BFRD"],
+  ["kp-tov-players-guide-2", "BFRD"],
+  ["kp-tov-game-masters-guide", "BFRD"],
+]);
+export function sourceEdition() {
+  return "BFRD";
+}
 
 export const fields = {
   price: { path: "system.price", unitKey: "denomination", unit: "cp" },
   weight: { path: "system.weight", unitKey: "unit", unit: "lb" },
 };
-export const catalogs = [catalog("black-flag", "BFRD", equipment, fields)];
+export const catalogs = [catalog("black-flag", "BFRD", equipment, fields, bonuses)];
 
 export function settings(item) {
   const config = globalThis.CONFIG?.BlackFlag;
@@ -35,9 +46,9 @@ export function settings(item) {
 }
 
 // Black Flag prices are item-specific. A magic item's construction can still identify its physical base.
-export function infer(item, table) {
+export async function infer(item, table, lookup) {
   const { type, system } = item;
-  const base = physicalBase(table, type, system.type?.base);
+  const base = await physicalBase(table, type, system.type?.base, lookup);
   const magical =
     system.rarity ||
     system.properties?.has?.("magical") ||

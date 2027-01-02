@@ -8,12 +8,16 @@ The `items` pack contains 541 physical records after resolving revisions. They f
 
 | Priority | Source                                                                                                                          | Use                                                                                              |
 | -------- | ------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| 1        | [Black Flag Reference Document](https://koboldpress.com/how-to-design-and-publish-with-black-flag-roleplaying/) by Kobold Press | Start with the specific item, its variant and any explicit exception.                            |
-| 2        | [Adventuring gear](https://bfrd.net/equipment/adventuring-gear-and-tools) and [magic items](https://bfrd.net/magic-items)       | Check listed sale quantities, weights, variable prices and base cost additions.                  |
-| 3        | [Foundry Black Flag Roleplaying](https://github.com/koboldpress/black-flag) equipment compendium                                | Resolve the source ID, name, type, price, native weight and description.                         |
+| 1        | [Foundry Black Flag Roleplaying](https://github.com/koboldpress/black-flag) and official Kobold Press Item packs                | Prefer the linked item, then other exact matches. Use native CSV amounts for any remaining gaps. |
+| 2        | [Black Flag Reference Document](https://koboldpress.com/how-to-design-and-publish-with-black-flag-roleplaying/) by Kobold Press | Check the specific item, its variant and any explicit exception.                                 |
+| 3        | [Adventuring gear](https://bfrd.net/equipment/adventuring-gear-and-tools) and [magic items](https://bfrd.net/magic-items)       | Check listed sale quantities, weights, variable prices and base cost additions.                  |
 | 4        | Same-system physical base                                                                                                       | Suggest a weight for a custom item and a price for a mundane equivalent where the base is known. |
 
-The D&D rarity tables and external D&D price lists do not set Black Flag prices. A custom magic item without a matching quote can still have a useful weight estimate.
+The module checks `black-flag.items` and visible Item packs from `kp-tov-players-guide`, `kp-tov-players-guide-2` and `kp-tov-game-masters-guide`. A live price can be used alongside a snapshot weight or vice versa. The D&D rarity tables and external D&D price lists do not set Black Flag prices. A custom magic item without a matching quote can still have a useful weight estimate.
+
+## Bonus variants
+
+The [Black Flag bonus index](black-flag-bonuses.csv) recognizes +1 through +4 before or after a name. For example, `+1 Wand of the War Mage` and `Wand of the War Mage +1` both use the compendium entry `Wand of the War Mage, +1`. The catalog supplies distinct prices for grades +1 through +3. For an unpriced variant, a known physical base can suggest a weight. The GM sets the price.
 
 ## Foundry units
 

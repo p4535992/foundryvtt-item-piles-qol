@@ -1,5 +1,6 @@
 import { babeleNames } from "../../lib/babele.js";
 import { nameKey } from "./catalog.js";
+import { officialLookup } from "./compendium.js";
 import { preferences } from "./settings.js";
 import { nativeAmount } from "./units.js";
 
@@ -27,27 +28,64 @@ import { nativeAmount } from "./units.js";
  * @property {(selection: {price?: boolean, weight?: boolean}) => Promise<Item|undefined>} apply Recheck the item and save only the selected proposals.
  */
 
-function identify(item, catalogs, rules) {
-  const table = catalogs.find((c) => c.edition === rules);
+async function identify(item, catalogs, rules, lookup) {
+  let table = catalogs.find((c) => c.edition === rules);
+  let original;
+  let linked;
+  let sourceName;
   const refs = [item.uuid, item._stats?.compendiumSource, item.flags?.core?.sourceId];
   for (const ref of refs) {
     if (typeof ref !== "string") continue;
-    const source = catalogs.find((c) => c.sources.has(ref));
+    const live = await lookup.read(ref);
+    const source = catalogs.find((c) => c.sources.has(ref)) ?? catalogs.find((c) => c.edition === live?.edition);
     if (!source) continue;
-    const row = source.sources.get(ref);
-    if ((rules && table !== source) || row.type !== item.type) return { match: "conflict" };
-    return { match: "source", table: source, row };
+    if (live && (live.edition !== source.edition || live.doc.type !== item.type)) return { match: "conflict" };
+    sourceName = live?.doc.name;
+    original = source.sources.get(ref) ?? (sourceName && source.names.get(nameKey(sourceName)));
+    if ((rules && table !== source) || (original && original.type !== item.type)) return { match: "conflict" };
+    linked = ref;
+    table = source;
+    break;
   }
   if (!table) return { match: "ambiguous" };
   const matches = new Set();
+  const bonuses = new Set();
+  const grades = new Set();
   for (const name of [item.name, ...babeleNames(item)]) {
     if (typeof name !== "string") continue;
-    const row = table.names.get(nameKey(name));
+    const key = nameKey(name);
+    const bonus = table.bonuses.get(key);
+    if (bonus?.type === item.type) {
+      bonuses.add(bonus);
+      continue;
+    }
+    const row = table.names.get(key);
+    // A translated label may keep the bonus while only Babele's original identifies the item.
+    if (row?.type !== item.type && /(?:^\+\d+|\+\d+$)/u.test(key)) {
+      for (const token of key.match(/\+\d+/gu)) grades.add(token);
+    }
     if (row?.type === item.type) matches.add(row);
   }
+  if (bonuses.size > 1) return { match: "ambiguous" };
+  const [named] = bonuses;
+  const sourceBonus = sourceName && table.bonuses.get(nameKey(sourceName));
+  if (named && sourceBonus && named !== sourceBonus) return { match: "conflict" };
+  const bonus = named ?? sourceBonus ?? (original && table.bonuses.get(nameKey(original.name)));
+  if (grades.size === 1 && !bonus && !original && !matches.size)
+    return { match: "unmatched", table, exactOnly: true, linked, sourceName: undefined };
+  if ([...grades].some((token) => token !== "+" + bonus?.grade))
+    return { match: original ? "conflict" : bonus ? "ambiguous" : "unmatched" };
+  if (bonus) {
+    // A copy may retain the UUID of its mundane base or a 2024 template after a GM names the variant.
+    const accepts = (row) => row === bonus.row || row === bonus.base || row.name === bonus.family + ", +1, +2, or +3";
+    if (original && !accepts(original)) return { match: "conflict" };
+    if ([...matches].some((row) => !accepts(row))) return { match: "ambiguous" };
+    return { match: original && original === bonus.row ? "source" : "name", table, row: bonus.row, bonus, linked };
+  }
+  if (original || sourceName) return { match: "source", table, row: original, linked, sourceName };
   if (matches.size > 1) return { match: "ambiguous" };
   const [row] = matches;
-  return { match: row ? "name" : "unmatched", table, row };
+  return { match: row ? "name" : "unmatched", table, row, linked, sourceName };
 }
 
 function protectedPrice(item) {
@@ -101,19 +139,47 @@ function field(item, key, candidate, spec, settings, requested, policy) {
   };
 }
 
-function preview(item, systemId, system, options, policy) {
+async function preview(item, systemId, system, options, policy) {
   const settings = system.settings(item);
-  const { table, row, match } = identify(item, system.catalogs, settings.edition);
-  const estimate = row ?? (table && policy.homebrew && policy.estimates ? system.infer(item, table) : undefined);
+  const lookup = officialLookup(system, settings);
+  const identity = await identify(item, system.catalogs, settings.edition, lookup);
+  const { table, row, match, bonus } = identity;
+  const live = await lookup.quote(identity, item);
+  let estimate = row;
+  if (!row && table && !identity.exactOnly && policy.homebrew && policy.estimates && (!live.price || !live.weight)) {
+    if (bonus) {
+      const base = bonus.base && { ...bonus.base, ...(await lookup.quote({ table, row: bonus.base }, item)) };
+      estimate = {
+        price: system.bonusPrice?.({ ...bonus, base }, table.edition),
+        weight: base && { ...base.weight, evidence: "base: " + base.name },
+      };
+    } else estimate = await system.infer(item, table, lookup);
+  }
   settings.price.world = policy.denomination;
   settings.weight.world = policy.weightUnit;
   return {
     systemId,
     edition: table?.edition,
-    match,
-    name: row?.name ?? item.name,
-    price: field(item, "price", estimate?.price, system.fields.price, settings.price, options.denomination, policy),
-    weight: field(item, "weight", estimate?.weight, system.fields.weight, settings.weight, options.weightUnit, policy),
+    match: live.match ?? match,
+    name: row?.name ?? bonus?.name ?? identity.sourceName ?? item.name,
+    price: field(
+      item,
+      "price",
+      live.price ?? estimate?.price,
+      system.fields.price,
+      settings.price,
+      options.denomination,
+      policy,
+    ),
+    weight: field(
+      item,
+      "weight",
+      live.weight ?? estimate?.weight,
+      system.fields.weight,
+      settings.weight,
+      options.weightUnit,
+      policy,
+    ),
   };
 }
 
@@ -169,26 +235,33 @@ export async function estimateItem(item, { denomination, weightUnit } = {}) {
         : null;
   if (!system) throw Error("Unsupported valuation system");
   checkItem(item, systemId, system.catalogs);
-  const result = preview(item, systemId, system, options, policy);
   const version = item._stats?.modifiedTime;
+  const result = await preview(item, systemId, system, options, policy);
+  checkItem(item, systemId, system.catalogs);
+  if (item._stats?.modifiedTime !== version) throw Error("Item unavailable or changed");
   const snapshot = JSON.stringify([policy, result]);
+  function checkUpdate() {
+    checkItem(item, systemId, system.catalogs);
+    const collection = item.parent ? item.parent.items : game.items;
+    if (
+      item.pack ||
+      item.inCompendium ||
+      collection?.get(item.id) !== item ||
+      !item.canUserModify(game.user, "update") ||
+      item._stats?.modifiedTime !== version
+    )
+      throw Error("Item unavailable or changed");
+  }
   return {
     ...result,
     /** Recheck the live document before writing only the fields explicitly approved by the GM. */
     async apply(selection) {
-      checkItem(item, systemId, system.catalogs);
-      const collection = item.parent ? item.parent.items : game.items;
-      if (
-        item.pack ||
-        item.inCompendium ||
-        collection?.get(item.id) !== item ||
-        !item.canUserModify(game.user, "update") ||
-        item._stats?.modifiedTime !== version
-      )
-        throw Error("Item unavailable or changed");
+      checkUpdate();
       const active = preferences();
-      const current = preview(item, systemId, system, options, active);
-      if (JSON.stringify([active, current]) !== snapshot) throw Error("Item valuation changed");
+      const current = await preview(item, systemId, system, options, active);
+      checkUpdate();
+      if (JSON.stringify([active, current]) !== snapshot || JSON.stringify(active) !== JSON.stringify(preferences()))
+        throw Error("Item valuation changed");
       return item.update(edits(item, current, selection, system.fields));
     },
   };
